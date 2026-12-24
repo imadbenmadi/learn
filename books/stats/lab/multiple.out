@@ -1,0 +1,4 @@
+5,000 A/A experiments, 20 metrics each, no true differences:
+   at least one metric with p < 0.05:            0.646  (theory 1 - 0.95^20 = 0.642)
+   with Bonferroni (p < 0.05/20 = 0.0025):       0.053
+   with Benjamini-Hochberg (FDR 5 %):            0.055

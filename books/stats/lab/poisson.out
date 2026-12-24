@@ -1,0 +1,12 @@
+mean 3.00 orders/minute, variance 3.04 (Poisson: variance = mean)
+ k  observed minutes  Poisson expected
+ 0           36              29.9
+ 1           80              89.6
+ 2          135             134.4
+ 3          130             134.4
+ 4          113             100.8
+ 5           60              60.5
+ 6           27              30.2
+ 7           13              13.0
+ 8            2               4.9
+P(at least 8 orders in a minute) = 0.0119  -> about 7.1 minutes per 10 h

@@ -1,0 +1,4 @@
+P(flag) = 0.99*0.005 + 0.02*0.995 = 0.02485
+P(fraud | flag) = 0.99*0.005 / 0.02485 = 0.199
+simulation of 1,000,000 transactions: 4,963 frauds, 24,868 flagged,
+   of which fraud 4,908 -> share 0.197

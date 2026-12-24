@@ -1,0 +1,4 @@
+baseline 4.0%, target 4.40%: n per group for 80 % power at alpha 0.05 = 39,475
+A/A simulation, 4,000 tests over 20 days (1,974 users per arm per day):
+   look once at the planned end:      false positive rate 0.049
+   stop the first day p < 0.05:       false positive rate 0.252

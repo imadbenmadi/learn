@@ -1,0 +1,4 @@
+group           A success rate        B success rate
+mild cases      234/270  = 0.867     81/87   = 0.931
+severe cases     55/80   = 0.688    192/263  = 0.730
+all cases       289/350  = 0.826    273/350  = 0.780

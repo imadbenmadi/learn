@@ -1,0 +1,4 @@
+400 orders: mean 17,979 HUF, median 12,620 HUF, max 108,379 HUF
+bootstrap 95% CI for the median (20,000 resamples): 11,734 .. 14,314 HUF
+normal 95% CI for the mean: 16,450 .. 19,508 HUF
+coverage of the bootstrap interval in 400 repeated studies: 96.0 %

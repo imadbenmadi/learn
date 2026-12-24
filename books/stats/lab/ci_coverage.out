@@ -1,0 +1,6 @@
+  n   z-interval coverage   t-interval coverage   t critical value
+  3              81.1 %                95.0 %             4.303
+  5              88.0 %                95.0 %             2.776
+ 10              91.8 %                94.9 %             2.262
+ 30              94.0 %                95.0 %             2.045
+100              94.8 %                95.1 %             1.984

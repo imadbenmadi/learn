@@ -1,0 +1,6 @@
+correct data:
+   mean     775.0   median  765.0   10% trimmed mean  772.5
+   std      102.7   IQR     132.5   MAD   75.0
+one typo (950 -> 95000):
+   mean   10180.0   median  765.0   10% trimmed mean  772.5
+   std    29802.8   IQR     132.5   MAD   75.0

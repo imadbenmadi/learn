@@ -1,0 +1,9 @@
+no real difference (null true), 20,000 experiments with n = 50 per group:
+   share with p < 0.05: 0.0491   p < 0.01: 0.0104
+   p-value histogram (deciles): 0.10 0.10 0.10 0.10 0.10 0.10 0.10 0.10 0.10 0.10
+real difference of 0.3 standard deviations: power = share of p < 0.05
+   n =  20 per group: power 0.150
+   n =  50 per group: power 0.318
+   n = 100 per group: power 0.557
+   n = 175 per group: power 0.798
+   n = 300 per group: power 0.955

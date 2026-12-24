@@ -1,0 +1,5 @@
+churn rate 0.226 among 20,000 customers
+intercept -0.908 (true -1.0); months -0.0417 (true -0.04); tickets 0.483 (true 0.5)
+odds ratio per extra support ticket: e^0.483 = 1.62
+odds ratio per extra 12 months as customer: e^(12 x -0.0417) = 0.61
+AUC 0.735;  P(churn) for 6 months, 4 tickets: 0.684
