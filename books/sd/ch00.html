@@ -1,0 +1,100 @@
+
+<!-- ================= CHAPTER 0 ================= -->
+<section class="chapter" id="ch0"><div class="wrap">
+  <span class="chno">Before Part I · Chapter 0</span>
+  <h2 class="ch">How to design a system</h2>
+  <p class="pre"><b>Read first:</b> Nothing; this chapter is the starting point. Books 3–5 help with the details later.</p>
+  <p class="lead">System design is the work of deciding which components a piece of software needs, how they talk to each other, where data lives, and what happens when load grows or parts fail. It is not drawing boxes: every box is a commitment with a cost, a failure mode and a limit. This chapter introduces the vocabulary, the step-by-step method used throughout the book, and a first complete example.</p>
+
+  <h3>0.1 What a design must answer</h3>
+  <p>A design is good when it answers seven questions explicitly, with numbers where numbers exist:</p>
+  <ol>
+    <li><b>What must the system do?</b> The functional requirements: the operations users and other systems perform.</li>
+    <li><b>How well must it do it?</b> The non-functional requirements: latency, throughput, availability, durability, consistency, cost, security and compliance.</li>
+    <li><b>How big is it?</b> Users, requests per second, data volume, growth: the estimates that decide whether one server is enough or a thousand are needed.</li>
+    <li><b>What is the interface?</b> The API: operations, inputs, outputs, errors, and how clients call it.</li>
+    <li><b>Where does the data live?</b> The data model and the storage systems, chosen for the access patterns.</li>
+    <li><b>How do the parts fit together?</b> The architecture: services, databases, caches, queues and the paths requests and events take.</li>
+    <li><b>What happens when things go wrong or grow?</b> Failure modes, bottlenecks, and how the design evolves.</li>
+  </ol>
+  <p>Every chapter in Part IV answers these seven questions for one real system. The rest of the book provides the components and the reasoning needed to answer them.</p>
+
+  <h3>0.2 The method, step by step</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 300" role="img" aria-label="The design method in seven steps arranged as a loop: clarify requirements, estimate scale, define the API, design the data model, draw the high-level architecture, deep-dive into the hardest parts, and review failures, trade-offs and evolution. An arrow from the last step returns to requirements because answers often change assumptions.">
+      {{PROCESS}}
+    </svg>
+    <figcaption><b>Figure 0.1 — The design loop.</b> Each step narrows the options for the next; the review at the end often sends the designer back to the requirements.</figcaption>
+  </figure>
+  <ol>
+    <li><b>Clarify requirements.</b> List the core use cases and explicitly out-of-scope ones. Ask who the users are, how many, where they are, and what "correct" means for the business (can a like count be a few seconds stale; can a payment ever be duplicated?).</li>
+    <li><b>Estimate.</b> Turn users into requests per second, bytes per day and peak factors (Chapter 1). Estimates expose the hard part early: a read-heavy system with a 200:1 ratio needs caching and a CDN; a write-heavy one needs partitioning.</li>
+    <li><b>Define the API.</b> A handful of operations with their parameters and responses. The API fixes what the system promises before the internals are chosen.</li>
+    <li><b>Design the data model.</b> Entities, relationships, keys, and the queries each operation needs. The access patterns, not habit, choose the storage (Chapter 4).</li>
+    <li><b>Draw the high-level architecture.</b> Clients, load balancers, services, databases, caches, queues, object storage, CDNs: the simplest arrangement that meets the requirements.</li>
+    <li><b>Deep-dive.</b> Pick the two or three hardest problems (a hot key, ordering, exactly-once payment, fan-out) and solve them in detail with alternatives and trade-offs.</li>
+    <li><b>Review.</b> Walk through failures (each component down, slow, or returning garbage), bottlenecks at 10× load, security, cost, and how to migrate from the current state.</li>
+  </ol>
+  <div class="key"><b>Key idea</b><p>There is no best design, only designs that fit stated requirements at a stated cost. A design document that does not state its requirements and numbers cannot be judged; one that does can be argued with, which is the point.</p></div>
+
+  <h3>0.3 The vocabulary</h3>
+  <table class="stack">
+    <tr><th>Term</th><th>Meaning</th></tr>
+    <tr><td><b>Latency</b></td><td>Time to complete one operation, reported as percentiles: p50 (median), p95, p99. Users feel the tail, not the average.</td></tr>
+    <tr><td><b>Throughput</b></td><td>Operations completed per unit of time (requests per second, messages per second, MB/s).</td></tr>
+    <tr><td><b>Availability</b></td><td>Fraction of time (or of requests) that the system works correctly, e.g. 99.9 %.</td></tr>
+    <tr><td><b>Durability</b></td><td>Probability that stored data is not lost, e.g. 99.999999999 % per object per year for large object stores.</td></tr>
+    <tr><td><b>Scalability</b></td><td>Ability to handle more load by adding resources. <b>Vertical</b> scaling uses a bigger machine; <b>horizontal</b> scaling adds machines.</td></tr>
+    <tr><td><b>Stateless / stateful</b></td><td>A stateless service keeps no data between requests and can be copied freely; a stateful one (database, cache, session server) must be replicated and partitioned carefully.</td></tr>
+    <tr><td><b>Consistency</b></td><td>What readers may observe after writes: always the latest value (strong), eventually the latest (eventual), or something in between (Chapter 9).</td></tr>
+    <tr><td><b>Partition / shard</b></td><td>A subset of data stored on its own node, so that data and load spread over many machines (Chapter 8).</td></tr>
+    <tr><td><b>Replica</b></td><td>A copy of data on another node, for durability, availability and read capacity (Chapter 7).</td></tr>
+    <tr><td><b>Idempotent</b></td><td>An operation that has the same effect whether it runs once or many times; essential wherever retries happen.</td></tr>
+    <tr><td><b>Back-pressure</b></td><td>A signal from a busy component that makes upstream components slow down instead of overwhelming it.</td></tr>
+    <tr><td><b>SLI / SLO / SLA</b></td><td>Indicator (what is measured), objective (internal target), agreement (contractual promise with penalties) (Chapter 2).</td></tr>
+  </table>
+
+  <h3>0.4 A first design: a photo-sharing service</h3>
+  <p>A compact example shows the method end to end; Part IV repeats it in depth for twenty systems.</p>
+  <p><b>Requirements.</b> Users upload photos, follow other users and view a feed of recent photos from people they follow. 50 million daily active users; uploads must never be lost; the feed may be a few seconds stale; viewing must feel instant (p99 under 300 ms for the feed API, images from a CDN).</p>
+  <p><b>Estimates</b> (Chapter 1's lab computes them): about 350 uploads and 70,000 photo views per second at peak, 21 TB of new photos per day, a 200:1 read-to-write ratio. Conclusions follow immediately: photos go to object storage behind a CDN, not into a database; feed reads must be served from precomputed data or caches; writes are modest.</p>
+  <p><b>API.</b></p>
+  <pre><code><span class="c"># 1. ask for an upload slot; the client then PUTs the bytes straight to object storage</span>
+POST /v1/photos                      -&gt; { upload_url, photo_id }
+<span class="c"># 2. mark the upload complete; triggers thumbnails and fan-out</span>
+POST /v1/photos/{id}/commit          { caption }
+POST /v1/users/{id}/follow
+GET  /v1/feed?cursor=...             -&gt; { items: [...], next_cursor }
+<span class="c">#    item = { photo_id, author, urls, caption, created_at }</span></code></pre>
+  <p><b>Data.</b> Users and follow edges in a relational database (or a graph-friendly key-value layout at large scale); photo metadata (id, author, created time, sizes, caption) in a partitioned database keyed by photo id; photo bytes and thumbnails in object storage; each user's feed as a list of recent photo ids in a fast key-value store.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 380" role="img" aria-label="Architecture of the photo-sharing service. Mobile and web clients talk to a load balancer and a stateless API service. Uploads go directly from the client to object storage using a pre-signed URL. Committing an upload writes metadata to the photo database and publishes an event to a queue. Workers consume the event to create thumbnails in object storage and to fan the photo id out into followers' feed lists in a key-value cache. Feed reads go through the API to the feed cache and the metadata database; images are served to clients by a CDN that pulls from object storage.">
+      {{PHOTO}}
+    </svg>
+    <figcaption><b>Figure 0.2 — Photo service, first design.</b> Bytes bypass the application; events decouple uploads from the slow work; reads are served from precomputed feeds and the CDN.</figcaption>
+  </figure>
+  <p><b>Deep-dives.</b> (1) Fan-out: pushing each new photo into every follower's feed is cheap for ordinary users but a single celebrity with ten million followers would trigger ten million writes; the standard answer is a hybrid where celebrities' posts are merged at read time (Chapter 22). (2) Upload reliability: the client uploads to object storage with a pre-signed URL and then commits; uploads that never commit are cleaned up by a lifecycle rule (Chapter 13). (3) Hot photos: a viral photo is served from CDN edge caches, so its popularity never reaches the origin.</p>
+  <p><b>Review.</b> If the feed cache is lost, feeds can be rebuilt from the follow graph and recent photos, slowly; if the queue backs up, uploads still succeed and feeds catch up later; if a database partition fails, its replicas take over. At 10× load the API tier scales horizontally, the metadata database is partitioned by photo id, and the feed store is partitioned by user id.</p>
+
+  <h3>0.5 How to use this book</h3>
+  <p>Part I provides the numbers and the requirements discipline. Part II builds each building block from its mechanism, with simulations that show why the textbook advice exists. Part III covers what keeps systems alive: failure handling, observability, security and multi-region operation. Part IV applies everything to real systems; each design ends with exercises that change one requirement and ask how the design must change, which is how design skill is actually built. Part V shows how a system evolves from one server to millions of users and how designs are written and reviewed in practice.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>A design answers seven questions: function, quality, size, interface, data, architecture, and behaviour under failure and growth.</li>
+    <li>The method: requirements → estimates → API → data model → architecture → deep-dives → review, repeated as answers change assumptions.</li>
+    <li>Numbers decide architecture: a 200:1 read ratio, 21 TB/day and 70,000 views/s immediately imply object storage, a CDN and precomputed feeds.</li>
+    <li>Good designs state their trade-offs; there is no design without a cost.</li>
+  </ul></div>
+  <div class="ex"><h4>Real-life exercises</h4><ol>
+    <li>For the photo service, users now want to edit captions after posting. Which parts of the design change?</li>
+    <li>The business asks for "100 % availability". How should that requirement be handled?</li>
+    <li>Why does the design upload photo bytes directly to object storage rather than through the API service?</li>
+    <li>List three questions to ask before designing a "notification system" for a company.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Only metadata changes: an <code>PATCH /v1/photos/{id}</code> operation updating the caption in the photo database. Feeds store ids, not captions, so they need no change; cached metadata must be invalidated or have a short TTL.</li>
+    <li>Explain that 100 % is impossible and each extra nine costs more; agree a measurable SLO (for example 99.95 % of feed requests successful per 30 days) and what is excluded (planned maintenance, client errors).</li>
+    <li>Large uploads through the API would tie up application servers and network for seconds per request and double the traffic; direct upload with a pre-signed URL keeps the API small and lets object storage handle bytes at scale.</li>
+    <li>For example: which channels (email, SMS, push, in-app) and their providers; volume and peak (a marketing blast of 10 million vs transactional messages); delivery guarantees and latency (a password-reset code within seconds vs a weekly digest); user preferences and legal opt-out rules.</li>
+  </ol></div>
+</div></section>

@@ -1,0 +1,108 @@
+
+<!-- ================= CHAPTER 4 ================= -->
+<section class="chapter" id="ch4"><div class="wrap">
+  <span class="chno">Part I · Foundations · Chapter 4</span>
+  <h2 class="ch">Data models and choosing storage</h2>
+  <p class="pre"><b>Read first:</b> Chapter 3. Books 3 and 4 explain relational and document databases internally.</p>
+  <p class="lead">Data outlives code: services are rewritten, but the data model and the storage chosen in the first months usually stay for years. This chapter shows how to derive a data model from access patterns and how to choose among relational databases, key-value stores, document stores, wide-column stores, search engines, object storage, time-series databases and analytical warehouses.</p>
+
+  <h3>4.1 Start from access patterns</h3>
+  <p>For each API operation, write the queries it needs, with their frequency and latency targets. For the ordering system of Chapter 3:</p>
+  <table class="stack">
+    <tr><th>Operation</th><th>Query</th><th>Rate</th><th>Need</th></tr>
+    <tr><td>Create order</td><td>insert order + items; decrement stock</td><td>200/s peak</td><td>atomic, durable</td></tr>
+    <tr><td>Get order</td><td>by order_id</td><td>2,000/s</td><td>&lt; 20 ms</td></tr>
+    <tr><td>My orders</td><td>by customer_id, newest first, paginated</td><td>1,000/s</td><td>&lt; 50 ms</td></tr>
+    <tr><td>Open orders for warehouse</td><td>by status and warehouse, oldest first</td><td>10/s</td><td>&lt; 200 ms</td></tr>
+    <tr><td>Monthly revenue by product</td><td>aggregate over millions of rows</td><td>a few per day</td><td>minutes acceptable</td></tr>
+    <tr><td>Search orders by text</td><td>full-text on customer name, address, notes</td><td>50/s</td><td>&lt; 300 ms</td></tr>
+  </table>
+  <p>The table already suggests the storage: transactional operations with relationships (orders, items, stock) fit a relational database with indexes on (customer_id, created_at) and (warehouse, status, created_at); the monthly aggregate belongs in an analytical store fed by change events; full-text search belongs in a search index. One system rarely serves all patterns well.</p>
+
+  <h3>4.2 The storage families</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 340" role="img" aria-label="Map of storage families arranged by data shape and query type: relational databases for structured data with joins and transactions; key-value stores for lookups by key; document stores for self-contained records with nested fields; wide-column stores for huge write-heavy datasets accessed by partition key; search engines for text and faceted search; object storage for large blobs; time-series databases for metrics; analytical warehouses for scans and aggregates; graph databases for traversals.">
+      {{STORES}}
+    </svg>
+    <figcaption><b>Figure 4.1 — Storage families.</b> Each family is optimised for a shape of data and a kind of query.</figcaption>
+  </figure>
+  <table class="stack">
+    <tr><th>Family</th><th>Examples</th><th>Strengths</th><th>Limits</th></tr>
+    <tr><td>Relational (OLTP)</td><td>PostgreSQL, MySQL, SQL Server, Oracle</td><td>Transactions, constraints, joins, flexible queries with indexes, mature tooling</td><td>Single-primary write scaling; sharding is manual or needs distributed SQL (CockroachDB, Spanner, YugabyteDB)</td></tr>
+    <tr><td>Key-value</td><td>Redis, Memcached, DynamoDB, etcd</td><td>Very fast get/put by key; simple to scale by partitioning</td><td>No ad-hoc queries; secondary access paths must be designed in</td></tr>
+    <tr><td>Document</td><td>MongoDB, Couchbase, Firestore</td><td>Nested records read and written as a unit; flexible schema; horizontal scaling by shard key</td><td>Cross-document transactions are costlier; joins are limited; schema discipline moves into code</td></tr>
+    <tr><td>Wide-column</td><td>Cassandra, ScyllaDB, Bigtable, HBase</td><td>Massive write throughput, linear scaling, rows grouped by partition key and sorted by clustering key</td><td>Queries must follow the key design; no joins; tunable but eventual consistency</td></tr>
+    <tr><td>Search</td><td>Elasticsearch, OpenSearch, Solr, Meilisearch</td><td>Inverted indexes for text, relevance ranking, facets, geo</td><td>Not a source of truth; near-real-time indexing; operational weight</td></tr>
+    <tr><td>Object storage</td><td>S3, Azure Blob, GCS, MinIO</td><td>Cheap, durable, unlimited blobs; HTTP access; lifecycle tiers</td><td>No partial updates; per-request latency tens of ms; listing is slow</td></tr>
+    <tr><td>Time-series</td><td>Prometheus, InfluxDB, TimescaleDB, VictoriaMetrics</td><td>Compressed numeric series by time; downsampling; range queries</td><td>High-cardinality labels explode memory (Chapter 33)</td></tr>
+    <tr><td>Analytical (OLAP)</td><td>BigQuery, Snowflake, ClickHouse, Redshift, DuckDB</td><td>Columnar scans and aggregates over billions of rows</td><td>Not for point updates or high-rate transactional writes</td></tr>
+    <tr><td>Graph</td><td>Neo4j, Neptune</td><td>Multi-hop traversals (friends of friends, fraud rings)</td><td>Niche; many "graph" problems fit relational tables with recursive queries</td></tr>
+  </table>
+  <div class="key"><b>Key idea</b><p>Start with a relational database unless the access patterns clearly demand something else. It handles more scale than most systems ever reach (tens of thousands of transactions per second on one primary, terabytes of data) and keeps correctness simple. Add specialised stores for specific patterns (cache, search, blobs, analytics), fed from the source of truth.</p></div>
+
+  <h3>4.3 Normalisation and denormalisation</h3>
+  <p>A <b>normalised</b> model stores each fact once (customer name in the customers table only), which keeps updates simple and consistent. Reads that need data from several tables join them. A <b>denormalised</b> model copies data where it is read (customer name stored in each order), making reads a single lookup at the cost of keeping copies in sync. Rules of thumb:</p>
+  <ul>
+    <li>Normalise the source of truth; denormalise read models (caches, search documents, feed entries) that are derived from it and can be rebuilt.</li>
+    <li>Copy values that are <i>historical facts</i> on purpose: an order stores the price and address at the time of purchase, because later changes to the product or customer must not change past orders.</li>
+    <li>Denormalise in the primary store only when a measured read path needs it, and define who updates the copies.</li>
+  </ul>
+
+  <h3>4.4 Modelling for a key-value or wide-column store</h3>
+  <p>When queries can only use keys, the key design is the query design. The usual technique is to store each access pattern as its own table (or key prefix), written together:</p>
+  <pre><code><span class="c"># Cassandra-style tables for a messaging app</span>
+messages_by_conversation (conversation_id, message_ts DESC, message_id, sender, body)
+    PRIMARY KEY ((conversation_id), message_ts, message_id)   <span class="c"># partition, then sort</span>
+conversations_by_user    (user_id, last_activity DESC, conversation_id, title, unread)
+    PRIMARY KEY ((user_id), last_activity, conversation_id)</code></pre>
+  <p>Each read is a single-partition, sorted range scan, which these stores do at scale. The price is write amplification (one message updates two tables) and no ad-hoc queries. Partitions must stay bounded: a conversation with ten million messages should be split by time bucket, e.g. partition key (conversation_id, month).</p>
+
+  <h3>4.5 Indexes are part of the model</h3>
+  <p>Every query in the access-pattern table needs an index that serves it; Book 4 explains B-trees and LSM trees. Composite indexes follow the query: equality columns first, then the sort or range column. An index on (customer_id, created_at DESC) serves "my orders, newest first" as a range scan; an index on created_at alone does not. Each index costs write throughput and storage, so indexes are justified by queries, not added "just in case". Covering indexes (including the returned columns) avoid table lookups for hot queries.</p>
+
+  <h3>4.6 Schemas, migrations and data evolution</h3>
+  <p>Data models change; the safe pattern is <b>expand and contract</b>: (1) add the new column or table, nullable or with a default; (2) deploy code that writes both old and new; (3) backfill old rows in batches; (4) switch reads to the new structure; (5) stop writing the old; (6) drop it. Each step is deployable and reversible, which avoids long locks and coordinated big-bang releases. Large backfills run in small batches with throttling, so they do not starve production traffic.</p>
+
+  <h3>4.7 Multi-tenancy in the data model</h3>
+  <p>Systems serving many customers (tenants) choose between a shared schema with a <code>tenant_id</code> column on every table, a schema per tenant, or a database per tenant. Shared tables scale to many small tenants cheaply but need strict tenant filtering (row-level security, a mandatory filter in the data-access layer); separate databases isolate large or regulated tenants at higher cost. Chapter 31 designs a multi-tenant ERP and compares the options with numbers.</p>
+
+  <h3>4.8 Time, money and identifiers</h3>
+  <ul>
+    <li><b>Time</b>: store instants as UTC timestamps; store the user's time zone separately when local times matter (appointments, opening hours). "Every day at 09:00 Budapest time" is a rule, not a timestamp, and must be expanded with the time-zone database, because daylight-saving changes move it relative to UTC.</li>
+    <li><b>Money</b>: integer minor units (cents, fillér) or exact decimals with a currency column; never floats. Exchange rates are stored with the transaction.</li>
+    <li><b>Identifiers</b>: random UUIDs spread inserts over a B-tree and fragment it; time-ordered ids (UUIDv7, ULID, Snowflake, Chapter 18) keep inserts at the end of the index and sort by creation time.</li>
+    <li><b>Soft deletes and history</b>: when regulations or users need history, append changes to a history table or keep an event log, rather than updating in place and losing the past.</li>
+  </ul>
+
+  <h3>4.9 Polyglot persistence and the source of truth</h3>
+  <p>Large systems use several stores, but every piece of data has exactly one <b>source of truth</b>; other copies are derived and can be rebuilt. The derived stores are fed by events or change data capture (CDC), which reads the database's replication log and publishes each committed change (Book 10 shows Debezium). This avoids <b>dual writes</b>, where application code writes to the database and then to the search index: if the second write fails, the copies diverge silently. Chapter 9 introduces the transactional outbox, which solves the same problem without CDC.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 220" role="img" aria-label="Source of truth and derived stores. The application writes to a relational database. Change data capture reads the database log and publishes change events to a log. Consumers update a search index, a cache, and an analytical warehouse. Each derived store can be rebuilt by replaying the log or re-reading the database.">
+      {{CDC}}
+    </svg>
+    <figcaption><b>Figure 4.2 — One source of truth, many derived views.</b> Change data capture keeps derived stores in sync without dual writes.</figcaption>
+  </figure>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>List access patterns with rates and latency needs before choosing storage.</li>
+    <li>Relational first; add key-value, search, object, time-series and analytical stores for specific patterns.</li>
+    <li>Normalise the source of truth, denormalise derived read models, copy historical facts on purpose.</li>
+    <li>In key-based stores the key design is the query design: one table per access pattern, bounded partitions.</li>
+    <li>Evolve schemas with expand and contract; store UTC time, exact money and time-ordered ids.</li>
+    <li>One source of truth per fact; derived stores fed by CDC or an outbox, never by dual writes.</li>
+  </ul></div>
+  <div class="ex"><h4>Real-life exercises</h4><ol>
+    <li>For an appointment system (clinics, doctors, slots, bookings, patients), list the access patterns and propose a relational schema with indexes.</li>
+    <li>A team stores product descriptions, prices and stock in Elasticsearch only. Which problems will they hit?</li>
+    <li>A column <code>status</code> must be split into <code>status</code> and <code>substatus</code> on a 400-million-row table without downtime. Describe the steps.</li>
+    <li>Design the Cassandra tables for an IoT system that stores temperature readings from 2 million sensors every 10 seconds and is queried as "readings for sensor X between two times".</li>
+    <li>Should a booking store the doctor's name or only the doctor's id?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Patterns: free slots by doctor and day; bookings by patient; bookings by clinic and day; book a slot atomically. Tables: clinics, doctors(clinic_id), slots(id, doctor_id, starts_at, ends_at), bookings(id, slot_id, patient_id, status, created_at), patients. Indexes: slots(doctor_id, starts_at); bookings(patient_id, created_at DESC); a unique partial index on bookings(slot_id) WHERE status = 'active' to prevent double booking; bookings joined to slots for clinic/day reports (or an index on a denormalised clinic_id, starts_at).</li>
+    <li>No transactions across documents (stock and orders can diverge), near-real-time visibility (a just-written price may not be searchable for a second), weaker durability guarantees and harder backups and schema changes. Keep the source of truth in a database and index into Elasticsearch.</li>
+    <li>Add a nullable <code>substatus</code> column (metadata-only change); deploy code writing both fields; backfill in batches of a few thousand rows with pauses; switch reads; add constraints (validated separately, without long locks); eventually remove the old encoding.</li>
+    <li>2 million × 8,640 readings/day ≈ 17 billion rows/day. Table readings_by_sensor PRIMARY KEY ((sensor_id, day), ts) clustering by ts, so each partition holds one sensor-day (8,640 rows) and a range query reads one or a few partitions. Use TTL or time-window compaction to expire old data; aggregates go to a separate downsampled table.</li>
+    <li>Store the doctor id as the reference; also store the name only if the booking must show the name as it was at booking time (for example on a printed confirmation). Otherwise join or cache doctor names, so a corrected spelling appears everywhere.</li>
+  </ol></div>
+</div></section>

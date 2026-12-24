@@ -1,0 +1,104 @@
+
+<!-- ================= CHAPTER 6 ================= -->
+<section class="chapter" id="ch6"><div class="wrap">
+  <span class="chno">Part II · Building blocks · Chapter 6</span>
+  <h2 class="ch">Caching</h2>
+  <p class="pre"><b>Read first:</b> Chapters 1 and 4. Book 1 explains CPU caches; the ideas carry over.</p>
+  <p class="lead">A cache keeps a copy of data in a faster or closer place so that repeated reads avoid slower work. Caching is the most effective performance tool in system design and the most common source of subtle bugs: stale data, stampedes and cold-start outages. This chapter covers where caches live, how they are filled and invalidated, which data to evict, and the failure modes, with a simulation of hit ratios under realistic popularity.</p>
+
+  <h3>6.1 Where caches live</h3>
+  <table class="stack">
+    <tr><th>Layer</th><th>What it caches</th><th>Typical lifetime</th></tr>
+    <tr><td>Browser / mobile app</td><td>Static assets, API responses with Cache-Control, offline data</td><td>Seconds to a year (fingerprinted assets)</td></tr>
+    <tr><td>CDN edge</td><td>Images, video segments, scripts, public API responses</td><td>Minutes to days</td></tr>
+    <tr><td>Reverse proxy / gateway</td><td>Whole HTTP responses</td><td>Seconds to minutes</td></tr>
+    <tr><td>Application in-process</td><td>Configuration, hot reference data, computed objects</td><td>Seconds to minutes; per instance</td></tr>
+    <tr><td>Distributed cache (Redis, Memcached)</td><td>Objects shared by all instances: sessions, profiles, query results, counters</td><td>Seconds to hours</td></tr>
+    <tr><td>Database buffer pool</td><td>Pages of tables and indexes</td><td>Managed by the database</td></tr>
+  </table>
+  <p>An in-process cache is the fastest (no network) but each instance has its own copy, so invalidation is harder and memory is multiplied. A distributed cache is shared and consistent across instances at the cost of a network round trip (~0.3–1 ms).</p>
+
+  <h3>6.2 Patterns for reading and writing</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 270" role="img" aria-label="Three caching patterns. Cache-aside: the application reads the cache, on a miss reads the database and writes the result into the cache; on updates it writes the database and deletes the cache key. Read-through and write-through: the application talks only to the cache, which loads from and writes to the database itself. Write-behind: the cache acknowledges writes immediately and flushes them to the database later in batches.">
+      {{CACHEPAT}}
+    </svg>
+    <figcaption><b>Figure 6.1 — Cache-aside, read/write-through and write-behind.</b> Cache-aside is the default; write-behind trades durability for write speed.</figcaption>
+  </figure>
+  <ul>
+    <li><b>Cache-aside (lazy loading)</b>: the application checks the cache; on a miss it reads the database and stores the result with a TTL. On writes it updates the database and <i>deletes</i> the cache key (rather than writing the new value, which races with concurrent readers). Only requested data is cached; a cache failure degrades performance but not correctness.</li>
+    <li><b>Read-through / write-through</b>: a cache library or service loads and writes the database itself. Code is simpler; write-through keeps cache and database aligned but adds write latency.</li>
+    <li><b>Write-behind (write-back)</b>: writes go to the cache and are flushed later. Very fast writes and batching, but data can be lost if the cache fails before flushing. Suitable for counters and metrics, not for orders.</li>
+    <li><b>Refresh-ahead</b>: popular keys are refreshed before they expire, so users never see a miss on hot data.</li>
+  </ul>
+  <pre><code>def get_product(pid):
+    key = f"product:v3:{pid}"               <span class="c"># version prefix allows bulk invalidation</span>
+    if (hit := cache.get(key)) is not None:
+        return hit
+    row = db.fetch_product(pid)
+    cache.set(key, row, ttl=300 + random.randint(0, 60))   <span class="c"># jitter avoids synchronized expiry</span>
+    return row
+
+def update_price(pid, price):
+    db.update_price(pid, price)            <span class="c"># source of truth first</span>
+    cache.delete(f"product:v3:{pid}")      <span class="c"># then invalidate</span></code></pre>
+
+  <h3>6.3 Invalidation and staleness</h3>
+  <p>The hard part of caching is knowing when a copy is wrong. Options, from simplest to strongest:</p>
+  <ol>
+    <li><b>TTL only</b>: accept up to TTL seconds of staleness. Right for data where small staleness is harmless (product descriptions, follower counts).</li>
+    <li><b>Delete on write</b> (cache-aside): fresh after each update, except for a race: a reader misses, reads the old value from the database, a writer updates and deletes, then the reader writes the old value into the cache. A short TTL bounds the damage; some systems delete again after a short delay ("double delete") or use versioned values.</li>
+    <li><b>Event-driven invalidation</b>: change events from CDC or the application invalidate or update keys in every cache, including in-process caches across instances.</li>
+    <li><b>Versioned keys</b>: include a version in the key (<code>product:{id}:v{version}</code>); a new version is a new key, so stale entries are never read, only evicted.</li>
+  </ol>
+  <div class="warn"><b>Common mistake</b><p>Caching data that must be exact, such as stock levels at checkout, account balances, or permissions after revocation, without a plan for staleness. Decide per data type how stale is acceptable; for exact checks, read the source of truth at the decision point (the cache can still serve the display).</p></div>
+
+  <h3>6.4 Eviction policies and hit ratio</h3>
+  <p>When the cache is full, it must evict something. Popularity in real systems is highly skewed: a few keys receive most requests (a Zipf distribution). The lab simulates 400,000 requests over 100,000 keys with Zipf popularity:</p>
+  {{F:cachesim}}
+  <p>Three lessons follow. First, a small cache is surprisingly effective: caching 1 % of keys serves half the requests, and 20 % of keys serves 80 %. Second, returns diminish: each extra point of hit ratio costs more memory. Third, the policy matters. LRU (evict the least recently used) is robust. The simple LFU here (evict the least frequently used, counting only while cached) wins with a tiny cache, where only the hottest keys deserve space, but loses at larger sizes because a newly inserted key starts with a count of 1 and is evicted before it can prove itself. Production caches combine the ideas: Caffeine's W-TinyLFU keeps a small LRU window for newcomers and a compact frequency sketch (Chapter 37) to decide admission; Redis offers approximated LRU and LFU with decay.</p>
+  <p>Hit ratio translates into load on the database: at 80 % hits the database sees 20 % of reads; at 90 % it sees 10 %, half as much. This is why a cache failure that drops the hit ratio to zero can multiply database load by five or ten instantly.</p>
+
+  <h3>6.5 Failure modes</h3>
+  <ul>
+    <li><b>Cache stampede (dogpile)</b>: a hot key expires and thousands of concurrent requests miss together and all query the database. Fixes: request coalescing (only one request recomputes, others wait for its result: "single flight"), a short lock in the cache, serving stale data while one request refreshes, probabilistic early refresh, and TTL jitter so many keys do not expire at once.</li>
+    <li><b>Cold start</b>: after a cache restart or deploy of a new cache cluster, the hit ratio is zero and the database is flooded. Fixes: warm the cache from a snapshot or from logs of hot keys, ramp traffic gradually, keep the database sized to survive partial cache loss.</li>
+    <li><b>Hot keys</b>: one key (a celebrity profile, a flash-sale product) gets more traffic than one cache node can serve. Fixes: replicate hot keys across nodes with suffixes (<code>key#1..key#8</code>, read a random copy), cache them in-process for a second, or serve from the CDN.</li>
+    <li><b>Penetration</b>: requests for keys that do not exist always miss and hit the database (often an attack). Fixes: cache negative results briefly, validate ids, use a Bloom filter of existing ids (Chapter 37).</li>
+    <li><b>Large values</b>: multi-megabyte values block single-threaded caches like Redis and saturate networks; keep values small, compress, or split.</li>
+  </ul>
+  <figure>
+    <svg class="d" viewBox="0 0 900 220" role="img" aria-label="Cache stampede versus request coalescing. Left: a hot key expires and 1,000 concurrent requests all miss and send 1,000 queries to the database. Right: with single-flight coalescing, the first request recomputes the value while the other 999 wait for that result or receive the stale value, so the database sees one query.">
+      {{STAMPEDE}}
+    </svg>
+    <figcaption><b>Figure 6.2 — Stampede versus coalescing.</b> One recomputation per key, not one per waiting request.</figcaption>
+  </figure>
+
+  <h3>6.6 HTTP caching</h3>
+  <p>HTTP has caching built in. <code>Cache-Control: public, max-age=31536000, immutable</code> on fingerprinted assets (<code>app.3f9a1c.js</code>) lets browsers and CDNs keep them for a year; a new deploy changes the file name. <code>Cache-Control: private, max-age=0, must-revalidate</code> with an <code>ETag</code> lets clients revalidate cheaply (304 Not Modified). <code>s-maxage</code> sets a shared-cache lifetime separate from the browser's; <code>stale-while-revalidate</code> lets caches serve a stale copy while fetching a new one. The <code>Vary</code> header lists request headers that change the response (Accept-Encoding, Accept-Language); varying on cookies or authorization makes responses effectively uncacheable at shared layers.</p>
+
+  <h3>6.7 Sizing a cache</h3>
+  <p>Estimate the working set: number of hot objects × average size × overhead (Redis uses roughly 50–100 bytes of overhead per key). For 2 million hot product objects of 2 KB, that is about 4 GB plus overhead, which fits on one node; for resilience use a replicated primary/replica pair or a cluster with several shards. Measure the hit ratio, eviction rate and memory fragmentation in production and grow the cache when evictions of recently used keys rise.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Caches live at every layer; in-process is fastest, distributed caches are shared.</li>
+    <li>Cache-aside with delete-on-write and TTL is the default; write-behind only for data that may be lost.</li>
+    <li>Staleness must be decided per data type; exact decisions read the source of truth.</li>
+    <li>Under Zipf popularity, caching 1 % of keys served 50 % of requests and 20 % served 80 %; LRU is robust, frequency-aware admission improves it.</li>
+    <li>Stampedes, cold starts, hot keys and penetration are the classic failures; coalescing, warming, replication of hot keys and negative caching fix them.</li>
+  </ul></div>
+  <div class="ex"><h4>Real-life exercises</h4><ol>
+    <li>A product page cache has a 1-hour TTL and prices change several times a day. Customers complain about seeing old prices. Fix it without lowering the TTL for everything.</li>
+    <li>Every day at midnight UTC the database CPU spikes to 100 % for two minutes. The cache uses a TTL of exactly 24 hours set by a nightly import. Explain and fix.</li>
+    <li>An ERP shows a "dashboard" that runs ten heavy queries per page view; 200 users open it each morning. Propose a caching design and the acceptable staleness.</li>
+    <li>A Redis node holding sessions restarts and all users are logged out. What design choices would prevent this?</li>
+    <li>Why is caching a user's permissions for 10 minutes risky, and how can the risk be reduced?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Invalidate on change: when a price is updated, delete or update the cached product (from the price service directly or via a change event); keep the long TTL as a safety net. Show the authoritative price at checkout.</li>
+    <li>All keys were written at the same time with the same TTL, so they all expire together and the database receives every read at once (a synchronized stampede). Add jitter to TTLs, refresh-ahead during the import, or replace expiry with explicit invalidation when data changes.</li>
+    <li>Compute the dashboard results once per tenant (or per filter combination) on a schedule or on first request with single-flight, store them in the cache with a TTL of 5–15 minutes, and show "updated at hh:mm" with a refresh button. Heavy aggregates may come from a reporting replica or a materialised view.</li>
+    <li>Replicate Redis (primary with replica and automatic failover), enable persistence (AOF) if sessions must survive restarts, or use stateless signed tokens with server-side revocation lists so the store holds only revocations.</li>
+    <li>A revoked user keeps access for up to 10 minutes. Reduce the TTL, invalidate on change (publish a permission-changed event that deletes the key), and re-check permissions on the source of truth for sensitive actions (deleting data, payments, admin operations).</li>
+  </ol></div>
+</div></section>

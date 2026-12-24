@@ -1,0 +1,77 @@
+
+<!-- ================= CHAPTER 5 ================= -->
+<section class="chapter" id="ch5"><div class="wrap">
+  <span class="chno">Part II · Building blocks · Chapter 5</span>
+  <h2 class="ch">Load balancing and the request path</h2>
+  <p class="pre"><b>Read first:</b> Chapters 1–3. Book 2 explains TCP, TLS and HTTP; Book 9 explains Kubernetes Services and Ingress.</p>
+  <p class="lead">A user's request passes through several layers before reaching code: DNS, a CDN or edge, one or more load balancers, perhaps an API gateway, and finally an application instance. Each layer distributes load, hides failures and adds features. This chapter follows the request path and measures how the choice of balancing algorithm changes tail latency when one server is slow.</p>
+
+  <h3>5.1 The request path</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 230" role="img" aria-label="The request path from a browser: DNS resolves the name to an edge or load balancer address; the CDN edge terminates TLS close to the user and serves cached content; cache misses travel to a regional layer-4 load balancer, then a layer-7 load balancer or API gateway that routes by path, and finally to one of several application instances, which call databases and caches.">
+      {{REQPATH}}
+    </svg>
+    <figcaption><b>Figure 5.1 — The request path.</b> Each layer spreads load and can absorb failures of the layer behind it.</figcaption>
+  </figure>
+  <ol>
+    <li><b>DNS</b> maps the hostname to addresses. Short TTLs (30–300 s) allow moving traffic between regions; GeoDNS or latency-based DNS returns the nearest region; anycast announces one IP address from many locations so the network routes each user to the closest.</li>
+    <li><b>CDN / edge</b> terminates TLS near the user (saving round trips), serves cached static and cacheable dynamic content, absorbs DDoS traffic and applies a web application firewall.</li>
+    <li><b>Layer-4 load balancer</b> forwards TCP or UDP connections by address and port without reading HTTP. It is very fast (millions of connections), suits any protocol, and keeps a connection on the same backend for its life.</li>
+    <li><b>Layer-7 load balancer or gateway</b> parses HTTP: routes by host, path and headers, terminates TLS, retries idempotent requests, applies rate limits and authentication, adds headers, and balances per request rather than per connection.</li>
+    <li><b>Application instances</b>, ideally stateless, so any instance can serve any request.</li>
+  </ol>
+
+  <h3>5.2 Health checks and connection draining</h3>
+  <p>A load balancer must know which backends can serve. <b>Active health checks</b> call an endpoint (for example <code>GET /healthz</code>) every few seconds and remove a backend after several failures; <b>passive checks</b> watch real traffic and eject backends that return errors (outlier detection). Two kinds of endpoint are useful: <i>liveness</i> (the process is not stuck; restart if not) and <i>readiness</i> (the instance can serve now: connected to its database, caches warmed). A readiness check that calls every dependency is dangerous: if the database blips, every instance reports unready at once and the load balancer has nowhere to send traffic.</p>
+  <p>During deploys, <b>connection draining</b> stops sending new requests to an instance while letting in-flight requests finish (for example 30 s) before it shuts down. Without draining, every deploy produces a burst of errors.</p>
+
+  <h3>5.3 Balancing algorithms</h3>
+  <table class="stack">
+    <tr><th>Algorithm</th><th>Rule</th><th>Notes</th></tr>
+    <tr><td>Round robin</td><td>Next backend in turn</td><td>Simple; ignores how busy each backend is.</td></tr>
+    <tr><td>Weighted round robin</td><td>In turn, proportionally to weights</td><td>For heterogeneous machines or gradual rollouts (send 5 % to the new version).</td></tr>
+    <tr><td>Random</td><td>Uniformly random backend</td><td>Stateless, works with many independent balancers.</td></tr>
+    <tr><td>Least connections / least outstanding requests</td><td>Backend with the fewest in-flight requests</td><td>Adapts to slow backends; needs a view of in-flight counts.</td></tr>
+    <tr><td>Power of two choices</td><td>Pick two at random, send to the less loaded</td><td>Almost as good as least connections, works with partial or stale information and many balancers.</td></tr>
+    <tr><td>Consistent hashing</td><td>Hash a key (user id, cache key) to a backend</td><td>Keeps the same key on the same backend (cache locality, sticky sessions); Chapter 8.</td></tr>
+    <tr><td>Latency-aware (EWMA)</td><td>Prefer backends with lower recent latency</td><td>Used by service meshes; sensitive to tuning.</td></tr>
+  </table>
+
+  <h3>5.4 Lab: one slow server</h3>
+  <p>The simulation sends 900 requests per second to ten single-threaded servers with 8 ms average service time (so the cluster runs at 72 % utilisation), but one server is four times slower, as happens with a noisy neighbour, a bad disk or a garbage-collection storm:</p>
+  {{F:lbsim}}
+  <p>The results are dramatic. Round robin and random send the slow server one tenth of the traffic, 90 requests per second, but it can only handle 31; its queue grows without limit, and every request routed there waits longer and longer: the p99 is almost two minutes by the end of the run. Median latency looks fine, so a dashboard showing averages or medians would hide the problem. Least connections notices the growing queue and sends the slow server less work, giving a p99 of 77 ms. Power of two choices gets most of that benefit (p99 127 ms) with only two random samples per request, which is why it is popular in distributed balancers where no single component knows all queue lengths.</p>
+  <div class="key"><b>Key idea</b><p>Load-unaware balancing turns one slow instance into a tail-latency disaster. Balancers should consider outstanding requests, eject outliers, and timeouts should protect callers. Always watch p99, not just averages.</p></div>
+
+  <h3>5.5 Sticky sessions and state</h3>
+  <p>If an application keeps session data in local memory, each user must return to the same instance ("sticky sessions", via a cookie or hashing the client address). Stickiness complicates scaling and deploys: removing an instance logs its users out, and hot users overload single instances. The better design keeps instances stateless and moves session data to a shared store (Redis) or into a signed token (JWT, Book 7). Stickiness remains legitimate for performance (cache locality) or for long-lived connections (WebSockets), where the connection itself is the state.</p>
+
+  <h3>5.6 Scaling the load balancer itself</h3>
+  <p>A single load balancer is a single point of failure. Common arrangements: an active–passive pair sharing a virtual IP (VRRP/keepalived); many balancers behind DNS or anycast; ECMP routing that spreads flows across several layer-4 balancers; or a managed cloud load balancer that scales internally. Client-side load balancing (the client library keeps the list of instances from service discovery and balances itself, as gRPC does) removes the middle hop entirely for internal traffic.</p>
+
+  <h3>5.7 Service discovery</h3>
+  <p>Instances come and go. <b>Service discovery</b> keeps an up-to-date list of healthy instances: Kubernetes Services and DNS, Consul, etcd-based registries, or cloud target groups. Clients either ask a registry (client-side discovery) or call a stable virtual address that a proxy resolves (server-side discovery). A <b>service mesh</b> (Envoy sidecars controlled by Istio or Linkerd) moves discovery, balancing, retries, timeouts, mutual TLS and metrics into a proxy next to each instance, so application code stays simpler; the cost is operational complexity and a few milliseconds per hop.</p>
+
+  <h3>5.8 Global traffic management</h3>
+  <p>For users on several continents, traffic is steered to the nearest healthy region by DNS (latency-based or geo routing) or anycast. Failover between regions needs health signals at the global layer and a plan for data (Chapter 17): moving users to another region only helps if that region has their data.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Request path: DNS → CDN/edge → L4 balancer → L7 balancer/gateway → stateless instances.</li>
+    <li>Health checks (liveness vs readiness), outlier ejection and connection draining keep failures and deploys invisible.</li>
+    <li>Round robin and random let one slow server destroy p99 (two minutes in the lab); least connections (77 ms) and power of two choices (127 ms) adapt.</li>
+    <li>Keep instances stateless; store sessions in a shared store or signed tokens.</li>
+    <li>Discovery, client-side balancing and meshes handle internal traffic; DNS and anycast handle global traffic.</li>
+  </ul></div>
+  <div class="ex"><h4>Real-life exercises</h4><ol>
+    <li>After each deploy, users see a 1–2 second burst of 502 errors. List three causes in the load-balancing layer and their fixes.</li>
+    <li>A readiness endpoint checks the database, Redis and two downstream services. Why is this risky and what should it check instead?</li>
+    <li>An internal service has 40 instances and 200 client instances each with their own balancer. Why does power of two choices suit this better than least connections?</li>
+    <li>A WebSocket chat server holds 50,000 connections per instance. What happens when an instance is drained, and how should clients behave?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>(1) Instances killed before draining finishes: enable draining with a delay longer than the longest request, and handle SIGTERM gracefully. (2) New instances receive traffic before ready: use readiness checks with warm-up. (3) Load balancer idle timeout shorter than the backend keep-alive timeout, so the balancer reuses connections the backend has closed: set the backend keep-alive longer than the balancer's.</li>
+    <li>If any shared dependency blips, all instances become unready together and the balancer has no backends, turning a partial problem into a total outage. Readiness should check what the instance itself controls (started, configuration loaded, local resources) and perhaps a cheap check of a critical local connection; dependency failures are handled per request with timeouts and fallbacks.</li>
+    <li>Each client only sees its own in-flight requests, so "least connections" per client is based on partial information and all clients may pile onto the same instance. Two random choices avoid herd behaviour while still steering away from overloaded instances using the local view.</li>
+    <li>Draining closes connections or waits for them; with long-lived sockets it should send a close or "reconnect" message and stop accepting new connections. Clients must reconnect with jittered backoff (so 50,000 clients do not reconnect in the same second) and resume from the last received message id.</li>
+  </ol></div>
+</div></section>

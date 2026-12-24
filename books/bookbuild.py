@@ -1,3 +1,4 @@
+import os
 """Build one Under the Hood book from a source folder.
 
 Folder layout:
@@ -37,6 +38,7 @@ doc = ''.join(parts)
 
 for name, label in meta.get('LABELS', {}).items():
     ph = '{{F:' + name + '}}'
+    if os.environ.get('PARTIAL') and doc.count(ph) == 0: continue
     assert doc.count(ph) == 1, f'lab placeholder {name}: {doc.count(ph)}'
     out = (src / 'lab' / f'{name}.out').read_text().rstrip()
     doc = doc.replace(ph, f'<pre class="lab" data-label="{H.escape(label)}"><code>{H.escape(out)}</code></pre>')
@@ -46,6 +48,7 @@ if (src / 'figs.py').exists():
     exec((src / 'figs.py').read_text(), g)
 for k, v in R.items():
     ph = '{{' + k + '}}'
+    if os.environ.get('PARTIAL') and doc.count(ph) == 0: continue
     assert doc.count(ph) == 1, f'figure placeholder {k}: {doc.count(ph)}'
     doc = doc.replace(ph, v)
 left = sorted(set(re.findall(r'\{\{[A-Za-z0-9_:]+\}\}', doc)))

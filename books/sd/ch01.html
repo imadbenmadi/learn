@@ -1,0 +1,95 @@
+
+<!-- ================= CHAPTER 1 ================= -->
+<section class="chapter" id="ch1"><div class="wrap">
+  <span class="chno">Part I · Foundations · Chapter 1</span>
+  <h2 class="ch">Numbers and estimation</h2>
+  <p class="pre"><b>Read first:</b> Chapter 0. Book 1 explains where the hardware numbers come from.</p>
+  <p class="lead">Before any architecture, a designer needs the size of the problem: how many requests per second, how many bytes per day, how fast each operation can possibly be. These numbers are rough, and that is fine: the goal is the right order of magnitude, because a factor of ten changes the design while a factor of 1.3 rarely does.</p>
+
+  <h3>1.1 Latency numbers worth knowing</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 360" role="img" aria-label="A ladder of typical latencies on a logarithmic scale: CPU cache reference about 1 nanosecond, main memory reference about 100 nanoseconds, reading 1 MB sequentially from memory about 10 to 50 microseconds, a round trip inside a data centre about 0.5 milliseconds, an NVMe SSD random read about 0.1 milliseconds, reading 1 MB from SSD about 0.5 milliseconds, a disk seek about 5 to 10 milliseconds, a round trip within Europe about 20 to 40 milliseconds, and a round trip Europe to the US west coast about 150 milliseconds.">
+      {{LATENCY}}
+    </svg>
+    <figcaption><b>Figure 1.1 — The latency ladder.</b> Each rung is roughly ten times the one before. Network round trips and disk seeks dominate the design of distributed systems.</figcaption>
+  </figure>
+  <table class="stack">
+    <tr><th>Operation</th><th>Typical time</th><th>Design consequence</th></tr>
+    <tr><td>CPU L1 cache reference</td><td>~1 ns</td><td>Computation is almost never the bottleneck in request handling.</td></tr>
+    <tr><td>Main memory reference</td><td>~100 ns</td><td>An in-memory cache lookup costs microseconds including the hash table and network stack around it.</td></tr>
+    <tr><td>Compress 1 KB (fast codec)</td><td>~2 µs</td><td>Compression is usually cheaper than sending more bytes.</td></tr>
+    <tr><td>NVMe SSD random read (4 KB)</td><td>~100 µs</td><td>Thousands to hundreds of thousands of random reads per second per drive.</td></tr>
+    <tr><td>Round trip in the same data centre</td><td>~0.5 ms</td><td>A request that makes 20 sequential calls to other services spends 10 ms just waiting.</td></tr>
+    <tr><td>Read 1 MB sequentially from SSD</td><td>~0.5–1 ms</td><td>Sequential I/O is fast; random I/O costs per request.</td></tr>
+    <tr><td>Hard disk seek</td><td>~5–10 ms</td><td>Spinning disks suit large sequential workloads (backups, cold storage), not random reads.</td></tr>
+    <tr><td>Round trip Budapest–Frankfurt</td><td>~15–25 ms</td><td>Users should be served from a nearby region or edge.</td></tr>
+    <tr><td>Round trip Europe–US west coast</td><td>~140–170 ms</td><td>Synchronous cross-continent calls in a request path are a design smell; replicate data instead.</td></tr>
+    <tr><td>TLS handshake (new connection)</td><td>1–2 round trips</td><td>Reuse connections (keep-alive, pools); terminate TLS close to the user.</td></tr>
+  </table>
+  <p>The exact values change with hardware generations; the ratios matter more. A network call is roughly 5,000 times slower than a memory access; a cross-continent round trip is 300 times slower than a call inside a data centre.</p>
+
+  <h3>1.2 Throughput and capacity numbers</h3>
+  <table class="stack">
+    <tr><th>Component</th><th>Rough capacity per instance</th><th>Depends on</th></tr>
+    <tr><td>Stateless API server (simple JSON endpoints)</td><td>1,000–10,000 requests/s</td><td>Work per request, language runtime, downstream calls</td></tr>
+    <tr><td>Relational database (single primary, indexed point queries)</td><td>5,000–50,000 queries/s; writes lower</td><td>Hardware, query shape, transaction size</td></tr>
+    <tr><td>In-memory key-value cache (Redis-like)</td><td>100,000+ operations/s per node</td><td>Value size, pipelining, network</td></tr>
+    <tr><td>Kafka-like log</td><td>Hundreds of MB/s per broker</td><td>Message size, replication, disks</td></tr>
+    <tr><td>Network interface</td><td>10–100 Gbit/s per server</td><td>Instance type</td></tr>
+    <tr><td>Object storage</td><td>Practically unlimited total; per-prefix request limits in the thousands per second</td><td>Provider, key layout</td></tr>
+  </table>
+  <p>These ranges are for planning only; capacity must be measured with a load test for the real workload (Chapter 15).</p>
+
+  <h3>1.3 Powers of ten and handy conversions</h3>
+  <ul>
+    <li>1 day ≈ 86,400 s ≈ 10<sup>5</sup> s. So 1 million requests per day ≈ 12 requests per second on average.</li>
+    <li>1 month ≈ 2.6 × 10<sup>6</sup> s; 1 year ≈ 3.15 × 10<sup>7</sup> s.</li>
+    <li>Peak traffic is typically 2–5 times the daily average for consumer products (evenings, lunch), more for events (sales, matches).</li>
+    <li>1 KB × 1 million = 1 GB; 1 KB × 1 billion = 1 TB; 1 MB × 1 million = 1 TB.</li>
+    <li>1 Gbit/s ≈ 125 MB/s. Serving 100,000 requests/s of 100 KB each needs 10 GB/s = 80 Gbit/s.</li>
+    <li>Character sizes: ASCII 1 byte; most other scripts 2–4 bytes in UTF-8. A tweet-sized text is ~300 bytes with metadata.</li>
+  </ul>
+
+  <h3>1.4 The estimation procedure</h3>
+  <ol>
+    <li><b>Users and actions</b>: daily active users × actions per user per day for each operation.</li>
+    <li><b>Requests per second</b>: daily count ÷ 86,400 for the average, × a peak factor.</li>
+    <li><b>Read/write ratio</b>: decides whether caching or write scaling matters most.</li>
+    <li><b>Storage</b>: new bytes per day × retention, × replication factor, plus indexes and metadata.</li>
+    <li><b>Bandwidth</b>: requests per second × response size, for ingress and egress separately.</li>
+    <li><b>Memory for caches</b>: the hot fraction of data (often 10–20 %, following the 80/20 pattern of popularity).</li>
+    <li><b>Servers</b>: peak load ÷ per-instance capacity, plus headroom for failures and growth.</li>
+  </ol>
+  <p>The lab applies the procedure to the photo service of Chapter 0:</p>
+  {{F:estimate}}
+  <p>The numbers translate into decisions. Uploads (347/s peak) are trivial for an API tier; views (69,000/s) are not, and egress of 167 Gbit/s at peak is far beyond any single data centre link budget for one service, so a CDN is mandatory. 7.7 PB of new photos per year, multiplied by replication, rules out storing images in a database. The metadata (1.8 TB/year) fits comfortably in a partitioned database. A thumbnail cache of 1.7 TB fits in a modest cache cluster. The API tier needs only about twenty servers.</p>
+  <div class="warn"><b>Common mistake</b><p>Estimating with averages only. Systems fail at the peak, and the peak of the busiest minute can be 10× the daily average for event-driven products. State the peak factor explicitly and design for it.</p></div>
+
+  <h3>1.5 Little's law</h3>
+  <p>For any stable system, the average number of items inside it equals the arrival rate times the average time each spends inside: <b>L = λ × W</b>. A service receiving 2,000 requests per second with 50 ms average latency holds 100 requests in flight; if latency rises to 500 ms because a database slows down, 1,000 requests are in flight, which may exhaust thread pools and connection pools and turn slowness into an outage. Little's law sizes connection pools, worker counts, queue depths and memory for in-flight work, and it explains why latency spikes cascade.</p>
+
+  <h3>1.6 Queueing in one paragraph</h3>
+  <p>When a resource is busy a fraction ρ of the time (its <b>utilisation</b>), waiting time grows roughly as ρ / (1 − ρ): at 50 % utilisation waits are about equal to the service time, at 80 % four times, at 90 % nine times, at 95 % nineteen times. This is why services are run at 50–70 % utilisation at peak, why tail latency explodes before CPU reaches 100 %, and why "add 10 % more traffic" can double latency on a busy system. The simulations in Chapters 5, 10 and 11 show the same effect.</p>
+
+  <h3>1.7 Cost estimates</h3>
+  <p>The same method gives cost: servers × hourly price, storage × price per GB-month, egress × price per GB. Egress and storage frequently dominate media-heavy systems; compute dominates CPU-heavy ones; managed databases and observability can quietly become the largest line items. Book 8 lists cloud pricing models; Chapter 17 treats cost as a design constraint.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Know the latency ladder: memory ~100 ns, SSD ~100 µs, data-centre round trip ~0.5 ms, cross-continent ~150 ms.</li>
+    <li>Estimate users → requests/s (÷ 86,400, × peak) → storage → bandwidth → cache → servers; aim for the right order of magnitude.</li>
+    <li>The photo service needs a CDN (167 Gbit/s peak egress) and object storage (7.7 PB/year) but only ~20 API servers.</li>
+    <li>Little's law (L = λW) and the queueing curve explain why latency spikes cascade and why utilisation is kept below ~70 %.</li>
+  </ul></div>
+  <div class="ex"><h4>Real-life exercises</h4><ol>
+    <li>A chat app has 20 million daily users sending 40 messages each, 100 bytes per message. Estimate messages per second (average and with a 4× peak) and storage per year.</li>
+    <li>An API endpoint takes 80 ms and receives 3,000 requests/s. How many requests are in flight? How many threads does a thread-per-request server need?</li>
+    <li>A database runs at 85 % CPU at peak and latency is fine. Should anything be done?</li>
+    <li>A report export generates 50 MB files; 2,000 users export at 09:00 on Mondays. What bandwidth is needed if exports must finish within 5 minutes?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>800 million messages/day ÷ 86,400 ≈ 9,300/s average, ≈ 37,000/s at peak. Storage: 800 M × 100 B = 80 GB/day ≈ 29 TB/year before replication and indexes.</li>
+    <li>L = 3,000 × 0.08 = 240 requests in flight on average; a thread-per-request server needs at least 240 threads plus headroom for latency spikes (say 400–500), or an asynchronous server.</li>
+    <li>Yes: at 85 % utilisation small load increases cause large latency increases (ρ/(1−ρ) ≈ 5.7 vs 2.3 at 70 %). Plan capacity (read replicas, query optimisation, caching, a larger instance) before the next growth step or traffic spike.</li>
+    <li>2,000 × 50 MB = 100 GB in 300 s ≈ 333 MB/s ≈ 2.7 Gbit/s; better to generate exports asynchronously, store them in object storage and send a link, which spreads the load and moves the bytes to a service built for it.</li>
+  </ol></div>
+</div></section>

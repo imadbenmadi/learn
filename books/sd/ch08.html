@@ -1,0 +1,70 @@
+
+<!-- ================= CHAPTER 8 ================= -->
+<section class="chapter" id="ch8"><div class="wrap">
+  <span class="chno">Part II · Building blocks · Chapter 8</span>
+  <h2 class="ch">Partitioning (sharding)</h2>
+  <p class="pre"><b>Read first:</b> Chapters 4 and 7.</p>
+  <p class="lead">When data or write traffic outgrows one machine, it is split into partitions (shards), each stored and served by different nodes. Partitioning is the main tool for scaling writes and storage, and also the main source of complexity in large systems: cross-partition queries, hot spots and rebalancing. This chapter covers how keys are mapped to partitions, how partitions move, and how to choose a partition key, with measurements of consistent hashing.</p>
+
+  <h3>8.1 When to partition</h3>
+  <p>Partition when one of these is true and cheaper options are exhausted: the data no longer fits on one node (multi-terabyte, growing fast); the write rate exceeds what one leader can sustain; or a single huge table makes maintenance (vacuum, index builds, backups) too slow. Before sharding a relational database, try vertical scaling, read replicas, caching, archiving old data, and table partitioning inside one database (by date, for example), which gives many of the maintenance benefits without distributing transactions.</p>
+
+  <h3>8.2 Range partitioning</h3>
+  <p>Keys are split into contiguous ranges: users A–F on partition 1, G–M on partition 2, and so on, or timestamps by month. Range scans are efficient (a date range touches one or a few partitions) and ranges can be split when they grow (HBase, Bigtable, CockroachDB and MongoDB do this automatically). The danger is <b>hot ranges</b>: if keys are timestamps, all current writes go to the newest partition. Mitigations: prefix the key with something that spreads writes (sensor id before time), or use hash partitioning for write-heavy keys.</p>
+
+  <h3>8.3 Hash partitioning and why modulo fails</h3>
+  <p>Hashing the key and taking the result modulo the number of nodes (<code>hash(key) % N</code>) spreads keys evenly, but changing N moves almost everything:</p>
+  {{F:chash}}
+  <p>Going from 10 to 11 nodes with modulo hashing moves 90.9 % of keys, which for a cache means a near-total miss storm and for a database means copying almost all data. <b>Consistent hashing</b> places nodes and keys on a ring of hash values; each key belongs to the next node clockwise. Adding a node takes over only the keys between it and its predecessor: about 1/11 of keys (8–9 % measured), the theoretical minimum.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 320" role="img" aria-label="Consistent hashing ring. Left: three physical nodes A, B and C each placed once on the ring, owning uneven arcs. Right: each node placed at many points (virtual nodes), so arcs interleave and every node owns roughly the same share. When a new node D is added, it takes over only the arcs immediately before its points, and keys elsewhere stay where they are.">
+      {{RING}}
+    </svg>
+    <figcaption><b>Figure 8.1 — Consistent hashing with virtual nodes.</b> Many points per node even out ownership; adding a node moves only nearby arcs.</figcaption>
+  </figure>
+  <p>With one point per node, arcs are uneven: the measured load spread (standard deviation divided by mean) is 65 %, meaning some nodes hold more than twice the average. <b>Virtual nodes</b> place each physical node at many points on the ring; with 100 points per node the spread falls to 9 %, with 500 to 4 %. Virtual nodes also let a bigger machine take more points and spread the load of a failed node over all survivors instead of one neighbour. Cassandra, DynamoDB, Riak and many cache clients use this scheme; Redis Cluster uses a related approach with 16,384 fixed hash slots assigned to nodes, which moves whole slots during rebalancing.</p>
+
+  <h3>8.4 Fixed partitions and rebalancing</h3>
+  <p>A practical alternative is to create many more partitions than nodes from the start (for example 1,024 partitions on 8 nodes) and assign partitions to nodes in a table. Rebalancing moves whole partitions; the key-to-partition mapping (<code>hash(key) % 1024</code>) never changes. Kafka topics, Elasticsearch indexes and Redis Cluster work this way. The partition count must be chosen generously, because changing it later requires rehashing (Kafka's partition count can be increased, but keys then map to different partitions, breaking per-key ordering during the change).</p>
+  <p>Rebalancing must be throttled (moving terabytes competes with production traffic), done incrementally, and keep serving reads and writes during the move: copy the partition, replay changes made during the copy, switch ownership atomically in the metadata store, then delete the old copy.</p>
+
+  <h3>8.5 Request routing</h3>
+  <p>Something must know which node holds which partition: a routing tier that consults the metadata (MongoDB's mongos, Vitess's VTGate), smart clients that cache the partition map (Cassandra drivers, Redis Cluster clients that follow MOVED redirects), or any node that forwards requests (gossip-based systems). The partition map itself lives in a consensus store (ZooKeeper, etcd, a config server replica set) because every component must agree on it.</p>
+
+  <h3>8.6 Choosing the partition key</h3>
+  <p>The partition key decides everything: which queries are cheap (those that include the key hit one partition), which are expensive (those without it are <b>scatter-gather</b> queries that ask every partition and merge), and whether load is even. A good key has high cardinality, spreads writes evenly, and appears in the most frequent queries.</p>
+  <table class="stack">
+    <tr><th>System</th><th>Good key</th><th>Why</th><th>Bad key</th></tr>
+    <tr><td>Multi-tenant SaaS</td><td>tenant_id (large tenants further split)</td><td>Almost all queries are within one tenant; isolation</td><td>created_at (hot newest partition)</td></tr>
+    <tr><td>Chat</td><td>conversation_id</td><td>Messages are read per conversation, in order</td><td>sender_id (conversation scattered)</td></tr>
+    <tr><td>Orders</td><td>customer_id or order_id</td><td>"My orders" by customer; point reads by id</td><td>status (few values, very skewed)</td></tr>
+    <tr><td>IoT metrics</td><td>(sensor_id, time bucket)</td><td>Even writes, bounded partitions, range reads per sensor</td><td>time alone</td></tr>
+  </table>
+  <p>Queries that do not include the partition key need a <b>secondary index</b>. A <i>local</i> index (each partition indexes its own data) makes writes cheap but reads scatter-gather; a <i>global</i> index (partitioned by the indexed value) makes reads targeted but writes touch two partitions and the index is updated asynchronously in many systems. Often the best answer is a separate read model: copy the data, keyed differently, into another table or a search engine.</p>
+
+  <h3>8.7 Hot spots and skew</h3>
+  <p>Even a well-spread key suffers when one value is extremely popular: a celebrity account, a flash-sale product, a huge tenant. Remedies: split the hot key with a suffix (write to <code>item:42#0..#15</code>, read and sum all sixteen); give the large tenant dedicated partitions or its own database; cache hot reads in front of the partition; or redesign so the hot item is not a single row (Chapter 28 splits a stock counter into buckets). Monitoring per-partition load is required to see skew at all; cluster-wide averages hide it.</p>
+
+  <h3>8.8 Cross-partition operations</h3>
+  <p>Partitioning breaks operations that span partitions: transactions across shards need distributed protocols (two-phase commit, or sagas, Chapter 9); joins across shards must happen in the application or in an analytical copy; global uniqueness (unique email across all users) needs a dedicated lookup table partitioned by the unique value; global ordering needs a single sequence or time-ordered ids. Designs therefore try to keep everything a request touches inside one partition, by choosing the key around the main entity of each request (tenant, conversation, customer).</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Partition when data or writes outgrow one node; try vertical scaling, replicas, caching and archiving first.</li>
+    <li>Range partitioning gives efficient range scans but hot ranges; hash partitioning spreads load.</li>
+    <li>Modulo hashing moved 91 % of keys when adding one node; consistent hashing moved ~9 %, and 100–500 virtual nodes cut load spread from 65 % to 4–9 %.</li>
+    <li>Many fixed partitions assigned to nodes make rebalancing simple; routing uses a metadata store agreed by consensus.</li>
+    <li>The partition key should match the most frequent queries and spread writes; secondary indexes and read models serve the rest; hot keys need splitting or caching.</li>
+  </ul></div>
+  <div class="ex"><h4>Real-life exercises</h4><ol>
+    <li>A logging table partitioned by day receives 50,000 inserts/s, all into today's partition on one node. Redesign the key.</li>
+    <li>An ERP shards by tenant_id. One tenant grows to 40 % of all data. What options exist?</li>
+    <li>A user table is sharded by user_id. Login needs lookup by email. Design it.</li>
+    <li>A Kafka topic has 6 partitions and needs 30 consumers for throughput. What must change and what is the side effect?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Use (source_id or hash bucket, day) as the partition key, e.g. 64 buckets per day: key = (hash(source) % 64, day). Writes spread over 64 partitions; queries for a day read 64 partitions in parallel; queries for one source read one.</li>
+    <li>Move the large tenant to dedicated shards or its own database (tenant-to-shard map), sub-partition its data by another key (for example by company within the tenant or by year), and keep small tenants on shared shards. A directory-based mapping (tenant → shard) makes moves possible without rehashing.</li>
+    <li>A separate table <code>users_by_email(email → user_id)</code> partitioned by email; signup writes both (with a uniqueness check on the email table first, or through a transaction if supported); login reads email → user_id → user shard.</li>
+    <li>A partition is consumed by at most one consumer per group, so at most 6 consumers are useful; increase partitions to at least 30 (better 32–64). Keys are re-mapped to partitions, so per-key ordering is broken for keys in flight during the change; plan it at a quiet time or create a new topic and migrate producers and consumers.</li>
+  </ol></div>
+</div></section>

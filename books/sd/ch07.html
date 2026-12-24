@@ -1,0 +1,82 @@
+
+<!-- ================= CHAPTER 7 ================= -->
+<section class="chapter" id="ch7"><div class="wrap">
+  <span class="chno">Part II · Building blocks · Chapter 7</span>
+  <h2 class="ch">Replication</h2>
+  <p class="pre"><b>Read first:</b> Chapters 2 and 4. Book 5 explains consensus (Raft) and the CAP theorem in depth; this chapter applies them.</p>
+  <p class="lead">Replication keeps copies of the same data on several machines. It serves three goals: durability (a disk or machine can die without losing data), availability (another copy can serve when one fails) and read scaling (reads spread across copies). Every replication scheme pays for these with some combination of write latency, staleness and complexity. This chapter compares the schemes and measures the effect of quorum settings.</p>
+
+  <h3>7.1 Single-leader replication</h3>
+  <p>One node, the <b>leader</b> (primary), accepts all writes and streams its log of changes to <b>followers</b> (replicas), which apply them in the same order. Reads may go to the leader (always current) or to followers (possibly stale). This is the model of PostgreSQL, MySQL, MongoDB replica sets, Redis and most Kafka partitions.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 250" role="img" aria-label="Single-leader replication. Clients send writes to the leader, which appends them to its log and streams the log to two followers. With synchronous replication, the leader waits for at least one follower to confirm before acknowledging the client; with asynchronous replication it acknowledges immediately. Read-only clients read from the followers and may see slightly older data, shown as replication lag.">
+      {{LEADER}}
+    </svg>
+    <figcaption><b>Figure 7.1 — Single-leader replication.</b> All writes go through one log; followers replay it with some lag.</figcaption>
+  </figure>
+  <ul>
+    <li><b>Synchronous</b>: the leader waits for one or more followers to confirm before acknowledging. No acknowledged write is lost if the leader dies (RPO 0), at the cost of the follower round trip on every write and of blocking if the synchronous follower is down (so systems usually require "any one of two" followers).</li>
+    <li><b>Asynchronous</b>: the leader acknowledges immediately. Fast, but if the leader fails, writes not yet shipped are lost, typically the last fraction of a second.</li>
+    <li><b>Semi-synchronous / quorum commit</b>: wait for a majority (e.g. 2 of 3 including the leader), which is what Raft-based databases do.</li>
+  </ul>
+
+  <h3>7.2 Replication lag and its anomalies</h3>
+  <p>Reading from asynchronous followers shows data that is milliseconds to seconds old, and lag can grow to minutes under heavy writes or a slow replica. Three anomalies matter to users:</p>
+  <ul>
+    <li><b>Read-your-writes violation</b>: a user saves a profile and the next page (served by a lagging follower) shows the old one. Fix: read from the leader for a short time after the user writes, or route the user's reads to a replica that has caught up to the user's last write position (log sequence number).</li>
+    <li><b>Monotonic reads violation</b>: two consecutive reads go to different followers and the second shows older data than the first ("time going backwards"). Fix: pin each user to one replica.</li>
+    <li><b>Consistent prefix violation</b>: an observer sees an answer before the question, because the two writes were replicated through different partitions. Fix: keep causally related writes in the same partition or track causal dependencies.</li>
+  </ul>
+  <div class="key"><b>Key idea</b><p>Replicas are not free read capacity. Each read path must state what staleness it tolerates. Payment status, permissions and "did my action work?" reads go to the leader or to an up-to-date replica; feeds, catalogues and reports can read followers.</p></div>
+
+  <h3>7.3 Failover</h3>
+  <p>When the leader fails, a follower must be promoted. The steps: detect failure (missed heartbeats for some seconds), choose the most up-to-date follower, reconfigure clients to write to it, and make sure the old leader, if it comes back, does not accept writes. Each step has traps:</p>
+  <ul>
+    <li><b>False detection</b>: a long garbage-collection pause or network blip looks like death; a too-short timeout causes unnecessary failovers, a too-long one prolongs outages.</li>
+    <li><b>Split brain</b>: two nodes both believe they are leader and accept conflicting writes. Prevention requires a majority vote (consensus via Raft, ZooKeeper, etcd) and <b>fencing</b>: each leader term gets an increasing number (epoch), and storage or downstream systems reject writes carrying an older epoch.</li>
+    <li><b>Lost writes</b> with asynchronous replication: the promoted follower may lack the last writes; when the old leader returns, its extra writes must be discarded or reconciled, and anything derived from them (emails sent, ids used) may conflict.</li>
+  </ul>
+  <p>Managed databases and Raft-based systems automate failover in roughly 10–60 seconds. Applications must reconnect and retry, which is why connection handling and idempotent writes (Chapter 3) are part of availability design.</p>
+
+  <h3>7.4 Multi-leader replication</h3>
+  <p>Several leaders accept writes (for example one per region) and replicate to each other asynchronously. Writes are fast locally and each region survives the others' failures, but concurrent writes to the same record in different regions <b>conflict</b>. Resolution strategies: last-writer-wins by timestamp (simple, silently loses data, and depends on clocks), merging by data type (union of sets, sum of counters: CRDTs, Chapter 35), or application-level resolution that keeps both versions and asks. Multi-leader suits data that is naturally partitioned by region or user (each user edits mostly from one place), calendar and note apps used offline, and collaborative editing.</p>
+
+  <h3>7.5 Leaderless replication and quorums</h3>
+  <p>In leaderless systems (Dynamo-style: Cassandra, ScyllaDB, Riak) a client writes to all N replicas of a key and considers the write successful when W acknowledge; it reads from R replicas and takes the newest version. If <b>R + W &gt; N</b>, every read set overlaps every write set in at least one replica that has the latest acknowledged write. The lab simulates N = 3 replicas where unacknowledged replicas receive the write after a random lag, and reads arrive shortly after the acknowledgement:</p>
+  {{F:quorum}}
+  <p>With R = 1, W = 1 (fast, highly available), more than half the reads just after a write still see the old value. Quorum settings with R + W &gt; N (2/2, 1/3, 3/1) always saw it in this model. In practice, even quorums have edge cases (sloppy quorums with hinted handoff during failures, concurrent writes, clock-based conflict resolution), so "quorum" is not the same as linearizable. Common choices: W = 2, R = 2 with N = 3 for balanced consistency; W = 1, R = 1 for metrics and logs where speed matters more than freshness.</p>
+  <p>Leaderless systems repair divergence in the background: <b>read repair</b> (a read that sees an old copy updates it), <b>hinted handoff</b> (a write meant for a down node is kept by another and delivered later) and <b>anti-entropy</b> (periodic comparison of replicas using Merkle trees).</p>
+
+  <h3>7.6 Consensus-based replication</h3>
+  <p>Raft and Paxos replicate a log so that a majority agrees on every entry in the same order, with automatic leader election and no split brain. A cluster of 2f + 1 nodes tolerates f failures: 3 nodes survive 1 failure, 5 survive 2. Each write needs a majority round trip, so consensus clusters are placed within one region or across nearby regions. Consensus is used for metadata and coordination (etcd for Kubernetes, ZooKeeper, KRaft in Kafka) and by distributed SQL databases (CockroachDB, YugabyteDB, Spanner) for every partition of data.</p>
+
+  <h3>7.7 Choosing a scheme</h3>
+  <table class="stack">
+    <tr><th>Need</th><th>Scheme</th></tr>
+    <tr><td>Typical business application, strong consistency on writes</td><td>Single leader with one synchronous (or quorum) replica in another zone, async read replicas</td></tr>
+    <tr><td>No lost writes even if a zone fails</td><td>Synchronous/quorum commit across zones (Raft-based or semi-sync)</td></tr>
+    <tr><td>Very high write throughput, tolerant of eventual consistency</td><td>Leaderless (Cassandra-style) with tuned R and W</td></tr>
+    <tr><td>Low-latency writes in several regions</td><td>Multi-leader with conflict resolution, or partition data by home region</td></tr>
+    <tr><td>Coordination, locks, configuration</td><td>Consensus store (etcd, ZooKeeper)</td></tr>
+  </table>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Single-leader: one write log streamed to followers; synchronous protects data, asynchronous protects latency.</li>
+    <li>Replica lag breaks read-your-writes, monotonic reads and consistent prefix; route reads by the staleness each path tolerates.</li>
+    <li>Failover needs majority-based election and fencing to avoid split brain; applications must retry idempotently.</li>
+    <li>Multi-leader and leaderless systems accept concurrent writes and must resolve conflicts; quorums with R + W &gt; N saw the latest write in every simulated read, R = W = 1 in only 44 %.</li>
+    <li>Consensus (Raft) gives ordered, majority-replicated logs: 3 nodes tolerate 1 failure, 5 tolerate 2.</li>
+  </ul></div>
+  <div class="ex"><h4>Real-life exercises</h4><ol>
+    <li>After saving settings, users sometimes see the old values for a second. The app reads from a read replica. Propose two fixes.</li>
+    <li>A team runs PostgreSQL with one asynchronous replica in the same zone. Which failures can lose data or availability? What would you change?</li>
+    <li>Why does a consensus cluster have an odd number of nodes? What happens to a 4-node cluster when the network splits it 2/2?</li>
+    <li>Two regions each accept edits to customer addresses. A customer changes the address on the phone in region A while support changes it in region B. What does last-writer-wins do, and what is a better approach?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>(1) After a write, read that user's data from the primary for a few seconds (flag in session). (2) Record the primary's log position after the write and read from a replica only if it has replayed past that position, otherwise from the primary. Also show the saved values from the write response.</li>
+    <li>A zone outage takes down both nodes (no availability); a primary crash loses the last unreplicated writes (async). Put a replica in another zone, use synchronous or quorum commit for zero data loss, enable automated failover, and keep backups and WAL archives in object storage for point-in-time recovery.</li>
+    <li>A majority of 2f + 1 tolerates f failures; a fourth node adds no tolerance (4 nodes still tolerate only 1) but adds a voter. In a 2/2 split neither side has a majority (3 of 4), so neither can elect a leader or commit: the cluster is unavailable for writes, which is correct because it prevents split brain.</li>
+    <li>The write with the later timestamp silently overwrites the other, possibly the wrong one, and clock skew can make the earlier edit win. Better: give each customer a home region that owns writes for that record, or keep both versions and flag a conflict for review, or model the address as a versioned history with explicit "current" selection.</li>
+  </ol></div>
+</div></section>

@@ -1,0 +1,103 @@
+
+<!-- ================= CHAPTER 2 ================= -->
+<section class="chapter" id="ch2"><div class="wrap">
+  <span class="chno">Part I · Foundations · Chapter 2</span>
+  <h2 class="ch">Requirements, SLOs and availability</h2>
+  <p class="pre"><b>Read first:</b> Chapters 0 and 1.</p>
+  <p class="lead">Most failed designs fail at the requirements step: they optimise for a property nobody needed or ignore one that the business took for granted. This chapter turns vague wishes ("fast", "always up", "secure") into measurable targets, and shows how availability is calculated for a chain of components, which explains most of the redundancy found in real systems.</p>
+
+  <h3>2.1 Functional requirements</h3>
+  <p>Functional requirements describe behaviour: "a customer can book an appointment slot", "a manager sees a daily report of orders". A useful functional requirement names the actor, the action, the data involved and the outcome. Writing them as short user stories with acceptance criteria keeps them testable:</p>
+  <pre><code>As a clinic receptionist, I can book a slot for a patient
+  - only free slots can be booked; two receptionists cannot book the same slot
+  - the patient receives a confirmation SMS within one minute
+  - a booking can be cancelled up to 2 hours before the slot</code></pre>
+  <p>The acceptance criteria already contain system design decisions: "two receptionists cannot book the same slot" demands a concurrency control mechanism (Chapter 9); "within one minute" allows asynchronous delivery through a queue (Chapter 10). Equally important is the <b>out of scope</b> list, which prevents the design from growing to cover cases nobody asked for.</p>
+
+  <h3>2.2 Non-functional requirements</h3>
+  <table class="stack">
+    <tr><th>Quality</th><th>Question to ask</th><th>Typical answer that changes the design</th></tr>
+    <tr><td>Latency</td><td>How fast must each operation be, at which percentile?</td><td>"Search p99 under 200 ms" forces an index and caching; "report within 1 hour" allows batch processing.</td></tr>
+    <tr><td>Throughput</td><td>How many operations per second, at peak?</td><td>"50,000 writes/s" forces partitioning; "50 writes/s" fits a single database.</td></tr>
+    <tr><td>Availability</td><td>What fraction of time or requests must succeed? Which features matter most?</td><td>"Checkout 99.95 %, recommendations best effort" lets recommendations fail without blocking orders.</td></tr>
+    <tr><td>Durability</td><td>Can any data be lost? How much (RPO)?</td><td>"No confirmed payment may ever be lost" forces synchronous replication or a durable log before acknowledging.</td></tr>
+    <tr><td>Consistency</td><td>How stale may data be, and for whom?</td><td>"A user must see their own post immediately" (read-your-writes) but "others within 10 s".</td></tr>
+    <tr><td>Recovery</td><td>How quickly must service return after a disaster (RTO)?</td><td>"4 hours" allows restore from backup; "1 minute" needs a hot standby region.</td></tr>
+    <tr><td>Security and compliance</td><td>What data is sensitive? Which laws apply?</td><td>GDPR personal data, health data, payment card data (PCI DSS) change storage, logging and access control.</td></tr>
+    <tr><td>Cost</td><td>What budget per month or per transaction?</td><td>A €2,000/month budget rules out multi-region active-active.</td></tr>
+    <tr><td>Operability</td><td>Who runs it? How large is the team?</td><td>A team of three cannot run fifteen microservices and a self-managed Kafka cluster well.</td></tr>
+  </table>
+  <div class="key"><b>Key idea</b><p>Non-functional requirements are often different per feature. A shop's checkout, product page, search and recommendations deserve different targets; designing everything to the strictest target is expensive, designing everything to the loosest is dangerous.</p></div>
+
+  <h3>2.3 SLIs, SLOs, SLAs and error budgets</h3>
+  <p>A <b>service level indicator (SLI)</b> is a measured ratio, usually "good events / valid events": the fraction of HTTP requests that returned a non-5xx response within 300 ms, the fraction of messages delivered within 60 s. A <b>service level objective (SLO)</b> is the target for that ratio over a window: 99.9 % over 30 days. A <b>service level agreement (SLA)</b> is a contract with customers that promises a (looser) level and defines compensation if it is missed.</p>
+  <p>The SLO implies an <b>error budget</b>: with 99.9 % over 30 days, 0.1 % of requests may fail, which at 10 million requests per month is 10,000 failed requests, or about 43 minutes of full outage. The budget is spent by incidents, risky deploys and maintenance. When it is exhausted, the team slows feature releases and invests in reliability; when plenty remains, the team may move faster. This turns reliability arguments between product and engineering into a number both sides can see.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 250" role="img" aria-label="Error budget burn over a 30-day window. The budget starts at 100 percent and decreases with each incident: a bad deploy on day 6 burns 25 percent, a database failover on day 15 burns 15 percent, a dependency outage on day 22 burns 40 percent, leaving 20 percent. A dashed line marks the policy threshold at which feature releases are frozen.">
+      {{BUDGET}}
+    </svg>
+    <figcaption><b>Figure 2.1 — Error budget burn.</b> Each incident consumes part of the month's allowed failures; the policy decides what happens when the budget runs low.</figcaption>
+  </figure>
+  <p>Good SLIs measure what users experience, as close to the user as possible (at the load balancer or in the client), not CPU or memory. Typical SLIs:</p>
+  <ul>
+    <li><b>Availability</b>: successful requests / all valid requests (excluding client errors such as 400 and 404).</li>
+    <li><b>Latency</b>: requests faster than a threshold / all requests, e.g. 99 % under 300 ms.</li>
+    <li><b>Freshness</b>: fraction of reads that see data less than N seconds old (for pipelines and caches).</li>
+    <li><b>Correctness</b>: fraction of results that pass a validation check (for data pipelines, billing).</li>
+    <li><b>Durability</b>: fraction of written objects that can be read back (checked by sampling).</li>
+  </ul>
+
+  <h3>2.4 The nines</h3>
+  {{F:availability}}
+  <p>The first table is worth memorising: 99.9 % allows 43 minutes of downtime per month, 99.99 % only 4.3 minutes, which is shorter than the time a human needs to notice an alert, open a laptop and understand the problem. Four nines and above therefore require automatic failure detection and failover; human response alone cannot achieve them.</p>
+
+  <h3>2.5 Availability of chains and of redundant copies</h3>
+  <p>When a request needs several components in sequence (a load balancer at 99.99 %, an API service at 99.9 %, a database at 99.95 %, a cache at 99.9 % and an external payment API at 99.8 %), all must work, so availabilities multiply. The lab shows the product: 99.54 %, or 40 hours of downtime per year, worse than any single component. Every synchronous dependency added to a request path lowers availability.</p>
+  <p>Redundancy works the other way. If n independent copies exist and any one is enough, the system fails only if all fail: availability = 1 − (1 − a)<sup>n</sup>. Two copies of a 99.9 % service give 99.9999 %. The catch is the word <i>independent</i>: two copies running the same buggy release, in the same data centre, behind the same misconfigured load balancer fail together. Real availability is limited by <b>correlated failures</b>: deploys, configuration changes, shared dependencies, regional outages, expired certificates.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 260" role="img" aria-label="Two diagrams. Top: a serial chain of load balancer, API, database, cache and payment API, with the availabilities multiplied to 99.54 percent. Bottom: the same chain where API and cache each have two replicas in parallel and the payment call is moved behind a queue, off the synchronous path, giving 99.94 percent.">
+      {{CHAIN}}
+    </svg>
+    <figcaption><b>Figure 2.2 — Serial chains multiply; parallel copies protect.</b> The weakest synchronous dependency limits the whole request, so the best fix is often to take it off the request path.</figcaption>
+  </figure>
+  <p>The last two lines of the lab show the most effective technique. After replicating the API and the cache, the external payment provider (99.8 %) dominates. It cannot be replicated, but it can be removed from the synchronous path: the order is accepted, written with status <code>PAYMENT_PENDING</code> and the payment is processed from a queue with retries. Availability of order acceptance rises to 99.94 %. The design changed the requirement from "payment succeeds during the request" to "payment succeeds eventually, and the user is told the result", which product owners usually accept once the trade-off is explained.</p>
+  <div class="warn"><b>Common mistake</b><p>Promising customers an SLA equal to the internal SLO. The SLA should be looser (for example SLO 99.95 %, SLA 99.9 %), because missing an SLA costs money and the SLO is what engineering aims for.</p></div>
+
+  <h3>2.6 Graceful degradation</h3>
+  <p>Not every feature needs every dependency. A product page can render without recommendations, reviews or the live stock count; a feed can show cached items when the ranking service is down. Designs list, per feature, which dependencies are <b>critical</b> (the feature fails without them) and which are <b>optional</b> (the feature degrades). Optional calls get short timeouts and fallbacks (Chapter 14). This single habit removes many outages: a slow recommendation service should never take down checkout.</p>
+
+  <h3>2.7 RPO and RTO</h3>
+  <p>For disasters (loss of a database, a region, or data corruption by a bug), two numbers define the requirement. The <b>recovery point objective (RPO)</b> is how much recent data may be lost, measured in time: RPO = 0 means no acknowledged write may be lost, RPO = 15 minutes allows restoring the last 15-minute backup. The <b>recovery time objective (RTO)</b> is how long the service may be unavailable. Lower values cost more: RPO 0 needs synchronous replication to another location; RTO of minutes needs a warm or hot standby and rehearsed failover (Chapter 17).</p>
+
+  <h3>2.8 Turning a vague request into requirements: an example</h3>
+  <p>Request: "We need an internal system for our lab to track samples." A requirements session produces:</p>
+  <ul>
+    <li><b>Users</b>: 300 lab staff in two sites; 20 concurrent at peak; 15,000 samples per day.</li>
+    <li><b>Functions</b>: register a sample with barcode, move it between stations, record results, search history by barcode, daily audit report; out of scope: billing, patient portal.</li>
+    <li><b>Quality</b>: scanning a barcode must respond in under 300 ms at p95 (staff scan constantly); availability 99.9 % during working hours; no recorded result may be lost (RPO 0 for results); RTO 1 hour; full audit trail of every change for regulators (who, what, when); data kept 10 years.</li>
+    <li><b>Constraints</b>: runs in the company's existing cloud account; integrates with the existing identity provider; team of three developers.</li>
+  </ul>
+  <p>The numbers say this is a small system: 15,000 samples per day is 0.2 writes per second on average. A single relational database with a hot standby, one modest application tier, append-only audit tables and nightly backups to object storage satisfy every requirement. The design effort goes into correctness (audit trail, concurrency on sample state), not scale. Recognising when a system is small is as important as scaling a large one.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Functional requirements with acceptance criteria already contain design decisions; write the out-of-scope list too.</li>
+    <li>Non-functional requirements (latency, throughput, availability, durability, consistency, RPO/RTO, compliance, cost, operability) differ per feature.</li>
+    <li>SLI = measured good/valid ratio; SLO = target; SLA = contract; the error budget makes reliability a shared number.</li>
+    <li>Serial dependencies multiply availability down; independent copies multiply unavailability down; correlated failures break the independence.</li>
+    <li>The best way to protect availability from a weak dependency is often to take it off the synchronous path.</li>
+  </ul></div>
+  <div class="ex"><h4>Real-life exercises</h4><ol>
+    <li>Write an availability SLI and SLO for a login endpoint and a latency SLI for a search endpoint.</li>
+    <li>A request calls five internal services, each 99.95 % available, sequentially. What is the availability? What two changes would improve it most?</li>
+    <li>The SLO is 99.9 % over 30 days and 1.2 million requests arrive per day. An incident caused 30 minutes of 50 % errors. How much of the budget was used?</li>
+    <li>An e-commerce product page calls: catalogue, price, stock, reviews, recommendations. Classify each as critical or optional and describe the fallback for each optional one.</li>
+    <li>A hospital wants RPO 0 and RTO 5 minutes for its record system but has a budget for one data centre. What must be explained to them?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Login availability SLI: login requests answered with a non-5xx response (2xx or a correct 401 for wrong passwords) / all login requests, measured at the load balancer; SLO 99.95 % over 30 days. Search latency SLI: search requests completed in under 400 ms / all search requests; SLO 99 % over 30 days.</li>
+    <li>0.9995<sup>5</sup> ≈ 0.9975 (≈ 22 h/year down). Improvements: call independent services in parallel rather than sequentially (does not change availability but cuts latency), make non-essential calls optional with fallbacks, replicate each service across zones, and cache responses so a short outage of a dependency does not fail the request.</li>
+    <li>Budget: 0.1 % × 36 million = 36,000 failed requests. Incident: 30 min × (1.2 M / 1,440 min) × 50 % ≈ 12,500 failures ≈ 35 % of the budget.</li>
+    <li>Critical: catalogue (no product without it), price (cannot sell without a correct price). Stock: semi-critical; show "availability checked at checkout" when stock is down, and re-check at checkout. Reviews: optional, hide the section or show cached rating. Recommendations: optional, show a static "popular products" list.</li>
+    <li>RPO 0 with a single data centre protects only against single-machine failures (synchronous replicas inside the site); a site-wide disaster (fire, power, flood) loses everything not shipped off-site. RTO 5 minutes for a whole-site loss is impossible without a second site. Offer options with costs: off-site backups (RPO hours, RTO hours, cheap), asynchronous replica in another region (RPO seconds, RTO minutes, moderate), synchronous multi-site (RPO 0, highest cost and latency).</li>
+  </ol></div>
+</div></section>
