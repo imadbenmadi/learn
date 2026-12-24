@@ -22,10 +22,11 @@ window.BOOKS = [
     about: "Storage, Spark, streaming, CDC, dbt, pipelines for any load, quality, governance, lakehouses, projects." },
   { n: 11, dir: "11-ai-and-ml-engineering", title: "AI and ML Engineering Under the Hood", pages: 214,
     about: "Classical ML, deep learning, LLMs, RAG, agents, evaluation, security, MLOps, two full projects." },
+  { n: 12, dir: "12-system-design", title: "System Design Under the Hood", pages: 177,
+    about: "Numbers, building blocks with real simulations, reliability, and 20 real systems designed end to end." },
 ];
 // Books being written: shown greyed out until their folder exists.
 window.PLANNED = [
-  { n: 12, title: "System Design Under the Hood", about: "Building blocks, numbers, trade-offs and many real system designs worked end to end." },
   { n: 13, title: "Software Design and Testing Under the Hood", about: "Code-level design, patterns, refactoring, architecture inside a service, and the whole testing stack." },
   { n: 14, title: "Algorithms, Data Structures and Complexity (Java and JavaScript)", about: "Every core structure and algorithm, side by side in Java and JavaScript, with complexity analysis." },
   { n: 15, title: "Statistics and Probability for Data Science", about: "Probability, distributions, inference, testing, regression, Bayesian methods, experiments." },
