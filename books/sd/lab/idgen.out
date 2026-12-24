@@ -1,0 +1,14 @@
+Key space of base62 codes: 6 chars = 5.68e+10, 7 chars = 3.52e+12, 8 chars = 2.18e+14
+   6 random chars,     1,000,000 URLs: P(any collision) 1.000, expected          8.8
+   6 random chars,   100,000,000 URLs: P(any collision) 1.000, expected     88,027.8
+   6 random chars, 1,000,000,000 URLs: P(any collision) 1.000, expected  8,802,780.4
+   7 random chars,     1,000,000 URLs: P(any collision) 0.132, expected          0.1
+   7 random chars,   100,000,000 URLs: P(any collision) 1.000, expected      1,419.8
+   7 random chars, 1,000,000,000 URLs: P(any collision) 1.000, expected    141,980.3
+Measured: 2 M random 5-char codes (916 M space): 2,156 collisions, predicted ~2,183
+First 6 hex chars of SHA-256, 300,000 URLs: 2,741 collisions -> check and retry
+
+Counter + base62 (central or range-allocated counter): 1, 1e6, 3.5e12 -> 1 4c92 ZCpdjxe
+Snowflake 41 time | 10 machine | 12 sequence bits: 411614651680444421 = 'upcmLFzbnL'
+   capacity: 4,096 ids per ms per machine, 1,024 machines, 70 years of timestamps
+   ids sort by creation time: decode time = True, machine = 37

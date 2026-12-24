@@ -1,0 +1,6 @@
+Modulo hashing, 10 -> 11 nodes: 90.9 % of keys move
+Consistent hashing,   1 vnodes/node:   9.0 % move; load spread (std/mean)  64.6 %
+Consistent hashing,  10 vnodes/node:   8.6 % move; load spread (std/mean)  34.2 %
+Consistent hashing, 100 vnodes/node:   8.1 % move; load spread (std/mean)   9.4 %
+Consistent hashing, 500 vnodes/node:   8.5 % move; load spread (std/mean)   3.7 %
+Ideal: 1/11 = 9.1 % of keys move

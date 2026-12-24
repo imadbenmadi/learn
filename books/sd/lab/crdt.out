@@ -1,0 +1,4 @@
+Phone, laptop and server edit offline, then sync in every possible order
+   counter on each replica: (10, 10, 10); list on each replica: ['bread', 'eggs', 'milk']
+   distinct final states over 6 merge orders: 1
+   'eggs' survives: the laptop's remove never saw the server's concurrent add (add wins)

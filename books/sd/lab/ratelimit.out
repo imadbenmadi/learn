@@ -1,0 +1,6 @@
+800 requests in 10 minutes incl. a burst of 200 around t = 60 s; limit 100 per 60 s
+   algorithm                 allowed   max in any 60 s window   memory per client
+   fixed window                  674            200            1 counter
+   sliding log                   634            100            1 timestamp per request
+   sliding window counter        635            101            2 counters
+   token bucket (burst 20)       620             86            2 numbers

@@ -1,0 +1,10 @@
+Keleti station, Budapest at different precisions:
+   4 chars: u2mw     (cell ~39 x 19.5 km)
+   5 chars: u2mw4    (cell ~4.9 x 4.9 km)
+   6 chars: u2mw4r   (cell ~1.2 x 0.6 km)
+   7 chars: u2mw4r0  (cell ~153 x 153 m)
+   8 chars: u2mw4r0m (cell ~38 x 19 m)
+
+20,000 drivers around the city; rider at Deak ter, cell u2mw1q
+   drivers in the rider's cell: 103; in the 3 x 3 block: 901 of 20,000 examined
+   nearest found in block: 7 m; true nearest: 7 m

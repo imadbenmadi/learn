@@ -1,0 +1,23 @@
+<script>
+{
+  for (const pre of document.querySelectorAll('pre')) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'copy';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pre.querySelector('code').innerText);
+        btn.textContent = 'Copied';
+      } catch {
+        btn.textContent = 'Select and copy';
+      }
+      setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
+    });
+    pre.appendChild(btn);
+  }
+}
+</script>
+</body>
+</html>
+

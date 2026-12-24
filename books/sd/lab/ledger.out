@@ -1,0 +1,10 @@
+1. Client retries the same payment 3 times (network timeout):
+   attempt 1: ok
+   attempt 2: duplicate: returned original result ok
+   attempt 3: duplicate: returned original result ok
+2. 200 concurrent transfers from bob (50.00) of 1.00 each, from 8 threads:
+   ok 50, rejected 150; bob's balance 0.00
+3. Reconciliation:
+   sum of all entries = 0 (must be 0); unbalanced transactions: 0
+   balances match opening + entries for every account: True
+   balances: {'alice': '70.00', 'bob': '0.00', 'shop': '80.00'}

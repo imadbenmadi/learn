@@ -1,0 +1,7 @@
+1,000,000 users; followers per user: median 35, max 1,499,993
+Top 100 accounts hold 11.5 % of all follow edges
+Daily work (timeline writes or post lookups):
+   fan-out on write (push):     53.1 M feed inserts/day
+      one post by the biggest account = 1,499,993 inserts
+   fan-out on read (pull):       4.0 B post lookups/day (200 followees per read)
+   hybrid (push all but top 100, pull those at read time): 47.0 M inserts/day

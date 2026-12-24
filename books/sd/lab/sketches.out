@@ -1,0 +1,14 @@
+Bloom filter for 100,000 URLs, target 1 % false positives: 117 KiB, k = 7
+   false positives on 100,000 unseen URLs: 0.98 %; false negatives: impossible
+   storing the URLs themselves (~60 B each): 5.7 MiB
+HyperLogLog, 4,096 registers: unique     1,000, estimate       1,005 (+0.5 %)
+HyperLogLog, 4,096 registers: unique   100,000, estimate      96,839 (-3.2 %)
+HyperLogLog, 4,096 registers: unique 1,000,000, estimate     996,825 (-0.3 %)
+Count-Min sketch 4 x 64 counters, 500,000 events, 893 distinct keys:
+   key        1: true 267,218, estimate 267,260
+   key        2: true  83,591, estimate  83,768
+   key        3: true  40,681, estimate  40,776
+   key      334: true       1, estimate     166
+   key     3493: true       1, estimate      28
+   key     9260: true       1, estimate      70
+   never undercounts; tiny error for heavy hitters, large relative error for rare keys

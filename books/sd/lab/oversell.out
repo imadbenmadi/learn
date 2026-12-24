@@ -1,0 +1,3 @@
+100 phones in stock, 2,000 buyers at the same moment
+   check then act            : orders created   155, stock counter now   64   <- OVERSOLD
+   atomic conditional update : orders created   100, stock counter now    0

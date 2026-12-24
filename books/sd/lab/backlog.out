@@ -1,0 +1,6 @@
+Arrivals 200-3,800 msg/s over a day (peak at noon); each consumer handles 50 msg/s
+   policy                                 max backlog     max delay
+   fixed 60 consumers (average load)        14,160,637 msgs      78.7 min
+   fixed 80 consumers (peak + 5 %)                   0 msgs       0.0 min
+   autoscale on lag (2-min delay): 10..100      232,843 msgs       1.5 min
+   (a partition can be read by one consumer per group: partitions >= max consumers)

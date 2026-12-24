@@ -1,0 +1,6 @@
+10 servers, one 4x slower; 900 req/s, 8 ms mean service time (single-threaded servers)
+   policy               p50 (ms)   p99 (ms)   p99.9 (ms)
+   round robin              13.6   109946.2    120753.8
+   random                   23.7   116752.9    127145.7
+   least connections         7.7       77.0       170.6
+   power of two choices     13.5      127.2       256.0

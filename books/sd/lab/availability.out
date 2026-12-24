@@ -1,0 +1,18 @@
+Allowed downtime per year / per 30-day month
+     99.000 %:   87.60 h/year    432.0 min/month
+     99.900 %:    8.76 h/year     43.2 min/month
+     99.950 %:    4.38 h/year     21.6 min/month
+     99.990 %:    0.88 h/year      4.3 min/month
+     99.999 %:    0.09 h/year      0.4 min/month
+
+Serial chain (every component needed):
+   0.9999 x 0.999 x 0.9995 x 0.999 x 0.998 = 0.99541 (40.2 h/year down)
+
+Redundancy: n independent copies, any one is enough: 1 - (1 - a)^n
+   API service at 99.9 % x1: 0.999000000
+   API service at 99.9 % x2: 0.999999000
+   API service at 99.9 % x3: 0.999999999
+   (assumes independent failures; a shared bad deploy or region outage breaks this)
+
+Chain with 2 API replicas and 2 caches: 0.99740; the external payment API dominates
+Payments made asynchronous (queue + retry), out of the chain: 0.99940

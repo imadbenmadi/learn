@@ -1,0 +1,5 @@
+800 req/s; capacity 1,000 req/s, lower under overload; outage t=30-40 s; <= 5 retries
+   policy                         peak offered load   back to normal at   failed
+   retry after 1 s                     4,800 req/s            never     44,819
+   exponential backoff + jitter        4,097 req/s            never     38,406
+   backoff + 10 % retry budget           881 req/s         t = 40 s      7,917
