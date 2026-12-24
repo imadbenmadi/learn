@@ -1,0 +1,66 @@
+
+<!-- ================= CHAPTER 12 ================= -->
+<section class="chapter" id="ch12"><div class="wrap">
+  <span class="chno">Part II · Building blocks · Chapter 12</span>
+  <h2 class="ch">Search</h2>
+  <p class="pre"><b>Read first:</b> Chapters 4 and 10. Book 11 explains embeddings and vector search for retrieval-augmented generation.</p>
+  <p class="lead">Users expect to type a few words and find the right record, product or document in milliseconds, tolerant of typos and ranked by relevance. Databases are poor at this; search engines are built for it. This chapter explains the inverted index, relevance ranking, how a search cluster scales, how data reaches the index, and where vector search fits.</p>
+
+  <h3>12.1 Why not SQL LIKE</h3>
+  <p><code>WHERE name LIKE '%blue shirt%'</code> cannot use a B-tree index (the pattern starts with a wildcard), so it scans every row; it does not match "shirts, blue", handles no typos or synonyms, and returns results without any ranking. Relational databases offer full-text features (PostgreSQL <code>tsvector</code> with GIN indexes) that are adequate for moderate needs and avoid a second system; dedicated engines (Elasticsearch, OpenSearch, Solr, Meilisearch, Typesense) add richer relevance, facets, typo tolerance and horizontal scaling.</p>
+
+  <h3>12.2 The inverted index</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 250" role="img" aria-label="Building an inverted index. Three documents are analysed: text is split into tokens, lower-cased, stop words removed and words reduced to stems. The index maps each term to a postings list of document ids with term frequencies and positions; for example the term shirt points to documents 1 and 3, blue to documents 1 and 2. A query for blue shirt intersects the postings lists and finds document 1.">
+      {{INVERTED}}
+    </svg>
+    <figcaption><b>Figure 12.1 — Inverted index.</b> Analysis turns text into terms; each term points to the documents containing it.</figcaption>
+  </figure>
+  <p>Indexing runs each text field through an <b>analyser</b>: tokenisation (splitting into words), lower-casing, removing accents, removing very common words, stemming ("running" → "run") or lemmatisation, and optionally synonyms. The result is a dictionary of terms, each with a <b>postings list</b> of documents (with frequencies and positions for phrase queries). A query is analysed the same way; its terms' postings lists are intersected or merged. Language matters: Hungarian and Arabic need their own analysers, and identifiers such as SKUs or barcodes need a "keyword" field that is not analysed at all.</p>
+
+  <h3>12.3 Relevance</h3>
+  <p>Ranking orders matches by how well they fit. The standard formula, <b>BM25</b>, scores a document higher when query terms appear often in it (term frequency, with diminishing returns), when the terms are rare across all documents (inverse document frequency), and when the field is short (a match in a 5-word title counts more than in a 5,000-word body). On top of the text score, business signals are added: popularity, stock, margin, recency, personalisation, and field boosts (title matters more than description). Typo tolerance uses fuzzy matching by edit distance; autocomplete uses prefix indexes or edge n-grams (Chapter 23).</p>
+  <p>Relevance must be measured, not guessed: keep a set of real queries with judged results and track metrics such as NDCG or the click-through rate of the first results, and compare changes with A/B tests.</p>
+
+  <h3>12.4 Facets, filters and sorting</h3>
+  <p>E-commerce and ERP search combine text with structured filters (category, price range, warehouse, status) and <b>facets</b> (counts per brand, per size) computed over the matching documents. Filters do not affect scoring and are cached as bitsets, so they are cheap. Sorting by a field (price, date) uses columnar "doc values" stored alongside the index.</p>
+
+  <h3>12.5 Scaling a search cluster</h3>
+  <p>An index is split into <b>shards</b> (each a complete Lucene index for a subset of documents) and each shard has replicas. A query is sent to one copy of every shard, each returns its top results, and a coordinating node merges them (scatter-gather). More shards spread indexing load and data; more replicas add query throughput and availability. Too many small shards waste memory and slow queries (each shard has fixed overhead); a common guideline is shards of tens of gigabytes. Time-based data (logs) uses one index per day or week, so old data is deleted by dropping indexes and moved to cheaper nodes as it ages.</p>
+  <p>Indexing is <b>near-real-time</b>: new documents become searchable after a refresh, by default about one second later. Applications that need read-your-writes after saving show the saved object directly rather than re-querying the search engine.</p>
+
+  <h3>12.6 Getting data into the index</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 220" role="img" aria-label="Indexing pipeline. The database is the source of truth. Changes flow through change data capture or the outbox into a log; an indexer consumes them, joins in related data such as the category name and stock level, builds the search document and bulk-writes it into the search cluster. A full reindex job can rebuild a new index from the database and switch an alias when done.">
+      {{INDEXPIPE}}
+    </svg>
+    <figcaption><b>Figure 12.2 — Indexing pipeline.</b> Search is a derived view, fed by change events and rebuildable from the source of truth.</figcaption>
+  </figure>
+  <p>The search index is a derived store (Chapter 4). Changes reach it through CDC or outbox events consumed by an indexer, which builds a denormalised search document (product plus category name, brand, stock, average rating) and writes in bulk. Because mappings (field types, analysers) cannot be changed in place, schema changes use <b>reindex with alias swap</b>: create a new index, backfill it from the database while also applying live changes, then atomically point the alias that applications query at the new index. The same mechanism recovers from a corrupted or inconsistent index.</p>
+
+  <h3>12.7 Vector and hybrid search</h3>
+  <p>Text matching fails when users describe things in different words than the documents ("cheap laptop for students" vs "budget notebook"). <b>Vector search</b> embeds queries and documents into vectors with a neural model and finds nearest neighbours with approximate indexes such as HNSW (Book 11 explains embeddings and ANN indexes). <b>Hybrid search</b> runs keyword (BM25) and vector search and merges the result lists (reciprocal rank fusion is a simple, robust method), often followed by a re-ranking model on the top candidates. Vector search is available inside Elasticsearch/OpenSearch, PostgreSQL (pgvector) and dedicated vector databases; the choice depends on scale and on whether filters and permissions must be applied together with similarity.</p>
+
+  <h3>12.8 Security in search</h3>
+  <p>Search results must respect permissions: a user must not find documents they cannot open. Options: filter by tenant and access-control fields stored in each document (fast, but document permissions must be kept in sync), or post-filter results against the authorisation service (accurate, but slow for large result sets). Multi-tenant systems always add a mandatory tenant filter, enforced in the query layer rather than trusted from the client.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>LIKE scans and cannot rank; full-text search uses analysed inverted indexes.</li>
+    <li>BM25 combines term frequency, term rarity and field length; business signals and boosts shape final ranking; relevance is measured with judged queries.</li>
+    <li>Clusters shard and replicate indexes; queries scatter-gather; indexing is near-real-time (≈1 s).</li>
+    <li>The index is a derived view fed by CDC/outbox and rebuilt by reindex with alias swap.</li>
+    <li>Hybrid search merges keyword and vector results; permissions and tenant filters must be enforced in the index query.</li>
+  </ul></div>
+  <div class="ex"><h4>Real-life exercises</h4><ol>
+    <li>An ERP needs search over 3 million customers by name, phone, email and tax id with typo tolerance. PostgreSQL or a search engine? Justify.</li>
+    <li>After changing the analyser for product names, search results are inconsistent for some products. What went wrong and what is the correct procedure?</li>
+    <li>Users search for "iphone 15 case" and get iPhones first. Suggest fixes.</li>
+    <li>Search must return only documents the user's department may see, with permissions changing daily. Design it.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Either can work at this size. PostgreSQL with trigram indexes (pg_trgm) for fuzzy name matching and exact indexes for phone, email and tax id avoids a second system and keeps transactions; a search engine is preferable if relevance tuning, multiple languages, facets or high query volume are needed. Exact identifiers should be keyword (non-analysed) fields in either case.</li>
+    <li>The mapping was changed in place or only new documents were indexed with the new analyser, so old and new documents were analysed differently. Create a new index with the new mapping, reindex everything (while applying live changes), verify, then swap the alias and delete the old index.</li>
+    <li>Boost the category or product type field when the query contains accessory terms, add query-understanding rules ("case", "cover" → accessory category), use synonyms, and learn from click data (learning to rank); evaluate on judged queries before shipping.</li>
+    <li>Store department ids (allowed readers) in each document and add a mandatory filter <code>allowed_departments ∈ user.departments</code>; update affected documents when permissions change (permission-change events trigger partial reindex). For very dynamic or complex permissions, post-filter the top N results with the authorisation service.</li>
+  </ol></div>
+</div></section>

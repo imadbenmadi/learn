@@ -1,0 +1,78 @@
+
+<!-- ================= CHAPTER 10 ================= -->
+<section class="chapter" id="ch10"><div class="wrap">
+  <span class="chno">Part II · Building blocks · Chapter 10</span>
+  <h2 class="ch">Queues, logs and event streams</h2>
+  <p class="pre"><b>Read first:</b> Chapters 3 and 9. Book 5 explains Kafka and RabbitMQ internals; Book 10 builds streaming pipelines.</p>
+  <p class="lead">Messaging systems let producers hand work or facts to consumers without waiting for them. They absorb peaks, decouple teams, fan out events and make retries possible. They also introduce new failure modes: backlogs, duplicates, poison messages and ordering problems. This chapter compares queues and logs, explains delivery semantics, and simulates how consumer capacity and autoscaling handle a daily traffic peak.</p>
+
+  <h3>10.1 Queues and logs</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 260" role="img" aria-label="Queue versus log. A work queue delivers each message to one of several competing consumers and deletes it once acknowledged. A log appends messages to partitions and keeps them for a retention period; each consumer group tracks its own offset, so several groups (billing, search, analytics) read the same events independently and can replay from older offsets.">
+      {{QUEUELOG}}
+    </svg>
+    <figcaption><b>Figure 10.1 — Work queue versus log.</b> A queue distributes tasks and forgets them; a log keeps an ordered history that many readers consume at their own pace.</figcaption>
+  </figure>
+  <table class="stack">
+    <tr><th></th><th>Work queue (RabbitMQ, SQS, Azure Service Bus)</th><th>Log (Kafka, Kinesis, Pulsar, Redpanda)</th></tr>
+    <tr><td>Model</td><td>Messages are tasks; each is processed by one consumer and removed</td><td>Messages are facts appended to partitions, retained for days or forever</td></tr>
+    <tr><td>Consumers</td><td>Competing consumers; add consumers to add throughput</td><td>Consumer groups; within a group, one consumer per partition</td></tr>
+    <tr><td>Ordering</td><td>Generally not guaranteed with many consumers (FIFO queues exist with limits)</td><td>Strict within a partition</td></tr>
+    <tr><td>Replay</td><td>No (once acknowledged, gone)</td><td>Yes: reset the offset and reprocess</td></tr>
+    <tr><td>Per-message features</td><td>Delays, priorities, per-message acknowledgement, dead-letter queues, routing</td><td>Simple; per-message retry needs extra topics</td></tr>
+    <tr><td>Best for</td><td>Background jobs, task distribution, request buffering</td><td>Event-driven architecture, CDC, analytics pipelines, many independent readers</td></tr>
+  </table>
+
+  <h3>10.2 Delivery semantics</h3>
+  <ul>
+    <li><b>At most once</b>: acknowledge before processing; a crash loses the message. For metrics where loss is acceptable.</li>
+    <li><b>At least once</b>: acknowledge after processing; a crash causes redelivery, so duplicates happen. The default for business events, with idempotent consumers.</li>
+    <li><b>Exactly-once effect</b>: at-least-once delivery plus deduplication (Chapter 9).</li>
+  </ul>
+  <p>The <b>visibility timeout</b> (SQS) or acknowledgement deadline is the time a consumer has to finish before the message becomes visible to others. If processing can take longer, the consumer must extend it, or two consumers will process the same message concurrently.</p>
+
+  <h3>10.3 Retries, dead letters and poison messages</h3>
+  <p>A message that always fails (malformed data, a bug) is a <b>poison message</b>. Retried forever, it blocks a partition or wastes capacity. The standard handling: retry a few times with backoff; then move the message to a <b>dead-letter queue (DLQ)</b> with the error, alert, and provide a tool to inspect, fix and re-drive messages. In logs, where one message cannot be skipped without moving the offset, failed messages are copied to a retry topic (or a series of delayed retry topics) and then to a DLQ topic, and the main consumer continues. Whether skipping is acceptable depends on ordering: skipping one event for an entity and processing its later events may corrupt state, so entity-ordered consumers sometimes park the whole entity until the failure is resolved.</p>
+
+  <h3>10.4 Throughput, backlog and consumer scaling</h3>
+  <p>A queue grows whenever arrivals exceed processing capacity. The backlog itself is fine; what matters is the delay it causes (backlog ÷ processing rate) compared with the freshness the business needs. The lab simulates one day of traffic rising from 200 to 3,800 messages per second at noon, with consumers that each handle 50 messages per second:</p>
+  {{F:backlog}}
+  <p>Sizing for the average (60 consumers) builds a backlog of 14 million messages during the afternoon peak, with messages waiting up to 79 minutes: acceptable for nightly analytics, unacceptable for order confirmations. Sizing for the peak (80 consumers) never lags but wastes capacity for 20 hours a day. Autoscaling on lag, reacting to what it saw two minutes earlier (metrics and scale-up delays are real), keeps the worst delay at 1.5 minutes while using few consumers at night. The scaling signal should be lag or estimated delay, not CPU, because a consumer waiting on a slow database shows low CPU while the backlog grows.</p>
+  <div class="warn"><b>Common mistake</b><p>Autoscaling consumers beyond what downstream systems can take. Doubling consumers doubles the write rate to the database they update. Scale consumers within the capacity of their dependencies, or the queue simply moves the overload one step further.</p></div>
+  <p>For logs, the maximum parallelism of a consumer group equals the number of partitions, so partitions are sized for the peak consumer count with headroom (Chapter 8). Within a partition, processing is sequential; a slow message delays all after it, so per-message work should be bounded and slow calls made asynchronous or batched.</p>
+
+  <h3>10.5 Back-pressure and load levelling</h3>
+  <p>A queue between a bursty producer and a steady consumer <b>levels load</b>: a flash sale's 10,000 orders per second can be accepted into a queue and processed at 2,000 per second over several seconds. This only works if the queue has room and producers are told when it does not: bounded queues, producer rate limits, or rejecting with 429/503 when the backlog exceeds what can be processed within the freshness target. An unbounded queue turns an overload into an ever-growing delay and, eventually, a memory or disk exhaustion outage.</p>
+
+  <h3>10.6 Event design</h3>
+  <ul>
+    <li><b>Events are facts in the past tense</b> (<code>OrderPlaced</code>, <code>PaymentCaptured</code>), named in business language; commands (<code>ChargeCard</code>) are requests to one specific receiver.</li>
+    <li><b>Thin or fat events</b>: a thin event carries ids ("order 81 changed") and consumers fetch details, coupling them to the producer's API at read time; a fat event carries the state needed by consumers, so they need no callback. Fat events are generally preferred for decoupling, with care for personal data.</li>
+    <li><b>Envelope</b>: event id (for deduplication), type, version, entity id (partition key), timestamp, producer, correlation id (for tracing), schema version.</li>
+    <li><b>Schemas</b>: Avro, Protobuf or JSON Schema in a schema registry with compatibility rules (consumers must handle new optional fields; fields are never repurposed).</li>
+    <li><b>Event sourcing</b> goes further: the event log <i>is</i> the source of truth and current state is derived by replaying events. Powerful for audit-heavy domains, but it brings schema evolution and replay complexity; most systems use events for integration and keep state in tables.</li>
+  </ul>
+
+  <h3>10.7 Scheduling and delayed messages</h3>
+  <p>"Cancel this unpaid order in 30 minutes", "send a reminder 24 hours before the appointment": delayed work can use queue delays (SQS up to 15 minutes, RabbitMQ delayed exchanges), a database table of due tasks polled by workers, or a dedicated scheduler (Chapter 32). Long delays are best stored as data (a row with <code>due_at</code>) rather than as in-flight messages, so they can be queried, changed and cancelled.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Queues distribute tasks to competing consumers; logs keep ordered, replayable history for many consumer groups.</li>
+    <li>At-least-once delivery with idempotent consumers is the norm; visibility timeouts must exceed processing time.</li>
+    <li>Poison messages go to dead-letter queues after bounded retries; entity-ordered consumers must not silently skip.</li>
+    <li>Average-sized consumers built a 79-minute delay at peak; lag-based autoscaling held it to 1.5 minutes. Scale on lag, within downstream capacity.</li>
+    <li>Queues level load only when bounded and paired with back-pressure; events are past-tense facts with ids, versions and schemas.</li>
+  </ul></div>
+  <div class="ex"><h4>Real-life exercises</h4><ol>
+    <li>An invoice-PDF queue receives 20,000 jobs at 08:00 on the first of each month; each job takes 2 s. Invoices must be emailed by 09:00. How many workers are needed?</li>
+    <li>A Kafka consumer calls an external API that sometimes takes 30 s; lag grows for all customers. Propose two fixes.</li>
+    <li>A consumer of <code>CustomerUpdated</code> events sometimes applies an old address after a newer one. Why, and how can the consumer protect itself?</li>
+    <li>Decide queue or log for: sending password-reset emails; feeding order events to billing, search, analytics and a fraud model; resizing uploaded images.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>20,000 × 2 s = 40,000 worker-seconds; within 3,600 s that is ≈ 11.1, so at least 12 workers, realistically 15–20 for retries and variance (or autoscale from a small baseline when the queue fills).</li>
+    <li>(1) Make the external call asynchronous: the consumer records a pending request and moves on; a separate worker pool with its own queue and concurrency handles the slow API. (2) Increase partitions and consumers, and set a strict timeout with retry topics, so one slow call does not block a partition.</li>
+    <li>Events were reordered (different partitions, retries, or a replay). Partition by customer id so events for one customer stay ordered, and include a version or timestamp in the event; the consumer applies an event only if its version is newer than the stored one.</li>
+    <li>Password reset: queue (one task, one consumer, needs per-message retry). Order events to many systems: log (many independent consumers, replay for new consumers). Image resizing: queue (tasks with competing workers), possibly triggered by object-storage events.</li>
+  </ol></div>
+</div></section>

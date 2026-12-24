@@ -77,7 +77,8 @@ def seq(actors, msgs, H, x0=90, x1=810, top=20):
     y = top + 62
     for m in msgs:
         if m[0] == 'note':
-            o.append(T(xs[m[1]] + 8, y + 4, m[2], 's')); y += 26; continue
+            last = m[1] == n - 1
+            o.append(T(xs[m[1]] + (-8 if last else 8), y + 4, m[2], 's', 'end' if last else None)); y += 26; continue
         a, b, lab, cls = m; xa, xb = xs[a], xs[b]
         end = {'l': 'a', 'lt': 'at', 'lh': 'ah', 'ld': 'a'}[cls]
         o.append(line(xa, y, xb + (-4 if xb > xa else 4), y, cls, end))
@@ -255,3 +256,108 @@ def _ring():
     o.append(T(660, 310, 'D takes only the arcs just before its points', 's', 'middle'))
     return ''.join(o)
 R['RING'] = _ring()
+
+# ---------- Ch9 ----------
+def _saga():
+    o = []
+    steps = ['Create order (PENDING)', 'Reserve stock', 'Charge payment', 'Confirm order']
+    for i, s_ in enumerate(steps):
+        x = 20 + i * 220
+        o.append(card(x, 50, 190, 54, s_, [], 'h' if i == 2 else 't'))
+        if i: o.append(line(x - 28, 77, x - 2, 77, 'lt', 'at'))
+    o.append(T(20, 30, 'forward steps', 's'))
+    o.append(T(480, 128, 'payment fails', 's'))
+    comps = [(20, 'Mark order CANCELLED'), (240, 'Release reservation')]
+    for x, s_ in comps: o.append(card(x, 160, 190, 54, s_, ['compensation'], 'b'))
+    o.append(path('M555,104 L555,187 L432,187', 'lh', 'ah')); o.append(line(240, 187, 212, 187, 'lh', 'ah'))
+    o.append(card(660, 160, 220, 54, 'Orchestrator', ['saga state saved per step'], 'tf'))
+    o.append(T(20, 246, 'compensations run in reverse order; the irreversible step (shipping) comes after payment', 's'))
+    return ''.join(o)
+R['SAGA'] = _saga()
+
+def _outbox():
+    o = []
+    o.append(card(20, 70, 140, 60, 'Service', ['one transaction'], 't'))
+    o.append(box(200, 30, 260, 140, 'dash', 10)); o.append(T(330, 22, 'database', 's', 'middle'))
+    o.append(card(220, 45, 220, 46, 'orders', ['INSERT order'], 'b'))
+    o.append(card(220, 105, 220, 46, 'outbox', ['INSERT OrderPlaced'], 'h'))
+    o.append(line(160, 100, 218, 68)); o.append(line(160, 100, 218, 128))
+    o.append(card(510, 100, 140, 56, 'Relay', ['poll or CDC'], 't'))
+    o.append(card(700, 100, 180, 56, 'Broker', ['at-least-once'], 'tf'))
+    o.append(line(440, 128, 508, 128, 'lh', 'ah')); o.append(line(650, 128, 698, 128, 'lt', 'at'))
+    o.append(T(510, 190, 'consumers dedupe with an inbox table', 's'))
+    return ''.join(o)
+R['OUTBOX'] = _outbox()
+
+# ---------- Ch10 ----------
+def _queuelog():
+    o = []
+    o.append(T(20, 20, 'Work queue', 'bd'))
+    o.append(card(20, 40, 100, 50, 'Producer', [], 'w'))
+    for i in range(5): o.append(box(150 + i * 26, 52, 22, 26, 'h', 3))
+    for i in range(3):
+        o.append(card(320, 20 + i * 52, 110, 40, f'Consumer {i + 1}', [], 't')); o.append(line(282, 65, 318, 40 + i * 52))
+    o.append(line(120, 65, 148, 65)); o.append(T(20, 190, 'each message to one consumer, deleted on ack', 's'))
+    o.append(T(480, 20, 'Log (partitioned, retained)', 'bd'))
+    for p in range(3):
+        y = 40 + p * 40; o.append(T(480, y + 18, f'P{p}', 's'))
+        for i in range(9): o.append(box(505 + i * 26, y, 22, 26, 'b' if i < 6 else 't', 3))
+    groups = [('billing', 650), ('search', 700), ('analytics', 560)]
+    o.append(line(660, 165, 660, 140, 'lt', 'at')); o.append(T(620, 180, 'billing offset', 's'))
+    o.append(line(560, 165, 560, 140, 'lh', 'ah')); o.append(T(510, 200, 'analytics (behind, can replay)', 's'))
+    o.append(card(770, 60, 110, 50, 'Groups', ['own offsets'], 'tf'))
+    o.append(T(480, 240, 'many groups read the same events independently', 's'))
+    return ''.join(o)
+R['QUEUELOG'] = _queuelog()
+
+# ---------- Ch11 ----------
+def _storm():
+    o = []
+    pts = [(450, 40, 'Failures'), (720, 125, 'Retries'), (450, 210, 'More load'), (180, 125, 'Less capacity')]
+    for x, y, t in pts: o.append(card(x - 90, y - 22, 180, 44, t, [], 'h'))
+    o.append(path('M540,40 C640,40 720,70 720,101', 'lh', 'ah'))
+    o.append(path('M720,147 C720,190 640,210 542,210', 'lh', 'ah'))
+    o.append(path('M358,210 C260,210 180,180 180,149', 'lh', 'ah'))
+    o.append(path('M180,101 C180,70 260,40 358,40', 'lh', 'ah'))
+    o.append(card(370, 105, 160, 44, 'Retry budget', ['+ load shedding'], 'tf'))
+    o.append(T(450, 245, 'bounding extra load breaks the loop', 's', 'middle'))
+    return ''.join(o)
+R['STORM'] = _storm()
+
+# ---------- Ch12 ----------
+def _inverted():
+    o = []
+    docs = ['1: Blue cotton shirt', '2: Blue jeans', '3: Shirt with long sleeves']
+    for i, d in enumerate(docs): o.append(card(20, 20 + i * 60, 220, 46, d, [], 'w'))
+    o.append(card(290, 70, 150, 56, 'Analyser', ['tokens, lowercase, stem'], 't'))
+    for i in range(3): o.append(line(240, 43 + i * 60, 288, 98))
+    terms = [('blue', '1, 2'), ('cotton', '1'), ('jean', '2'), ('shirt', '1, 3'), ('sleev', '3')]
+    o.append(T(500, 20, 'term → postings', 'bd'))
+    for i, (t, p) in enumerate(terms):
+        o.append(box(500, 30 + i * 36, 110, 28, 't', 4)); o.append(T(555, 49 + i * 36, t, 'bd', 'middle'))
+        o.append(box(620, 30 + i * 36, 90, 28, 'b', 4)); o.append(T(665, 49 + i * 36, p, 's', 'middle'))
+    o.append(line(440, 98, 498, 98))
+    o.append(card(740, 80, 140, 70, 'Query', ['blue ∩ shirt', '= doc 1'], 'tf'))
+    return ''.join(o)
+R['INVERTED'] = _inverted()
+
+def _indexpipe():
+    s, xs, w = flow([('Database', ['source of truth'], 'tf'), ('CDC / outbox', ['change events'], 'b'),
+                     ('Log', ['ordered by id'], 'h'), ('Indexer', ['join, build doc'], 't'),
+                     ('Search cluster', ['alias → index v7'], 'tf')], 40, 70)
+    o = [s, card(xs[3], 150, w, 50, 'Reindex job', ['new index v8, swap alias'], 'b'),
+         path(f'M{xs[0] + w / 2},110 L{xs[0] + w / 2},175 L{xs[3] - 2},175', 'ld'),
+         line(xs[3] + w + 2, 175, xs[4] + w / 2, 112, 'ld')]
+    return ''.join(o)
+R['INDEXPIPE'] = _indexpipe()
+
+# ---------- Ch13 ----------
+R['UPLOAD'] = seq(['Client', 'API', 'Object storage', 'Worker'], [
+    (0, 1, 'POST /uploads {name, size, type}', 'l'),
+    ('note', 1, 'auth, limits, row PENDING'),
+    (1, 0, 'pre-signed URL (10 min), upload id', 'lt'),
+    (0, 2, 'PUT parts (parallel, retried)', 'lt'),
+    (2, 3, 'object-created event', 'lh'),
+    ('note', 3, 'check type, size, malware; thumbnails'),
+    (3, 1, 'mark AVAILABLE', 'lt'),
+    ('note', 2, 'lifecycle: abort uploads > 7 days')], 340)

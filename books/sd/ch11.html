@@ -1,0 +1,71 @@
+
+<!-- ================= CHAPTER 11 ================= -->
+<section class="chapter" id="ch11"><div class="wrap">
+  <span class="chno">Part II · Building blocks · Chapter 11</span>
+  <h2 class="ch">Rate limiting, overload and retries</h2>
+  <p class="pre"><b>Read first:</b> Chapters 1, 5 and 10.</p>
+  <p class="lead">Every system has a maximum throughput. What happens beyond it decides whether a traffic spike becomes a slowdown or an outage. This chapter covers rate limiting (protecting a system from individual clients), load shedding (protecting it from total load), and retries, which are both the main recovery tool and the main amplifier of outages. Two labs implement the classic rate limiters and simulate a retry storm.</p>
+
+  <h3>11.1 Why limits are needed</h3>
+  <p>Without limits, one misbehaving client (a script in a loop, a scraper, a partner with a bug) can consume all capacity, and a legitimate spike can push the system past the point where latency explodes (Chapter 1's queueing curve). Limits express a fair share: per user, per API key, per tenant, per IP, per endpoint. They also protect money: expensive operations (sending SMS, calling paid APIs, running LLM requests) need hard caps.</p>
+
+  <h3>11.2 Four algorithms</h3>
+  <ul>
+    <li><b>Fixed window</b>: count requests per client in the current minute; reject above the limit; reset at the minute boundary. One counter, very cheap, but a client can send the full limit at the end of one window and again at the start of the next: twice the limit within a few seconds.</li>
+    <li><b>Sliding log</b>: keep the timestamp of every accepted request; accept if fewer than the limit fall within the last 60 s. Exact, but memory grows with the limit.</li>
+    <li><b>Sliding window counter</b>: keep counts for the current and previous window and estimate the sliding count as <i>current + previous × (fraction of previous window still in range)</i>. Nearly exact with two counters.</li>
+    <li><b>Token bucket</b>: a bucket holds up to B tokens and refills at r tokens per second; each request takes a token or is rejected. It allows short bursts up to B while enforcing the long-term rate r. The <b>leaky bucket</b> is its mirror: requests queue and leave at a constant rate, smoothing output.</li>
+  </ul>
+  <p>The lab runs the four algorithms on the same traffic (800 requests in 10 minutes, including a burst of 200 around the one-minute boundary) with a limit of 100 per minute:</p>
+  {{F:ratelimit}}
+  <p>The fixed window let 200 requests through in one 60-second span, twice the intended limit, exactly at the boundary. The sliding log and sliding counter held the true limit (100 and 101). The token bucket with a burst of 20 admitted at most 86 in any minute while allowing small bursts. Production systems commonly use token buckets (API gateways, cloud provider limits) or sliding counters (Redis-based limiters) for this reason.</p>
+
+  <h3>11.3 Where to enforce, and what to return</h3>
+  <p>Limits are enforced as early as possible (edge, gateway) for abusive traffic, and close to expensive resources for fine-grained fairness (per tenant in the job scheduler, per user on the SMS sender). A distributed limiter needs shared state, typically counters in Redis updated atomically by a Lua script, or approximate local limiters on each instance with the global limit divided among them (Chapter 19 designs this). Rejected requests get <b>HTTP 429 Too Many Requests</b> with a <code>Retry-After</code> header and rate-limit headers (limit, remaining, reset), so well-behaved clients can slow down.</p>
+
+  <h3>11.4 Load shedding and admission control</h3>
+  <p>Rate limits are per client; load shedding protects the service from total overload regardless of who sends it. When queue length, in-flight requests or latency exceed a threshold, the service rejects some requests immediately (cheaply, with 503) instead of accepting everything and failing slowly. Good shedding is <b>prioritised</b>: health checks and checkout survive, recommendation calls and batch jobs are shed first; requests that have already exceeded their deadline are dropped instead of processed. Adaptive concurrency limits (like TCP congestion control, as in Netflix's concurrency-limits library) adjust the allowed in-flight requests from observed latency.</p>
+
+  <h3>11.5 Retries: recovery and amplification</h3>
+  <p>Retries turn transient failures into successes, but every retry is extra load at exactly the moment a system is struggling. If each layer of a five-layer call chain retries three times, one user request can become 3<sup>5</sup> = 243 requests at the bottom. The lab simulates a service receiving 800 requests per second with capacity 1,000; a dependency fails for 10 seconds; clients retry failed requests up to five times; and, as in real systems, effective capacity falls under overload because time is wasted on requests that time out:</p>
+  {{F:retrystorm}}
+  <p>With immediate retries, offered load reaches 4,800 requests per second, six times the normal rate, and the system <b>never recovers</b> after the dependency comes back: the retries alone exceed capacity, which causes more failures, which cause more retries. This is a <b>metastable failure</b>: the trigger has gone but the system stays down. Exponential backoff with jitter spreads retries over time but in this model does not reduce their total enough to escape. A <b>retry budget</b> (retries may add at most 10 % to the normal request rate) caps the amplification: the load peaks at 881 requests per second and the system returns to normal as soon as the dependency does, with five times fewer failures.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 250" role="img" aria-label="The feedback loop of a retry storm: failures cause retries, retries increase load, increased load lowers effective capacity, lower capacity causes more failures. A retry budget and load shedding break the loop by bounding the extra load.">
+      {{STORM}}
+    </svg>
+    <figcaption><b>Figure 11.1 — The retry storm loop.</b> Retries, overload and lost capacity feed each other; bounding retries breaks the loop.</figcaption>
+  </figure>
+  <p>Rules for safe retries:</p>
+  <ol>
+    <li>Retry only errors that may be transient (timeouts, 503, connection resets), never 4xx client errors.</li>
+    <li>Retry only idempotent operations, or make them idempotent with keys.</li>
+    <li>Use exponential backoff with full jitter: wait random(0, base × 2<sup>attempt</sup>), capped.</li>
+    <li>Limit attempts and add a retry budget per client and per service; respect <code>Retry-After</code>.</li>
+    <li>Retry at one layer only (usually the edge or the caller nearest the user), not at every layer.</li>
+    <li>Stop retrying when the deadline has passed; combine with circuit breakers (Chapter 14).</li>
+  </ol>
+
+  <h3>11.6 Thundering herds</h3>
+  <p>Synchronised behaviour creates spikes: all clients reconnecting after a server restart, all cron jobs at minute 0, all mobile apps refreshing at the top of the hour, all cache keys expiring together. The cure is always randomness: jittered reconnects, jittered schedules, jittered TTLs, and gradual traffic ramp-up after recovery.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Rate limits give per-client fairness and protect costs; load shedding protects the whole service from overload.</li>
+    <li>Fixed windows let 2× the limit through at boundaries (200 vs 100 measured); sliding counters and token buckets hold the limit cheaply.</li>
+    <li>Return 429 with Retry-After; shed low-priority and expired requests first.</li>
+    <li>Unbounded retries turned a 10-second outage into a permanent one (metastable failure); a 10 % retry budget recovered at once with 5× fewer failures.</li>
+    <li>Retry transient errors of idempotent operations, with jittered backoff, at one layer, within a budget and a deadline.</li>
+  </ul></div>
+  <div class="ex"><h4>Real-life exercises</h4><ol>
+    <li>An SMS-sending endpoint costs €0.05 per message. Design limits that protect against a bug in a client that loops.</li>
+    <li>A mobile app retries failed requests every 2 seconds forever. After a 5-minute backend outage, the backend cannot come back up. Explain and fix both sides.</li>
+    <li>A multi-tenant API must give each tenant at most 500 requests/s, burst 1,000, across 20 gateway instances. Propose an implementation.</li>
+    <li>During a sale, the checkout service is overloaded. Which requests should be shed first?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Per-user token bucket (e.g. 5 per minute, burst 5), per-tenant daily cap with alerts at 50 % and 80 %, a global hourly cap at the gateway, and idempotency keys so retries do not resend. Alert on unusual rates per client.</li>
+    <li>All clients retry in lockstep and the backlog of retries exceeds capacity: metastable overload. App: exponential backoff with jitter, a cap on attempts, respect Retry-After. Backend: load shedding with fast 503s, admission control during recovery, gradual ramp-up (e.g. allow 10 % of traffic, then increase).</li>
+    <li>A token bucket per tenant in Redis (refill 500/s, capacity 1,000) updated atomically by a Lua script on each request; or local buckets per gateway with 1/20 of the rate plus periodic rebalancing for accuracy-vs-latency trade-off. Return 429 with Retry-After.</li>
+    <li>First: background and prefetch requests, recommendations, analytics beacons; then browsing of non-essential pages; protect add-to-cart and payment confirmation; drop requests whose client deadline has already passed.</li>
+  </ol></div>
+</div></section>

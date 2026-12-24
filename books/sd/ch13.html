@@ -1,0 +1,62 @@
+
+<!-- ================= CHAPTER 13 ================= -->
+<section class="chapter" id="ch13"><div class="wrap">
+  <span class="chno">Part II · Building blocks · Chapter 13</span>
+  <h2 class="ch">Files, blobs and media</h2>
+  <p class="pre"><b>Read first:</b> Chapters 1 and 6. Book 2 covers video formats, HLS and large uploads; Book 8 covers cloud object storage classes and pricing.</p>
+  <p class="lead">Images, documents, videos, backups and exports are large, immutable once written, and read far more than they change. They belong in object storage, delivered through CDNs, with the database holding only their metadata. This chapter covers how object storage works, how uploads and downloads are designed, how media is processed, and how lifecycle rules control cost.</p>
+
+  <h3>13.1 Object storage</h3>
+  <p>Object storage (S3, Azure Blob Storage, Google Cloud Storage, MinIO, Ceph) stores objects (bytes plus metadata) under keys in buckets, accessed over HTTP. Internally, objects are split and stored with replication or <b>erasure coding</b>: data is cut into k fragments plus m parity fragments spread over disks and racks, so any k of the k + m fragments rebuild the object. With 6 + 3 coding, storage overhead is 1.5× instead of 3× for triple replication, which is why Chapter 1's photo estimate used both numbers. Large providers design for eleven nines of durability per object per year.</p>
+  <p>Properties that shape designs: objects are written whole (no partial updates; "append" means writing a new object or a multipart composition); reads and writes have tens of milliseconds of latency but enormous aggregate throughput; listing is slow and paginated, so applications keep their own index of objects in a database; and request rates per key prefix are high but finite, so hot workloads spread keys.</p>
+
+  <h3>13.2 Uploads</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 340" role="img" aria-label="Direct upload with a pre-signed URL. The client asks the API for an upload; the API checks permission and size, creates a metadata row with status pending and returns a short-lived signed URL. The client uploads the bytes directly to object storage, in parts for large files. Object storage emits an event when the object is created; the API or a worker verifies type and size, scans for malware, and marks the row available. A lifecycle rule deletes objects that never completed.">
+      {{UPLOAD}}
+    </svg>
+    <figcaption><b>Figure 13.1 — Direct upload.</b> Bytes go straight to storage; the application controls permission and metadata.</figcaption>
+  </figure>
+  <ol>
+    <li>The client requests an upload slot with file name, size and type. The API authorises it, enforces limits, creates a metadata row (<code>status = PENDING</code>) with a server-chosen key (never the user's file name, which may contain path tricks), and returns a <b>pre-signed URL</b> valid for minutes.</li>
+    <li>The client uploads directly to object storage. Files above ~100 MB use <b>multipart upload</b>: parts of 8–100 MB are uploaded in parallel, each retried independently, then completed into one object. Resumable protocols (tus, or tracking completed parts) let mobile clients continue after network drops.</li>
+    <li>An object-created event (or a commit call from the client) triggers validation: check the real content type by inspecting bytes (not trusting the extension), check size, scan for malware, extract metadata, generate derived files. The row becomes <code>AVAILABLE</code> only after this.</li>
+    <li>Incomplete multipart uploads and never-committed objects are removed by lifecycle rules, otherwise they accumulate and cost money silently.</li>
+  </ol>
+
+  <h3>13.3 Downloads and access control</h3>
+  <p>Public assets (product images) are served through a CDN with long cache lifetimes and versioned URLs. Private files (invoices, medical reports) are served with <b>short-lived signed URLs</b> generated after an authorisation check, or with signed cookies at the CDN for many files. Buckets are private by default; public buckets are a classic source of data leaks. Downloads support HTTP range requests so large files can be resumed and videos can seek.</p>
+
+  <h3>13.4 Processing pipelines</h3>
+  <p>Uploads often trigger processing: thumbnails in several sizes, image format conversion (WebP/AVIF), PDF text extraction and OCR, virus scanning, video transcoding. These are asynchronous jobs on a queue (Chapter 10), idempotent (the output key is derived from the input key and parameters, so reprocessing overwrites rather than duplicates), and observable (each file has a processing status). Expensive steps such as video transcoding run on autoscaled worker pools or managed services and are split into segments processed in parallel (Chapter 25).</p>
+  <p>The alternative to precomputing every size is <b>on-the-fly transformation</b>: an image service resizes on first request (<code>/img/123?w=400&amp;fmt=webp</code>) and the CDN caches the result. It avoids storing unused variants but needs protection against abuse (only allowed sizes, signed parameters).</p>
+
+  <h3>13.5 Content-addressed storage and deduplication</h3>
+  <p>Using the hash of the content as the key (<code>sha256/ab/cd/abcd…</code>) gives automatic deduplication (identical files stored once), integrity checking, and safe caching forever (content at a hash never changes). Backup systems, container registries, Git and file-sync services (Chapter 24) are built this way, splitting files into chunks so a small change uploads only the changed chunks.</p>
+
+  <h3>13.6 Lifecycle and cost</h3>
+  <p>Storage classes trade access price for storage price: hot (standard), infrequent access, archive (minutes to hours to retrieve). <b>Lifecycle rules</b> move objects between classes by age and delete them at the end of retention: for example, logs move to infrequent access after 30 days, to archive after 90, and are deleted after 400. Egress (data leaving the cloud) is often the largest cost for media services, which is why CDNs with high hit ratios and efficient formats matter (Book 8 lists prices). Versioning and object lock (write-once retention) protect against accidental deletion and ransomware, but every version is billed.</p>
+
+  <h3>13.7 Metadata belongs in a database</h3>
+  <p>For every object, a database row holds its key, owner, tenant, size, content type, checksum, status, processing results and retention. Queries ("files of this customer", "documents expiring this month") use the database, never bucket listing. Deleting a file means marking the row deleted and removing the object asynchronously (with a delay that allows undo), and keeping both in sync is checked by a periodic reconciliation job that finds orphaned objects and missing objects.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Object storage: whole-object writes, HTTP access, erasure coding (1.5× overhead) or replication, eleven-nines durability.</li>
+    <li>Uploads go directly to storage with pre-signed URLs, multipart for large files, validation before availability, lifecycle cleanup of incomplete uploads.</li>
+    <li>Public files via CDN with versioned URLs; private files via short-lived signed URLs after authorisation.</li>
+    <li>Processing is asynchronous, idempotent and tracked; on-the-fly transformation plus CDN is an alternative to precomputing.</li>
+    <li>Content addressing deduplicates; lifecycle rules and CDNs control cost; metadata and queries live in a database.</li>
+  </ul></div>
+  <div class="ex"><h4>Real-life exercises</h4><ol>
+    <li>A document system lets users upload PDFs up to 2 GB from unreliable connections. Design the upload flow.</li>
+    <li>An OCR pipeline sometimes processes the same document twice and stores two results. Fix it.</li>
+    <li>A company's bucket of invoices was found to be publicly readable. What controls should have prevented it?</li>
+    <li>Estimate the monthly storage cost of 50 TB of scanned documents, 80 % of which are older than one year and rarely read, at prices of €20/TB-month (standard) and €4/TB-month (archive). What policy would you set?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Create-upload endpoint returning an upload id and pre-signed multipart part URLs (e.g. 32 MB parts); the client uploads parts in parallel, retries failed parts, records completed parts locally to resume; then calls complete; the server verifies size/checksum, scans and marks available; lifecycle rule aborts multipart uploads older than 7 days.</li>
+    <li>Make processing idempotent: derive the output key from the document id and pipeline version, use a unique constraint on (document_id, pipeline_version) for the result row, and process with an inbox to ignore duplicate messages.</li>
+    <li>Block public access at the account level, buckets private by default, infrastructure-as-code review, policy checks in CI (e.g. no public ACLs), access via signed URLs only, alerts on policy changes, and periodic audits.</li>
+    <li>All standard: 50 × 20 = €1,000/month. With 40 TB archived: 10 × 20 + 40 × 4 = €360/month. Policy: move objects older than 1 year to archive (accepting retrieval delay and fees), delete after the legal retention period, and keep metadata searchable in the database.</li>
+  </ol></div>
+</div></section>

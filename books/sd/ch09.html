@@ -1,0 +1,92 @@
+
+<!-- ================= CHAPTER 9 ================= -->
+<section class="chapter" id="ch9"><div class="wrap">
+  <span class="chno">Part II · Building blocks · Chapter 9</span>
+  <h2 class="ch">Consistency and transactions across services</h2>
+  <p class="pre"><b>Read first:</b> Chapters 7 and 8. Book 4 explains ACID transactions and isolation levels inside one database; Book 5 explains CAP and consensus.</p>
+  <p class="lead">Inside one database, a transaction makes several changes atomic and isolated. Once data is spread over partitions, services and external systems, that guarantee disappears, and every multi-step business operation must be designed to survive partial failure. This chapter defines the consistency models designers choose between and the patterns that keep distributed operations correct: two-phase commit, sagas, the transactional outbox, idempotent consumers and reconciliation.</p>
+
+  <h3>9.1 Consistency models in plain words</h3>
+  <table class="stack">
+    <tr><th>Model</th><th>Guarantee</th><th>Example use</th></tr>
+    <tr><td><b>Linearizable (strong)</b></td><td>Every read sees the latest completed write; the system behaves like a single copy.</td><td>Locks, leader election, unique usernames, account balances, seat booking.</td></tr>
+    <tr><td><b>Sequential / snapshot</b></td><td>All clients see operations in one order; a transaction reads a consistent snapshot.</td><td>Reports that must add up; database transactions.</td></tr>
+    <tr><td><b>Causal</b></td><td>Effects are never seen before their causes (a reply after its question).</td><td>Comments, chat, collaborative tools.</td></tr>
+    <tr><td><b>Read-your-writes, monotonic reads</b></td><td>Per-session guarantees: a user sees their own changes and never goes back in time.</td><td>Profiles, settings, "my orders".</td></tr>
+    <tr><td><b>Eventual</b></td><td>If writes stop, all copies converge; no bound on when.</td><td>Like counts, view counts, search indexes, recommendations.</td></tr>
+  </table>
+  <p>The CAP theorem says that during a network partition a system must choose between staying available (answering, possibly with stale or conflicting data) and staying consistent (refusing some requests). PACELC adds that even without partitions, there is a trade-off between latency and consistency, because strong consistency needs coordination round trips. In practice designers choose per operation: seat booking is consistent (refuse when unsure), the "seats left" counter on the page is eventually consistent.</p>
+
+  <h3>9.2 Why distributed operations are hard</h3>
+  <p>Consider an order in a system with separate Order, Payment and Inventory services, each with its own database. Placing an order must create the order, charge the customer and reserve stock. Any step can fail, time out (with unknown outcome), or succeed while the response is lost; the service performing a step can crash between steps. Without design, the result is charged customers without orders, reserved stock nobody bought, and orders that ship without payment.</p>
+
+  <h3>9.3 Two-phase commit</h3>
+  <p><b>Two-phase commit (2PC)</b> makes several resources commit atomically: a coordinator asks every participant to <i>prepare</i> (make the change durable but not visible and promise to commit); if all vote yes, it tells them to <i>commit</i>, otherwise to abort. 2PC gives atomicity but holds locks during the protocol, blocks if the coordinator dies after prepare (participants must wait to learn the outcome), and requires all participants to support the protocol. It works inside one database system across its partitions (Spanner, CockroachDB, PostgreSQL with prepared transactions) but is rarely used across independent services or external APIs (a card network does not participate in a prepare phase).</p>
+
+  <h3>9.4 Sagas</h3>
+  <p>A <b>saga</b> splits a business transaction into local transactions, each in one service, and defines a <b>compensating action</b> for each step that semantically undoes it (refund a charge, release a reservation, cancel an order). If a step fails, the saga runs the compensations of the completed steps in reverse order.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 260" role="img" aria-label="A saga for placing an order. Forward steps: create order as pending, reserve stock, charge payment, confirm order. If charging payment fails, the compensations run backwards: release stock reservation, then mark the order as cancelled. An orchestrator stores the saga state after each step so it can resume after a crash.">
+      {{SAGA}}
+    </svg>
+    <figcaption><b>Figure 9.1 — An orchestrated saga.</b> Forward steps run in order; on failure, compensations undo completed steps in reverse.</figcaption>
+  </figure>
+  <ul>
+    <li><b>Orchestration</b>: a coordinator (an order-saga service or a workflow engine such as Temporal, Camunda or AWS Step Functions) calls each step and records progress durably, so it can resume after crashes. The flow is visible in one place; it suits complex sagas.</li>
+    <li><b>Choreography</b>: each service reacts to events (OrderCreated → Inventory reserves → StockReserved → Payment charges …). No central component, but the flow is spread across services and hard to follow beyond three or four steps.</li>
+  </ul>
+  <p>Sagas are not isolated: other transactions can see intermediate states (an order "pending payment", stock "reserved"). Designs make intermediate states explicit and meaningful (statuses), use reservations with expiry instead of final changes, and order steps so the hardest-to-compensate step comes last (charge the card after stock is reserved; ship only after payment is confirmed). Some actions cannot be compensated (an email sent, goods shipped); they go at the end, after all checks.</p>
+
+  <h3>9.5 The dual-write problem and the transactional outbox</h3>
+  <p>A service often must change its database and publish an event ("OrderPlaced"). Doing both separately is a <b>dual write</b>: if the process crashes between them, the database and the event stream disagree forever. Publishing first is no better: the event announces an order that may never be committed.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 220" role="img" aria-label="The transactional outbox. In one database transaction the service inserts the order row and an outbox row describing the event. A relay process reads unpublished outbox rows (or the database change log) and publishes them to the message broker, marking them as sent. If the relay crashes, it republishes, so consumers must handle duplicates.">
+      {{OUTBOX}}
+    </svg>
+    <figcaption><b>Figure 9.2 — Transactional outbox.</b> The event is committed atomically with the data; a relay publishes it at least once.</figcaption>
+  </figure>
+  <p>The <b>transactional outbox</b> writes the event into an <code>outbox</code> table in the same local transaction as the business change. A separate relay reads committed outbox rows (by polling or via CDC) and publishes them, marking them sent. Atomicity comes from the local transaction; delivery is <i>at least once</i>, because the relay may publish and crash before marking. The receiving side therefore uses an <b>inbox</b> (a table of processed message ids, checked in the same transaction as the consumer's own change) or naturally idempotent operations.</p>
+  <pre><code>BEGIN;
+  INSERT INTO orders(id, customer_id, total, status) VALUES (:id, :c, :t, 'PENDING');
+  INSERT INTO outbox(id, aggregate_id, type, payload, created_at)
+       VALUES (gen_random_uuid(), :id, 'OrderPlaced', :json, now());
+COMMIT;
+
+<span class="c">-- consumer side, also one transaction</span>
+BEGIN;
+  INSERT INTO inbox(message_id) VALUES (:msg_id);      <span class="c">-- unique: a duplicate fails here</span>
+  UPDATE stock SET reserved = reserved + :qty WHERE sku = :sku AND available - reserved &gt;= :qty;
+COMMIT;</code></pre>
+
+  <h3>9.6 Exactly once, honestly</h3>
+  <p>Networks and crashes make "exactly once delivery" impossible between independent systems; what systems achieve is <b>exactly-once effect</b>: messages may be delivered more than once, but processing is idempotent, so the effect happens once. The tools are idempotency keys (Chapter 3), inbox tables, unique constraints, conditional updates (<code>WHERE version = ?</code>), and upserts. Kafka's transactions give exactly-once processing for read-process-write pipelines within Kafka; effects outside Kafka (a database, an email) still need idempotency.</p>
+
+  <h3>9.7 Ordering</h3>
+  <p>Events about the same entity must usually be processed in order (OrderCreated before OrderCancelled). Partitioned logs preserve order per partition, so events are keyed by entity id. Consumers should still tolerate reordering where possible: each event carries the entity version, and a consumer ignores events older than the version it has already applied. Global ordering across all entities is rarely needed and does not scale.</p>
+
+  <h3>9.8 Reconciliation</h3>
+  <p>Even well-designed systems drift: a bug, a manual fix, a provider that recorded a payment that never reached the system. Critical flows add <b>reconciliation</b>: a periodic job compares two sources (internal payments vs the provider's settlement report, orders vs shipments, ledger balances vs account totals) and reports or repairs mismatches. Reconciliation is not an admission of failure; it is how banks, marketplaces and ERPs stay correct over years. Chapter 27 runs a ledger whose invariants are checked this way.</p>
+
+  <h3>9.9 Distributed locks and leases</h3>
+  <p>Sometimes exactly one worker must do something (run a nightly job, own a partition). A <b>lease</b> is a lock with an expiry, granted by a consensus store (etcd, ZooKeeper) or a database row. Because a process can pause (garbage collection, a stalled VM) beyond its lease and wake up believing it still holds it, the protected resource must check a <b>fencing token</b>: a number that increases with each grant; writes carrying an older token are rejected. Locks implemented on a single Redis node or by clocks alone do not give this guarantee and suit only efficiency (avoiding duplicate work), not correctness.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Choose consistency per operation: linearizable for uniqueness and money decisions, session guarantees for user-facing reads, eventual for counters and derived data.</li>
+    <li>2PC is atomic but blocking and needs cooperating participants; it lives inside distributed databases.</li>
+    <li>Sagas run local transactions with compensations; orchestration for complex flows, explicit intermediate states, irreversible steps last.</li>
+    <li>The transactional outbox removes dual writes; consumers use inbox tables or idempotent operations for at-least-once delivery.</li>
+    <li>Exactly-once effect comes from idempotency, not from the network; reconciliation catches what slips through; locks need leases and fencing tokens.</li>
+  </ul></div>
+  <div class="ex"><h4>Real-life exercises</h4><ol>
+    <li>A booking service saves a booking and then calls the notification service over HTTP; sometimes customers get no SMS, sometimes two. Redesign.</li>
+    <li>Design the saga for a hotel booking that reserves a room, charges a deposit and books an airport transfer from an external partner. Which step goes last and why?</li>
+    <li>An event consumer increments a "total sales" counter for each OrderPaid event. After a broker failover the totals are too high. Why, and how to fix it?</li>
+    <li>Two instances of a cron job both ran the monthly invoicing and created duplicate invoices. Propose two independent protections.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Write the booking and a <code>BookingCreated</code> outbox row in one transaction; a relay publishes to a queue; the notification service consumes with an inbox keyed by event id (no duplicates) and retries sending with the provider using an idempotency key. Missing SMS came from crashes between save and call; duplicates from retries without idempotency.</li>
+    <li>Steps: (1) create booking PENDING; (2) hold the room with an expiring reservation; (3) charge the deposit; (4) book the transfer with the partner; (5) confirm. The partner booking is hardest to compensate (cancellation fees, slow APIs), so it goes after the charge succeeds; if it fails, the booking can be confirmed without transfer or the deposit refunded and the room released, depending on the business rule.</li>
+    <li>Redelivered events were processed twice (at-least-once delivery). Store processed event ids (inbox) in the same transaction as the counter update, or recompute totals from the orders table periodically (reconciliation), or make the update idempotent by storing per-order contributions.</li>
+    <li>(1) A unique constraint on (customer_id, billing_period) for invoices, so a duplicate insert fails. (2) A lease (leader election) so only one instance runs the job, with the job checking its fencing token or the period's "invoiced" marker before starting. Either alone prevents the duplicate effect; together they also avoid wasted work.</li>
+  </ol></div>
+</div></section>
