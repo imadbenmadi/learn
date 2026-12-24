@@ -1,0 +1,58 @@
+
+<!-- ================= CHAPTER 27 ================= -->
+<section class="chapter" id="ch27"><div class="wrap">
+  <span class="chno">Part III · Testing · Chapter 27</span>
+  <h2 class="ch">Performance tests and benchmarks</h2>
+  <p class="pre"><b>Read first:</b> Chapter 13. Book 12, Chapter 15, covers load testing and capacity planning at system level.</p>
+  <p class="lead">Performance is a requirement like correctness, and it regresses just as silently: an added query, a larger payload, an accidental O(n²) loop. This chapter covers microbenchmarks (timing small pieces of code correctly, which is harder than it looks on the JVM and V8), performance tests in the build, and how profiling fits in. A lab shows JIT warm-up distorting naive timings.</p>
+
+  <h3>27.1 Why naive timing lies</h3>
+  <p>Timing a method with two <code>System.nanoTime()</code> calls around one invocation measures many things besides the code: class loading, interpretation before JIT compilation, garbage collection pauses, CPU frequency changes, and other processes. Modern runtimes (HotSpot, V8) start by interpreting code, then compile hot methods with increasingly aggressive optimisations. The lab times the same method twenty times on Java 21:</p>
+  {{F:warmup}}
+  <p>The first round took 3.5 ms; after a few rounds the JIT had compiled and optimised the method and it settled at about 1.47 ms, 2.4 times faster. A benchmark that measures only the first call, or averages cold and warm calls, reports the wrong number. The last line tests another classic trap: when a computed result is never used, the optimiser may delete the computation entirely ("dead-code elimination") and report impossibly fast times. In this run HotSpot did not eliminate the ignored calls (both variants took about 1.5 ms per call), but whether it does depends on inlining decisions that change between runs and versions; that uncertainty is exactly why benchmark harnesses consume results explicitly.</p>
+
+  <h3>27.2 Benchmark harnesses</h3>
+  <ul>
+    <li><b>JMH</b> (Java Microbenchmark Harness): runs warm-up iterations, forks fresh JVMs, consumes results through a <code>Blackhole</code> to prevent dead-code elimination, reports mean and error intervals, and supports different modes (throughput, average time, sample time).</li>
+    <li><b>JavaScript</b>: tinybench, mitata or Benchmark.js run warm-up and many iterations with statistics; Vitest has a <code>bench</code> mode.</li>
+  </ul>
+  <pre><code>@State(Scope.Benchmark)
+@Warmup(iterations = 5) @Measurement(iterations = 10) @Fork(2)
+public class PricingBench {
+    Order order = Orders.withLines(200);
+    PricingEngine engine = PricingEngine.standard();
+    @Benchmark public void price(Blackhole bh) { bh.consume(engine.price(order)); }
+}</code></pre>
+  <p>Microbenchmarks answer narrow questions ("is this parser faster than that one for 10 KB inputs?"); they do not predict application performance, where I/O, contention and memory dominate.</p>
+
+  <h3>27.3 Performance tests in the build</h3>
+  <ul>
+    <li><b>Query budgets</b>: integration tests assert the number of SQL statements for important endpoints (Chapter 13's N+1 lab showed why).</li>
+    <li><b>Complexity checks</b>: tests that run an operation with n and 10n items and assert the time ratio stays near linear catch accidental quadratic behaviour (with generous tolerances to avoid flakiness).</li>
+    <li><b>Payload budgets</b>: response sizes and frontend bundle sizes (Angular's build budgets in <code>angular.json</code> fail the build when bundles exceed limits).</li>
+    <li><b>Load tests</b> (k6, Gatling, JMeter) against a production-like environment before major releases and on a schedule, comparing latency percentiles and throughput with previous runs.</li>
+  </ul>
+
+  <h3>27.4 Profiling</h3>
+  <p>When something is slow, measure where time goes before changing code. CPU profilers (async-profiler and Java Flight Recorder for the JVM, Chrome DevTools and <code>node --cpu-prof</code> for JavaScript) show hot methods as flame graphs; allocation profilers show garbage pressure; database query logs and <code>EXPLAIN ANALYZE</code> show slow queries; distributed tracing shows which service or dependency dominates a request (Book 12, Chapter 15). Most backend latency problems turn out to be I/O (queries, remote calls, serialisation), not computation.</p>
+
+  <h3>27.5 Frontend performance</h3>
+  <p>For Angular applications: bundle budgets and lazy-loaded routes; Lighthouse CI on key pages (Core Web Vitals: largest contentful paint, interaction to next paint, cumulative layout shift); change detection profiling (Angular DevTools) to find components re-rendering too often; <code>OnPush</code> and signals to limit work; virtual scrolling for long lists; and measuring on realistic devices and networks, not only on a developer laptop.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>JIT warm-up made the first run 2.4× slower than steady state; dead-code elimination can make unused results look free.</li>
+    <li>Use JMH or JavaScript benchmark libraries with warm-up, forks, statistics and result consumption.</li>
+    <li>Guard performance in the build with query, complexity, payload and bundle budgets; load-test before major releases.</li>
+    <li>Profile before optimising; backend latency is usually I/O; measure frontends with Web Vitals on realistic devices.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>A developer reports that a new JSON library is "10× faster" based on timing one call of each. What is wrong?</li>
+    <li>Design a test that would catch an accidental O(n²) algorithm in an invoice import.</li>
+    <li>An Angular page became slow after adding a dashboard widget. How would you find the cause?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Single cold calls measure class loading and interpretation, not steady-state speed; the order of measurement matters (the second library benefits from warmed shared code); no statistics. Use JMH with warm-up, forks, realistic payloads, and consumed results.</li>
+    <li>Import 1,000 and 10,000 rows with the database in a container; assert that time(10,000) / time(1,000) is below, say, 20 (linear would be ~10, quadratic ~100); also assert the number of SQL statements grows linearly (batching) rather than per row.</li>
+    <li>Record a performance profile in Chrome DevTools and Angular DevTools while interacting; look for long tasks, frequent change detection cycles triggered by the widget (timers, unthrottled observables), expensive template expressions, and large network payloads; fix with OnPush/signals, throttling, memoised computations or server-side aggregation.</li>
+  </ol></div>
+</div></section>

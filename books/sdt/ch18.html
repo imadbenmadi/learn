@@ -1,0 +1,98 @@
+
+<!-- ================= CHAPTER 18 ================= -->
+<section class="chapter" id="ch18"><div class="wrap">
+  <span class="chno">Part III · Testing · Chapter 18</span>
+  <h2 class="ch">Unit tests that help</h2>
+  <p class="pre"><b>Read first:</b> Chapter 17.</p>
+  <p class="lead">Unit tests are the foundation of a test suite: fast, precise, and written alongside the code. This chapter covers the structure of a good unit test, naming, assertions, test data, parameterised tests and the tools: JUnit 5 with AssertJ for Java and Spring, Jasmine/Jest/Vitest and Node's built-in runner for TypeScript. Two labs run real tests in both languages.</p>
+
+  <h3>18.1 Arrange, act, assert</h3>
+  <p>Every unit test has three parts: <b>arrange</b> the inputs and collaborators, <b>act</b> by calling the behaviour under test once, <b>assert</b> on the outcome. Keeping them visually separate makes tests readable; several acts in one test usually mean several tests. The Java lab tests the pricing engine built from strategies in Chapter 9:</p>
+  <pre><code>public class PricingEngineTest {
+    private final PricingEngine engine =
+        new PricingEngine(List.of(new VolumeDiscount(), new WholesaleDiscount()));
+
+    @Test public void volumeDiscountStartsAt100Units() {
+        assertEquals(new BigDecimal("990.00"), engine.price(order("retail", 99)));    <span class="c">// just below</span>
+        assertEquals(new BigDecimal("950.00"), engine.price(order("retail", 100)));   <span class="c">// boundary</span>
+    }
+    @Test public void wholesaleAndVolumeDiscountsCombine() {
+        assertEquals(new BigDecimal("855.00"), engine.price(order("wholesale", 100)));
+    }
+    ...
+}</code></pre>
+  {{F:junit}}
+  <p>The lab machine had JUnit 4 available offline; Spring Boot projects use JUnit 5 (Jupiter). The differences used here are small:</p>
+  <table class="stack">
+    <tr><th>JUnit 4</th><th>JUnit 5</th></tr>
+    <tr><td><code>org.junit.Test</code>, public class and methods</td><td><code>org.junit.jupiter.api.Test</code>, package-private allowed</td></tr>
+    <tr><td><code>@Before</code>, <code>@After</code>, <code>@BeforeClass</code></td><td><code>@BeforeEach</code>, <code>@AfterEach</code>, <code>@BeforeAll</code></td></tr>
+    <tr><td><code>@Test(expected = X.class)</code></td><td><code>assertThrows(X.class, () -&gt; ...)</code></td></tr>
+    <tr><td><code>@RunWith(Parameterized.class)</code></td><td><code>@ParameterizedTest</code> with <code>@CsvSource</code>, <code>@MethodSource</code></td></tr>
+    <tr><td><code>@Ignore</code></td><td><code>@Disabled</code></td></tr>
+    <tr><td>-</td><td><code>@DisplayName</code>, <code>@Nested</code>, extensions (<code>@ExtendWith</code>)</td></tr>
+  </table>
+
+  <h3>18.2 Names that document</h3>
+  <p>A test name states the behaviour and condition: <code>volumeDiscountStartsAt100Units</code>, <code>rejectsBookingWhenSlotAlreadyTaken</code>, or in TypeScript <code>it('rejects a booking when the slot is already taken')</code>. Reading the list of test names should explain the rules of the class. Names like <code>test1</code> or <code>testPrice</code> say nothing when they fail.</p>
+
+  <h3>18.3 Assertions that explain failures</h3>
+  <p>When a test fails, its message should show what was expected and what happened. The lab runs two failing assertions with Node's test runner:</p>
+  {{F:asserts}}
+  <p>The boolean assertion only says "false is not true"; the deep-equality assertion shows that the status was <code>SHIPPED</code> instead of <code>DELIVERED</code>. Prefer assertions that compare values (<code>assertEquals</code>, AssertJ's <code>assertThat(order.status()).isEqualTo(DELIVERED)</code>, <code>expect(x).toEqual(y)</code>) over <code>assertTrue(a == b)</code>, and assertion libraries with rich messages for collections (<code>containsExactly</code>, <code>extracting</code>). One logical concept per test; several assertions about the same outcome are fine.</p>
+
+  <h3>18.4 Test data</h3>
+  <p>Tests need objects, often many fields of which only one or two matter to the test. <b>Test data builders</b> (Chapter 7) give every field a valid default and let each test state only what is relevant:</p>
+  <pre><code>// TypeScript
+const anInvoice = (over: Partial&lt;Invoice&gt; = {}): Invoice =&gt; ({
+  id: 'INV-1', customerId: 'C-1', status: 'ISSUED', issueDate: '2027-01-02', dueDate: '2027-01-17',
+  lines: [{ description: 'Service', qty: 1, unitPriceMinor: 100_000 }], ...over,
+});
+it('is overdue the day after the due date', () =&gt; {
+  expect(isOverdue(anInvoice({ dueDate: '2027-01-17' }), date('2027-01-18'))).toBe(true);
+});</code></pre>
+  <p>Shared fixtures loaded from large JSON files couple many tests to the same data and make each test hard to understand; keep data close to the test that uses it.</p>
+
+  <h3>18.5 Parameterised tests and boundaries</h3>
+  <p>Rules with thresholds are tested at the boundaries: just below, exactly at, just above (99, 100, 101 units); empty, one and many; zero and negative; month ends, leap days and time-zone changes for dates. Parameterised tests express such tables compactly:</p>
+  <pre><code>@ParameterizedTest(name = "{0} days late → dunning level {1}")
+@CsvSource({ "0, 0", "1, 1", "14, 1", "15, 2", "44, 2", "45, 3" })
+void dunningLevelByDaysLate(int daysLate, int expectedLevel) {
+    assertThat(DunningPolicy.standard().levelFor(daysLate)).isEqualTo(expectedLevel);
+}</code></pre>
+
+  <h3>18.6 Testing Angular code</h3>
+  <ul>
+    <li>Pure functions and plain services: test directly without <code>TestBed</code> (fastest).</li>
+    <li>Services with <code>HttpClient</code>: <code>provideHttpClientTesting()</code> and <code>HttpTestingController</code> to assert requests and flush responses.</li>
+    <li>Components: <code>TestBed</code> with the component, its inputs set, user interactions simulated through the DOM (or Angular Testing Library queries by role and label), asserting on rendered output, not on internal fields.</li>
+    <li>RxJS: marble tests or fake timers for time-based operators (Chapter 26).</li>
+  </ul>
+
+  <h3>18.7 Anti-patterns</h3>
+  <ul>
+    <li>Tests with logic (loops and conditionals computing expected values the same way as the code): they repeat the bug.</li>
+    <li>Testing private methods via reflection: test through the public behaviour or extract a class.</li>
+    <li>Over-mocking: mocking every collaborator, including value objects and pure functions (Chapter 19).</li>
+    <li>Sleeping in tests (<code>Thread.sleep</code>, <code>setTimeout</code>) to wait for something: slow and flaky (Chapter 26).</li>
+    <li>Tests that depend on execution order or shared mutable state.</li>
+  </ul>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Arrange–act–assert, one behaviour per test, names that state rule and condition.</li>
+    <li>JUnit 4 ran the pricing tests in the lab; JUnit 5 maps one to one with small annotation changes.</li>
+    <li>Value-comparing assertions produce diffs (SHIPPED vs DELIVERED); boolean assertions only say "false".</li>
+    <li>Test data builders with defaults; parameterised tests at boundaries; Angular tests mostly without TestBed.</li>
+    <li>Avoid logic in tests, private-method tests, over-mocking, sleeps and order dependence.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Write test names (only names) for a function that computes the late fee of an invoice.</li>
+    <li>Turn this into a parameterised JUnit 5 test: shipping is free from 20,000 HUF, otherwise 1,490 HUF, and always 2,990 HUF for bulky items.</li>
+    <li>Why does <code>expect(result).toBeTruthy()</code> make a poor assertion for an order object?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>"no fee on the due date"; "no fee during the 3-day grace period"; "fee starts on the 4th day after due"; "daily rate times days late"; "fee capped at 10 % of the invoice"; "no fee for disputed invoices"; "fee uses the customer's contract rate when set".</li>
+    <li><code>@ParameterizedTest @CsvSource({"19999, false, 1490", "20000, false, 0", "50000, true, 2990", "100, true, 2990"}) void shipping(int subtotal, boolean bulky, int expected) { assertThat(Shipping.cost(subtotal, bulky)).isEqualTo(expected); }</code></li>
+    <li>Any non-null object passes, so the test cannot detect wrong content; the failure message says nothing useful. Assert on the specific fields or the whole expected object.</li>
+  </ol></div>
+</div></section>

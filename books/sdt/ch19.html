@@ -1,0 +1,76 @@
+
+<!-- ================= CHAPTER 19 ================= -->
+<section class="chapter" id="ch19"><div class="wrap">
+  <span class="chno">Part III · Testing · Chapter 19</span>
+  <h2 class="ch">Test doubles: stubs, fakes, mocks and spies</h2>
+  <p class="pre"><b>Read first:</b> Chapters 7 and 18.</p>
+  <p class="lead">Unit tests replace slow or uncontrollable collaborators (databases, clocks, payment gateways, email) with test doubles. Used well, doubles make tests fast and deterministic; used badly, they produce tests that pass while the real system is broken, or that break whenever the code is refactored. This chapter defines the kinds of doubles, shows them in a real test, and gives rules for when to use which.</p>
+
+  <h3>19.1 Kinds of doubles</h3>
+  <table class="stack">
+    <tr><th>Double</th><th>What it does</th><th>Example</th></tr>
+    <tr><td><b>Dummy</b></td><td>Fills a parameter, never used</td><td><code>null</code> logger in a constructor</td></tr>
+    <tr><td><b>Stub</b></td><td>Returns canned answers</td><td>Exchange-rate service always returning 400 HUF/EUR; SMS gateway that throws "503"</td></tr>
+    <tr><td><b>Fake</b></td><td>A working, simplified implementation</td><td>In-memory repository, fixed clock, local file store</td></tr>
+    <tr><td><b>Spy</b></td><td>A stub or real object that records calls</td><td>Notifier that remembers messages sent</td></tr>
+    <tr><td><b>Mock</b></td><td>Pre-programmed with expectations; verifies interactions</td><td>"sms.send must be called once with this number and text"</td></tr>
+  </table>
+  <p>Libraries: Mockito (Java), <code>@MockBean</code>/<code>@MockitoBean</code> in Spring tests, Jest/Vitest <code>vi.fn()</code>, Jasmine spies, Node's <code>t.mock</code>.</p>
+
+  <h3>19.2 A real example</h3>
+  <p>A reminder service (Node.js) sends an SMS for each appointment starting in about 24 hours and marks it reminded. It depends on a clock, an appointment repository and an SMS gateway. The tests use a fixed clock (fake), an in-memory repository (fake), a recording mock for SMS, and a stub that throws:</p>
+  <pre><code>const fakeClock = { now: () =&gt; NOW };
+class InMemoryAppointments {
+  constructor(rows) { this.rows = rows; }
+  async startingBetween(a, b) { return this.rows.filter(r =&gt; r.startsAt &gt;= a &amp;&amp; r.startsAt &lt; b); }
+  async markReminded(id) { this.rows.find(r =&gt; r.id === id).reminded = true; }
+}
+test('sends one SMS per appointment starting in ~24 h (mock verifies calls)', async (t) =&gt; {
+  const sms = { send: t.mock.fn(async () =&gt; {}) };
+  const repo = new InMemoryAppointments([ /* due, too far, already reminded */ ]);
+  const sent = await new ReminderService({ clock: fakeClock, appointments: repo, sms }).sendDue();
+  assert.equal(sent, 1);
+  assert.deepEqual(sms.send.mock.calls[0].arguments, ['+3620111', 'Reminder: appointment at 09:00 UTC']);
+});</code></pre>
+  {{F:doubles}}
+  <p>Each double has a purpose. The fake clock makes "24 hours from now" deterministic. The fake repository has real filtering logic, so the test checks the time window, not just that some method was called. The mock on <code>sms.send</code> is justified because sending an SMS is the observable outcome of this service: an interaction with the outside world. The second test checks <i>state</i> (the appointment is marked reminded and a second run sends nothing). The third uses a stub to simulate a gateway failure and checks that the appointment is not marked as reminded, a rule that is easy to get wrong and important to the business.</p>
+
+  <h3>19.3 State verification versus interaction verification</h3>
+  <p><b>State verification</b> checks results and state after the act (return values, the fake repository's contents). <b>Interaction verification</b> checks that particular calls happened (mocks). State verification survives refactoring better: the code can reorganise its internal calls freely. Interaction verification is right for outgoing commands at system boundaries (an email sent, a message published, a payment requested), where the call itself is the behaviour.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 230" role="img" aria-label="Where to use which double. The class under test sits in the middle. Incoming queries from its collaborators, such as repository reads and clock reads, are replaced by fakes or stubs and are not verified. Outgoing commands that cross the system boundary, such as sending SMS or publishing events, are verified with mocks or spies. Internal collaborators inside the module, such as value objects and pure domain services, are used for real.">
+      {{DOUBLES}}
+    </svg>
+    <figcaption><b>Figure 19.1 — Which double where.</b> Stub incoming queries, verify outgoing commands at boundaries, use internal objects for real.</figcaption>
+  </figure>
+
+  <h3>19.4 Rules for using doubles</h3>
+  <ul>
+    <li><b>Do not mock what you do not own</b>: mocking a third-party SDK encodes assumptions about it that may be wrong. Wrap the SDK in an adapter (Chapter 8) owned by the application, mock or fake the adapter in unit tests, and test the adapter itself against the real API or a recorded stub server (Chapter 22).</li>
+    <li><b>Do not mock value objects or pure functions</b>: use them for real.</li>
+    <li><b>Prefer fakes for repositories</b>: an in-memory implementation reused across hundreds of tests is less brittle than per-test mock setups, and can be verified against the real implementation by running the same "contract tests" on both.</li>
+    <li><b>Do not verify queries</b>: checking that <code>repository.findById</code> was called adds nothing; the result is already checked through the output.</li>
+    <li><b>Keep mock setups small</b>: a test needing ten <code>when(...).thenReturn(...)</code> lines is telling that the class has too many dependencies.</li>
+  </ul>
+
+  <h3>19.5 Spring test slices and mocks</h3>
+  <p>Spring Boot test slices load only part of the context: <code>@WebMvcTest</code> (controllers, with services mocked via <code>@MockitoBean</code>), <code>@DataJpaTest</code> (repositories with a database), <code>@JsonTest</code>. They are integration tests of one layer and run in seconds; plain unit tests of domain and use-case classes need no Spring context at all and run in milliseconds. A common mistake is starting the full <code>@SpringBootTest</code> context for every test, making the suite slow.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Dummies, stubs, fakes, spies and mocks replace collaborators in different ways.</li>
+    <li>The lab used a fake clock, an in-memory repository, a mock for SMS and a stub for failure; each tested a real rule.</li>
+    <li>Prefer state verification; verify interactions only for outgoing commands at boundaries.</li>
+    <li>Do not mock what you do not own, value objects or queries; prefer reusable fakes; large mock setups signal design problems.</li>
+    <li>Spring slices test one layer; domain tests need no Spring context.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>For a <code>PlaceOrder</code> use case with an order repository, a stock service, a payment gateway and an event publisher, choose a double for each and say what is verified.</li>
+    <li>A test mocks <code>ObjectMapper</code> (Jackson) to return a fixed JSON string. What is the problem?</li>
+    <li>How can the in-memory repository fake be kept faithful to the real database repository?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Order repository: in-memory fake (check saved state). Stock service: fake with configurable availability (state: reservations recorded). Payment gateway: stub returning success or failure per test, possibly a spy to verify the requested amount and idempotency key (outgoing command). Event publisher: spy recording events, verify <code>OrderPlaced</code> was published with the right data.</li>
+    <li>It mocks a library the team does not own, so the test no longer checks serialisation at all; real mapping errors (missing fields, wrong date format) pass. Use the real ObjectMapper; for formats that matter, write a JSON test (<code>@JsonTest</code> or snapshot).</li>
+    <li>Write one abstract test suite for the repository interface (save, find, uniqueness, ordering) and run it against both the fake and the real implementation (the latter with a real database in an integration test), so both satisfy the same contract.</li>
+  </ol></div>
+</div></section>

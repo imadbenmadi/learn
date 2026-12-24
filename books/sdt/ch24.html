@@ -1,0 +1,72 @@
+
+<!-- ================= CHAPTER 24 ================= -->
+<section class="chapter" id="ch24"><div class="wrap">
+  <span class="chno">Part III · Testing · Chapter 24</span>
+  <h2 class="ch">Property-based testing</h2>
+  <p class="pre"><b>Read first:</b> Chapter 18.</p>
+  <p class="lead">Example-based tests check the cases a developer thought of. Property-based tests state rules that must hold for <i>all</i> inputs and let the computer generate hundreds of random inputs, searching for a counterexample; when it finds one, it shrinks it to the smallest failing case. They find edge cases humans miss, especially in calculations, parsers, serialisation and state machines. A lab builds a tiny property tester and finds a real rounding bug.</p>
+
+  <h3>24.1 Properties instead of examples</h3>
+  <p>An example: <code>split(100, 3) = [34, 33, 33]</code>. A property: "for any total and any number of parts, the parts sum to the total, and no two parts differ by more than one". Useful kinds of properties:</p>
+  <ul>
+    <li><b>Invariants</b>: sums preserved, sorted output is sorted and a permutation of input, balances never negative.</li>
+    <li><b>Round trips</b>: <code>parse(format(x)) == x</code>, <code>deserialize(serialize(x)) == x</code>, decrypt(encrypt(x)) == x.</li>
+    <li><b>Oracles</b>: the new optimised implementation agrees with a slow, obviously correct one (or the legacy one, as in Chapter 15).</li>
+    <li><b>Idempotence</b>: applying twice equals applying once (normalising an address, deduplicating).</li>
+    <li><b>Metamorphic relations</b>: doubling all prices doubles the total; adding an item never decreases it.</li>
+    <li><b>State machine models</b>: random sequences of operations on the system agree with a simple model (for example a cart against an in-memory list).</li>
+  </ul>
+
+  <h3>24.2 Lab: splitting money into instalments</h3>
+  <p>A payment plan splits an amount in minor units into n instalments. The first implementation divides and rounds each part; the fixed one distributes the remainder:</p>
+  <pre><code>function splitBuggy(total, n) { const part = Math.round(total / n); return Array(n).fill(part); }
+function splitFixed(total, n) {
+  const base = Math.floor(total / n), rest = total - base * n;           <span class="c">// first `rest` parts get +1</span>
+  return Array.from({ length: n }, (_, i) =&gt; base + (i &lt; rest ? 1 : 0));
+}</code></pre>
+  <p>A small property tester (written for this book: random generation, then shrinking by halving and decrementing inputs while the property still fails) checks both properties on 1,000 random cases each:</p>
+  {{F:pbt}}
+  <p>The buggy version failed the sum property on the very first random case (157 split into 15 parts), and shrinking reduced it to the minimal counterexample <code>(1, 2)</code>: splitting 1 into 2 parts gives <code>[1, 1]</code>, which sums to 2. A human reading that output understands the bug immediately: rounding each part independently creates or loses money. Interestingly the buggy version passes the second property; only checking the right property exposes the bug. The fixed version passed both.</p>
+
+  <h3>24.3 Real tools</h3>
+  <p><b>fast-check</b> (JavaScript/TypeScript), <b>jqwik</b> (Java, JUnit 5), Hypothesis (Python) and others provide generators for primitives, strings, dates, objects and recursive structures, integrated shrinking, reproducible seeds, and stateful testing:</p>
+  <pre><code>import fc from 'fast-check';
+test('split preserves the total', () =&gt; {
+  fc.assert(fc.property(fc.integer({ min: 0, max: 10_000_000 }), fc.integer({ min: 1, max: 36 }),
+    (total, n) =&gt; splitFixed(total, n).reduce((a, b) =&gt; a + b, 0) === total));
+});
+
+// jqwik (Java)
+@Property
+boolean splitPreservesTotal(@ForAll @LongRange(max = 10_000_000) long total, @ForAll @IntRange(min = 1, max = 36) int n) {
+    return Instalments.split(total, n).stream().mapToLong(Long::longValue).sum() == total;
+}</code></pre>
+
+  <h3>24.4 Writing good properties</h3>
+  <ul>
+    <li>Do not reimplement the function in the test; state relations it must satisfy.</li>
+    <li>Constrain generators to valid domains (amounts ≥ 0, realistic dates), and test invalid input handling separately.</li>
+    <li>Keep failing seeds: when a property fails, add the shrunk counterexample as a regular example test as well.</li>
+    <li>Combine with examples: examples document typical behaviour; properties guard the space around them.</li>
+  </ul>
+
+  <h3>24.5 Fuzzing</h3>
+  <p>Fuzzing applies the same idea to robustness and security: generate malformed or extreme inputs (random bytes, huge strings, deeply nested JSON) and check that the program never crashes, hangs or leaks. Coverage-guided fuzzers (libFuzzer, Jazzer for Java, Jsfuzz) mutate inputs to reach new code paths and have found thousands of bugs in parsers and file-format code.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Properties state rules for all inputs: invariants, round trips, oracles, idempotence, metamorphic relations, models.</li>
+    <li>The lab found a money-creating rounding bug on the first random case and shrank it to split(1, 2) = [1, 1].</li>
+    <li>fast-check and jqwik provide generators, shrinking, seeds and stateful testing.</li>
+    <li>Constrain generators, avoid reimplementation, keep counterexamples as examples; fuzz parsers for robustness.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Write three properties for a function that converts an amount between currencies with a given rate and rounding.</li>
+    <li>Write a round-trip property for an invoice CSV exporter and importer.</li>
+    <li>Describe a stateful property test for a shopping cart (add, remove, change quantity).</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Converting zero gives zero; converting a larger amount never gives a smaller result (monotonicity); converting with rate r then 1/r returns within one minor unit of the original (bounded round-trip error); the result's scale matches the target currency's minor units.</li>
+    <li>For any generated list of invoices (with names containing commas, quotes, newlines, non-ASCII characters and amounts with decimals), <code>importCsv(exportCsv(invoices))</code> equals the original list.</li>
+    <li>Generate random sequences of commands (add product p with quantity q, remove p, set quantity); apply each to the real cart service and to a simple model (a map from product to quantity); after each step assert the cart's lines and total equal the model's; shrinking yields the shortest failing sequence.</li>
+  </ol></div>
+</div></section>

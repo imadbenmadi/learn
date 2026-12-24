@@ -1,0 +1,72 @@
+
+<!-- ================= CHAPTER 29 ================= -->
+<section class="chapter" id="ch29"><div class="wrap">
+  <span class="chno">Part III · Testing · Chapter 29</span>
+  <h2 class="ch">Code review and static analysis</h2>
+  <p class="pre"><b>Read first:</b> Chapters 1–3 and 28.</p>
+  <p class="lead">Tests check behaviour; reviews and static analysis check everything else: design, readability, security, conventions and the many bugs that types and linters can find without running the code. This chapter describes what tools should catch automatically, what humans should focus on in reviews, and how to give and receive review feedback effectively.</p>
+
+  <h3>29.1 Static analysis</h3>
+  <table class="stack">
+    <tr><th>Category</th><th>Java</th><th>TypeScript / Angular</th></tr>
+    <tr><td>Types and compiler checks</td><td>javac with <code>-Xlint:all -Werror</code>, NullAway / JSpecify annotations</td><td><code>strict: true</code> in tsconfig, Angular strict templates</td></tr>
+    <tr><td>Formatting</td><td>google-java-format, Spotless</td><td>Prettier</td></tr>
+    <tr><td>Linting and bug patterns</td><td>Error Prone, SpotBugs, PMD, Checkstyle</td><td>ESLint (typescript-eslint, angular-eslint)</td></tr>
+    <tr><td>Architecture rules</td><td>ArchUnit, Spring Modulith verification</td><td>dependency-cruiser, Nx module boundaries</td></tr>
+    <tr><td>Security (SAST) and dependencies</td><td>Semgrep, CodeQL, OWASP Dependency-Check, Snyk</td><td>Semgrep, CodeQL, npm audit, Snyk</td></tr>
+    <tr><td>Platforms</td><td colspan="2">SonarQube/SonarCloud aggregate issues, coverage, duplication and quality gates</td></tr>
+  </table>
+  <p>Strict compiler settings are the cheapest static analysis there is: TypeScript's <code>strict</code> mode (strict null checks, no implicit any) eliminates a whole class of runtime errors; Angular's strict template checking catches binding errors at build time.</p>
+  <pre><code>// ArchUnit: architecture rules as unit tests
+@AnalyzeClasses(packages = "com.example.erp")
+class ArchitectureTest {
+    @ArchTest static final ArchRule domainIsFrameworkFree = noClasses()
+        .that().resideInAPackage("..domain..")
+        .should().dependOnClassesThat().resideInAnyPackage("org.springframework..", "jakarta.persistence..");
+    @ArchTest static final ArchRule noCycles = slices().matching("com.example.erp.(*)..").should().beFreeOfCycles();
+}</code></pre>
+
+  <h3>29.2 What humans should review</h3>
+  <p>Anything a tool can check should be checked by a tool, so reviewers spend attention on what tools cannot judge:</p>
+  <ul>
+    <li><b>Correctness of intent</b>: does the change do what the ticket asked? Are edge cases (empty, concurrent, failure, time zones, permissions) handled?</li>
+    <li><b>Design</b>: is the logic in the right module and layer? Does it add complexity, coupling, or duplication? Is there a simpler approach?</li>
+    <li><b>Tests</b>: do tests cover the behaviour and boundaries, at the right level? Would they fail if the change were wrong?</li>
+    <li><b>Readability</b>: names, structure, comments explaining why.</li>
+    <li><b>Operational impact</b>: migrations, backward compatibility, performance (queries, loops over large data), logging and metrics, feature flags.</li>
+    <li><b>Security</b>: input validation, authorisation on every object, secrets, injection, sensitive data in logs.</li>
+  </ul>
+
+  <h3>29.3 Making reviews effective</h3>
+  <ul>
+    <li><b>Small pull requests</b> (a few hundred lines) get real reviews; large ones get superficial approval. Split refactoring from behaviour changes (Chapter 15).</li>
+    <li><b>Descriptions</b> explain why, what changed, how it was tested, and what reviewers should focus on; screenshots for UI changes.</li>
+    <li><b>Timely reviews</b>: a review waiting a day blocks the author and encourages large batches; teams agree on response times.</li>
+    <li><b>Clear comments</b>: distinguish blocking issues from suggestions ("nit:", "optional:"), explain the reason, ask questions rather than issue verdicts, and offer alternatives.</li>
+    <li><b>Checklists</b> per repository for recurring concerns (migration safety, API compatibility, i18n, accessibility).</li>
+    <li><b>Pair or mob programming</b> for complex work replaces part of asynchronous review with continuous review.</li>
+  </ul>
+
+  <h3>29.4 Receiving reviews</h3>
+  <p>Treat comments as information about how the code reads to someone else, which is exactly what future maintainers will experience. Respond to every comment (change, explain, or agree to defer with a ticket), avoid defending code by intention ("I meant…") when the code does not show it, and capture repeated feedback as lint rules or checklist items so it stops needing human attention.</p>
+
+  <h3>29.5 Metrics with care</h3>
+  <p>Static analysis platforms report duplication, complexity, "code smells" and "technical debt" estimates. They are useful for trends and for finding hotspots, harmful as targets: teams optimise the number, not the code. Gate on <i>new</i> issues in changed code ("clean as you code") rather than forcing immediate fixes of every historical issue.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Automate formatting, linting, bug patterns, architecture rules, security and dependency checks; strict compiler modes first.</li>
+    <li>Human reviewers focus on intent, design, tests, readability, operational impact and security.</li>
+    <li>Small, well-described pull requests, timely reviews, clear blocking vs optional comments, checklists.</li>
+    <li>Receive reviews as information; turn repeated feedback into rules; use metrics for trends and gate on new issues.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Write three ArchUnit or dependency-cruiser rules for the hexagonal structure of Chapter 10.</li>
+    <li>Rewrite this review comment constructively: "This is wrong, use a map."</li>
+    <li>A 3,000-line pull request mixes a refactoring and a new feature. How should it be handled?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>(1) Classes in <code>..domain..</code> must not depend on <code>..adapter..</code>, <code>..application..</code>, Spring or JPA. (2) Classes in <code>..application..</code> may depend on <code>..domain..</code> and <code>..application.port..</code> but not on <code>..adapter..</code>. (3) Only <code>..adapter.in.web..</code> may depend on <code>org.springframework.web..</code>; no cycles between modules.</li>
+    <li>"The lookup inside this loop scans the whole list for every order line, which is O(n²) for large imports. Would a Map keyed by SKU, built once before the loop, work here? It would make each lookup constant-time." (Marked as blocking if imports can be large, otherwise as a suggestion.)</li>
+    <li>Ask to split it: first a pure refactoring PR (tests unchanged and green), then the feature PR on top. If splitting is impractical, review commit by commit with the refactoring commits separated, and give the author feedback for next time.</li>
+  </ol></div>
+</div></section>

@@ -1,0 +1,79 @@
+
+<!-- ================= CHAPTER 20 ================= -->
+<section class="chapter" id="ch20"><div class="wrap">
+  <span class="chno">Part III · Testing · Chapter 20</span>
+  <h2 class="ch">Test-driven development</h2>
+  <p class="pre"><b>Read first:</b> Chapters 18 and 19.</p>
+  <p class="lead">Test-driven development (TDD) writes a failing test before the code that makes it pass, in very short cycles. Its main benefit is not test coverage but design: writing the test first forces a usable interface, small steps and clear behaviour. This chapter explains the cycle, walks through a real example with each step's test results, and discusses where TDD helps and where it does not.</p>
+
+  <h3>20.1 Red, green, refactor</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 230" role="img" aria-label="The TDD cycle as a loop of three steps. Red: write a small failing test for the next behaviour. Green: write the simplest code that makes all tests pass. Refactor: improve the design of code and tests while keeping them green. Then the next test. Each loop takes a few minutes.">
+      {{TDDCYCLE}}
+    </svg>
+    <figcaption><b>Figure 20.1 — The TDD cycle.</b> Minutes per loop; behaviour grows one test at a time; design improves under green tests.</figcaption>
+  </figure>
+  <ol>
+    <li><b>Red</b>: write a test for the next small piece of behaviour; run it and see it fail (proving the test can fail and checks something).</li>
+    <li><b>Green</b>: write the simplest code that makes all tests pass, even if obviously incomplete.</li>
+    <li><b>Refactor</b>: remove duplication and improve names and structure with all tests green.</li>
+  </ol>
+
+  <h3>20.2 A real cycle: ticket numbers for a queue app</h3>
+  <p>Requirement (from Book 12, Chapter 30): each queue issues tickets A-001, A-002 …; numbering is independent per queue and restarts every day. Three tests describe it:</p>
+  <pre><code>test('first ticket of a queue is A-001', () =&gt; {
+  assert.equal(new TicketDispenser().take('A'), 'A-001');
+});
+test('numbers increase per queue independently', () =&gt; {
+  const d = new TicketDispenser(); d.take('A'); d.take('B');
+  assert.equal(d.take('A'), 'A-002'); assert.equal(d.take('B'), 'B-002');
+});
+test('numbering restarts each day', () =&gt; {
+  let day = '2027-01-12'; const d = new TicketDispenser(() =&gt; day);
+  d.take('A'); d.take('A'); day = '2027-01-13';
+  assert.equal(d.take('A'), 'A-001');
+});</code></pre>
+  <p>Step 1 makes the first test pass with the simplest code possible (<code>return 'A-001'</code>). Step 2 introduces a counter per queue. Step 3 adds the day to the counter key, with the date provided by an injectable function, a design decision forced by the need to test day changes. The same three tests were run against each step:</p>
+  {{F:tdd}}
+  <p>Step 1 passes tests 1 and 3 (the constant happens to satisfy the day-restart test), and fails test 2; step 2 passes the first two but fails the restart; step 3 passes all. Writing the tests first produced a design with an injected clock, which in turn made the day-restart rule trivial to test. In a real session, each step would be followed by refactoring (for example, extracting the number formatting).</p>
+  <pre><code>class TicketDispenser {
+  constructor(today = () =&gt; new Date().toISOString().slice(0, 10)) { this.today = today; this.next = new Map(); }
+  take(queue) {
+    const key = `${this.today()}|${queue}`;                   <span class="c">// counter per day and queue</span>
+    const n = (this.next.get(key) ?? 0) + 1; this.next.set(key, n);
+    return `${queue}-${String(n).padStart(3, '0')}`;
+  }
+}</code></pre>
+  <p>This in-memory version is the domain logic only; the production version stores counters in the database with an atomic increment (Book 12, Chapter 30), and its integration test checks concurrency.</p>
+
+  <h3>20.3 Styles: inside-out and outside-in</h3>
+  <ul>
+    <li><b>Inside-out (classic, "Detroit")</b>: start with domain objects and build outward; uses real collaborators and state verification.</li>
+    <li><b>Outside-in (mockist, "London")</b>: start from an acceptance test for the feature, then drive the controller, then the use case, mocking collaborators that do not exist yet; discovers interfaces from the needs of their callers.</li>
+  </ul>
+  <p>Many developers combine them: an outside-in acceptance test that fails until the feature is complete (a "walking skeleton"), with inside-out TDD for domain logic.</p>
+
+  <h3>20.4 Where TDD helps, and where it does not</h3>
+  <ul>
+    <li><b>Helps most</b>: business rules, calculations, parsers, state machines, bug fixes (first write a test reproducing the bug, then fix), and any code whose interface is not yet clear.</li>
+    <li><b>Helps less</b>: exploratory work (spikes to learn an API, then delete and redo with tests), UI layout, glue code dominated by framework configuration, and performance tuning.</li>
+  </ul>
+  <p>Research on TDD's effect on defect rates and productivity shows mixed results across studies; teams that benefit most use it as a design tool with very short cycles and keep tests at the behaviour level. Writing tests after the code, immediately and with the same care, captures much of the regression value; what is lost is the design pressure.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Red (failing test), green (simplest passing code), refactor (improve with tests green), in minutes.</li>
+    <li>The ticket dispenser grew in three steps: 2/3, 2/3, 3/3 tests passing; testing day changes forced an injected clock.</li>
+    <li>Inside-out uses real objects and state; outside-in starts from acceptance tests and discovers interfaces with mocks.</li>
+    <li>TDD helps most for rules, parsers, state machines and bug fixes; less for spikes, UI layout and glue.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Write the first three TDD tests for a function that validates Hungarian IBANs.</li>
+    <li>A bug report says invoices issued on 31 December get the next year's number series. Describe the TDD steps for the fix.</li>
+    <li>Why must a new test be seen failing before writing the code?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>(1) "accepts a valid Hungarian IBAN with spaces" (normalisation and length 28 with prefix HU); (2) "rejects an IBAN with a wrong check digit" (mod-97 check); (3) "rejects a non-HU country code". Each drives one piece of the implementation.</li>
+    <li>Write a test issuing an invoice on 2026-12-31 23:30 in the company's time zone and asserting the 2026 series; see it fail (probably UTC conversion moves it to 2027-01-01 in some time zone, or vice versa); fix by deriving the series year from the issue date in the company's zone; run all tests; refactor the date handling into a function with its own boundary tests.</li>
+    <li>A test that passes before the code exists checks nothing (wrong assertion, test not running, behaviour already present); seeing red proves the test can detect the missing behaviour.</li>
+  </ol></div>
+</div></section>

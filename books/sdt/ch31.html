@@ -1,0 +1,97 @@
+
+<!-- ================= APPENDICES ================= -->
+<section class="chapter" id="appx"><div class="wrap">
+  <span class="chno">Appendix A</span>
+  <h2 class="ch">Pattern catalogue</h2>
+  <table class="stack">
+    <tr><th>Pattern</th><th>Problem it solves</th><th>Typical use in business software</th><th>Chapter</th></tr>
+    <tr><td>Value object</td><td>Primitive values confused or unvalidated</td><td>Money, TaxNumber, DateRange, ids</td><td>5</td></tr>
+    <tr><td>Aggregate</td><td>Invariants across several objects</td><td>Order with lines, Payment with allocations</td><td>11</td></tr>
+    <tr><td>Repository</td><td>Storage details leaking into logic</td><td>Load/save aggregates</td><td>11, 13</td></tr>
+    <tr><td>Factory / static factory</td><td>Choosing or validating creation</td><td>Exporter by format, Money.ofHuf</td><td>7</td></tr>
+    <tr><td>Builder</td><td>Many optional fields; test data</td><td>Invoices, test fixtures</td><td>7, 18</td></tr>
+    <tr><td>Dependency injection</td><td>Hard-wired collaborators</td><td>Spring beans, Angular services, clocks</td><td>7</td></tr>
+    <tr><td>Adapter</td><td>Mismatched external interfaces</td><td>Tax authorities, carriers, bank files</td><td>8</td></tr>
+    <tr><td>Decorator</td><td>Cross-cutting behaviour</td><td>Caching, retries, metrics, interceptors</td><td>8</td></tr>
+    <tr><td>Proxy</td><td>Access control, laziness, remoting</td><td>Spring @Transactional, JPA lazy loading</td><td>8</td></tr>
+    <tr><td>Facade</td><td>Complex subsystem</td><td>Module public APIs, document generation</td><td>8, 12</td></tr>
+    <tr><td>Composite</td><td>Part-whole trees</td><td>Bills of materials, rule trees</td><td>8</td></tr>
+    <tr><td>Strategy</td><td>Interchangeable algorithms</td><td>Pricing rules, delivery channels, tax rules</td><td>9</td></tr>
+    <tr><td>Observer / domain event</td><td>Decoupled reactions</td><td>InvoiceIssued → email, accounting</td><td>9</td></tr>
+    <tr><td>Command</td><td>Requests as objects</td><td>Use-case inputs, queues, audit, undo</td><td>9</td></tr>
+    <tr><td>State / transition table</td><td>Behaviour depends on state</td><td>Order and document lifecycles</td><td>5, 9</td></tr>
+    <tr><td>Chain of responsibility</td><td>Ordered handlers</td><td>Middleware, approval escalation</td><td>9</td></tr>
+    <tr><td>Specification</td><td>Reusable business predicates</td><td>Filters, eligibility rules</td><td>9</td></tr>
+    <tr><td>Ports and adapters</td><td>Business code depending on technology</td><td>Service structure</td><td>10</td></tr>
+    <tr><td>Anti-corruption layer</td><td>Foreign models leaking in</td><td>Legacy systems, external APIs</td><td>11</td></tr>
+    <tr><td>Outbox</td><td>Dual writes of data and events</td><td>Module and service integration</td><td>9, 12</td></tr>
+    <tr><td>Strangler fig / branch by abstraction</td><td>Replacing code safely</td><td>Legacy migration</td><td>15, 16</td></tr>
+  </table>
+</div></section>
+
+<section class="chapter" id="appxb"><div class="wrap">
+  <span class="chno">Appendix B</span>
+  <h2 class="ch">Testing cheat sheet: Java and TypeScript</h2>
+  <table class="stack">
+    <tr><th>Need</th><th>Java / Spring</th><th>TypeScript / Angular / Node</th></tr>
+    <tr><td>Test runner</td><td>JUnit 5 (Jupiter)</td><td>Jest, Vitest, Jasmine/Karma, <code>node --test</code></td></tr>
+    <tr><td>Assertions</td><td>AssertJ <code>assertThat(x).isEqualTo(y)</code></td><td><code>expect(x).toEqual(y)</code>, <code>node:assert/strict</code></td></tr>
+    <tr><td>Parameterised</td><td><code>@ParameterizedTest @CsvSource</code></td><td><code>it.each([...])</code>, loops over tables</td></tr>
+    <tr><td>Mocks and spies</td><td>Mockito <code>mock()</code>, <code>verify()</code>; <code>@MockitoBean</code></td><td><code>vi.fn()</code>, <code>jest.fn()</code>, <code>jasmine.createSpyObj</code>, <code>t.mock.fn()</code></td></tr>
+    <tr><td>Time</td><td>Inject <code>Clock</code>; <code>Clock.fixed(...)</code></td><td>Fake timers, <code>fakeAsync</code>/<code>tick</code>, injected clock</td></tr>
+    <tr><td>Async waiting</td><td>Awaitility <code>await().atMost(...)</code></td><td><code>await</code>, <code>waitFor</code>, Playwright <code>expect</code></td></tr>
+    <tr><td>HTTP layer</td><td><code>@WebMvcTest</code> + MockMvc, WireMock</td><td>supertest, <code>HttpTestingController</code>, msw</td></tr>
+    <tr><td>Database</td><td>Testcontainers, <code>@DataJpaTest</code>, Flyway</td><td>@testcontainers/*, node:sqlite for portable SQL</td></tr>
+    <tr><td>Contracts</td><td>Pact JVM, Spring Cloud Contract, OpenAPI validation</td><td>Pact JS, generated clients (openapi-generator, orval)</td></tr>
+    <tr><td>Property-based</td><td>jqwik</td><td>fast-check</td></tr>
+    <tr><td>Mutation</td><td>PIT</td><td>StrykerJS</td></tr>
+    <tr><td>Coverage</td><td>JaCoCo</td><td>V8/Istanbul, <code>--experimental-test-coverage</code></td></tr>
+    <tr><td>Architecture rules</td><td>ArchUnit, Spring Modulith</td><td>dependency-cruiser, Nx boundaries</td></tr>
+    <tr><td>Benchmarks</td><td>JMH</td><td>tinybench, mitata, Vitest bench</td></tr>
+    <tr><td>E2E</td><td>Selenium, Playwright for Java</td><td>Playwright, Cypress</td></tr>
+  </table>
+  <h3>B.1 Checklist for a new feature's tests</h3>
+  <ol>
+    <li>Business rules: unit tests at every boundary, including invalid input and error outcomes.</li>
+    <li>State transitions: allowed and forbidden transitions.</li>
+    <li>Invariants: a property-based test where data is generated easily.</li>
+    <li>Persistence: constraints, queries and migrations against the real engine.</li>
+    <li>API: success, validation, authorisation (other tenant's object), conflict, pagination.</li>
+    <li>Idempotency and concurrency where retries or parallel users exist.</li>
+    <li>Time: fixed clock; month end, year end, daylight-saving days, time zones.</li>
+    <li>One E2E journey only if the feature is a critical path.</li>
+  </ol>
+</div></section>
+
+<section class="chapter" id="appxc"><div class="wrap">
+  <span class="chno">Appendix C</span>
+  <h2 class="ch">Glossary</h2>
+  <table class="stack">
+    <tr><th>Term</th><th>Definition</th></tr>
+    <tr><td>Aggregate</td><td>Cluster of domain objects changed as a unit through a root entity that enforces invariants.</td></tr>
+    <tr><td>Bounded context</td><td>Boundary inside which one domain model and language apply consistently.</td></tr>
+    <tr><td>Characterization test</td><td>Test that records current behaviour of existing code to protect refactoring.</td></tr>
+    <tr><td>Cohesion</td><td>Degree to which the parts of a module belong together.</td></tr>
+    <tr><td>Connascence</td><td>Two pieces of code that must change together; a measure of coupling strength.</td></tr>
+    <tr><td>Contract test</td><td>Test verifying that a provider satisfies the expectations recorded by its consumers.</td></tr>
+    <tr><td>Coupling</td><td>Degree to which one module depends on another.</td></tr>
+    <tr><td>Deep module</td><td>Module with a small interface hiding substantial functionality.</td></tr>
+    <tr><td>Dependency inversion</td><td>High-level policy owns abstractions; low-level details implement them.</td></tr>
+    <tr><td>Fake</td><td>Working simplified implementation used in tests (in-memory repository).</td></tr>
+    <tr><td>Flaky test</td><td>Test that passes and fails without code changes.</td></tr>
+    <tr><td>Functional core, imperative shell</td><td>Structure with pure decision logic inside and side effects at the edges.</td></tr>
+    <tr><td>Golden master</td><td>Saved output of a program used as the expected result in regression tests.</td></tr>
+    <tr><td>Mock</td><td>Test double pre-programmed with expectations about the calls it receives.</td></tr>
+    <tr><td>Mutation score</td><td>Share of injected code changes (mutants) detected by the test suite.</td></tr>
+    <tr><td>Port / adapter</td><td>Interface owned by the application / technology-specific implementation or driver of it.</td></tr>
+    <tr><td>Property-based test</td><td>Test asserting a rule for many generated inputs, with shrinking of counterexamples.</td></tr>
+    <tr><td>Pure function</td><td>Function whose result depends only on its inputs and has no side effects.</td></tr>
+    <tr><td>Refactoring</td><td>Changing structure without changing behaviour, in small verified steps.</td></tr>
+    <tr><td>Seam</td><td>Place where behaviour can be changed without editing that code, used to get legacy code under test.</td></tr>
+    <tr><td>Strangler fig</td><td>Incremental replacement of a system by routing features to new code one by one.</td></tr>
+    <tr><td>Stub</td><td>Test double returning canned answers.</td></tr>
+    <tr><td>TDD</td><td>Test-driven development: red, green, refactor in short cycles.</td></tr>
+    <tr><td>Test pyramid / trophy</td><td>Models for the proportion of test types in a suite.</td></tr>
+    <tr><td>Value object</td><td>Immutable object defined by its values, with validation and behaviour.</td></tr>
+  </table>
+</div></section>

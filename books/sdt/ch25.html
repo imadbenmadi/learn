@@ -1,0 +1,62 @@
+
+<!-- ================= CHAPTER 25 ================= -->
+<section class="chapter" id="ch25"><div class="wrap">
+  <span class="chno">Part III · Testing · Chapter 25</span>
+  <h2 class="ch">Coverage and mutation testing</h2>
+  <p class="pre"><b>Read first:</b> Chapter 18.</p>
+  <p class="lead">How good is a test suite? Code coverage measures which code the tests execute; it cannot tell whether the tests would notice if that code were wrong. Mutation testing measures exactly that, by introducing small bugs and checking whether tests fail. A lab shows a suite with 100 % line and branch coverage that misses half of the injected bugs.</p>
+
+  <h3>25.1 Code coverage</h3>
+  <ul>
+    <li><b>Line (statement) coverage</b>: share of lines executed.</li>
+    <li><b>Branch coverage</b>: share of decision outcomes (both sides of each if) executed.</li>
+    <li><b>Function coverage</b>: share of functions called.</li>
+    <li><b>Condition / MC/DC coverage</b>: each boolean sub-condition shown to independently affect the decision (required for avionics software).</li>
+  </ul>
+  <p>Tools: JaCoCo (Java), Istanbul/nyc and V8 coverage (JavaScript; Node's test runner has it built in), Karma or Jest coverage for Angular. Low coverage is a useful signal: code no test executes is certainly untested. High coverage proves much less.</p>
+
+  <h3>25.2 Lab: 100 % coverage, half the bugs missed</h3>
+  <p>The function under test computes a customer's discount from rules:</p>
+  <pre><code>function discountPct(c) {
+  if (c.blocked) return 0;
+  let pct = 0;
+  if (c.yearsAsCustomer &gt;= 3) pct += 5;
+  if (c.ordersLastYear &gt; 20 &amp;&amp; c.unpaidInvoices === 0) pct += 5;
+  if (c.segment === 'wholesale') pct += 10;
+  return Math.min(pct, 15);
+}</code></pre>
+  <p>A "weak" suite has three tests: a blocked customer, a customer meeting every rule (expects 15), and a customer meeting none (expects 0). Node's coverage report:</p>
+  {{F:coverage}}
+  <p>Every line and every branch is executed. A minimal mutation tester (written for this book) then creates 14 mutants, each a copy of the function with one small change of the kind real bugs are made of (<code>&gt;=</code> to <code>&gt;</code>, <code>&amp;&amp;</code> to <code>||</code>, <code>20</code> to <code>19</code>, <code>Math.min</code> to <code>Math.max</code>, <code>+= 10</code> to <code>+= 0</code> …), and runs each suite against every mutant. A mutant is <b>killed</b> if some test fails:</p>
+  {{F:mutation}}
+  <p>The weak suite killed only 7 of 14 mutants: it would not notice if the loyalty threshold became "more than 3 years" instead of "at least 3" (or "at least 2"), if "more than 20 orders" became "at least 20" or "more than 19", if the unpaid-invoices check were inverted, or if either 5 % rule gave 6 %, because no test sits on a boundary or isolates a single rule (the all-rules test is capped at 15 %, which hides each rule's contribution). The strong suite (ten tests: each rule alone, each boundary on both sides, and combinations around the cap) killed all 14, with exactly the same 100 % coverage. Coverage said both suites were perfect; mutation testing showed one of them was half as effective.</p>
+  <div class="key"><b>Key idea</b><p>Coverage tells what was executed, not what was checked. Use coverage to find untested code; use mutation testing (or careful boundary tests) to judge whether tested code is really verified.</p></div>
+
+  <h3>25.3 Mutation testing tools</h3>
+  <p><b>PIT (pitest)</b> for Java and <b>Stryker</b> for JavaScript/TypeScript (StrykerJS) and .NET generate mutants automatically, run only the tests that cover each mutant, and report a <b>mutation score</b> (killed / total) with the surviving mutants shown in the source. Some mutants are <b>equivalent</b> (the change does not alter behaviour, such as an unreachable branch) and can never be killed; they are reviewed and ignored. Mutation testing is CPU-heavy, so it is usually run on changed code in pull requests (incremental mode) or nightly, and focused on business-critical modules.</p>
+
+  <h3>25.4 Using coverage well</h3>
+  <ul>
+    <li>Look at <b>uncovered code in diffs</b>: a pull request adding untested branches deserves questions; a global percentage target does not show this.</li>
+    <li>Avoid hard global thresholds as goals: teams then write assertion-free tests that execute code to raise the number (Goodhart's law). A modest floor (for example 70–80 % on business modules) to catch neglect is reasonable.</li>
+    <li>Exclude generated code, DTOs and configuration from reports so numbers reflect logic.</li>
+    <li>Treat branch coverage as more informative than line coverage.</li>
+  </ul>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Line, branch, function and MC/DC coverage measure execution; low coverage is a warning, high coverage proves little.</li>
+    <li>The weak suite had 100 % line and branch coverage and killed 7/14 mutants; the strong suite killed 14/14.</li>
+    <li>PIT and Stryker automate mutation testing; equivalent mutants are ignored; run incrementally or nightly.</li>
+    <li>Review uncovered code in diffs; avoid coverage targets that reward assertion-free tests.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Which mutant survives this test set: <code>isAdult(18) === true</code>, <code>isAdult(30) === true</code>, <code>isAdult(5) === false</code> for <code>age &gt;= 18</code>? Add a test to kill it.</li>
+    <li>A manager wants 95 % coverage for every repository. What is your response?</li>
+    <li>Why is mutation testing particularly valuable for code that calculates money?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>The test with 18 kills <code>&gt;=</code> → <code>&gt;</code>. Surviving: <code>&gt;= 18</code> → <code>&gt;= 17</code> (17 is not tested). Add <code>isAdult(17) === false</code>; now both sides of the boundary are pinned.</li>
+    <li>Coverage targets measure execution, not verification, and encourage low-value tests of trivial code. Propose instead: reviews of uncovered changed lines, a reasonable floor on business modules, mutation testing on critical modules, and tracking escaped defects.</li>
+    <li>Small off-by-one or operator mistakes (rounding mode, threshold, sign) directly cost money or break legal rules, while still producing plausible numbers that example tests with round values may not notice; mutation testing shows whether tests pin every rule and boundary.</li>
+  </ol></div>
+</div></section>

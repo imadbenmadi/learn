@@ -1,0 +1,106 @@
+
+<!-- ================= CHAPTER 30 ================= -->
+<section class="chapter" id="ch30"><div class="wrap">
+  <span class="chno">Part IV · Case study · Chapter 30</span>
+  <h2 class="ch">Designing and testing an ERP module end to end</h2>
+  <p class="pre"><b>Read first:</b> Parts I–III. Book 12, Chapters 27 and 31, give the system-level context.</p>
+  <p class="lead">This chapter applies the whole book to one realistic feature: <b>customer payments and dunning</b> in an ERP. Customers pay invoices by bank transfer; payments are imported from bank statements, matched to invoices, and overdue invoices trigger reminders with fees. The chapter walks from requirements to module design, domain model, use cases, adapters, and the test suite at every level, with the reasoning behind each decision.</p>
+
+  <h3>30.1 Requirements</h3>
+  <ul>
+    <li>Import bank statements (CAMT.053 XML files) daily; each credit line becomes a payment.</li>
+    <li>Match payments to open invoices automatically by invoice number in the remittance text, otherwise by exact amount and customer; unmatched payments go to a manual matching screen.</li>
+    <li>A payment can cover several invoices; an invoice can be paid by several payments (partial payments).</li>
+    <li>Dunning: 3 days after the due date, level 1 reminder; after 15 days, level 2 with a fee of 1,500 HUF; after 45 days, level 3 and the customer is blocked for new orders. Disputed invoices are excluded.</li>
+    <li>Everything auditable; amounts exact; the same statement imported twice must not create duplicates.</li>
+  </ul>
+
+  <h3>30.2 Module and boundaries</h3>
+  <p>The feature belongs to a <b>Receivables</b> module (bounded context) in the modular monolith (Chapter 12). It consumes <code>InvoiceIssued</code> events from Invoicing to know open items, publishes <code>PaymentAllocated</code> (consumed by Invoicing to update invoice status and by Accounting to post entries) and <code>CustomerBlocked</code> (consumed by Sales). It owns its tables: open items, payments, allocations, dunning records.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 300" role="img" aria-label="Receivables module in hexagonal form. Driving adapters: a statement upload controller, a nightly dunning job and a manual matching UI API. Application use cases: ImportStatement, AutoMatchPayments, AllocateManually, RunDunning. Domain: OpenItem, Payment, Allocation, MatchingPolicy, DunningPolicy. Driven ports: StatementParser, ReceivablesRepository, Notifier, EventPublisher, Clock. Adapters: CAMT.053 XML parser, PostgreSQL repository, email notifier, outbox publisher. Events flow to Invoicing, Accounting and Sales.">
+      {{CASE}}
+    </svg>
+    <figcaption><b>Figure 30.1 — The Receivables module.</b> Pure policies in the domain; use cases orchestrate; adapters parse files, store data and publish events.</figcaption>
+  </figure>
+
+  <h3>30.3 Domain model</h3>
+  <pre><code>record Money(long minor, Currency currency) { ... }                  <span class="c">// Chapter 5</span>
+record InvoiceNumber(String value) { ... }                               <span class="c">// parsed, validated</span>
+
+final class OpenItem {                                                   <span class="c">// aggregate: one invoice's receivable</span>
+    InvoiceNumber number; CustomerId customer; Money amount; Money paid; LocalDate due; boolean disputed;
+    int dunningLevel;
+    Money outstanding() { return amount.minus(paid); }
+    void allocate(Money m) {
+        if (m.isGreaterThan(outstanding())) throw new DomainException("OVERPAYMENT_ON_ITEM");
+        paid = paid.plus(m);
+    }
+}
+final class Payment {                                                    <span class="c">// aggregate: one bank credit</span>
+    PaymentId id; BankReference ref; Money amount; String remittance; List&lt;Allocation&gt; allocations;
+    Money unallocated() { ... }
+}
+<span class="c">// Policies: pure functions (functional core, Chapter 4)</span>
+interface MatchingPolicy { List&lt;ProposedAllocation&gt; match(Payment p, List&lt;OpenItem&gt; candidates); }
+interface DunningPolicy  { Optional&lt;DunningStep&gt; nextStep(OpenItem item, LocalDate today); }</code></pre>
+  <p>Decisions recorded as data: <code>DunningPolicy</code> returns a <code>DunningStep</code> (level, fee, whether to block) instead of sending emails itself, so the policy is a pure function with exhaustive unit tests.</p>
+
+  <h3>30.4 Use cases and idempotency</h3>
+  <ul>
+    <li><b>ImportStatement</b>: parse the file through the <code>StatementParser</code> port; for each credit line create a <code>Payment</code> keyed by the bank's unique entry reference; a unique constraint on that reference makes re-imports harmless (duplicates are skipped and reported). One transaction per statement.</li>
+    <li><b>AutoMatchPayments</b>: for each unallocated payment, load candidate open items of the customer (identified from the payer's account), ask <code>MatchingPolicy</code> for proposals, apply them through <code>allocate</code> with optimistic locking, publish <code>PaymentAllocated</code> via the outbox.</li>
+    <li><b>RunDunning</b>: nightly; for open items past due, compute steps with <code>DunningPolicy</code>, record dunning records (unique on item + level, so a rerun does nothing), send notices through <code>Notifier</code> after commit, publish <code>CustomerBlocked</code> for level 3.</li>
+  </ul>
+
+  <h3>30.5 The test suite</h3>
+  <table class="stack">
+    <tr><th>Level</th><th>What</th><th>How</th></tr>
+    <tr><td>Unit (domain)</td><td><code>DunningPolicy</code> at every boundary (2/3, 14/15, 44/45 days; disputed; already at level), <code>MatchingPolicy</code> (number in remittance in various formats, partial payments, ambiguous amounts), <code>OpenItem.allocate</code> overpayment</td><td>JUnit 5 parameterised tests; no mocks; hundreds of tests in under a second</td></tr>
+    <tr><td>Property-based</td><td>Allocation never makes outstanding negative; sum of allocations equals allocated payment amounts; matching is deterministic for the same input</td><td>jqwik with generated payments and open items (Chapter 24)</td></tr>
+    <tr><td>Use case</td><td>ImportStatement skips duplicate references; AutoMatch publishes events; RunDunning twice sends once</td><td>In-memory repository fake, spy notifier and publisher, fixed clock (Chapter 19)</td></tr>
+    <tr><td>Adapter: parser</td><td>CAMT.053 samples from several banks, including multi-currency, returned payments and odd remittance encodings</td><td>Golden files from real (anonymised) statements; fuzzing for malformed XML</td></tr>
+    <tr><td>Adapter: persistence</td><td>Unique constraints, optimistic locking, query for candidates, migration correctness</td><td>Testcontainers PostgreSQL (Chapter 21); query count budget for the matching screen</td></tr>
+    <tr><td>Module integration</td><td>Events reach Invoicing and Accounting; outbox delivers after commit</td><td>Spring Modulith scenario tests</td></tr>
+    <tr><td>API</td><td>Upload endpoint (file size, type, authorisation), manual matching API errors</td><td><code>@WebMvcTest</code> plus OpenAPI validation (Chapter 22)</td></tr>
+    <tr><td>E2E</td><td>Upload a statement, see auto-matched invoices marked paid, match one manually</td><td>One Playwright journey (Chapter 23)</td></tr>
+    <tr><td>Mutation</td><td>Policies and allocation logic</td><td>PIT on the domain package, nightly (Chapter 25)</td></tr>
+  </table>
+  <p>Example of the most important unit tests, written first (Chapter 20):</p>
+  <pre><code>@ParameterizedTest(name = "{0} days overdue at level {1} → {2}")
+@CsvSource({
+    "2, 0, NONE", "3, 0, LEVEL_1", "14, 1, NONE", "15, 1, LEVEL_2_WITH_FEE",
+    "44, 2, NONE", "45, 2, LEVEL_3_BLOCK", "100, 3, NONE" })
+void dunningSteps(int daysOverdue, int currentLevel, Expected expected) {
+    OpenItem item = anOpenItem().dueOn(TODAY.minusDays(daysOverdue)).atDunningLevel(currentLevel).build();
+    assertThat(policy.nextStep(item, TODAY)).isEqualTo(expected.step());
+}
+@Test void disputedItemsAreNeverDunned() {
+    assertThat(policy.nextStep(anOpenItem().dueOn(TODAY.minusDays(60)).disputed().build(), TODAY)).isEmpty();
+}</code></pre>
+
+  <h3>30.6 Design decisions and alternatives</h3>
+  <ul>
+    <li><b>Why separate Payment and OpenItem aggregates?</b> Payments and invoices change independently and allocations are many-to-many; one big aggregate would be contended (Chapter 11).</li>
+    <li><b>Why pure policies?</b> The rules change with business decisions (fee amounts, thresholds, per-customer contracts); as pure functions with tests, they can change safely and quickly; thresholds become configuration with validation.</li>
+    <li><b>Why idempotency at every step?</b> Statements get re-uploaded, jobs get rerun after failures, events are delivered at least once (Book 12, Chapter 9).</li>
+    <li><b>Alternative considered</b>: matching with fuzzy text similarity on remittance; postponed because false matches in money allocation are costly; proposals with a confidence score would go to manual confirmation first.</li>
+  </ul>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>A Receivables bounded context owns payments, open items, allocations and dunning, and integrates through events.</li>
+    <li>Value objects, two small aggregates and pure policies that return decisions as data.</li>
+    <li>Use cases are idempotent through unique business keys and dunning records.</li>
+    <li>Tests at each level: exhaustive policy unit tests, properties for allocation invariants, fakes for use cases, golden files for the parser, containers for persistence, one E2E journey, nightly mutation testing.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Add a rule: customers with a "key account" flag get level 2 without fee. Which code and tests change?</li>
+    <li>The bank starts sending the same statement with a new file name but identical entries. What prevents duplicates, and which test proves it?</li>
+    <li>Design the manual matching screen's API and its authorisation rule.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li><code>DunningPolicy</code> receives the customer's key-account flag (in the open item or as an input) and omits the fee for level 2; add parameterised cases for key accounts at the 15-day boundary; no change to use cases or adapters (open/closed by design). Mutation testing confirms the new branch is pinned.</li>
+    <li>The unique constraint on the bank's entry reference (not the file name): re-imported entries are skipped. Proven by the use-case test with the fake repository (import twice, assert one payment) and by the persistence integration test (unique constraint enforced by PostgreSQL).</li>
+    <li><code>GET /v1/receivables/unmatched-payments?cursor=…</code>, <code>GET /v1/receivables/open-items?customerId=…</code>, <code>POST /v1/receivables/payments/{id}/allocations</code> with <code>[{invoiceNumber, amount}]</code> and an idempotency key; 409 on version conflicts and 422 on overpayment. Authorisation: role "receivables clerk" within the same tenant and company; every allocation audited with user and time.</li>
+  </ol></div>
+</div></section>

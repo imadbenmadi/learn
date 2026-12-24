@@ -1,0 +1,79 @@
+
+<!-- ================= CHAPTER 21 ================= -->
+<section class="chapter" id="ch21"><div class="wrap">
+  <span class="chno">Part III · Testing · Chapter 21</span>
+  <h2 class="ch">Integration tests</h2>
+  <p class="pre"><b>Read first:</b> Chapters 13 and 19.</p>
+  <p class="lead">Unit tests with fakes cannot tell whether the SQL is correct, whether a transaction really rolls back, whether JSON is serialised as the frontend expects, or whether the message broker configuration works. Integration tests run the code against real dependencies. This chapter covers database tests with real engines, Testcontainers, HTTP client tests against stub servers, messaging tests, and how to keep integration tests fast and reliable.</p>
+
+  <h3>21.1 What integration tests catch</h3>
+  <ul>
+    <li>SQL syntax and semantics, indexes and constraints (unique, foreign keys, check constraints).</li>
+    <li>ORM mappings, lazy loading, N+1 regressions (Chapter 13).</li>
+    <li>Transaction boundaries, isolation behaviour and optimistic locking.</li>
+    <li>Serialisation formats (dates, decimals, enums, null handling).</li>
+    <li>Configuration: connection strings, timeouts, retries, broker topics.</li>
+    <li>Migrations: the schema built from migration scripts matches what the code expects.</li>
+  </ul>
+
+  <h3>21.2 Real databases, not substitutes</h3>
+  <p>Testing PostgreSQL code against H2 or SQLite "in PostgreSQL mode" catches fewer bugs than it seems: SQL dialects, JSONB operators, locking behaviour, constraint error codes and case sensitivity differ. The reliable approach is to run the same engine and version as production in a container. <b>Testcontainers</b> (Java, Node, .NET, Go, Python) starts a disposable PostgreSQL, Kafka, Redis or other container per test class or test run, provides its connection URL, and removes it afterwards:</p>
+  <pre><code>@SpringBootTest
+@Testcontainers
+class BookingRepositoryIT {
+    @Container @ServiceConnection
+    static PostgreSQLContainer&lt;?&gt; db = new PostgreSQLContainer&lt;&gt;("postgres:17");
+
+    @Autowired BookingRepository bookings;
+
+    @Test void rejectsSecondActiveBookingForSameSlot() {
+        bookings.save(Booking.active(SLOT_1, PATIENT_A));
+        assertThatThrownBy(() -&gt; bookings.save(Booking.active(SLOT_1, PATIENT_B)))
+            .isInstanceOf(SlotAlreadyBookedException.class);       <span class="c">// unique partial index, translated</span>
+    }
+}</code></pre>
+  <p>In Node.js, <code>@testcontainers/postgresql</code> does the same; for quick local feedback, the built-in <code>node:sqlite</code> used in Chapter 13's lab is fine for SQL that is portable, but production-dialect behaviour still needs the real engine.</p>
+
+  <h3>21.3 Test isolation with databases</h3>
+  <ul>
+    <li><b>Transaction rollback per test</b> (Spring's default with <code>@Transactional</code> on tests): fast, but hides commit-time behaviour (deferred constraints, after-commit listeners) and does not work when the code opens its own transactions on other threads.</li>
+    <li><b>Truncate tables between tests</b>: realistic, slightly slower; truncate only touched tables.</li>
+    <li><b>Unique data per test</b> (random tenant ids or prefixes): tests can run in parallel against one database without cleaning.</li>
+    <li><b>Schema from migrations</b> at container start, never from the ORM's auto-DDL, so migrations are tested too.</li>
+  </ul>
+
+  <h3>21.4 HTTP clients against stub servers</h3>
+  <p>Adapters for external APIs (payment providers, tax authorities, carriers) are tested against a local HTTP stub server (WireMock, MockServer, msw in Node, or a container with the provider's sandbox) that returns recorded responses, including errors, timeouts and malformed bodies. This verifies request construction, authentication headers, parsing, retries and timeout handling without calling the real service. Separately, a small number of tests against the provider's sandbox (run on a schedule) detect when the provider changes.</p>
+  <pre><code>// TypeScript with msw (Mock Service Worker) in Node tests
+server.use(http.post('https://api.carrier.example/v2/quotes', () =&gt;
+  HttpResponse.json({ error: 'RATE_LIMITED' }, { status: 429, headers: { 'Retry-After': '2' } })));
+await expect(rates.quote(parcel, address)).rejects.toThrow(CarrierRateLimited);</code></pre>
+
+  <h3>21.5 Messaging tests</h3>
+  <p>For producers and consumers, start the broker in a container (Kafka, RabbitMQ), publish through the real producer code, consume with the real consumer, and assert on the consumer's effects; use polling assertions with timeouts (Awaitility in Java) instead of sleeps. Test redelivery: process a message twice and assert the effect happened once (idempotency, Book 12, Chapter 9).</p>
+
+  <h3>21.6 Speed and organisation</h3>
+  <ul>
+    <li>Share one container across all tests of a run (singleton container pattern) and reuse the Spring context; startup is the main cost.</li>
+    <li>Separate fast unit tests (run on every save) from integration tests (run before push and in CI); naming conventions (<code>*IT.java</code>, <code>*.int.test.ts</code>) and build profiles keep them apart.</li>
+    <li>Test each adapter's behaviour at the adapter level; do not route every business rule test through the database.</li>
+  </ul>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Integration tests catch SQL, mapping, transaction, serialisation, configuration and migration errors that unit tests cannot.</li>
+    <li>Use the production database engine in containers (Testcontainers), not in-memory substitutes.</li>
+    <li>Isolate with rollback, truncation or unique data; build schemas from migrations.</li>
+    <li>Test HTTP adapters against stub servers with error scenarios; test messaging with real brokers and idempotency.</li>
+    <li>Share containers and contexts; separate unit and integration runs.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Which bugs would a repository test on H2 miss for a PostgreSQL repository that uses <code>ON CONFLICT DO NOTHING</code> and a JSONB column?</li>
+    <li>Design integration tests for an adapter to the Hungarian invoice-reporting API (submit, poll status).</li>
+    <li>A test suite truncates all 300 tables before each test and takes 40 minutes. Suggest improvements.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Dialect differences in <code>ON CONFLICT</code> (H2 compatibility is partial), JSONB operators and indexing (<code>@&gt;</code>, GIN), constraint error codes used for translation, collation and case-sensitivity behaviour, and locking/isolation semantics under concurrency.</li>
+    <li>Stub server returning: success with transaction id; validation errors with codes; 5xx and timeouts (verify retry with backoff and idempotency); status polling transitions (received → processing → done/aborted); malformed XML; authentication failure. Assert the request XML against a schema and golden examples. Plus a scheduled test against the official test environment.</li>
+    <li>Truncate only tables the test touched (track or use per-module cleanup), or use unique data per test and skip truncation; run tests in parallel against separate schemas; move pure logic tests to unit tests; reuse the application context and one container.</li>
+  </ol></div>
+</div></section>

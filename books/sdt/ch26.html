@@ -1,0 +1,73 @@
+
+<!-- ================= CHAPTER 26 ================= -->
+<section class="chapter" id="ch26"><div class="wrap">
+  <span class="chno">Part III · Testing · Chapter 26</span>
+  <h2 class="ch">Flaky tests, time and randomness</h2>
+  <p class="pre"><b>Read first:</b> Chapters 7 and 18.</p>
+  <p class="lead">A flaky test passes and fails on the same code. Flakiness is poisonous: developers learn to rerun failures, then to ignore them, and real failures slip through. Most flakiness comes from a few sources (time, asynchrony, shared state, randomness, external services, test order), each with a known fix. A lab measures how a timing-based test behaves on an idle and a busy machine.</p>
+
+  <h3>26.1 Lab: a test that depends on real time</h3>
+  <p>A cache entry expires after a time-to-live (TTL) of 30 ms. A test sets a value, sleeps 27 ms, does a little work and expects the value to be still cached. A second version injects a fake clock and checks the exact boundary:</p>
+  <pre><code>class TtlCache {
+  constructor(ttlMs, now = Date.now) { Object.assign(this, { ttlMs, now, m: new Map() }); }
+  set(k, v) { this.m.set(k, { v, at: this.now() }); }
+  get(k) { const e = this.m.get(k); return e &amp;&amp; this.now() - e.at &lt; this.ttlMs ? e.v : undefined; }
+}
+<span class="c">// flaky: depends on how long sleep(27) and the work really take</span>
+const c = new TtlCache(30); c.set('k', 1); await sleep(27); /* work */ expect(c.get('k')).toBe(1);
+<span class="c">// deterministic: time is a parameter</span>
+let t = 0; const c2 = new TtlCache(30, () =&gt; t); c2.set('k', 1);
+t = 29; expect(c2.get('k')).toBe(1); t = 30; expect(c2.get('k')).toBeUndefined();</code></pre>
+  {{F:flaky}}
+  <p>On an idle machine the real-time test failed once in 200 runs: rare enough to be ignored and rerun for months. On a loaded machine (three CPU-bound processes competing for two cores, as on a busy CI runner) it failed 20 times in 200. The fake-clock version passed every run on the loaded machine and also tested the exact boundary at 29 and 30 ms, which the real-time version cannot do at all.</p>
+
+  <h3>26.2 Sources of flakiness and fixes</h3>
+  <table class="stack">
+    <tr><th>Source</th><th>Example</th><th>Fix</th></tr>
+    <tr><td><b>Real time</b></td><td>Sleeps, timeouts, "today" in assertions, month-end runs</td><td>Inject a clock (Java <code>Clock</code>, a TS clock service); fake timers (<code>vi.useFakeTimers()</code>, <code>jasmine.clock()</code>, Angular <code>fakeAsync</code>/<code>tick</code>, Node <code>mock.timers</code>)</td></tr>
+    <tr><td><b>Asynchrony</b></td><td>Asserting before a promise, event or message is processed</td><td>Await completion; polling assertions with timeouts (Awaitility, Playwright <code>expect</code>)</td></tr>
+    <tr><td><b>Randomness</b></td><td>Random ids, shuffled data, random sampling</td><td>Inject a seeded random source; assert properties, not exact random values; log seeds</td></tr>
+    <tr><td><b>Shared state</b></td><td>Static caches, singletons, database rows left by other tests</td><td>Reset state per test; unique data per test; no static mutable state</td></tr>
+    <tr><td><b>Test order</b></td><td>Test B passes only after test A</td><td>Run tests in random order in CI to expose dependencies</td></tr>
+    <tr><td><b>Concurrency</b></td><td>Race conditions in code or test</td><td>Fix the race (Chapter 14); deterministic scheduling in tests</td></tr>
+    <tr><td><b>Environment</b></td><td>Time zone, locale, file paths, network, real third parties</td><td>Pin TZ and locale in test config; stub external services; containers</td></tr>
+    <tr><td><b>Resource limits</b></td><td>Ports in use, disk full, timeouts on slow runners</td><td>Random free ports; generous but finite timeouts; isolate resources</td></tr>
+  </table>
+  <p>Time zones deserve a special mention: a test that passes in Budapest can fail on a CI runner in UTC, or only between 23:00 and 01:00, or only on the day daylight saving changes. Tests should set the time zone explicitly (and include cases in several zones where the code handles local times).</p>
+
+  <h3>26.3 Testing time-based reactive code</h3>
+  <p>RxJS operators such as <code>debounceTime</code>, <code>retry</code> with delays, and polling intervals are tested with virtual time: RxJS's <code>TestScheduler</code> with marble diagrams, or Angular's <code>fakeAsync</code> with <code>tick(300)</code>, so a test of a 300 ms debounce runs in microseconds and deterministically.</p>
+  <pre><code>it('searches 300 ms after the last keystroke', fakeAsync(() =&gt; {
+  const api = jasmine.createSpyObj('Api', { search: of([]) });
+  const box = new SearchBox(api);
+  box.query.set('ko'); tick(100); box.query.set('kov'); tick(299);
+  expect(api.search).not.toHaveBeenCalled();
+  tick(1);
+  expect(api.search).toHaveBeenCalledOnceWith('kov');
+}));</code></pre>
+
+  <h3>26.4 Managing flaky tests in a team</h3>
+  <ul>
+    <li>Detect: CI records per-test pass/fail history; tests that both pass and fail on the same commit are flagged.</li>
+    <li>Quarantine: move confirmed flaky tests out of the blocking suite immediately, with an owner and a ticket, so they stop eroding trust but are not forgotten.</li>
+    <li>Fix the cause, not the symptom: adding retries or longer sleeps hides problems (and sometimes hides real race conditions in production code).</li>
+    <li>Automatic retries in CI, if used at all, must report "passed on retry" as a warning.</li>
+  </ul>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>The real-time cache test failed 1/200 on an idle machine and 20/200 on a busy one; the fake-clock test passed 200/200 and tested the exact boundary.</li>
+    <li>Flakiness comes from time, asynchrony, randomness, shared state, order, concurrency, environment and resources; each has a direct fix.</li>
+    <li>Pin time zone and locale; test reactive timing with virtual time (TestScheduler, fakeAsync, fake timers).</li>
+    <li>Detect, quarantine with owners, and fix causes; never normalise retries.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>A test asserts that a report's title contains <code>new Date().getFullYear()</code>. When does it fail and how should it be written?</li>
+    <li>An integration test passes locally and fails in CI only when run after <code>CustomerImportIT</code>. What is the likely cause and fix?</li>
+    <li>Why are automatic retries of failed tests dangerous for detecting concurrency bugs?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>It fails around midnight on 31 December (the year changes between generating the report and asserting) and differs by time zone. Inject a fixed clock (e.g. 2027-03-15T10:00 in Europe/Budapest) and assert on "2027".</li>
+    <li>Shared database state: the import test leaves customers (or a cached singleton) that change the later test's results. Clean up or use unique data per test; reset caches; run tests in random order to find such dependencies.</li>
+    <li>A race condition in production code may make a test fail occasionally; a retry turns the failure into a pass, hiding the only symptom of a real bug that will appear under production load.</li>
+  </ol></div>
+</div></section>

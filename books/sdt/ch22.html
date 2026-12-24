@@ -1,0 +1,56 @@
+
+<!-- ================= CHAPTER 22 ================= -->
+<section class="chapter" id="ch22"><div class="wrap">
+  <span class="chno">Part III · Testing · Chapter 22</span>
+  <h2 class="ch">API and contract tests</h2>
+  <p class="pre"><b>Read first:</b> Chapter 21. Book 12, Chapter 3, covers API design.</p>
+  <p class="lead">When a frontend and a backend, or two services, are developed by different people, the most expensive bugs happen at the boundary: a renamed field, a changed enum value, a date format, a new required parameter. API tests check one side; contract tests check that both sides agree, without running them together. This chapter covers both, with OpenAPI schemas and consumer-driven contracts.</p>
+
+  <h3>22.1 API tests on the provider side</h3>
+  <p>API tests call the service's HTTP interface and check status codes, headers, response bodies and error formats. In Spring, <code>@WebMvcTest</code> with <code>MockMvc</code> tests controllers quickly with mocked use cases; full-stack tests with <code>@SpringBootTest(webEnvironment = RANDOM_PORT)</code> and a real database cover the whole request path for important endpoints. In Node, supertest calls an Express/Nest app in-process.</p>
+  <pre><code>mockMvc.perform(post("/v1/bookings").contentType(APPLICATION_JSON)
+        .content("""{"slotId":"S-1","patientId":"P-9"}"""))
+    .andExpect(status().isConflict())
+    .andExpect(jsonPath("$.error.code").value("SLOT_TAKEN"));</code></pre>
+  <p>API tests should cover every documented error response, authentication and authorisation (a user from tenant A receives 404 for tenant B's object), validation messages, pagination, and backward compatibility of response shapes.</p>
+
+  <h3>22.2 Schema-based contracts</h3>
+  <p>An <b>OpenAPI</b> document describes endpoints, parameters, schemas and errors. It can be generated from code (springdoc-openapi, NestJS decorators) or written first and used to generate code (API-first). Either way it becomes testable: provider tests validate real responses against the schema; frontend code generates typed clients from it (openapi-generator, orval for Angular/TypeScript), so a breaking change becomes a compile error in the frontend; CI compares schema versions with a diff tool that flags breaking changes (removed fields, new required parameters, changed types) before merge.</p>
+
+  <h3>22.3 Consumer-driven contract tests</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 260" role="img" aria-label="Consumer-driven contract testing. The consumer team (Angular app) writes tests against a mock provider that record the requests it makes and the responses it needs; this produces a contract file published to a broker. The provider team (Spring service) runs the contract against the real provider in its CI, replaying each request and checking the responses match. Can-I-deploy checks in the broker tell each side whether its version is compatible with the deployed versions of the other.">
+      {{CONTRACT}}
+    </svg>
+    <figcaption><b>Figure 22.1 — Consumer-driven contracts.</b> Consumers state what they use; providers verify they still satisfy every consumer before deploying.</figcaption>
+  </figure>
+  <p>With tools such as Pact, each consumer writes tests against a mock provider describing exactly the interactions it relies on ("GET /v1/orders/81 returns 200 with fields id, status, total"). The recorded contract is published to a broker; the provider's CI replays every consumer's contract against the real provider (with test data set up by "provider states") and fails if any expectation breaks. The provider learns which fields consumers actually use, so it can remove unused ones safely, and each side can check before deploying whether its version is compatible with what is running in production ("can I deploy?").</p>
+  <p>Contract tests are most valuable between independently deployed services owned by different teams. Within one team and one repository, a shared typed client generated from OpenAPI often gives the same protection more cheaply.</p>
+
+  <h3>22.4 Event contracts</h3>
+  <p>Messages are APIs too. Event schemas (Avro, Protobuf, JSON Schema) live in a schema registry with compatibility rules (backward, forward, full) enforced when publishing a new version; consumer-driven contracts can also describe expected messages. A producer test asserts that published events validate against the registered schema.</p>
+
+  <h3>22.5 Testing for backward compatibility</h3>
+  <ul>
+    <li>Keep a set of recorded requests from the previous version and replay them against the new version (old clients still work).</li>
+    <li>Run the previous frontend version against the new backend in CI for critical flows during gradual rollouts.</li>
+    <li>Test the "tolerant reader": consumers must ignore unknown fields and unknown enum values (map to "OTHER") instead of crashing.</li>
+  </ul>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Provider API tests cover status codes, errors, auth, validation and pagination.</li>
+    <li>OpenAPI schemas enable response validation, generated typed clients and breaking-change diffs in CI.</li>
+    <li>Consumer-driven contracts let consumers state what they rely on and providers verify all consumers before deploying.</li>
+    <li>Events need schemas with compatibility rules; test backward compatibility and tolerant readers.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>The backend renames <code>dueDate</code> to <code>paymentDueDate</code>. Which of the techniques in this chapter would catch the problem, and at what stage?</li>
+    <li>Write a Pact-style interaction (in words) for the Angular invoice list page.</li>
+    <li>When are consumer-driven contracts not worth their cost?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>An OpenAPI diff in the backend's CI (breaking change: removed field); a generated TypeScript client would fail to compile in the frontend after regeneration; a consumer contract would fail in the provider's CI because the consumer expects <code>dueDate</code>; all before deployment.</li>
+    <li>"Given customer C-1 has two open invoices, when the app requests GET /v1/invoices?customerId=C-1&amp;status=open with a bearer token, then the provider responds 200 with JSON { items: [ { id: string, number: string, total: { amount: string, currency: 'HUF' }, dueDate: 'YYYY-MM-DD', status: 'ISSUED' } ] (at least one item), nextCursor: string or null }".</li>
+    <li>For a single team owning both sides in one repository with a generated client and end-to-end tests of key flows; for stable public APIs where the provider cannot know consumers (use versioning and schema diffs instead); for very few, rarely changing integrations.</li>
+  </ol></div>
+</div></section>

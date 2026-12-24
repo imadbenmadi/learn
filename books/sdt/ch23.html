@@ -1,0 +1,71 @@
+
+<!-- ================= CHAPTER 23 ================= -->
+<section class="chapter" id="ch23"><div class="wrap">
+  <span class="chno">Part III · Testing · Chapter 23</span>
+  <h2 class="ch">End-to-end and UI tests</h2>
+  <p class="pre"><b>Read first:</b> Chapters 17, 18 and 22.</p>
+  <p class="lead">End-to-end (E2E) tests drive the application like a user: open the browser, log in, click, type, and check what appears. They are the only tests that prove the whole system works together, and the most expensive and fragile kind. This chapter shows how to write E2E tests that stay reliable, which flows deserve them, and how component tests and visual and accessibility checks fill the gap below.</p>
+
+  <h3>23.1 Tools</h3>
+  <p><b>Playwright</b> and <b>Cypress</b> are the common choices for web applications (Protractor, formerly used with Angular, is deprecated). Playwright drives Chromium, Firefox and WebKit, waits automatically for elements to be actionable, runs tests in parallel and records traces (screenshots, DOM snapshots and network for each step) that make failures diagnosable. Selenium/WebDriver remains common in Java-centric organisations; Appium and Detox/Maestro cover mobile apps.</p>
+  <pre><code>import { test, expect } from '@playwright/test';
+
+test('receptionist books a free slot and sees confirmation', async ({ page }) =&gt; {
+  await page.goto('/login');
+  await page.getByLabel('Email').fill('reception@clinic.test');
+  await page.getByLabel('Password').fill(process.env.E2E_PASSWORD!);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+
+  await page.getByRole('link', { name: 'Calendar' }).click();
+  await page.getByRole('button', { name: /Dr\. Nagy, 10:30/ }).click();
+  await page.getByLabel('Patient').fill('Kovács Anna');
+  await page.getByRole('option', { name: /Kovács Anna/ }).click();
+  await page.getByRole('button', { name: 'Book' }).click();
+
+  await expect(page.getByRole('status')).toHaveText('Appointment booked for 10:30');
+});</code></pre>
+
+  <h3>23.2 Reliable selectors</h3>
+  <p>Selectors coupled to layout (<code>div &gt; div:nth-child(3) &gt; span</code>) or CSS classes break with every redesign. Prefer what users perceive: roles and accessible names (<code>getByRole('button', { name: 'Book' })</code>), labels, visible text; fall back to dedicated test ids (<code>data-testid="slot-1030"</code>) for elements without accessible names. Role-based selectors have a side benefit: if a test cannot find a button by role and name, screen-reader users probably cannot either.</p>
+
+  <h3>23.3 Waiting, not sleeping</h3>
+  <p>The main cause of flaky UI tests is timing: the test acts before the page has updated. Never sleep for a fixed time; use web-first assertions that retry until a condition holds or a timeout expires (<code>await expect(locator).toHaveText(...)</code>), and wait for specific network responses when needed. Disable animations in test builds.</p>
+
+  <h3>23.4 Test data and environment</h3>
+  <ul>
+    <li>Each test creates the data it needs through the API (fast) rather than through the UI, and uses unique names or tenants so tests can run in parallel.</li>
+    <li>Log in once per worker and reuse the stored session state, instead of typing credentials in every test.</li>
+    <li>External services (payment, SMS) use sandboxes or stubs in the test environment; real third parties make tests slow and flaky.</li>
+    <li>The environment is created from the same deployment artefacts as production (containers, migrations), ideally per pull request (ephemeral environments) or at least per pipeline.</li>
+  </ul>
+
+  <h3>23.5 Which flows deserve E2E tests</h3>
+  <p>Only the critical user journeys whose failure would be a serious incident: sign in, the main business transaction (place an order, book an appointment, issue an invoice), payment, and perhaps one flow per major module. A typical healthy suite has tens of E2E tests, not thousands. Everything else is tested at lower levels: rules in unit tests, endpoints in API tests, components in component tests.</p>
+
+  <h3>23.6 Component tests</h3>
+  <p>Component tests render one UI component (or a small group) in a real browser or DOM with its dependencies mocked at the HTTP level (msw) or service level, and interact with it like a user. Angular's TestBed with Angular Testing Library, and Playwright's or Cypress's component testing modes, provide this. They are much faster and more stable than E2E tests and cover form validation, conditional rendering, error states, empty states and loading states thoroughly.</p>
+
+  <h3>23.7 Visual and accessibility checks</h3>
+  <ul>
+    <li><b>Visual regression tests</b> compare screenshots with approved baselines and flag pixel differences: valuable for design systems and important pages, noisy if fonts, dates or data vary; keep data fixed and thresholds sensible.</li>
+    <li><b>Accessibility checks</b> (axe-core integrated into Playwright or component tests) catch missing labels, insufficient contrast and invalid ARIA automatically; they cover a part of WCAG and complement manual checks with keyboard and screen readers.</li>
+  </ul>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Playwright or Cypress drive real browsers; traces make failures diagnosable.</li>
+    <li>Select by role, label and text; wait with retrying assertions, never fixed sleeps.</li>
+    <li>Create data via API, reuse sessions, stub third parties, deploy test environments like production.</li>
+    <li>Keep E2E to critical journeys; cover component behaviour with faster component tests.</li>
+    <li>Add visual regression and automated accessibility checks where they pay off.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Choose the five E2E tests for an ERP's sales module.</li>
+    <li>An E2E test clicks "Save" and immediately checks a toast message; it fails 5 % of the time. Fix it.</li>
+    <li>Rewrite the selector <code>#app &gt; div.main &gt; table tr:nth-child(2) td.price</code> in a robust way.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Create a customer and a quote; convert a quote to an order with stock reservation; issue an invoice from a delivered order and download its PDF; register a payment and see the invoice paid; a user with a restricted role cannot see other teams' orders.</li>
+    <li>Use a retrying assertion: <code>await expect(page.getByRole('status')).toHaveText('Saved')</code>, which waits until the toast appears (up to the timeout); also ensure the save request has finished (wait for the response) if later steps depend on it.</li>
+    <li><code>page.getByRole('row', { name: /Laptop X1/ }).getByRole('cell', { name: /HUF/ })</code>, or add <code>data-testid="price"</code> to the cell and select it within the row for the product.</li>
+  </ol></div>
+</div></section>

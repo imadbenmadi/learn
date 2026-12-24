@@ -1,0 +1,77 @@
+
+<!-- ================= CHAPTER 17 ================= -->
+<section class="chapter" id="ch17"><div class="wrap">
+  <span class="chno">Part III · Testing · Chapter 17</span>
+  <h2 class="ch">Why and what to test</h2>
+  <p class="pre"><b>Read first:</b> Chapter 0. Part III assumes the design ideas of Parts I and II.</p>
+  <p class="lead">Tests exist to let a team change software quickly without breaking it. A test suite is a product with users (developers), costs (writing, running, maintaining) and value (bugs caught, confidence, documentation). This chapter defines the kinds of tests, how many of each to write, what makes a test valuable, and what not to test.</p>
+
+  <h3>17.1 What tests are for</h3>
+  <ul>
+    <li><b>Catch regressions</b>: a change that breaks existing behaviour fails a test before users see it.</li>
+    <li><b>Enable refactoring</b>: structure can change freely while behaviour is guarded (Chapter 15).</li>
+    <li><b>Document behaviour</b>: well-named tests are executable specifications ("overdue invoices above 90 days go to dunning level 3").</li>
+    <li><b>Drive design</b>: code written to be testable tends to be modular (Chapter 20).</li>
+    <li><b>Give fast feedback</b>: seconds after a change, not days after a release.</li>
+  </ul>
+
+  <h3>17.2 Kinds of tests</h3>
+  <table class="stack">
+    <tr><th>Kind</th><th>Scope</th><th>Speed</th><th>Catches</th></tr>
+    <tr><td><b>Unit</b></td><td>One function, class or small cluster, no I/O</td><td>Milliseconds</td><td>Logic errors in rules and calculations</td></tr>
+    <tr><td><b>Integration</b></td><td>Code plus a real dependency (database, broker, HTTP client against a stub server)</td><td>Tens of ms to seconds</td><td>SQL errors, mappings, transactions, serialisation, configuration</td></tr>
+    <tr><td><b>Contract</b></td><td>The agreement between a consumer and a provider API</td><td>Fast</td><td>Breaking API changes between teams or services</td></tr>
+    <tr><td><b>Component / service</b></td><td>One whole service with its dependencies faked or containerised</td><td>Seconds</td><td>Wiring, end-to-end flows inside the service</td></tr>
+    <tr><td><b>End-to-end (E2E)</b></td><td>Several services and the UI, as a user</td><td>Seconds to minutes per test</td><td>Integration across the whole system, critical user journeys</td></tr>
+    <tr><td><b>Non-functional</b></td><td>Performance, load, security, accessibility</td><td>Minutes to hours</td><td>Capacity, latency, vulnerabilities</td></tr>
+  </table>
+
+  <h3>17.3 How many of each: pyramid, trophy, honeycomb</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 270" role="img" aria-label="Two shapes for test suites. The test pyramid has many unit tests at the base, fewer integration tests in the middle, and few end-to-end tests at the top. The testing trophy for frontend and integration-heavy code has static analysis at the base, a thick layer of integration tests, fewer unit tests and few end-to-end tests. Both agree on few slow end-to-end tests.">
+      {{PYRAMID}}
+    </svg>
+    <figcaption><b>Figure 17.1 — Pyramid and trophy.</b> Different proportions for different code; both keep slow end-to-end tests few.</figcaption>
+  </figure>
+  <p>The <b>test pyramid</b> recommends many fast unit tests, fewer integration tests, few end-to-end tests: cost and slowness grow toward the top. The <b>testing trophy</b> (popular for frontend code) argues that integration tests, which exercise components together the way users do, give more confidence per test, with static typing and linting as the base. Microservice teams describe a <b>honeycomb</b> with most tests at the service level. The disagreement is mostly about what "unit" means; the agreements are what matter: few, focused E2E tests; fast feedback; each test at the lowest level that can catch the bug it targets.</p>
+
+  <h3>17.4 Properties of a valuable test</h3>
+  <ul>
+    <li><b>Protects against regressions</b>: exercises meaningful behaviour where bugs are likely.</li>
+    <li><b>Resistant to refactoring</b>: fails when behaviour breaks, not when implementation details change. Tests that assert on private methods, call order of internal collaborators, or exact SQL text break on every refactoring and teach the team to ignore failures.</li>
+    <li><b>Fast</b>: so it runs on every change.</li>
+    <li><b>Deterministic</b>: same result every run (Chapter 26).</li>
+    <li><b>Readable</b>: a failure explains itself; the test documents a rule.</li>
+    <li><b>Independent</b>: runs alone or in any order.</li>
+  </ul>
+  <div class="key"><b>Key idea</b><p>Test behaviour through public interfaces, not implementation. A test should describe what the code promises (outputs, state changes, messages sent to other systems), so it survives any refactoring that keeps the promise.</p></div>
+
+  <h3>17.5 What to test and what not to</h3>
+  <ul>
+    <li><b>Test heavily</b>: business rules and calculations, state transitions, edge cases (boundaries, empty, maximum, time-zone and month-end dates), error handling, security rules (who can see what), data mappings to external formats.</li>
+    <li><b>Test lightly</b>: simple glue code, configuration (one smoke test that the application starts), trivial getters.</li>
+    <li><b>Do not test</b>: third-party libraries and frameworks themselves (trust Spring to inject beans; test your configuration of it), generated code, private methods directly.</li>
+  </ul>
+  <p>The test effort follows risk: code that handles money, permissions or data integrity deserves exhaustive tests; a static "About" page does not.</p>
+
+  <h3>17.6 Tests as a cost</h3>
+  <p>Every test must be maintained. Brittle tests (coupled to implementation), slow tests (hours-long suites run rarely) and flaky tests (random failures) have negative value: they slow the team and erode trust. Deleting or rewriting such tests is part of maintaining the suite.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Tests catch regressions, enable refactoring, document behaviour, drive design and give fast feedback.</li>
+    <li>Unit, integration, contract, component, E2E and non-functional tests have different scopes, speeds and targets.</li>
+    <li>Pyramid, trophy and honeycomb agree: few E2E tests, each bug caught at the lowest possible level.</li>
+    <li>Valuable tests protect behaviour, resist refactoring, run fast, are deterministic, readable and independent.</li>
+    <li>Test by risk; do not test frameworks or private methods; remove brittle and flaky tests.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>For an appointment booking feature, list one unit, one integration, one contract and one E2E test.</li>
+    <li>A test verifies that <code>InvoiceService.issue()</code> calls <code>repository.save()</code> exactly once and then <code>numbering.next()</code>. What is wrong with it?</li>
+    <li>A team's E2E suite takes 3 hours and fails randomly 20 % of the time. What should they do?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Unit: slot generation from opening hours across a daylight-saving change. Integration: the booking repository's conditional insert rejects a double booking on a real PostgreSQL. Contract: the frontend's expectations of <code>POST /bookings</code> responses (201 and 409 shapes) verified against the backend. E2E: a receptionist books, sees the slot taken, and the patient receives a confirmation.</li>
+    <li>It tests implementation (call order, interactions) rather than outcome; a refactoring that saves once after numbering would break it without any bug. Test the outcome: the issued invoice has a number, status ISSUED and is retrievable; use a fake repository and check its state.</li>
+    <li>Quarantine flaky tests and fix their causes (Chapter 26), move most checks down to faster integration and component tests, keep a small E2E set for critical journeys, parallelise, and run the full E2E suite nightly or before release rather than on every commit.</li>
+  </ol></div>
+</div></section>

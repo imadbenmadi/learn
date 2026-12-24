@@ -1,0 +1,66 @@
+
+<!-- ================= CHAPTER 28 ================= -->
+<section class="chapter" id="ch28"><div class="wrap">
+  <span class="chno">Part III · Testing · Chapter 28</span>
+  <h2 class="ch">Testing in CI/CD and test data</h2>
+  <p class="pre"><b>Read first:</b> Chapters 17–27. Book 9 covers containers and Kubernetes delivery.</p>
+  <p class="lead">Tests deliver value only when they run automatically on every change and block broken code from reaching production. This chapter designs a pipeline that runs the right tests at the right stage, keeps feedback fast, manages test data and environments, and connects testing to safe release practices.</p>
+
+  <h3>28.1 The pipeline</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 250" role="img" aria-label="A delivery pipeline in stages. On every push: compile, lint and static analysis, unit tests, in about 5 minutes. On pull request: integration tests with containers, contract verification, component tests and a build of the deployable image, in about 15 minutes. After merge: deploy to a staging environment, run end-to-end smoke tests and API tests. Nightly: full end-to-end suite, mutation testing on critical modules, load tests and dependency scans. Production: canary release with automatic rollback on error-rate increase.">
+      {{PIPELINE}}
+    </svg>
+    <figcaption><b>Figure 28.1 — Tests by pipeline stage.</b> Fast checks run on every push; slower suites run later or on schedules; production releases are gradual.</figcaption>
+  </figure>
+  <ul>
+    <li><b>Every push</b> (target under 5–10 minutes): compile, format and lint, static analysis, unit tests, architecture rules.</li>
+    <li><b>Pull request</b>: integration tests with containers, contract verification, component tests, building the deployable artefact once (the same image is promoted through all later stages).</li>
+    <li><b>After merge</b>: deploy to a staging or ephemeral environment, run migrations, run E2E smoke tests and API tests.</li>
+    <li><b>Scheduled</b>: full E2E suite, mutation testing, load tests, dependency and container vulnerability scans, tests against third-party sandboxes.</li>
+    <li><b>Production</b>: canary or progressive delivery with automated comparison of error rates and latency and automatic rollback (Book 12, Chapter 14); feature flags separate deploy from release.</li>
+  </ul>
+
+  <h3>28.2 Keeping feedback fast</h3>
+  <ul>
+    <li>Parallelise test execution (JUnit parallel execution, Gradle/Maven forks, Jest/Vitest workers, Playwright shards) and split slow suites across CI machines.</li>
+    <li>Cache dependencies and build outputs (Gradle build cache, npm caches, Nx affected commands that only test projects affected by a change).</li>
+    <li>Fail fast: run the cheapest, most likely-to-fail checks first.</li>
+    <li>Watch suite duration as a metric; a suite that grows from 5 to 40 minutes changes developer behaviour (batching changes, skipping local runs).</li>
+  </ul>
+
+  <h3>28.3 Test data</h3>
+  <ul>
+    <li><b>Builders and factories in code</b> for unit and integration tests (Chapter 18): explicit, local, versioned with the tests.</li>
+    <li><b>Seed scripts</b> for environments: a small, realistic, anonymised dataset applied by migrations or a seeding tool; enough to exercise screens and reports.</li>
+    <li><b>Production data</b> must not be copied into test environments without anonymisation or pseudonymisation (GDPR); synthetic data generators (Faker-style libraries) produce realistic names, addresses and tax numbers with valid check digits.</li>
+    <li><b>Per-test isolation</b>: tests create what they need with unique identifiers; shared mutable fixtures across tests cause order dependence (Chapter 26).</li>
+  </ul>
+
+  <h3>28.4 Environments</h3>
+  <p>Environment drift (staging configured differently from production) makes tests pass where production fails. Infrastructure as code, the same container images, the same migration scripts and configuration differing only in values keep environments aligned. <b>Ephemeral environments</b> created per pull request (namespaces in Kubernetes with a seeded database) let E2E tests and manual review happen in isolation and are destroyed afterwards.</p>
+
+  <h3>28.5 Quality gates</h3>
+  <p>A pull request merges when: the build and all blocking tests pass, review is approved, static analysis reports no new critical issues, coverage of changed lines is reviewed, and contract checks pass. Gates should be few, fast and trusted; a gate that is often bypassed is worse than no gate, because it teaches the team that red is acceptable.</p>
+
+  <h3>28.6 Testing in production</h3>
+  <p>Some confidence can only be gained in production: synthetic monitoring (scripted user journeys running every few minutes against production), canary analysis, feature flags exposing features to internal users first, shadow traffic (sending copies of real requests to a new version and comparing results without serving them), and chaos experiments (Book 12, Chapter 14). These complement, not replace, pre-production tests.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Stage tests by cost: push (fast checks), pull request (integration, contracts), post-merge (staging E2E), scheduled (full suites, mutation, load), production (canaries).</li>
+    <li>Parallelise, cache, test only affected projects and track suite duration.</li>
+    <li>Test data from builders, seeds and synthetic generators; never raw production personal data.</li>
+    <li>Align environments with infrastructure as code; ephemeral environments per pull request.</li>
+    <li>Few, trusted gates; synthetic monitoring, canaries and shadow traffic in production.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Design the CI pipeline for a Spring Boot + Angular monorepo with Nx and Gradle.</li>
+    <li>A tester asks for a copy of the production database to reproduce a bug. How should this be handled?</li>
+    <li>Describe a synthetic monitoring check for an appointment booking system.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Push: <code>nx affected</code> lint and unit tests for Angular projects; Gradle compile, Checkstyle/SpotBugs, unit tests and ArchUnit for affected backend modules. PR: backend integration tests with Testcontainers, Pact/OpenAPI checks, Angular component tests, build the backend image and frontend bundle once. Merge: deploy both to an ephemeral or staging environment, run Playwright smoke tests. Nightly: full Playwright suite, PIT/Stryker on core modules, k6 load test, dependency scans.</li>
+    <li>Do not copy raw personal data. Use an anonymisation pipeline (masking names, emails, tax ids, free text) to produce a sanitised copy with restricted access, or reproduce with synthetic data based on the bug's characteristics; log and approve access; delete after use.</li>
+    <li>Every 5 minutes from two regions: log in as a dedicated synthetic user in a test clinic tenant, load the calendar, book a slot in a reserved test calendar, verify the confirmation, cancel the booking; measure each step's latency; alert on failures or slowdowns; exclude the synthetic tenant from business metrics.</li>
+  </ol></div>
+</div></section>

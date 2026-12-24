@@ -69,7 +69,7 @@ R['STATES'] = _states()
 def _diwire():
     o = []
     for k, (title, deps, cls) in enumerate((('Production (container)', ['PostgresOrderRepo', 'EmailNotifier', 'system clock'], 'b'),
-                                             ('Unit test', ['InMemoryOrderRepo', 'RecordingNotifier', 'fixed clock'], 'h'))):
+                                             ('Unit test', ['InMemoryRepo', 'RecordingNotifier', 'fixed clock'], 'h'))):
         x = 20 + k * 450; o.append(T(x + 200, 20, title, 'bd', 'middle'))
         o.append(card(x + 120, 35, 160, 46, 'PlaceOrder', ['same class'], 'tf'))
         for i, d in enumerate(deps):
@@ -82,7 +82,7 @@ R['PROXY'] = seq(['Controller', 'OrderService proxy', 'OrderService (real)'], [
     ('note', 1, 'begin transaction'),
     (1, 2, 'placeOrder()', 'lt'),
     ('note', 2, 'self-call this.recalculate(): bypasses proxy'),
-    (2, 1, 'return', 'l'),
+    (2, 1, '', 'l'),
     ('note', 1, 'commit'),
     (1, 0, 'result', 'l')], 230, x0=120, x1=760)
 
@@ -92,11 +92,11 @@ def _hex():
     def hexagon(r, cls):
         pts = [(cx + r * math.cos(math.radians(60 * k)), cy + r * 0.62 * math.sin(math.radians(60 * k))) for k in range(6)]
         return f'<polygon points="{" ".join(f"{x:.1f},{y:.1f}" for x, y in pts)}" class="{cls}"/>'
-    o.append(hexagon(250, 'b')); o.append(hexagon(165, 't')); o.append(hexagon(85, 'tf'))
+    o.append(hexagon(250, 'b')); o.append(hexagon(170, 't')); o.append(hexagon(72, 'tf'))
     o.append(T(cx, cy - 4, 'Domain', 'wt bd', 'middle')); o.append(T(cx, cy + 14, 'entities, values', 'wt', 'middle'))
     o.append(T(cx, cy - 72, 'Application: use cases', 'bd', 'middle'))
-    o.append(T(cx - 140, cy + 2, 'port: PlaceOrder', 's', 'middle')); o.append(T(cx + 140, cy - 20, 'port: OrderRepository', 's', 'middle'))
-    o.append(T(cx + 140, cy + 2, 'port: PaymentGateway', 's', 'middle')); o.append(T(cx + 140, cy + 24, 'port: EventPublisher', 's', 'middle'))
+    o.append(T(cx - 122, cy + 4, 'PlaceOrder', 's', 'middle')); o.append(T(cx + 122, cy - 18, 'OrderRepository', 's', 'middle'))
+    o.append(T(cx + 122, cy + 4, 'PaymentGateway', 's', 'middle')); o.append(T(cx + 122, cy + 26, 'EventPublisher', 's', 'middle')); o.append(T(cx + 122, cy - 40, 'outbound ports', 'bd', 'middle')); o.append(T(cx - 122, cy - 18, 'inbound port', 'bd', 'middle'))
     for (x, y, t) in ((40, 70, 'REST controller'), (40, 200, 'Message consumer')):
         o.append(card(x, y, 140, 44, t, ['driving adapter'], 'w')); o.append(line(x + 140, y + 22, cx - 205, cy + (-20 if y < 100 else 20), 'lt', 'at'))
     for (x, y, t) in ((720, 40, 'JPA repository'), (720, 135, 'Stripe client'), (720, 230, 'Kafka publisher')):
@@ -151,3 +151,73 @@ def _strangler():
     o.append(T(450, 220, 'features move one at a time; the legacy part shrinks until it can be removed', 's', 'middle'))
     return ''.join(o)
 R['STRANGLER'] = _strangler()
+
+def _pyramid():
+    o = []
+    o.append(T(220, 20, 'Test pyramid', 'bd', 'middle'))
+    for k, (lab, w, cls) in enumerate((('E2E', 90, 'h'), ('Integration', 200, 't'), ('Unit', 330, 'tf'))):
+        y = 40 + k * 65; o.append(box(220 - w / 2, y, w, 58, cls, 4)); o.append(T(220, y + 34, lab, tc(cls, 'bd'), 'middle'))
+    o.append(T(660, 20, 'Testing trophy', 'bd', 'middle'))
+    for k, (lab, w, h, cls) in enumerate((('E2E', 90, 34, 'h'), ('Integration', 300, 80, 't'), ('Unit', 180, 40, 'tf'), ('Static analysis', 260, 34, 'b'))):
+        y = [40, 78, 162, 206][k]; o.append(box(660 - w / 2, y, w, h, cls, 4)); o.append(T(660, y + h / 2 + 5, lab, tc(cls, 'bd'), 'middle'))
+    o.append(T(450, 262, 'both: few slow E2E tests, fast feedback, each bug caught at the lowest level', 's', 'middle'))
+    return ''.join(o)
+R['PYRAMID'] = _pyramid()
+
+def _doubles():
+    o = []
+    o.append(card(340, 85, 220, 60, 'Class under test', [], 'tf'))
+    o.append(card(20, 20, 230, 50, 'Repository reads, clock', ['incoming queries'], 'b'))
+    o.append(card(20, 160, 230, 50, 'Fakes / stubs', ['not verified'], 'b'))
+    o.append(line(250, 45, 338, 100, 'l')); o.append(line(250, 185, 338, 130, 'l'))
+    o.append(card(650, 20, 230, 50, 'SMS, email, events', ['outgoing commands'], 'h'))
+    o.append(card(650, 160, 230, 50, 'Mocks / spies', ['verify the call'], 'h'))
+    o.append(line(560, 100, 648, 45, 'lh', 'ah')); o.append(line(560, 130, 648, 185, 'lh', 'ah'))
+    o.append(card(340, 170, 220, 46, 'Value objects, pure services', ['use for real'], 't'))
+    o.append(line(450, 145, 450, 168, 'l', None))
+    return ''.join(o)
+R['DOUBLES'] = _doubles()
+
+def _tddcycle():
+    o = []
+    for k, (lab, sub, cls, x) in enumerate((('Red', 'write a failing test', 'hf', 80), ('Green', 'simplest code to pass', 'tf', 360), ('Refactor', 'improve, stay green', 't', 640))):
+        o.append(card(x, 70, 190, 70, lab, [sub], cls))
+    o.append(line(270, 105, 358, 105, 'l')); o.append(line(550, 105, 638, 105, 'l'))
+    o.append(path('M735,140 C735,210 175,210 175,142', 'lt', 'at')); o.append(T(450, 200, 'next test (minutes per loop)', 's', 'middle'))
+    return ''.join(o)
+R['TDDCYCLE'] = _tddcycle()
+
+def _contract():
+    o = []
+    o.append(card(20, 40, 180, 56, 'Consumer tests', ['Angular app'], 't'))
+    o.append(card(230, 40, 160, 56, 'Mock provider', ['records interactions'], 'b'))
+    o.append(card(370, 160, 160, 56, 'Contract broker', ['pacts + versions'], 'h'))
+    o.append(card(700, 40, 180, 56, 'Provider verification', ['Spring service CI'], 't'))
+    o.append(card(700, 160, 180, 56, 'can-i-deploy?', ['compatibility check'], 'tf'))
+    o.append(line(200, 68, 228, 68)); o.append(line(310, 96, 400, 158, 'lh', 'ah')); o.append(T(270, 135, 'publish contract', 's'))
+    o.append(line(530, 175, 698, 80, 'lh', 'ah')); o.append(T(560, 110, 'replay requests', 's'))
+    o.append(line(530, 195, 698, 190)); o.append(T(20, 245, 'consumers state what they use; providers verify every consumer before deploying', 's'))
+    return ''.join(o)
+R['CONTRACT'] = _contract()
+
+def _pipeline():
+    s, xs, w = flow([('Every push', ['lint, unit, arch', '~5 min'], 't'), ('Pull request', ['integration, contracts', 'build image once'], 't'),
+                     ('After merge', ['staging deploy', 'E2E smoke, API'], 'b'), ('Nightly', ['full E2E, mutation', 'load, scans'], 'h'),
+                     ('Production', ['canary + rollback', 'synthetic checks'], 'tf')], 60, 90)
+    return s + T(20, 200, 'cheap and likely-to-fail checks first; the same artefact is promoted through every stage', 's')
+R['PIPELINE'] = _pipeline()
+
+def _case():
+    o = []
+    o.append(T(20, 20, 'driving adapters', 's'))
+    for k, n in enumerate(('Statement upload', 'Nightly dunning job', 'Manual matching API')):
+        o.append(card(20, 35 + k * 62, 160, 46, n, [], 'w')); o.append(line(180, 58 + k * 62, 228, 120))
+    o.append(box(230, 30, 330, 240, 'dash', 12)); o.append(T(395, 50, 'Receivables module', 'bd', 'middle'))
+    o.append(card(250, 62, 290, 70, 'Use cases', ['ImportStatement, AutoMatch,', 'AllocateManually, RunDunning'], 't'))
+    o.append(card(250, 148, 290, 100, 'Domain', ['OpenItem, Payment, Allocation', 'MatchingPolicy, DunningPolicy', '(pure)'], 'tf'))
+    o.append(T(600, 20, 'ports → driven adapters', 's'))
+    for k, n in enumerate(('CAMT.053 parser', 'PostgreSQL repository', 'Email notifier', 'Outbox publisher')):
+        o.append(card(600, 35 + k * 58, 170, 44, n, [], 'b')); o.append(line(560, 100, 598, 57 + k * 58, 'lt', 'at'))
+    o.append(card(790, 180, 95, 90, 'Events', ['Invoicing', 'Accounting', 'Sales'], 'h')); o.append(line(770, 237, 788, 225, 'lh', 'ah'))
+    return ''.join(o)
+R['CASE'] = _case()
