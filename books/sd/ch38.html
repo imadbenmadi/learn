@@ -1,0 +1,54 @@
+
+<!-- ================= CHAPTER 38 ================= -->
+<section class="chapter" id="ch38"><div class="wrap">
+  <span class="chno">Part V · Practice · Chapter 38</span>
+  <h2 class="ch">From one server to ten million users</h2>
+  <p class="pre"><b>Read first:</b> Parts I–III.</p>
+  <p class="lead">Real systems are not designed at their final size; they grow, and each stage has a different right answer. Building the ten-million-user architecture for the first hundred users wastes months and money; keeping the first architecture after it is outgrown causes outages. This chapter follows one product, an appointment-booking SaaS for clinics, through the stages of growth, showing what changes at each step and which signals trigger the change.</p>
+
+  <h3>38.1 Stage 0: one server (up to a few hundred users)</h3>
+  <p>One virtual machine runs the web application and PostgreSQL; files go to object storage from the start (cheap, and moving files later is painful); backups run nightly to another region; deploys are a script. A managed platform (a PaaS, or a single container service with a managed database) is even simpler. Total cost: tens of euros per month. What matters at this stage is product, data model quality (Chapter 4), automated backups, and basic monitoring (uptime checks, error tracking).</p>
+
+  <h3>38.2 Stage 1: separate the database, add redundancy (thousands of users)</h3>
+  <p>Signals: first paying customers who need reliability; database and application competing for memory; deploys causing downtime. Changes: managed database with a standby replica in another zone and point-in-time recovery; two or more stateless application instances behind a load balancer (sessions moved to the database or Redis); CI/CD with zero-downtime deploys; structured logs and basic metrics. The design now survives the loss of any single machine or zone.</p>
+
+  <h3>38.3 Stage 2: cache and offload (tens of thousands of users)</h3>
+  <p>Signals: database CPU rising with read traffic; slow pages from repeated queries; email and PDF generation slowing requests. Changes: Redis for caching hot reads (clinic schedules, availability per day) and rate limiting; a job queue and workers for emails, SMS reminders, PDF invoices and imports (Chapters 10, 20, 32); CDN for static assets; read replica for reports. Most systems live at this stage for years.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 320" role="img" aria-label="Growth stages of the booking platform. Stage 0: one server with app and database plus object storage. Stage 1: load balancer, two app instances, primary database with standby. Stage 2: adds Redis cache, job queue with workers, CDN and a read replica. Stage 3: adds search index, analytics warehouse fed by change data capture, and splitting heavy modules into services. Stage 4: partitions tenants across database pools and cells, adds a second region for disaster recovery.">
+      {{GROWTH}}
+    </svg>
+    <figcaption><b>Figure 38.1 — Growth stages.</b> Each stage adds components only when a measured signal demands them.</figcaption>
+  </figure>
+
+  <h3>38.4 Stage 3: specialise (hundreds of thousands of users)</h3>
+  <p>Signals: search over patients and appointments slow and inflexible; analytics queries competing with transactions; one module (notifications, document processing) dominating deploy risk or resource use; team growing beyond what one codebase review flow handles. Changes: a search index fed by CDC (Chapter 12); an analytical warehouse for reports and customer dashboards; extraction of a few modules with clear boundaries into services (notifications, integrations); feature flags and canary deploys; SLOs and on-call (Chapter 15).</p>
+
+  <h3>38.5 Stage 4: partition and isolate (millions of users)</h3>
+  <p>Signals: the primary database approaches its write capacity or size limits; large tenants affect small ones; a single incident affecting all customers is no longer acceptable; customers in other regions with latency or residency requirements. Changes: tenants distributed across database pools with a tenant directory (Chapter 31); cells to limit blast radius (Chapter 17); a second region for disaster recovery or for residency; per-tenant quotas and fair queues; a platform team for shared infrastructure.</p>
+
+  <h3>38.6 Principles of evolution</h3>
+  <ul>
+    <li><b>Measure before changing</b>: each step is triggered by a signal (latency, utilisation, incident patterns, team friction), not by fashion.</li>
+    <li><b>Keep options open cheaply</b>: stateless application servers, object storage for files, time-ordered ids, a tenant id on every table, an outbox for events. These cost little on day one and make later stages easy.</li>
+    <li><b>Make migrations incremental</b>: dual writes through outbox/CDC, shadow reads, gradual traffic shifting, and the strangler-fig pattern for replacing components piece by piece.</li>
+    <li><b>Remove what is no longer needed</b>: every component has operating cost; retire old paths after migrations finish.</li>
+  </ul>
+  <div class="warn"><b>Common mistake</b><p>Starting with microservices, Kafka, Kubernetes and multi-region for a product with no users. Each piece is justified at some scale; together, on day one, they slow delivery and create failure modes a small team cannot operate. Most successful products began as a well-structured monolith on a relational database.</p></div>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Stage 0: one server, object storage, backups. Stage 1: managed database with standby, multiple stateless instances. Stage 2: cache, queues, CDN, replicas.</li>
+    <li>Stage 3: search, warehouse, a few extracted services, SLOs. Stage 4: tenant partitioning, cells, second region, platform team.</li>
+    <li>Change on measured signals; keep cheap options open; migrate incrementally; retire old paths.</li>
+  </ul></div>
+  <div class="ex"><h4>Real-life exercises</h4><ol>
+    <li>Place a company's current system on the stages above and name the signal that would trigger the next step.</li>
+    <li>A startup with 300 users asks whether to adopt Kubernetes and microservices. Give a recommendation with reasons.</li>
+    <li>Describe the strangler-fig migration of an old reporting module to a new warehouse-based service.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Example: an ERP at stage 2 (monolith, primary + replica, Redis, job workers). Next trigger: reports causing replica lag and customer complaints, or search needs beyond SQL; then add a warehouse and a search index fed by CDC.</li>
+    <li>Not yet: a modular monolith on a managed container platform or PaaS with a managed database gives zero-downtime deploys and redundancy with far less operational work. Revisit when team size, deploy contention or scaling differences between modules justify it.</li>
+    <li>Route report requests through a facade; build the new service for one report type using warehouse data; shadow-compare outputs; switch that report's traffic to the new service; repeat report by report; when all are moved, remove the old module and its database load.</li>
+  </ol></div>
+</div></section>

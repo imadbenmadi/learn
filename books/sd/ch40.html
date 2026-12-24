@@ -1,0 +1,154 @@
+
+<!-- ================= APPENDICES ================= -->
+<section class="chapter" id="appx"><div class="wrap">
+  <span class="chno">Appendix A</span>
+  <h2 class="ch">Numbers and formulas</h2>
+  <p class="lead">The numbers and formulas used throughout the book, collected for quick reference. Hardware figures are orders of magnitude; measure the real system before relying on them.</p>
+  <h3>A.1 Time and rate conversions</h3>
+  <table class="stack">
+    <tr><th>Quantity</th><th>Value</th></tr>
+    <tr><td>Seconds per day / month / year</td><td>86,400 ≈ 10<sup>5</sup> / 2.6 × 10<sup>6</sup> / 3.15 × 10<sup>7</sup></td></tr>
+    <tr><td>1 million per day</td><td>≈ 12 per second</td></tr>
+    <tr><td>1 billion per day</td><td>≈ 11,600 per second</td></tr>
+    <tr><td>Peak factor</td><td>2–5× daily average typical; 10× or more for events</td></tr>
+    <tr><td>1 Gbit/s</td><td>125 MB/s</td></tr>
+  </table>
+  <h3>A.2 Latency ladder</h3>
+  <table class="stack">
+    <tr><th>Operation</th><th>Time</th></tr>
+    <tr><td>L1 cache / main memory reference</td><td>~1 ns / ~100 ns</td></tr>
+    <tr><td>NVMe random 4 KB read</td><td>~100 µs</td></tr>
+    <tr><td>Round trip in a data centre / between zones</td><td>~0.5 ms / ~1 ms</td></tr>
+    <tr><td>Read 1 MB from SSD</td><td>~0.5–1 ms</td></tr>
+    <tr><td>Disk seek</td><td>~5–10 ms</td></tr>
+    <tr><td>Round trip within Europe / Europe–US west</td><td>~15–40 ms / ~150 ms</td></tr>
+  </table>
+  <h3>A.3 Formulas</h3>
+  <table class="stack">
+    <tr><th>Formula</th><th>Meaning</th><th>Chapter</th></tr>
+    <tr><td>L = λ × W</td><td>Little's law: in-flight = arrival rate × time in system</td><td>1</td></tr>
+    <tr><td>wait ≈ service × ρ / (1 − ρ)</td><td>Queueing delay grows sharply as utilisation ρ approaches 1</td><td>1</td></tr>
+    <tr><td>A<sub>serial</sub> = ∏ a<sub>i</sub></td><td>Availability of components all required</td><td>2</td></tr>
+    <tr><td>A<sub>parallel</sub> = 1 − (1 − a)<sup>n</sup></td><td>Availability with n independent copies, any one sufficient</td><td>2</td></tr>
+    <tr><td>Downtime = (1 − A) × period</td><td>99.9 % → 43.2 min/month; 99.99 % → 4.3 min/month</td><td>2</td></tr>
+    <tr><td>R + W &gt; N</td><td>Quorum overlap: reads see the latest acknowledged write</td><td>7</td></tr>
+    <tr><td>2f + 1 nodes</td><td>Consensus tolerates f failures</td><td>7</td></tr>
+    <tr><td>moved ≈ 1/(N+1)</td><td>Keys moved when adding a node with consistent hashing</td><td>8</td></tr>
+    <tr><td>collisions ≈ n² / 2N</td><td>Expected collisions of n random ids in a space of N</td><td>18</td></tr>
+    <tr><td>P(slow) = 1 − (1 − p)<sup>k</sup></td><td>Chance a k-way fan-out hits at least one slow server</td><td>14</td></tr>
+    <tr><td>m = −n ln p / (ln 2)²; k = (m/n) ln 2</td><td>Bloom filter bits and hash count for n items at false-positive rate p</td><td>37</td></tr>
+    <tr><td>error ≈ 1.04 / √m</td><td>HyperLogLog relative standard error with m registers</td><td>37</td></tr>
+    <tr><td>servers = peak / (capacity × target utilisation) + spare</td><td>Capacity planning with N+1</td><td>15</td></tr>
+  </table>
+  <h3>A.4 Lab results in one table</h3>
+  <table class="stack">
+    <tr><th>Lab</th><th>Key result</th></tr>
+    <tr><td>Estimation (Ch. 1)</td><td>50 M DAU photo service: 69,444 views/s peak, 167 Gbit/s egress, 7.7 PB/year</td></tr>
+    <tr><td>Load balancing (Ch. 5)</td><td>One slow server: p99 110 s with round robin, 77 ms with least connections</td></tr>
+    <tr><td>Caching (Ch. 6)</td><td>Zipf: 1 % of keys cached → 50 % hits; 20 % → 80 %</td></tr>
+    <tr><td>Quorums (Ch. 7)</td><td>R = W = 1: 44 % fresh reads; R + W &gt; N: 100 %</td></tr>
+    <tr><td>Hashing (Ch. 8)</td><td>Modulo moves 91 % of keys; consistent hashing ~9 %</td></tr>
+    <tr><td>Backlog (Ch. 10)</td><td>Average-sized consumers: 79-min delay; lag autoscaling: 1.5 min</td></tr>
+    <tr><td>Rate limiting (Ch. 11)</td><td>Fixed window let 2× the limit through; sliding/token bucket held it</td></tr>
+    <tr><td>Retry storm (Ch. 11)</td><td>Unbounded retries never recovered; 10 % retry budget recovered at once</td></tr>
+    <tr><td>IDs (Ch. 18)</td><td>2 M random 5-char codes: 2,156 collisions (predicted 2,183)</td></tr>
+    <tr><td>Fan-out (Ch. 22)</td><td>Push 53 M inserts/day vs pull 2.1 B lookups/day; hybrid 47 M</td></tr>
+    <tr><td>Geohash (Ch. 26)</td><td>3 × 3 cells examined 901 of 20,000 drivers, true nearest found</td></tr>
+    <tr><td>Ledger (Ch. 27)</td><td>200 concurrent debits of 50.00: 50 succeed, balance 0.00</td></tr>
+    <tr><td>Oversell (Ch. 28)</td><td>Check-then-act: 155 orders for 100 units; atomic update: 100</td></tr>
+    <tr><td>CRDT (Ch. 35)</td><td>6 merge orders → 1 final state</td></tr>
+    <tr><td>Sketches (Ch. 37)</td><td>Bloom 117 KiB vs 5.7 MiB; HLL 3 KB within a few %</td></tr>
+  </table>
+</div></section>
+
+<section class="chapter" id="appxb"><div class="wrap">
+  <span class="chno">Appendix B</span>
+  <h2 class="ch">Building blocks at a glance</h2>
+  <table class="stack">
+    <tr><th>Need</th><th>Building block</th><th>Watch out for</th></tr>
+    <tr><td>Spread requests over instances</td><td>L4/L7 load balancer, least-outstanding or power-of-two</td><td>Slow instances, draining, stickiness</td></tr>
+    <tr><td>Serve repeated reads fast</td><td>Cache-aside with TTL, CDN</td><td>Staleness, stampedes, cold start, hot keys</td></tr>
+    <tr><td>Survive machine and zone loss</td><td>Replication across zones, automatic failover</td><td>Lag anomalies, split brain, lost async writes</td></tr>
+    <tr><td>Grow beyond one node</td><td>Partitioning by a well-chosen key</td><td>Hot partitions, cross-partition queries</td></tr>
+    <tr><td>Multi-step business operation</td><td>Saga with compensations, outbox, idempotent consumers</td><td>Intermediate states, irreversible steps</td></tr>
+    <tr><td>Decouple and smooth load</td><td>Queue (tasks) or log (events)</td><td>Duplicates, ordering, poison messages, unbounded backlog</td></tr>
+    <tr><td>Protect from overload</td><td>Rate limits, load shedding, retry budgets</td><td>Fixed-window bursts, retry storms</td></tr>
+    <tr><td>Text search</td><td>Inverted index, hybrid vector search</td><td>Near-real-time visibility, permissions</td></tr>
+    <tr><td>Large files</td><td>Object storage, pre-signed URLs, CDN</td><td>Public buckets, orphan objects, egress cost</td></tr>
+    <tr><td>Unique ids</td><td>Random 7–8 char codes, Snowflake/UUIDv7, per-company counters</td><td>Collisions, clock moves, legal gapless numbering</td></tr>
+    <tr><td>Exactly-once effect</td><td>Idempotency keys, unique constraints, conditional updates</td><td>Ambiguous timeouts with third parties</td></tr>
+    <tr><td>Never oversell / double book</td><td>Atomic conditional update, holds with expiry</td><td>Check-then-act races</td></tr>
+    <tr><td>Scheduled work</td><td>Job table with leases and SKIP LOCKED, workflow engines</td><td>Time zones, fairness, table bloat</td></tr>
+    <tr><td>Approximate counting</td><td>HyperLogLog, Count-Min, Bloom filters</td><td>Using them where exactness is required</td></tr>
+    <tr><td>Concurrent editing</td><td>OT with central server, CRDTs</td><td>Metadata growth, intent conflicts</td></tr>
+    <tr><td>Limit blast radius</td><td>Bulkheads, cells, feature flags, canaries</td><td>Shared dependencies defeating isolation</td></tr>
+  </table>
+</div></section>
+
+<section class="chapter" id="appxc"><div class="wrap">
+  <span class="chno">Appendix C</span>
+  <h2 class="ch">Exercise bank: twenty more real-life designs</h2>
+  <p class="lead">Each problem lists the hard parts to think about. Apply the method of Chapter 0 and compare with the related chapters.</p>
+  <ol>
+    <li><b>Hospital bed management</b>: real-time bed availability across departments, transfers, cleaning status. <i>Hints</i>: state machines, conditional updates (Ch. 29), audit (Ch. 16), live dashboards (Ch. 21).</li>
+    <li><b>Food delivery</b>: restaurants, couriers, orders, ETAs. <i>Hints</i>: geo index (Ch. 26), order saga with restaurant confirmation (Ch. 9), courier batching.</li>
+    <li><b>School timetable and grade system</b> for 2,000 schools. <i>Hints</i>: multi-tenancy (Ch. 31), peak loads at grade publication, permissions for parents/students/teachers.</li>
+    <li><b>Parking reservation</b>: lots, spots, time slots, entry by licence plate camera. <i>Hints</i>: holds (Ch. 29), overbooking policy, offline gate operation.</li>
+    <li><b>Expense management</b>: receipts via photo, OCR, approval workflows, card feeds. <i>Hints</i>: upload pipeline (Ch. 13), workflows (Ch. 32), reconciliation (Ch. 27).</li>
+    <li><b>IoT fleet telemetry</b>: 1 million devices reporting every 30 s, alerts on thresholds. <i>Hints</i>: ingestion buffer, time-series storage (Ch. 33), partition keys (Ch. 8).</li>
+    <li><b>Online exam platform</b>: 100,000 students starting at 09:00, autosave, anti-cheating. <i>Hints</i>: thundering herd (Ch. 11), waiting room (Ch. 30), autosave as idempotent writes.</li>
+    <li><b>Event ticket resale marketplace</b>. <i>Hints</i>: escrow ledger (Ch. 27), ticket transfer atomicity, fraud.</li>
+    <li><b>Feature flag service</b> used by 300 services. <i>Hints</i>: read-heavy config distribution, local caching with streaming updates, failure defaults.</li>
+    <li><b>Webhook delivery platform</b> for a SaaS. <i>Hints</i>: per-endpoint queues, retries with backoff and dead letters (Ch. 10), signatures, endpoint health.</li>
+    <li><b>Email inbox service</b>. <i>Hints</i>: storage per mailbox, search (Ch. 12), spam filtering pipeline, IMAP sync semantics.</li>
+    <li><b>Ad click tracking and billing</b>. <i>Hints</i>: exactly-once counting via dedup, fraud filtering, sketches for uniques (Ch. 37), reconciliation.</li>
+    <li><b>Document e-signing</b>. <i>Hints</i>: immutable document versions, audit trail, legal evidence, notifications (Ch. 20).</li>
+    <li><b>Inventory across 50 warehouses</b> with transfers. <i>Hints</i>: per-warehouse stock with reservations (Ch. 28), transfer sagas, ledger-style movements.</li>
+    <li><b>Internal developer platform</b> for deployments. <i>Hints</i>: canaries (Ch. 14), GitOps (Ch. 17), audit and permissions.</li>
+    <li><b>Price comparison site</b>. <i>Hints</i>: crawler (Ch. 34), matching products across shops, freshness SLIs.</li>
+    <li><b>Live sports scores</b> to 5 million app users. <i>Hints</i>: fan-out via pub/sub and CDN (Ch. 21, 25), push notifications at goals (Ch. 20).</li>
+    <li><b>Banking core ledger</b> for a small bank. <i>Hints</i>: double entry (Ch. 27), end-of-day batch, strict consistency, regulatory reporting.</li>
+    <li><b>Photo-based plant identification app</b>. <i>Hints</i>: ML inference serving, image upload pipeline (Ch. 13), result caching.</li>
+    <li><b>Company-wide search over Drive, wiki and tickets</b> with an AI assistant. <i>Hints</i>: connectors and incremental indexing, permission-aware retrieval (Ch. 12, 36).</li>
+  </ol>
+</div></section>
+
+<section class="chapter" id="appxd"><div class="wrap">
+  <span class="chno">Appendix D</span>
+  <h2 class="ch">Glossary</h2>
+  <table class="stack">
+    <tr><th>Term</th><th>Definition</th></tr>
+    <tr><td>ADR</td><td>Architecture decision record: one page documenting a decision, its context and consequences.</td></tr>
+    <tr><td>Back-pressure</td><td>A signal from an overloaded component that makes upstream components slow down.</td></tr>
+    <tr><td>Bulkhead</td><td>Isolated resource pool so one failing dependency or workload cannot exhaust shared resources.</td></tr>
+    <tr><td>CAP / PACELC</td><td>Trade-offs between consistency and availability during partitions, and consistency and latency otherwise.</td></tr>
+    <tr><td>CDC</td><td>Change data capture: reading a database's change log to publish committed changes.</td></tr>
+    <tr><td>CDN</td><td>Content delivery network: edge caches close to users.</td></tr>
+    <tr><td>Cell</td><td>Independent copy of a whole system serving a subset of customers, limiting blast radius.</td></tr>
+    <tr><td>Circuit breaker</td><td>Component that stops calls to a failing dependency for a time and fails fast.</td></tr>
+    <tr><td>Consistent hashing</td><td>Mapping of keys to nodes on a hash ring so adding a node moves few keys.</td></tr>
+    <tr><td>CRDT</td><td>Conflict-free replicated data type: merges in any order to the same state.</td></tr>
+    <tr><td>Dead-letter queue</td><td>Queue holding messages that failed processing repeatedly.</td></tr>
+    <tr><td>Error budget</td><td>Allowed unreliability implied by an SLO over a window.</td></tr>
+    <tr><td>Fencing token</td><td>Increasing number attached to a lease, used by resources to reject stale holders.</td></tr>
+    <tr><td>Geohash</td><td>Encoding of a location into a string whose prefixes are nested cells.</td></tr>
+    <tr><td>Hedged request</td><td>Duplicate request sent to another replica after a delay to cut tail latency.</td></tr>
+    <tr><td>Idempotency key</td><td>Client-chosen unique key making a repeated request have the effect of one.</td></tr>
+    <tr><td>Linearizability</td><td>Strongest single-object consistency: behaves like one copy updated atomically.</td></tr>
+    <tr><td>Little's law</td><td>L = λW: items in a system equal arrival rate times time in the system.</td></tr>
+    <tr><td>Load shedding</td><td>Rejecting some work early to keep the rest within capacity.</td></tr>
+    <tr><td>Metastable failure</td><td>Failure state sustained by its own effects (such as retries) after the trigger ends.</td></tr>
+    <tr><td>Outbox</td><td>Table written in the same transaction as business data, from which events are published.</td></tr>
+    <tr><td>p99</td><td>99th percentile: the value below which 99 % of observations fall.</td></tr>
+    <tr><td>Partition (shard)</td><td>Subset of data stored on its own node(s).</td></tr>
+    <tr><td>Quorum</td><td>Minimum number of replicas that must take part in a read or write.</td></tr>
+    <tr><td>RPO / RTO</td><td>Recovery point objective (data loss allowed) and recovery time objective (downtime allowed).</td></tr>
+    <tr><td>Saga</td><td>Sequence of local transactions with compensating actions for failures.</td></tr>
+    <tr><td>SKIP LOCKED</td><td>SQL clause letting concurrent workers claim different rows without blocking.</td></tr>
+    <tr><td>SLI / SLO / SLA</td><td>Measured indicator / internal objective / contractual agreement.</td></tr>
+    <tr><td>Split brain</td><td>Two nodes both acting as leader and accepting conflicting writes.</td></tr>
+    <tr><td>Thundering herd</td><td>Many clients acting at the same moment, overwhelming a resource.</td></tr>
+    <tr><td>Token bucket</td><td>Rate-limiting algorithm allowing bursts up to a bucket size at a sustained refill rate.</td></tr>
+    <tr><td>Virtual node</td><td>One of many ring positions for a physical node in consistent hashing.</td></tr>
+  </table>
+</div></section>

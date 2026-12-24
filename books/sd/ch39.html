@@ -1,0 +1,81 @@
+
+<!-- ================= CHAPTER 39 ================= -->
+<section class="chapter" id="ch39"><div class="wrap">
+  <span class="chno">Part V · Practice · Chapter 39</span>
+  <h2 class="ch">Design documents, reviews and interviews</h2>
+  <p class="pre"><b>Read first:</b> Chapter 0 and any three designs from Part IV.</p>
+  <p class="lead">Design work is communicated in writing and defended in discussion. A clear design document lets others find problems before code exists; architecture decision records preserve the reasons behind choices; reviews catch what the author missed. The same skills are tested in system design interviews. This chapter gives templates and checklists for all three.</p>
+
+  <h3>39.1 The design document</h3>
+  <p>A design document (also called RFC or technical design) is written before significant work, shared for comments, and kept as a record. A practical structure:</p>
+  <ol>
+    <li><b>Context and problem</b>: what is wrong or missing, for whom, why now; links to product requirements.</li>
+    <li><b>Goals and non-goals</b>: measurable goals; explicit list of what is not addressed.</li>
+    <li><b>Requirements</b>: functional; non-functional with numbers (latency, throughput, availability, RPO/RTO, data volume, compliance).</li>
+    <li><b>Estimates</b>: load, storage, cost, with assumptions stated.</li>
+    <li><b>Proposed design</b>: architecture diagram; API; data model; key flows as sequence diagrams; how failures are handled.</li>
+    <li><b>Alternatives considered</b>: at least two, with why they were rejected; this section shows the decision was made, not defaulted.</li>
+    <li><b>Risks and open questions</b>: what could invalidate the design; what still needs answers.</li>
+    <li><b>Rollout and migration</b>: phases, feature flags, data migration, backward compatibility, rollback.</li>
+    <li><b>Operations</b>: SLOs, dashboards, alerts, runbooks, on-call ownership, cost monitoring.</li>
+    <li><b>Security and privacy</b>: threat model summary, data classification, access control.</li>
+  </ol>
+  <p>Good documents are short enough to be read (5–10 pages for a significant change), precise about numbers, honest about uncertainty, and focused on decisions rather than descriptions of obvious components.</p>
+
+  <h3>39.2 Architecture decision records</h3>
+  <p>An <b>ADR</b> records one decision in a page: title, status (proposed, accepted, superseded), context, decision, consequences (positive and negative). Example: "ADR-014: Use the transactional outbox with Debezium for integration events. Context: dual writes caused lost events. Decision: … Consequences: requires CDC infrastructure; events delayed by ~1 s; at-least-once delivery requires idempotent consumers." ADRs live in the repository next to the code, so future maintainers can learn why things are the way they are, and when a decision is reversed the old ADR is marked superseded rather than deleted.</p>
+
+  <h3>39.3 Reviewing a design</h3>
+  <p>A review checklist, derived from the chapters of this book:</p>
+  <table class="stack">
+    <tr><th>Area</th><th>Questions</th></tr>
+    <tr><td>Requirements</td><td>Are the numbers stated? Are non-functional requirements per feature? What is out of scope?</td></tr>
+    <tr><td>Data</td><td>What is the source of truth for each fact? Are access patterns served by indexes or keys? How do schemas evolve?</td></tr>
+    <tr><td>Consistency</td><td>Which operations need strong consistency and how is it enforced? Where are dual writes? Which steps are idempotent?</td></tr>
+    <tr><td>Failure</td><td>What happens when each dependency is slow, down, or returns errors? Timeouts, retries, budgets, breakers, fallbacks?</td></tr>
+    <tr><td>Scale</td><td>What breaks at 10× load? Hot keys or partitions? Single writers?</td></tr>
+    <tr><td>Security</td><td>Authentication and authorisation per object? Tenant isolation? Secrets? Sensitive data in logs?</td></tr>
+    <tr><td>Operations</td><td>SLIs and alerts? Dashboards? Runbooks? Who is on call?</td></tr>
+    <tr><td>Evolution</td><td>How is it rolled out and rolled back? What migrations are needed? What will be removed?</td></tr>
+    <tr><td>Cost</td><td>Monthly cost estimate and cost per unit? What grows superlinearly?</td></tr>
+  </table>
+  <p>Reviews are most useful when reviewers ask questions rather than impose preferences, distinguish blocking concerns from suggestions, and when the author updates the document with the outcomes.</p>
+
+  <h3>39.4 System design interviews</h3>
+  <p>Interviews compress the method of Chapter 0 into 45–60 minutes. What interviewers look for is the same as in real work: clarifying requirements, reasoning with numbers, a coherent architecture, depth on the hard parts, and awareness of trade-offs. A time plan:</p>
+  <ul>
+    <li><b>5–8 min</b>: clarify scope and requirements; agree on numbers; state assumptions aloud.</li>
+    <li><b>5 min</b>: estimates that matter for the design (read/write ratio, storage, peak rate).</li>
+    <li><b>5 min</b>: API and data model.</li>
+    <li><b>10 min</b>: high-level architecture, walking one request end to end.</li>
+    <li><b>15 min</b>: deep-dives on two or three hard problems, with alternatives.</li>
+    <li><b>5 min</b>: failures, bottlenecks, monitoring, evolution.</li>
+  </ul>
+  <p>Common mistakes: drawing components before understanding requirements; naming technologies without explaining why; ignoring failure; spending the whole time on one component; never stating numbers. The designs in Part IV are typical interview problems; practising them aloud with a timer, then comparing with the chapter, is effective preparation, but the goal of this book is the real-world skill the interview approximates.</p>
+
+  <h3>39.5 Building design skill</h3>
+  <ul>
+    <li>For every system used at work, draw its architecture from memory, then check it against reality.</li>
+    <li>Read postmortems published by companies; for each, identify which pattern from Part III would have prevented or limited it.</li>
+    <li>Rework the exercises of Part IV with one requirement changed (10× scale, strict consistency, offline support, a second region).</li>
+    <li>Write ADRs for decisions in personal and work projects, and revisit them after six months.</li>
+    <li>Run the labs of this book with different parameters and predict the results before running them.</li>
+  </ul>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Design documents: context, goals, requirements with numbers, estimates, design, alternatives, risks, rollout, operations, security.</li>
+    <li>ADRs record single decisions with context and consequences, next to the code.</li>
+    <li>Review with a checklist covering data, consistency, failure, scale, security, operations, evolution and cost.</li>
+    <li>Interviews compress the same method; practise aloud with a timer, but aim for the real skill.</li>
+  </ul></div>
+  <div class="ex"><h4>Real-life exercises</h4><ol>
+    <li>Write an ADR for choosing PostgreSQL over MongoDB for a new ERP module, including negative consequences.</li>
+    <li>Take the design in Chapter 30 (walk-in queue app) and write its "Alternatives considered" section.</li>
+    <li>Run a 45-minute mock interview on "design a parking-lot reservation system" and list what you would do differently afterwards.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Context: the module manages invoices and payments with strict consistency and relational reporting needs; the team knows SQL. Decision: PostgreSQL with JSONB for custom fields. Consequences: positive (transactions across tables, constraints, mature tooling, SQL reporting); negative (schema migrations needed for structural changes, horizontal write scaling requires partitioning work later, JSONB queries less ergonomic than a document API).</li>
+    <li>Alternatives: (a) a pure SMS-based system without app (simpler for customers, expensive per message, no live position page); (b) per-location on-premise software (works offline, hard to update and monitor); (c) a real-time database service such as Firebase for live updates (fast to build, weaker relational constraints for "call next" and reporting, vendor lock-in). Chosen: central relational service with real-time channels and optional local box, balancing correctness, cost and offline needs.</li>
+    <li>Open-ended. Typical improvements: spend more time clarifying whether reservations are by spot or by capacity, state peak numbers earlier, handle concurrent reservation with conditional updates or holds (Chapter 29), discuss no-shows and payments, and leave time for failure handling.</li>
+  </ol></div>
+</div></section>

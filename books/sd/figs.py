@@ -820,3 +820,19 @@ def _sketch():
     o.append(T(450, 235, 'fixed memory · known error · mergeable', 's', 'middle'))
     return ''.join(o)
 R['SKETCH'] = _sketch()
+
+# ---------- Ch38 ----------
+def _growth():
+    o = []
+    stages = [('Stage 0', ['app + DB on 1 VM', 'object storage', 'nightly backups']),
+              ('Stage 1', ['LB + 2 app instances', 'DB primary + standby', 'CI/CD, metrics']),
+              ('Stage 2', ['Redis cache', 'queue + workers', 'CDN, read replica']),
+              ('Stage 3', ['search via CDC', 'warehouse', 'few extracted services']),
+              ('Stage 4', ['tenant DB pools', 'cells', 'second region'])]
+    for i, (n, items) in enumerate(stages):
+        x = 20 + i * 176; h = 90 + i * 45; y = 300 - h
+        o.append(box(x, y, 160, h, 'tf' if i == 4 else 't', 8)); o.append(T(x + 80, y + 22, n, tc('tf' if i == 4 else 't', 'bd'), 'middle'))
+        for k, it in enumerate(items): o.append(T(x + 80, y + 46 + k * 17, it, tc('tf' if i == 4 else 't', 's'), 'middle'))
+    o.append(T(20, 20, 'users: hundreds → thousands → tens of thousands → hundreds of thousands → millions', 's'))
+    return ''.join(o)
+R['GROWTH'] = _growth()
