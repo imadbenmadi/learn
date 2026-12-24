@@ -1,0 +1,73 @@
+
+<!-- ================= CHAPTER 3 ================= -->
+<section class="chapter" id="ch3"><div class="wrap">
+  <span class="chno">Part I · Describing data · Chapter 3</span>
+  <h2 class="ch">Distributions, plots and correlation</h2>
+  <p class="pre"><b>Read first:</b> Chapter 2.</p>
+  <p class="lead">Summary numbers hide shape: two datasets can share a mean and standard deviation and look nothing alike. This chapter shows how to look at the whole distribution (histograms, box plots, empirical cumulative distributions), describes shapes (skewness, multimodality, heavy tails), and introduces correlation between two variables, with Anscombe's famous datasets as a warning to always plot.</p>
+
+  <h3>3.1 Histograms</h3>
+  <p>A histogram divides the range into bins and draws the count (or proportion) in each. Bin width matters: too wide hides structure, too narrow shows noise. A starting rule is about √n bins, or the Freedman–Diaconis width 2·IQR·n<sup>−1/3</sup>. Skewed positive data (order values, durations) is often clearer on a logarithmic axis.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 260" role="img" aria-label="Four distribution shapes drawn as histograms: symmetric and bell-shaped; right-skewed with a long tail to the right and the mean to the right of the median; bimodal with two peaks; and heavy-tailed with occasional very large values.">
+      {{SHAPES}}
+    </svg>
+    <figcaption><b>Figure 3.1 — Common shapes.</b> Symmetric, right-skewed (mean &gt; median), bimodal (two populations mixed) and heavy-tailed.</figcaption>
+  </figure>
+  <ul>
+    <li><b>Skewness</b> measures asymmetry: positive for a long right tail (incomes, order values, latencies), negative for a long left tail (exam scores near a maximum).</li>
+    <li><b>Multimodality</b> (several peaks) usually signals mixed populations: weekday and weekend orders, mobile and desktop users. Splitting by the hidden variable often explains it.</li>
+    <li><b>Heavy tails</b>: extreme values far more frequent than a normal distribution predicts (claim sizes, file sizes, latency spikes); averages converge slowly and standard deviations are unstable.</li>
+  </ul>
+
+  <h3>3.2 Box plots and ECDFs</h3>
+  <p>A <b>box plot</b> draws the quartiles as a box, the median as a line, whiskers to the most extreme points within 1.5·IQR, and individual points beyond: compact for comparing many groups (delivery times per carrier). The <b>empirical cumulative distribution function</b> (ECDF) plots, for each value x, the share of observations ≤ x; it needs no binning, shows every percentile directly (read p95 where the curve reaches 0.95) and compares distributions cleanly.</p>
+
+  <h3>3.3 Covariance and correlation</h3>
+  <p>For paired data (<span class="m">x<sub>i</sub></span>, <span class="m">y<sub>i</sub></span>), the sample <b>covariance</b> averages the products of deviations:</p>
+  <div class="eq">cov(<span class="m">x</span>, <span class="m">y</span>) = <span class="frac"><span>1</span><span><span class="m">n</span> − 1</span></span> Σ (<span class="m">x<sub>i</sub></span> − <span class="m">x̄</span>)(<span class="m">y<sub>i</sub></span> − <span class="m">ȳ</span>)</div>
+  <p>When x and y tend to be above their means together (and below together), products are mostly positive: positive covariance. Its size depends on units, so it is standardised into the <b>Pearson correlation coefficient</b>:</p>
+  <div class="eq"><span class="m">r</span> = <span class="frac"><span>cov(<span class="m">x</span>, <span class="m">y</span>)</span><span><span class="m">s<sub>x</sub> s<sub>y</sub></span></span></span>, &nbsp; −1 ≤ <span class="m">r</span> ≤ 1</div>
+  <div class="steps">
+    <p>Example: ad spend x = (1, 2, 3, 4) thousand €, sales y = (3, 5, 4, 8) units. x̄ = 2.5, ȳ = 5.</p>
+    <p>Deviations x: −1.5, −0.5, 0.5, 1.5; y: −2, 0, −1, 3</p>
+    <p>Products: (−1.5)(−2) = 3; (−0.5)(0) = 0; (0.5)(−1) = −0.5; (1.5)(3) = 4.5 → sum 7</p>
+    <p>cov = 7 / 3 ≈ 2.333</p>
+    <p>s<sub>x</sub>² = (2.25 + 0.25 + 0.25 + 2.25)/3 = 5/3 → s<sub>x</sub> ≈ 1.291; s<sub>y</sub>² = (4 + 0 + 1 + 9)/3 = 14/3 → s<sub>y</sub> ≈ 2.160</p>
+    <p>r = 2.333 / (1.291 × 2.160) = 2.333 / 2.789 ≈ 0.837</p>
+  </div>
+  <p>r measures the strength of a <b>linear</b> relationship: ±1 for points exactly on a line, 0 for no linear trend. It is sensitive to outliers and blind to non-linear patterns.</p>
+
+  <h3>3.4 Always plot: Anscombe's quartet</h3>
+  {{F:anscombe}}
+  <p>The four datasets have the same means, variances, correlation (0.816) and regression line to two decimals. Plotted, they are completely different: set I is a noisy linear relation; set II a perfect curve (a parabola) for which a line is the wrong model; set III a perfect line plus one outlier that drags the fit; set IV has all x values equal except one point, which alone creates the "correlation". No summary statistic replaces looking at the data.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 230" role="img" aria-label="Scatter plots of Anscombe's four datasets with the same fitted line y = 3 + 0.5x. Set I: scattered points around the line. Set II: points on a smooth curve. Set III: points on a steeper straight line except one high outlier. Set IV: points stacked at x = 8 and one point at x = 19.">
+      {{ANSCOMBE}}
+    </svg>
+    <figcaption><b>Figure 3.2 — Same statistics, different data.</b> The four sets share means, variances, r and the fitted line.</figcaption>
+  </figure>
+
+  <h3>3.5 Rank correlation</h3>
+  <p><b>Spearman's ρ</b> is the Pearson correlation of the ranks of x and y: it measures monotonic (consistently increasing or decreasing) relationships, not just linear ones, and is robust to outliers. Kendall's τ counts concordant versus discordant pairs. For skewed business data, rank correlations are often more trustworthy.</p>
+
+  <h3>3.6 Correlation is not causation</h3>
+  <p>Ice cream sales correlate with drowning incidents (both rise in summer); the number of support tickets correlates with revenue (both grow with the number of customers). A correlation can come from a common cause (confounder), reverse causation, selection effects or chance among many comparisons. Chapter 24 covers how causal claims can be justified.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Histograms, box plots and ECDFs show distributions; shapes include skewed, multimodal and heavy-tailed.</li>
+    <li>Covariance measures joint variation; Pearson r standardises it to [−1, 1] and captures linear relationships only.</li>
+    <li>Anscombe's four datasets share r = 0.816 and the same line, yet differ completely: always plot.</li>
+    <li>Spearman and Kendall measure monotonic association robustly; correlation alone does not show causation.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Compute Pearson r for x = (1, 2, 3) and y = (2, 4, 7), step by step.</li>
+    <li>Delivery times have a bimodal histogram. Suggest a likely cause and how to check it.</li>
+    <li>Why can r = 0 even when y is completely determined by x?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>x̄ = 2, ȳ = 13/3 ≈ 4.333. Deviations x: −1, 0, 1; y: −2.333, −0.333, 2.667. Products: 2.333, 0, 2.667 → sum 5; cov = 5/2 = 2.5. s<sub>x</sub>² = (1 + 0 + 1)/2 = 1 → s<sub>x</sub> = 1; s<sub>y</sub>² = (5.444 + 0.111 + 7.111)/2 = 6.333 → s<sub>y</sub> ≈ 2.517. r = 2.5/(1 × 2.517) ≈ 0.993.</li>
+    <li>Two populations: e.g. domestic and international shipments, or two carriers, or weekday versus weekend dispatch. Split the histogram by these variables and see whether each group is unimodal.</li>
+    <li>r measures linear association. For y = x² with x symmetric around 0 (−2, −1, 0, 1, 2), y rises on both sides, positive and negative products cancel, and r = 0 despite perfect dependence.</li>
+  </ol></div>
+</div></section>

@@ -1,0 +1,69 @@
+
+<!-- ================= CHAPTER 2 ================= -->
+<section class="chapter" id="ch2"><div class="wrap">
+  <span class="chno">Part I · Describing data · Chapter 2</span>
+  <h2 class="ch">Centre and spread</h2>
+  <p class="pre"><b>Read first:</b> Chapters 0 and 1.</p>
+  <p class="lead">Two numbers summarise most numerical data: where its centre is and how spread out it is. This chapter defines the mean, median and mode, the variance and standard deviation (including why the sample variance divides by n − 1), percentiles and the interquartile range, and robust alternatives, with every calculation written out and a lab showing what a single wrong value does to each.</p>
+
+  <h3>2.1 Mean, median, mode</h3>
+  <div class="eq"><span class="m">x̄</span> = <span class="frac"><span>1</span><span><span class="m">n</span></span></span> Σ<sub>i=1</sub><sup>n</sup> <span class="m">x<sub>i</sub></span> <span class="lbl">(sample mean)</span></div>
+  <p>The <b>median</b> is the middle value after sorting: for odd n, the value at position (n + 1)/2; for even n, the average of the values at positions n/2 and n/2 + 1. The <b>mode</b> is the most frequent value (mainly for categorical data).</p>
+  <div class="steps">
+    <p>Data (delivery days): 2, 3, 3, 4, 9. n = 5.</p>
+    <p>Mean: (2 + 3 + 3 + 4 + 9) / 5 = 21 / 5 = 4.2</p>
+    <p>Median: sorted already; position (5 + 1)/2 = 3 → 3</p>
+    <p>Mode: 3 (appears twice)</p>
+  </div>
+  <p>The mean uses every value's magnitude, so one extreme value moves it; the median depends only on order. For skewed data (incomes, order values, response times), mean and median differ, and both are informative: the mean relates to totals (revenue = mean × count), the median to the typical case.</p>
+
+  <h3>2.2 Variance and standard deviation</h3>
+  <p>Spread measures how far values typically are from the centre. Deviations <span class="m">x<sub>i</sub></span> − <span class="m">x̄</span> sum to zero (Chapter 0, exercise 2), so they are squared before averaging:</p>
+  <div class="eq"><span class="m">s</span>² = <span class="frac"><span>1</span><span><span class="m">n</span> − 1</span></span> Σ<sub>i=1</sub><sup>n</sup> (<span class="m">x<sub>i</sub></span> − <span class="m">x̄</span>)² <span class="lbl">(sample variance)</span></div>
+  <div class="eq"><span class="m">s</span> = √<span class="m">s</span>² <span class="lbl">(sample standard deviation)</span></div>
+  <div class="steps">
+    <p>Delivery days 2, 3, 3, 4, 9 with x̄ = 4.2:</p>
+    <p>Deviations: 2 − 4.2 = −2.2; 3 − 4.2 = −1.2; −1.2; 4 − 4.2 = −0.2; 9 − 4.2 = 4.8</p>
+    <p>Squares: 4.84; 1.44; 1.44; 0.04; 23.04</p>
+    <p>Sum: 4.84 + 1.44 + 1.44 + 0.04 + 23.04 = 30.8</p>
+    <p>Divide by n − 1 = 4: s² = 30.8 / 4 = 7.7</p>
+    <p>Square root: s = √7.7 ≈ 2.77 days</p>
+  </div>
+  <p>The standard deviation is in the original units (days), which makes it interpretable: values are typically about 2.8 days from the mean. The population versions use <span class="m">μ</span> and divide by <span class="m">N</span>: <span class="m">σ</span>² = (1/N) Σ (<span class="m">x<sub>i</sub></span> − <span class="m">μ</span>)².</p>
+
+  <h3>2.3 Why n − 1?</h3>
+  <p>The sample mean <span class="m">x̄</span> is computed from the same data, and it is the value that makes Σ(<span class="m">x<sub>i</sub></span> − <span class="m">c</span>)² smallest over all c. So deviations from <span class="m">x̄</span> are, on average, slightly smaller than deviations from the true <span class="m">μ</span>, and dividing by n would underestimate <span class="m">σ</span>². Dividing by n − 1 corrects this exactly on average (the estimator becomes <b>unbiased</b>, Chapter 12). Another view: once <span class="m">x̄</span> is fixed, only n − 1 deviations are free (the last is determined because they sum to zero): n − 1 <b>degrees of freedom</b>. In NumPy, <code>np.var(x)</code> divides by n by default; <code>ddof=1</code> gives n − 1 (pandas uses n − 1 by default).</p>
+
+  <h3>2.4 Percentiles, quartiles and the IQR</h3>
+  <p>The p-th <b>percentile</b> is a value below which p % of the data lies. The quartiles are the 25th (Q1), 50th (median, Q2) and 75th (Q3) percentiles; the <b>interquartile range</b> IQR = Q3 − Q1 contains the middle half of the data. Several interpolation conventions exist (NumPy's default interpolates linearly between ranks); for large data they agree closely. Percentiles are the right summaries for latency (p50, p95, p99: Book 12, Chapter 15) and for skewed business data.</p>
+  <p>A common outlier rule (Tukey's fences) flags values below Q1 − 1.5·IQR or above Q3 + 1.5·IQR. Flagged values should be investigated, not automatically deleted: they may be errors, or the most important customers.</p>
+
+  <h3>2.5 Robust statistics</h3>
+  <p>A statistic is <b>robust</b> if a few wrong or extreme values cannot move it arbitrarily. The lab takes ten monthly salaries (thousand HUF) and then introduces a single typo (95,000 instead of 950):</p>
+  {{F:outliers}}
+  <p>One wrong value multiplied the mean by 13 and the standard deviation by 290, while the median, the 10 % trimmed mean (drop the lowest and highest 10 % before averaging), the IQR and the median absolute deviation (MAD: the median of |<span class="m">x<sub>i</sub></span> − median|) did not change at all. Robust statistics are the first defence against data errors; comparing mean and median is a quick check that something odd is in the data.</p>
+
+  <h3>2.6 Relative spread and standardisation</h3>
+  <ul>
+    <li><b>Coefficient of variation</b> CV = <span class="m">s</span> / <span class="m">x̄</span>: spread relative to the mean, for comparing variability of quantities with different scales (delivery times of two carriers).</li>
+    <li><b>z-score</b> <span class="m">z<sub>i</sub></span> = (<span class="m">x<sub>i</sub></span> − <span class="m">x̄</span>) / <span class="m">s</span>: how many standard deviations a value lies from the mean; puts different variables on a common scale (feature scaling in machine learning, anomaly flags).</li>
+  </ul>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Mean (sensitive to extremes, relates to totals), median (robust, typical case), mode (categorical).</li>
+    <li>Variance averages squared deviations with n − 1 (degrees of freedom, unbiasedness); SD is in original units.</li>
+    <li>Percentiles, quartiles and IQR describe skewed data; Tukey fences flag values to investigate.</li>
+    <li>One typo multiplied the mean by 13 and the SD by 290; median, trimmed mean, IQR and MAD stayed unchanged.</li>
+    <li>CV compares relative spread; z-scores standardise.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Compute the mean, median, variance and SD of response times 120, 150, 130, 160, 140 ms, showing every step.</li>
+    <li>Order values have mean 18,000 HUF and median 12,600 HUF. What does this say about the distribution?</li>
+    <li>Compute the z-score of a 190 ms response if the mean is 140 ms and the SD is 15.8 ms.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Mean: (120 + 150 + 130 + 160 + 140)/5 = 700/5 = 140. Sorted: 120, 130, 140, 150, 160 → median 140. Deviations: −20, 10, −10, 20, 0; squares 400, 100, 100, 400, 0; sum 1000; s² = 1000/4 = 250; s = √250 ≈ 15.8 ms.</li>
+    <li>The mean exceeds the median: the distribution is right-skewed, with a long tail of large orders pulling the mean up; a typical order is around 12,600 HUF.</li>
+    <li>z = (190 − 140)/15.8 = 50/15.8 ≈ 3.16: more than three standard deviations above the mean, unusual if the distribution is roughly normal.</li>
+  </ol></div>
+</div></section>

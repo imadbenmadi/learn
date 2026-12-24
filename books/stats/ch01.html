@@ -1,0 +1,70 @@
+
+<!-- ================= CHAPTER 1 ================= -->
+<section class="chapter" id="ch1"><div class="wrap">
+  <span class="chno">Part I · Describing data · Chapter 1</span>
+  <h2 class="ch">Data, variables and samples</h2>
+  <p class="pre"><b>Read first:</b> Chapter 0.</p>
+  <p class="lead">Every statistical analysis starts with two questions: what kind of data is this, and where did it come from? The type of a variable decides which summaries and tests make sense; the way the data was collected decides what conclusions it can support. This chapter introduces both, with the sampling problems that ruin more analyses than any wrong formula.</p>
+
+  <h3>1.1 Types of variables</h3>
+  <table class="stack">
+    <tr><th>Type</th><th>Examples</th><th>Meaningful operations</th><th>Typical summaries</th></tr>
+    <tr><td><b>Categorical, nominal</b></td><td>country, payment method, product category</td><td>equal / not equal</td><td>counts, proportions, mode</td></tr>
+    <tr><td><b>Categorical, ordinal</b></td><td>satisfaction 1–5, dunning level, education level</td><td>order (less / more)</td><td>median, percentiles, counts</td></tr>
+    <tr><td><b>Numerical, discrete</b></td><td>number of orders, support tickets, children</td><td>arithmetic on counts</td><td>mean, median, distribution of counts</td></tr>
+    <tr><td><b>Numerical, continuous</b></td><td>amount, duration, temperature, weight</td><td>arithmetic, differences, ratios</td><td>mean, median, SD, percentiles</td></tr>
+  </table>
+  <p>Two traps: codes that look numerical but are categorical (postcodes, customer ids: averaging them is meaningless), and ordinal scales treated as interval scales (the "distance" between "satisfied" and "very satisfied" need not equal that between "neutral" and "satisfied"; means of 1–5 ratings are common but must be interpreted cautiously). Time is special: timestamps support differences (durations) but also cycles (hour of day, weekday) that need their own encoding.</p>
+
+  <h3>1.2 Population, sample, parameter, statistic</h3>
+  <ul>
+    <li>The <b>population</b> is the whole set of interest: all customers, all future orders, all invoices of 2026.</li>
+    <li>A <b>sample</b> is the subset observed: 400 surveyed customers, last week's orders.</li>
+    <li>A <b>parameter</b> describes the population (true average order value <span class="m">μ</span>); a <b>statistic</b> is computed from the sample (sample mean <span class="m">x̄</span>) and used to estimate the parameter.</li>
+  </ul>
+  <p>Inference (Part III) quantifies how far a statistic is likely to be from the parameter, but only under assumptions about how the sample was drawn.</p>
+
+  <h3>1.3 Sampling methods</h3>
+  <ul>
+    <li><b>Simple random sample</b>: every member equally likely to be chosen, independently. The basis of the formulas in this book.</li>
+    <li><b>Stratified sample</b>: split the population into groups (regions, customer segments) and sample within each; guarantees representation of small groups and improves precision.</li>
+    <li><b>Cluster sample</b>: pick whole groups (some shops, some days) and observe everything in them; cheaper, but observations within a cluster are correlated, which widens real uncertainty.</li>
+    <li><b>Systematic sample</b>: every k-th record; fine unless the data has a cycle with period k (every 7th day is always a Monday).</li>
+  </ul>
+
+  <h3>1.4 Bias: when the sample is not the population</h3>
+  <table class="stack">
+    <tr><th>Bias</th><th>Example</th></tr>
+    <tr><td><b>Selection bias</b></td><td>A satisfaction survey sent only to customers who logged in this month misses those who left.</td></tr>
+    <tr><td><b>Survivorship bias</b></td><td>Studying only successful startups to learn what makes startups succeed; analysing only orders that were not cancelled.</td></tr>
+    <tr><td><b>Non-response bias</b></td><td>Angry or delighted customers answer surveys more often than indifferent ones.</td></tr>
+    <tr><td><b>Measurement bias</b></td><td>A scale that adds 200 g; a form that defaults to "Budapest" so the city field is wrong for others.</td></tr>
+    <tr><td><b>Convenience sampling</b></td><td>Testing a feature with colleagues and generalising to all users.</td></tr>
+    <tr><td><b>Time bias</b></td><td>Training a model on December data (holiday season) and applying it in March.</td></tr>
+  </table>
+  <div class="key"><b>Key idea</b><p>No formula corrects a biased sample. A larger biased sample only gives a more precise wrong answer. Always ask how the data was generated and who or what is missing.</p></div>
+
+  <h3>1.5 Observational data and experiments</h3>
+  <p>In <b>observational data</b> (logs, transactions, CRM records), the analyst sees what happened without controlling who got what. Differences between groups may be caused by other factors (confounders, Chapter 24). In an <b>experiment</b> (an A/B test, Chapter 18), units are randomly assigned to treatments, so other factors are balanced on average and differences can be attributed to the treatment. Most data science work uses observational data; knowing which conclusions it can and cannot support is part of the job.</p>
+
+  <h3>1.6 Tidy data</h3>
+  <p>Analysis is easiest when each variable is a column, each observation a row, and each type of observational unit a table ("tidy data"). Spreadsheets with months as columns, merged cells and subtotal rows must be reshaped first (pandas <code>melt</code>, SQL <code>UNPIVOT</code>).</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Variables are nominal, ordinal, discrete or continuous; the type decides valid summaries.</li>
+    <li>Parameters describe populations, statistics describe samples; inference connects them.</li>
+    <li>Random, stratified, cluster and systematic sampling differ in cost and precision.</li>
+    <li>Selection, survivorship, non-response, measurement and time biases cannot be fixed by sample size.</li>
+    <li>Experiments support causal conclusions; observational data needs care with confounders.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Classify: invoice amount, payment method, dunning level (1–3), number of items, customer postcode, delivery duration.</li>
+    <li>A company estimates average customer lifetime from currently active customers. What bias is this and which direction does it push the estimate?</li>
+    <li>Design a sample of 1,000 customers from a base of 200,000 in which 3 % are enterprise customers, so that enterprise customers are estimated well.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Continuous; nominal; ordinal; discrete; nominal (despite digits); continuous.</li>
+    <li>Selection (survivorship) bias combined with censoring: active customers have not finished their lifetime, and customers who left early are excluded or under-represented; the direction depends on the analysis, so the estimate cannot be trusted. Use survival analysis on all customers, including those who left, and treat active customers as censored.</li>
+    <li>Stratified sampling: e.g. 300 enterprise and 700 other customers drawn randomly within each group (oversampling enterprises); when estimating overall figures, weight each group by its population share (3 % and 97 %).</li>
+  </ol></div>
+</div></section>

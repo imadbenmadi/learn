@@ -1,0 +1,73 @@
+
+<!-- ================= CHAPTER 5 ================= -->
+<section class="chapter" id="ch5"><div class="wrap">
+  <span class="chno">Part II · Probability · Chapter 5</span>
+  <h2 class="ch">Conditional probability and Bayes' theorem</h2>
+  <p class="pre"><b>Read first:</b> Chapter 4.</p>
+  <p class="lead">Most practical questions are conditional: what is the probability a transaction is fraud given that the detector flagged it, that a customer churns given they opened three tickets, that a patient is ill given a positive test? This chapter defines conditional probability, the law of total probability and Bayes' theorem, and shows with exact calculation and a million-transaction simulation why ignoring base rates leads to badly wrong conclusions.</p>
+
+  <h3>5.1 Conditional probability</h3>
+  <div class="eq"><span class="m">P</span>(<span class="m">A</span> | <span class="m">B</span>) = <span class="frac"><span><span class="m">P</span>(<span class="m">A</span> ∩ <span class="m">B</span>)</span><span><span class="m">P</span>(<span class="m">B</span>)</span></span>, &nbsp; for <span class="m">P</span>(<span class="m">B</span>) &gt; 0</div>
+  <p>Conditioning on B restricts attention to the outcomes where B happened and renormalises. Rearranged, it gives the <b>multiplication rule</b> for any events: P(A ∩ B) = P(A | B)·P(B). A and B are independent exactly when P(A | B) = P(A).</p>
+  <div class="steps">
+    <p>Of 1,000 customers, 200 opened a support ticket; 50 of those churned; 60 of the other 800 churned.</p>
+    <p>P(churn | ticket) = 50 / 200 = 0.25</p>
+    <p>P(churn | no ticket) = 60 / 800 = 0.075</p>
+    <p>P(churn) = (50 + 60) / 1000 = 0.11</p>
+  </div>
+
+  <h3>5.2 The law of total probability</h3>
+  <p>If B<sub>1</sub>, …, B<sub>k</sub> split Ω into disjoint pieces (customer segments, for example), any probability is the weighted average of the conditional probabilities:</p>
+  <div class="eq"><span class="m">P</span>(<span class="m">A</span>) = Σ<sub>j</sub> <span class="m">P</span>(<span class="m">A</span> | <span class="m">B<sub>j</sub></span>) <span class="m">P</span>(<span class="m">B<sub>j</sub></span>)</div>
+  <p>Check with the example: 0.25 × 0.2 + 0.075 × 0.8 = 0.05 + 0.06 = 0.11.</p>
+
+  <h3>5.3 Bayes' theorem</h3>
+  <p>Writing P(A ∩ B) in two ways, P(A | B)P(B) = P(B | A)P(A), and dividing by P(B):</p>
+  <div class="eq"><span class="m">P</span>(<span class="m">A</span> | <span class="m">B</span>) = <span class="frac"><span><span class="m">P</span>(<span class="m">B</span> | <span class="m">A</span>) · <span class="m">P</span>(<span class="m">A</span>)</span><span><span class="m">P</span>(<span class="m">B</span>)</span></span>, &nbsp; with <span class="m">P</span>(<span class="m">B</span>) = <span class="m">P</span>(<span class="m">B</span> | <span class="m">A</span>)<span class="m">P</span>(<span class="m">A</span>) + <span class="m">P</span>(<span class="m">B</span> | <span class="m">A</span><sup>c</sup>)<span class="m">P</span>(<span class="m">A</span><sup>c</sup>)</div>
+  <p>Bayes' theorem reverses a conditional: from "how likely is the evidence if the hypothesis is true" to "how likely is the hypothesis given the evidence". P(A) is the <b>prior</b>, P(A | B) the <b>posterior</b>, P(B | A) the <b>likelihood</b>.</p>
+
+  <h3>5.4 Base rates: the fraud detector</h3>
+  <p>A fraud detector catches 99 % of frauds (sensitivity, P(flag | fraud) = 0.99) and correctly passes 98 % of legitimate transactions (specificity, P(no flag | legit) = 0.98). Fraud is rare: 0.5 % of transactions. A transaction is flagged. How likely is it to be fraud?</p>
+  <div class="steps">
+    <p>Prior: P(fraud) = 0.005, P(legit) = 0.995</p>
+    <p>P(flag | fraud) = 0.99; P(flag | legit) = 1 − 0.98 = 0.02</p>
+    <p>Total probability: P(flag) = 0.99 × 0.005 + 0.02 × 0.995 = 0.00495 + 0.0199 = 0.02485</p>
+    <p>Bayes: P(fraud | flag) = 0.00495 / 0.02485 ≈ 0.199</p>
+  </div>
+  {{F:bayes}}
+  <p>Only about one flagged transaction in five is fraud, although the detector is "99 % accurate". The simulation of a million transactions agrees (19.7 %). Because legitimate transactions outnumber frauds 199 to 1, even a 2 % false positive rate produces four times more false alarms than true frauds. This <b>base rate effect</b> governs medical screening, security alerts, spam filters and anomaly detection: the usefulness of a positive result depends on the prior as much as on the test.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 250" role="img" aria-label="Natural-frequency tree for 100,000 transactions. 500 are fraud and 99,500 legitimate. Of the 500 frauds, 495 are flagged and 5 are missed. Of the 99,500 legitimate, 1,990 are flagged and 97,510 pass. Flagged total is 2,485, of which 495 are fraud, about 20 percent.">
+      {{TREE}}
+    </svg>
+    <figcaption><b>Figure 5.1 — The same calculation in natural frequencies.</b> 495 true alarms among 2,485 alarms: 20 %.</figcaption>
+  </figure>
+
+  <h3>5.5 Practical consequences</h3>
+  <ul>
+    <li>Report precision (P(fraud | flag)) alongside recall; for rare events, accuracy is misleading (a detector that never flags is 99.5 % accurate).</li>
+    <li>Thresholds trade false positives and false negatives; set them by the costs of each and the capacity of the team reviewing alerts.</li>
+    <li>Two-stage screening raises precision: a second, independent check on flagged items multiplies the prior odds again.</li>
+    <li>Priors change by context: the same detector on a high-risk merchant category (prior 5 %) gives a much higher posterior.</li>
+  </ul>
+
+  <h3>5.6 Bayes with odds</h3>
+  <p>In odds form, Bayes is a multiplication: posterior odds = prior odds × likelihood ratio. Prior odds of fraud: 0.005/0.995 ≈ 1:199. Likelihood ratio of a flag: 0.99/0.02 = 49.5. Posterior odds: 49.5/199 ≈ 0.249, i.e. probability 0.249/1.249 ≈ 0.199. Each independent piece of evidence multiplies the odds by its likelihood ratio, the idea behind naive Bayes classifiers.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>P(A | B) = P(A ∩ B)/P(B); independence means P(A | B) = P(A).</li>
+    <li>Total probability averages conditionals over a partition; Bayes reverses conditionals.</li>
+    <li>A 99 %-sensitive, 98 %-specific detector with a 0.5 % base rate is right only 20 % of the time when it fires (simulated 19.7 %).</li>
+    <li>Report precision and recall; thresholds follow costs; posterior odds = prior odds × likelihood ratio.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Recompute P(fraud | flag) for a high-risk segment where 5 % of transactions are fraud.</li>
+    <li>Flagged transactions get a second independent check with the same sensitivity and specificity. What is P(fraud | both flag) at the 0.5 % base rate?</li>
+    <li>In a factory, machine A makes 60 % of parts with a 1 % defect rate, machine B 40 % with 3 %. A part is defective. Which machine most likely made it?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>P(flag) = 0.99 × 0.05 + 0.02 × 0.95 = 0.0495 + 0.019 = 0.0685; P(fraud | flag) = 0.0495/0.0685 ≈ 0.723.</li>
+    <li>Use odds: prior odds 1:199, each flag multiplies by 49.5: posterior odds = 49.5²/199 = 2450.25/199 ≈ 12.31; probability 12.31/13.31 ≈ 0.925.</li>
+    <li>P(defect) = 0.6 × 0.01 + 0.4 × 0.03 = 0.006 + 0.012 = 0.018. P(A | defect) = 0.006/0.018 = 1/3; P(B | defect) = 0.012/0.018 = 2/3: machine B, although it makes fewer parts.</li>
+  </ol></div>
+</div></section>

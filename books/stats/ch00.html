@@ -1,0 +1,94 @@
+
+<style>
+.eq{display:block;text-align:center;font-family:"Times New Roman",Georgia,serif;font-size:16.5px;margin:14px 0;line-height:1.9}
+.eq .lbl{float:right;font-family:Inter,Arial,sans-serif;font-size:11px;color:var(--mut)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px}
+.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 3px}
+.frac>span:last-child{padding:0 3px}
+.m{font-family:"Times New Roman",Georgia,serif;font-style:italic;font-size:1.06em}
+.steps{background:#f6f8f9;border:1px solid var(--rule);border-radius:8px;padding:10px 18px;margin:12px 0}
+.steps p{margin:6px 0;font-family:"Times New Roman",Georgia,serif;font-size:15.5px}
+</style>
+<!-- ================= CHAPTER 0 ================= -->
+<section class="chapter" id="ch0"><div class="wrap">
+  <span class="chno">Before Part I · Chapter 0</span>
+  <h2 class="ch">Notation and the minimum maths</h2>
+  <p class="pre"><b>Read first:</b> Nothing. Book 11, Chapter 0, covers linear algebra and calculus for machine learning.</p>
+  <p class="lead">Statistics is written in a compact notation that is easy once each symbol is known. This chapter explains every symbol used in the book, the few algebra rules needed (sums, powers, logarithms, exponentials), and the conventions for samples versus populations. Later chapters refer back here instead of re-explaining.</p>
+
+  <h3>0.1 Variables, data and indices</h3>
+  <ul>
+    <li><span class="m">x</span> is a value; <span class="m">x</span><sub>1</sub>, <span class="m">x</span><sub>2</sub>, …, <span class="m">x</span><sub>n</sub> are n observed values ("data points"), and <span class="m">x<sub>i</sub></span> is the i-th one. <span class="m">n</span> is the sample size.</li>
+    <li>Capital letters such as <span class="m">X</span> denote <b>random variables</b>: quantities whose value is uncertain before observing them (the amount of the next order). Lower case <span class="m">x</span> is an observed value of <span class="m">X</span>.</li>
+    <li>Greek letters denote <b>population parameters</b> (fixed, usually unknown): <span class="m">μ</span> (mu) the population mean, <span class="m">σ</span> (sigma) the population standard deviation, <span class="m">σ</span>² the variance, <span class="m">p</span> or <span class="m">π</span> a population proportion, <span class="m">β</span> (beta) regression coefficients, <span class="m">λ</span> (lambda) a rate, <span class="m">θ</span> (theta) a generic parameter.</li>
+    <li>Latin letters and hats denote <b>sample statistics</b> (computed from data): <span class="m">x̄</span> ("x bar") the sample mean, <span class="m">s</span> the sample standard deviation, <span class="m">p̂</span> ("p hat") a sample proportion, <span class="m">θ̂</span> an estimate of <span class="m">θ</span>.</li>
+  </ul>
+
+  <h3>0.2 The summation sign</h3>
+  <p>The Greek capital sigma Σ means "add up". The expression below reads "the sum of <span class="m">x<sub>i</sub></span> for <span class="m">i</span> from 1 to <span class="m">n</span>":</p>
+  <div class="eq">Σ<sub>i=1</sub><sup>n</sup> <span class="m">x<sub>i</sub></span> = <span class="m">x</span><sub>1</sub> + <span class="m">x</span><sub>2</sub> + … + <span class="m">x<sub>n</sub></span></div>
+  <p>Rules used constantly (each follows from writing the sum out term by term):</p>
+  <div class="steps">
+    <p>(1) Constant factor out: Σ <span class="m">c·x<sub>i</sub></span> = <span class="m">c</span>·<span class="m">x</span><sub>1</sub> + … + <span class="m">c</span>·<span class="m">x<sub>n</sub></span> = <span class="m">c</span>(<span class="m">x</span><sub>1</sub> + … + <span class="m">x<sub>n</sub></span>) = <span class="m">c</span> Σ <span class="m">x<sub>i</sub></span></p>
+    <p>(2) Sum of a constant: Σ<sub>i=1</sub><sup>n</sup> <span class="m">c</span> = <span class="m">c</span> + <span class="m">c</span> + … + <span class="m">c</span> (n times) = <span class="m">n·c</span></p>
+    <p>(3) Sum splits: Σ (<span class="m">x<sub>i</sub></span> + <span class="m">y<sub>i</sub></span>) = Σ <span class="m">x<sub>i</sub></span> + Σ <span class="m">y<sub>i</sub></span></p>
+    <p>(4) But Σ <span class="m">x<sub>i</sub></span>² ≠ (Σ <span class="m">x<sub>i</sub></span>)²: for x = (1, 2), the first is 1 + 4 = 5, the second (1 + 2)² = 9.</p>
+  </div>
+
+  <h3>0.3 Powers, roots, exponentials and logarithms</h3>
+  <ul>
+    <li><span class="m">x</span>² = <span class="m">x·x</span>; √<span class="m">x</span> is the non-negative number whose square is <span class="m">x</span>; <span class="m">x</span><sup>1/2</sup> = √<span class="m">x</span>.</li>
+    <li><span class="m">e</span> ≈ 2.71828 is the base of natural exponentials; exp(<span class="m">x</span>) = <span class="m">e<sup>x</sup></span>. It appears in growth, the normal and Poisson distributions, and logistic regression.</li>
+    <li>ln(<span class="m">x</span>) (natural logarithm) is the inverse: ln(<span class="m">e<sup>x</sup></span>) = <span class="m">x</span>. Rules: ln(<span class="m">ab</span>) = ln <span class="m">a</span> + ln <span class="m">b</span>; ln(<span class="m">a<sup>k</sup></span>) = <span class="m">k</span> ln <span class="m">a</span>. Logarithms turn products into sums, which is why likelihoods (Chapter 12) are maximised on the log scale.</li>
+  </ul>
+
+  <h3>0.4 Probability notation</h3>
+  <table class="stack">
+    <tr><th>Notation</th><th>Read as</th><th>Meaning</th></tr>
+    <tr><td><span class="m">P</span>(<span class="m">A</span>)</td><td>probability of A</td><td>number between 0 and 1</td></tr>
+    <tr><td><span class="m">P</span>(<span class="m">A</span> ∩ <span class="m">B</span>), <span class="m">P</span>(<span class="m">A</span>, <span class="m">B</span>)</td><td>A and B</td><td>both happen</td></tr>
+    <tr><td><span class="m">P</span>(<span class="m">A</span> ∪ <span class="m">B</span>)</td><td>A or B</td><td>at least one happens</td></tr>
+    <tr><td><span class="m">P</span>(<span class="m">A</span> | <span class="m">B</span>)</td><td>A given B</td><td>probability of A when B is known to have happened</td></tr>
+    <tr><td><span class="m">A</span><sup>c</sup></td><td>not A</td><td>complement</td></tr>
+    <tr><td><span class="m">X</span> ~ N(<span class="m">μ</span>, <span class="m">σ</span>²)</td><td>X is distributed as …</td><td>X follows a normal distribution with mean μ and variance σ²</td></tr>
+    <tr><td>E[<span class="m">X</span>]</td><td>expected value of X</td><td>long-run average (Chapter 6)</td></tr>
+    <tr><td>Var(<span class="m">X</span>), SD(<span class="m">X</span>)</td><td>variance, standard deviation</td><td>spread (Chapter 6)</td></tr>
+    <tr><td>Cov(<span class="m">X</span>, <span class="m">Y</span>)</td><td>covariance</td><td>joint variation (Chapter 9)</td></tr>
+    <tr><td><span class="m">f</span>(<span class="m">x</span>), <span class="m">F</span>(<span class="m">x</span>)</td><td>density, cumulative distribution</td><td>Chapter 8</td></tr>
+    <tr><td><span class="m">H</span><sub>0</sub>, <span class="m">H</span><sub>1</sub></td><td>null and alternative hypotheses</td><td>Chapter 14</td></tr>
+    <tr><td><span class="m">α</span>, <span class="m">β</span> (in tests)</td><td>alpha, beta</td><td>false positive and false negative rates</td></tr>
+    <tr><td><span class="m">n</span>! and (<span class="m">n</span> choose <span class="m">k</span>)</td><td>factorial, binomial coefficient</td><td>counting (Chapter 4)</td></tr>
+  </table>
+
+  <h3>0.5 Fractions in this book</h3>
+  <p>Fractions in displayed formulas are stacked:</p>
+  <div class="eq"><span class="m">x̄</span> = <span class="frac"><span>1</span><span><span class="m">n</span></span></span> Σ<sub>i=1</sub><sup>n</sup> <span class="m">x<sub>i</sub></span></div>
+  <p>reads "x bar equals one over n times the sum of the x<sub>i</sub>", that is, the ordinary average. Worked example: for x = (4, 8, 6), Σ <span class="m">x<sub>i</sub></span> = 4 + 8 + 6 = 18 and <span class="m">x̄</span> = 18 / 3 = 6.</p>
+
+  <h3>0.6 Python used in the labs</h3>
+  <pre><code>import numpy as np
+x = np.array([4, 8, 6])
+x.mean()               <span class="c"># 6.0       sample mean</span>
+x.std(ddof=1)          <span class="c"># 2.0       sample standard deviation (divides by n - 1, Chapter 2)</span>
+np.percentile(x, 50)   <span class="c"># 6.0       median</span>
+from scipy import stats
+stats.norm.cdf(1.96)   <span class="c"># 0.975     P(Z ≤ 1.96) for a standard normal Z (Chapter 8)</span>
+rng = np.random.default_rng(42)       <span class="c"># reproducible random numbers for simulations</span></code></pre>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Greek letters: population parameters; Latin letters and hats: sample statistics; capitals: random variables.</li>
+    <li>Σ adds terms; constants factor out; sums split; the sum of squares is not the square of the sum.</li>
+    <li>e, exp and ln appear in distributions and likelihoods; logs turn products into sums.</li>
+    <li>P(A | B), E[X], Var(X), X ~ N(μ, σ²), H<sub>0</sub>, α are the core probability and testing notations.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Compute Σ<sub>i=1</sub><sup>4</sup> <span class="m">x<sub>i</sub></span> and Σ <span class="m">x<sub>i</sub></span>² for x = (2, 3, 5, 6).</li>
+    <li>Show that Σ (<span class="m">x<sub>i</sub></span> − <span class="m">x̄</span>) = 0 for any data.</li>
+    <li>Simplify ln(<span class="m">e</span><sup>3</sup> · <span class="m">e</span><sup>2</sup>) and ln(100) / ln(10).</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Σ <span class="m">x<sub>i</sub></span> = 2 + 3 + 5 + 6 = 16. Σ <span class="m">x<sub>i</sub></span>² = 4 + 9 + 25 + 36 = 74.</li>
+    <li>Split the sum with rule (3): Σ (<span class="m">x<sub>i</sub></span> − <span class="m">x̄</span>) = Σ <span class="m">x<sub>i</sub></span> − Σ <span class="m">x̄</span>. By rule (2), Σ <span class="m">x̄</span> = <span class="m">n x̄</span>. By the definition of the mean, <span class="m">n x̄</span> = Σ <span class="m">x<sub>i</sub></span>. So the result is Σ <span class="m">x<sub>i</sub></span> − Σ <span class="m">x<sub>i</sub></span> = 0.</li>
+    <li>ln(<span class="m">e</span><sup>3</sup>·<span class="m">e</span><sup>2</sup>) = ln(<span class="m">e</span><sup>3</sup>) + ln(<span class="m">e</span><sup>2</sup>) = 3 + 2 = 5. ln(100)/ln(10) = ln(10²)/ln(10) = 2 ln(10)/ln(10) = 2.</li>
+  </ol></div>
+</div></section>

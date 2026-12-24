@@ -5,8 +5,8 @@ print(f"prior Beta({a0}, {b0}): mean {a0/(a0+b0):.3f}, 95% interval {stats.beta.
 for visits, conv in ((100, 7), (1_000, 52), (10_000, 480)):
     a, b = a0 + conv, b0 + visits - conv
     lo, hi = stats.beta.ppf([0.025, 0.975], a, b)
-    print(f"after {visits:6,d} visits, {conv:4d} conversions: Beta({a}, {b}) mean {a/(a+b):.4f}, "
-          f"95% interval {lo:.4f}..{hi:.4f}")
+    print(f"{visits:6,d} visits, {conv:3d} conv.: Beta({a}, {b}) mean {a/(a+b):.4f}, "
+          f"95% cred. {lo:.4f}..{hi:.4f}")
 # probability that variant B beats A, by sampling posteriors
 import numpy as np
 rng = np.random.default_rng(2)
