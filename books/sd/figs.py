@@ -662,3 +662,161 @@ def _onsale():
     o.append(T(xs[3] - 60, 230, 'seat rows partitioned by event + section', 's'))
     return ''.join(o)
 R['ONSALE'] = _onsale()
+
+# ---------- Ch30 ----------
+def _waitroom():
+    o = []
+    o.append(card(20, 100, 110, 56, 'Visitor', [], 'w'))
+    o.append(card(170, 100, 140, 56, 'Edge', ['token valid?'], 't'))
+    o.append(card(360, 20, 160, 56, 'Queue page', ['static, CDN'], 'b'))
+    o.append(card(360, 110, 160, 56, 'Queue service', ['INCR ticket, position'], 'tf'))
+    o.append(card(580, 110, 150, 56, 'Counter store', ['next, admitted-up-to'], 'b'))
+    o.append(card(580, 200, 150, 56, 'Admission ctl', ['+30 per second'], 'h'))
+    o.append(card(360, 200, 160, 56, 'Signed token', ['15 min, session-bound'], 't'))
+    o.append(card(760, 100, 120, 56, 'Protected site', [], 'tf'))
+    o.append(line(130, 128, 168, 128)); o.append(line(310, 115, 358, 50, 'ld')); o.append(T(300, 80, 'no token', 's'))
+    o.append(line(520, 138, 578, 138)); o.append(line(655, 198, 655, 168, 'lh', 'ah'))
+    o.append(line(440, 166, 440, 198, 'lt', 'at')); o.append(path('M360,228 L240,228 L240,158', 'lt', 'at'))
+    o.append(path('M310,128 C500,90 650,80 758,120', 'lt', 'at')); o.append(T(560, 85, 'valid token', 's'))
+    return ''.join(o)
+R['WAITROOM'] = _waitroom()
+
+def _qapp():
+    o = []
+    for i, (n, l) in enumerate((('Customer page', 'QR, no install'), ('Mobile app', 'push'), ('Staff tablet', 'call next'), ('Display screen', 'kiosk'))):
+        o.append(card(20, 15 + i * 70, 150, 54, n, [l], 'w')); o.append(line(170, 42 + i * 70, 238, 150))
+    o.append(card(240, 120, 150, 60, 'Queue API', ['+ realtime channel'], 't'))
+    o.append(card(450, 50, 170, 56, 'Queue service', ['SKIP LOCKED call'], 'tf'))
+    o.append(card(450, 140, 170, 56, 'PostgreSQL', ['tenant-partitioned'], 'tf'))
+    o.append(card(450, 230, 170, 56, 'Notification svc', ['push, SMS fallback'], 'h'))
+    o.append(card(690, 50, 190, 56, 'Local edge box', ['offline mode, syncs'], 'b'))
+    o.append(card(690, 230, 190, 56, 'Providers', ['FCM/APNs, SMS'], 'w'))
+    o.append(line(390, 150, 448, 78)); o.append(line(535, 106, 535, 138)); o.append(line(390, 160, 448, 255, 'lh', 'ah'))
+    o.append(line(620, 258, 688, 258)); o.append(line(620, 78, 688, 78, 'ld', None))
+    return ''.join(o)
+R['QAPP'] = _qapp()
+
+# ---------- Ch31 ----------
+def _erp():
+    o = []
+    o.append(card(20, 120, 110, 56, 'Users', ['web, mobile'], 'w'))
+    o.append(card(160, 120, 130, 56, 'Gateway', ['auth, tenant'], 't'))
+    o.append(box(320, 20, 230, 250, 'dash', 10)); o.append(T(435, 40, 'Modular monolith', 'bd', 'middle'))
+    for k, m in enumerate(('Sales', 'Inventory', 'Accounting', 'Documents', 'Workflow')):
+        o.append(card(335 + (k % 2) * 108, 52 + (k // 2) * 52, 98, 40, m, [], 't'))
+    o.append(card(335, 210, 200, 44, 'Data access + tenant ctx', [], 'tf'))
+    o.append(card(590, 20, 140, 50, 'Tenant directory', [], 'b'))
+    o.append(card(590, 90, 140, 50, 'Pool DB 1..n', ['small tenants'], 'tf'))
+    o.append(card(590, 160, 140, 50, 'Dedicated DBs', ['large tenants'], 'tf'))
+    o.append(card(760, 90, 120, 50, 'CDC', [], 'b'))
+    o.append(card(760, 160, 120, 50, 'Warehouse', ['+ search'], 'b'))
+    o.append(card(590, 235, 140, 44, 'Fair job queues', [], 'h'))
+    o.append(card(760, 235, 120, 44, 'Integrations', [], 'w'))
+    o.append(line(130, 148, 158, 148)); o.append(line(290, 148, 318, 148))
+    o.append(line(535, 225, 588, 45)); o.append(line(535, 230, 588, 115)); o.append(line(535, 235, 588, 185))
+    o.append(line(730, 115, 758, 115)); o.append(line(820, 140, 820, 158)); o.append(line(730, 257, 758, 257))
+    return ''.join(o)
+R['ERP'] = _erp()
+
+# ---------- Ch32 ----------
+def _sched():
+    o = []
+    o.append(card(20, 40, 140, 50, 'Producers', ['insert jobs'], 'w'))
+    o.append(card(20, 140, 140, 50, 'Cron planner', ['next occurrence'], 't'))
+    o.append(card(230, 80, 200, 80, 'jobs table', ['run_at, status, lease', 'partial index: SCHEDULED'], 'tf'))
+    for k in range(3):
+        o.append(card(510, 20 + k * 70, 150, 52, f'Worker {k + 1}', ['SKIP LOCKED, lease'], 't')); o.append(line(430, 120, 508, 46 + k * 70))
+    o.append(card(510, 230, 150, 44, 'Reaper', ['expired leases'], 'h'))
+    o.append(card(730, 60, 150, 50, 'Handlers', ['idempotent'], 'b'))
+    o.append(card(730, 150, 150, 50, 'Dead jobs + admin UI', [], 'hf'))
+    o.append(line(160, 65, 228, 100)); o.append(line(160, 165, 228, 140)); o.append(line(510, 252, 430, 150, 'lh', 'ah'))
+    o.append(line(660, 85, 728, 85))
+    o.append(T(230, 200, 'fair claim: round-robin by tenant', 's'))
+    return ''.join(o)
+R['SCHED'] = _sched()
+
+# ---------- Ch33 ----------
+def _obs():
+    o = []
+    o.append(card(20, 110, 120, 60, 'Apps + agents', [], 'w'))
+    o.append(card(170, 110, 140, 60, 'OTel collectors', ['batch, sample, mask'], 't'))
+    o.append(card(340, 110, 110, 60, 'Kafka', ['buffer'], 'h'))
+    for k, (n, l) in enumerate((('Metrics TSDB', 'compressed blocks'), ('Log store', 'labels + chunks'), ('Trace store', 'sampled spans'))):
+        o.append(card(490, 20 + k * 90, 160, 60, n, [l], 'tf')); o.append(line(450, 140, 488, 50 + k * 90))
+    o.append(card(700, 60, 180, 56, 'Query layer', ['dashboards'], 't'))
+    o.append(card(700, 150, 180, 56, 'Alert evaluator', ['routing, silences'], 'h'))
+    o.append(card(490, 290 - 20, 160, 0.1, '', [], 'w'))
+    o.append(T(490, 285, 'old blocks and chunks → object storage', 's'))
+    o.append(line(140, 140, 168, 140)); o.append(line(310, 140, 338, 140))
+    for k in range(3): o.append(line(650, 50 + k * 90, 698, 90 if k < 2 else 178))
+    return ''.join(o)
+R['OBS'] = _obs()
+
+# ---------- Ch34 ----------
+def _crawler():
+    o = []
+    o.append(card(20, 100, 170, 90, 'URL frontier', ['priority queues', 'per-host queues + timers'], 'tf'))
+    o.append(card(240, 30, 150, 56, 'Fetchers', ['DNS cache, robots'], 't'))
+    o.append(card(440, 30, 150, 56, 'Raw store', ['object storage'], 'b'))
+    o.append(card(440, 120, 150, 56, 'Parsers', ['text + links'], 't'))
+    o.append(card(640, 120, 150, 56, 'Content dedup', ['hash, SimHash'], 'b'))
+    o.append(card(240, 200, 150, 56, 'Seen-URL filter', ['Bloom filter'], 'h'))
+    o.append(card(440, 210, 150, 56, 'Normalise + filter', [], 'b'))
+    o.append(line(190, 120, 238, 60)); o.append(line(390, 58, 438, 58)); o.append(line(515, 86, 515, 118))
+    o.append(line(590, 148, 638, 148)); o.append(line(515, 176, 515, 208)); o.append(line(438, 232, 392, 228))
+    o.append(line(240, 228, 192, 175, 'lt', 'at'))
+    o.append(T(20, 285, 'frontier partitioned by host: politeness enforced locally', 's'))
+    return ''.join(o)
+R['CRAWLER'] = _crawler()
+
+# ---------- Ch35 ----------
+def _crdtfig():
+    o = []
+    reps = [('Phone', ['+milk +eggs']), ('Laptop', ['sync phone; −eggs +bread']), ('Server', ['+eggs (concurrent)'])]
+    for k, (n, l) in enumerate(reps):
+        o.append(card(20, 20 + k * 80, 240, 60, n, l, 't'))
+        o.append(line(260, 50 + k * 80, 418, 130, 'ld'))
+    o.append(card(420, 95, 170, 70, 'merge', ['any order, repeated'], 'h'))
+    o.append(line(590, 130, 648, 130, 'lt', 'at'))
+    o.append(card(650, 95, 230, 70, 'All replicas', ['bread, eggs, milk; counter 10'], 'tf'))
+    return ''.join(o)
+R['CRDTFIG'] = _crdtfig()
+
+# ---------- Ch36 ----------
+def _llmplat():
+    o = []
+    o.append(card(20, 130, 110, 56, 'Client', ['streaming'], 'w'))
+    o.append(card(160, 130, 140, 56, 'Assistant API', ['auth, token budget'], 't'))
+    o.append(card(340, 120, 160, 76, 'Orchestrator', ['context, tool loop', 'step + cost caps'], 'tf'))
+    o.append(card(560, 20, 160, 56, 'Retrieval', ['hybrid, tenant filter'], 'b'))
+    o.append(card(560, 130, 160, 56, 'Model gateway', ['route, cache, fallback'], 'h'))
+    o.append(card(560, 240, 160, 56, 'Tool executor', ['user permissions'], 't'))
+    o.append(card(760, 130, 120, 56, 'Models', ['providers, own'], 'w'))
+    o.append(card(760, 20, 120, 56, 'Ingestion', ['chunk, embed'], 'b'))
+    o.append(card(340, 250, 160, 50, 'Traces + evals', [], 'b'))
+    o.append(line(130, 158, 158, 158)); o.append(line(300, 158, 338, 158)); o.append(line(500, 140, 558, 48))
+    o.append(line(500, 158, 558, 158)); o.append(line(500, 180, 558, 268)); o.append(line(720, 158, 758, 158)); o.append(line(758, 48, 722, 48))
+    o.append(line(420, 196, 420, 248, 'ld'))
+    return ''.join(o)
+R['LLMPLAT'] = _llmplat()
+
+# ---------- Ch37 ----------
+def _sketch():
+    o = []
+    o.append(T(140, 20, 'Bloom filter', 'bd', 'middle'))
+    bits = [0, 1, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0]
+    for i, b in enumerate(bits): o.append(box(20 + i * 20, 90, 18, 26, 'tf' if b else 'w', 2))
+    for x in (40, 80, 160): o.append(line(110, 50, x + 9, 88, 'l'))
+    o.append(T(110, 45, 'item → k hashes', 's', 'middle'))
+    o.append(T(20, 150, 'all k bits set → maybe; any 0 → no', 's'))
+    o.append(T(450, 20, 'HyperLogLog', 'bd', 'middle'))
+    for i, h in enumerate((3, 5, 2, 7, 4, 3, 6, 2, 5, 4, 3, 5)):
+        o.append(box(330 + i * 20, 130 - h * 12, 16, h * 12, 't', 2))
+    o.append(T(330, 150, 'registers: max leading zeros', 's')); o.append(T(330, 168, 'estimate from harmonic mean', 's'))
+    o.append(T(760, 20, 'Count-Min sketch', 'bd', 'middle'))
+    for r in range(4):
+        for c in range(8): o.append(box(650 + c * 28, 40 + r * 28, 26, 26, 'h' if (r * 3 + c * 5) % 8 == 1 else 'w', 2))
+    o.append(T(650, 170, 'one counter per row; estimate = min', 's'))
+    o.append(T(450, 235, 'fixed memory · known error · mergeable', 's', 'middle'))
+    return ''.join(o)
+R['SKETCH'] = _sketch()

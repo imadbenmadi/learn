@@ -1,0 +1,71 @@
+
+<!-- ================= CHAPTER 35 ================= -->
+<section class="chapter" id="ch35"><div class="wrap">
+  <span class="chno">Part IV · Designs worked end to end · Chapter 35</span>
+  <h2 class="ch">Collaborative editing</h2>
+  <p class="pre"><b>Read first:</b> Chapters 7, 9 and 21.</p>
+  <p class="lead">In Google Docs, Figma or Notion, several people edit the same document at once and see each other's changes within a fraction of a second, even while offline for a while. Locking the document would make collaboration impossible; last-writer-wins would destroy work. Collaborative editors instead merge concurrent operations so that every replica converges to the same result. The two families of techniques, operational transformation and CRDTs, are the subject of this chapter, with a lab that merges replicas in every possible order.</p>
+
+  <h3>35.1 Requirements</h3>
+  <ul>
+    <li>Real-time co-editing of rich text and structured documents (tables, diagrams) by up to dozens of simultaneous editors; changes visible to others within ~200 ms.</li>
+    <li>Offline editing on a device with automatic merging on reconnect; no edit lost; every participant ends with the same document.</li>
+    <li>Presence (cursors, selections), comments, version history, permissions.</li>
+  </ul>
+
+  <h3>35.2 Why naive approaches fail</h3>
+  <p>Suppose a document reads "abc" (positions 0, 1, 2). Alice inserts "X" at position 1, giving "aXbc". At the same time Bob deletes position 2, the "c", giving "ab". Each replica then applies the other's operation literally. Alice deletes position 2 of "aXbc", which is now the "b": her result is "aXc". Bob inserts "X" at position 1 of "ab": his result is "aXb". The replicas diverge, and Alice's replica deleted a character Bob never touched. Positions are meaningful only relative to the document state an operation was made in.</p>
+
+  <h3>35.3 Operational transformation (OT)</h3>
+  <p>OT transforms each incoming operation against concurrent operations already applied, adjusting positions: Bob's "delete at 2" becomes "delete at 3" after Alice's insertion at 1. Google Docs and many editors use OT with a <b>central server</b> that defines a single order of operations; clients send operations tagged with the revision they were based on, the server transforms them against operations that arrived meanwhile, applies them and broadcasts. Correctness of transformation functions is notoriously hard for rich data types, but with a central server and well-tested text operations, OT is proven at very large scale.</p>
+
+  <h3>35.4 CRDTs</h3>
+  <p><b>Conflict-free replicated data types</b> are data structures designed so that replicas can apply operations (or merge states) in any order and still converge. Merging must be commutative, associative and idempotent. Simple examples:</p>
+  <ul>
+    <li><b>G-Counter</b> (grow-only counter): each replica keeps its own count; merge takes the per-replica maximum; value is the sum.</li>
+    <li><b>PN-Counter</b>: two G-Counters for increments and decrements.</li>
+    <li><b>OR-Set</b> (observed-remove set): each add has a unique tag; a remove deletes only the tags it has seen; a concurrent add with a new tag survives ("add wins").</li>
+    <li><b>LWW-Register</b>: last-writer-wins by a timestamp with tie-breaker; simple but loses concurrent updates.</li>
+    <li><b>Sequence CRDTs</b> for text (RGA, YATA used by Yjs, Automerge's algorithm): each character has a unique, stable identifier and a position defined relative to its neighbours' identifiers, not by index, so concurrent insertions and deletions merge deterministically.</li>
+  </ul>
+  <p>The lab builds a counter and a shopping list on three replicas (phone, laptop, server) that edit offline (the laptop removes "eggs" after seeing the phone's add, while the server concurrently adds "eggs" again), then merges them in all six orders:</p>
+  {{F:crdt}}
+  <p>All six merge orders produced the same state on every replica: the counter is 10 and the list contains bread, eggs and milk. "Eggs" survives because the server's add carried a tag the laptop's remove had not observed: the OR-Set's add-wins rule decides the conflict deterministically, without coordination. This property, convergence regardless of delivery order and duplication, is exactly what offline-first and peer-to-peer applications need.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 260" role="img" aria-label="Three replicas of a CRDT document edit independently while offline: the phone adds milk and eggs, the laptop syncs with the phone then removes eggs and adds bread, the server adds eggs concurrently. When replicas exchange states in any order, merge functions combine them and all three converge to milk, bread, eggs.">
+      {{CRDTFIG}}
+    </svg>
+    <figcaption><b>Figure 35.1 — Convergence without coordination.</b> Replicas merge in any order and reach the same state.</figcaption>
+  </figure>
+
+  <h3>35.5 Architecture of a collaborative editor</h3>
+  <ul>
+    <li><b>Clients</b> hold a local replica (CRDT document such as Yjs or Automerge, or an OT client), apply local edits immediately (no waiting for the server) and send operations.</li>
+    <li><b>Sync server</b> per document (documents are routed to a server by consistent hashing, Chapter 8, so one process holds each active document in memory), relays operations to other clients over WebSockets, persists them, and for OT defines the order.</li>
+    <li><b>Storage</b>: an append-only log of operations per document plus periodic <b>snapshots</b> (compacted state), so loading does not replay years of edits.</li>
+    <li><b>Presence</b>: cursors and selections are ephemeral messages, not stored.</li>
+    <li><b>History</b>: named versions are snapshots; fine-grained history comes from the operation log.</li>
+    <li><b>Permissions</b>: enforced at the sync server (a read-only user's operations are rejected); with CRDTs synced peer-to-peer, permissions require signed operations or a trusted relay.</li>
+  </ul>
+
+  <h3>35.6 Costs and limits</h3>
+  <p>CRDTs carry metadata: identifiers for every character ever inserted, and tombstones for deleted ones, so documents grow; modern implementations compress runs of characters and garbage-collect tombstones when all replicas have seen them. Merging guarantees convergence, not intent: two people fixing the same typo differently may produce both fixes. Application rules on top (schema validation, "a task has one assignee") still need design. For structured data with invariants (an accounting ledger), CRDTs are not a substitute for transactions; they suit documents, lists, whiteboards, notes and settings.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Index-based concurrent edits diverge; positions must be transformed (OT) or replaced by stable identifiers (sequence CRDTs).</li>
+    <li>OT with a central server is proven for text editors; CRDTs converge in any order without coordination, suiting offline and peer-to-peer use.</li>
+    <li>The lab merged three offline replicas in all 6 orders and got one identical state; the OR-Set's add-wins rule resolved the concurrent remove/add.</li>
+    <li>Architecture: local-first clients, per-document sync servers, operation logs with snapshots, ephemeral presence, server-side permissions.</li>
+    <li>CRDT metadata and tombstones cost space; convergence is not intent; invariants still need transactions.</li>
+  </ul></div>
+  <div class="ex"><h4>Real-life exercises</h4><ol>
+    <li>A field-service app lets technicians edit job checklists offline for days. Which parts should be CRDTs and which should go through the server's transactional API?</li>
+    <li>Two users edit the same cell of a shared spreadsheet offline. What does an LWW-register do, and what would users prefer?</li>
+    <li>Why are documents routed to one sync server process by consistent hashing?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Checklist items, notes and photo lists: CRDTs (lists and text merge naturally). Job status transitions, parts consumed from inventory, time sheets for payroll and customer signatures: commands sent to the server when online, validated transactionally (and queued offline as pending commands), because they have invariants and legal meaning.</li>
+    <li>LWW keeps the value with the later timestamp and silently discards the other. Users usually prefer to see a conflict marker with both values (multi-value register) and choose, which a CRDT can represent by keeping concurrent values.</li>
+    <li>So all clients editing a document talk to the same process, which holds the document in memory, orders or relays operations with low latency, and avoids cross-server coordination; consistent hashing keeps assignments stable when servers are added or removed.</li>
+  </ol></div>
+</div></section>

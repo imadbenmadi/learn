@@ -1,0 +1,81 @@
+
+<!-- ================= CHAPTER 30 ================= -->
+<section class="chapter" id="ch30"><div class="wrap">
+  <span class="chno">Part IV · Designs worked end to end · Chapter 30</span>
+  <h2 class="ch">Virtual queues: waiting rooms and walk-in queue apps</h2>
+  <p class="pre"><b>Read first:</b> Chapters 11, 20, 28 and 29.</p>
+  <p class="lead">Queues of people appear in two forms in software. Online, a <b>virtual waiting room</b> protects a website from a crowd by admitting visitors at a sustainable rate. Offline, a <b>queue-management app</b> replaces the physical line at a restaurant, government office, bank or clinic: customers take a ticket on their phone, see their position and expected wait, and are called when it is their turn. Both are built from the same few ideas: ordered tickets, a controlled service rate, honest wait estimates and robust notifications.</p>
+
+  <h3>30.1 Part A: the website waiting room</h3>
+  <p>Requirements: when traffic to a protected page exceeds what the back-end can handle (Chapters 28–29), new visitors are held in a queue page, shown their position and estimated wait, and admitted in order at a configured rate; admitted visitors keep access for a limited time; the system itself must handle the full crowd cheaply.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 270" role="img" aria-label="Website waiting room. A visitor arrives at the edge; if the protected site is in queue mode and the visitor has no valid admission token, the edge serves a static queue page. The browser obtains a queue ticket with a sequence number from the queue service, stored in a key-value store, and polls its position. An admission controller advances the admitted-up-to counter at the configured rate. When the visitor's number is below that counter, the queue service issues a signed admission token valid for 15 minutes, and the edge lets the visitor through to the protected site.">
+      {{WAITROOM}}
+    </svg>
+    <figcaption><b>Figure 30.1 — Website waiting room.</b> Tickets are numbers; admission is a counter advancing at a fixed rate; the edge checks signed tokens.</figcaption>
+  </figure>
+  <ul>
+    <li><b>Tickets</b>: an atomic counter (<code>INCR</code> in Redis) gives each arriving visitor the next number; the ticket (number, issued time, signature) is stored in a cookie. Randomising the order of everyone who arrived before the sale opens (instead of millisecond-precise first come) removes the advantage of bots and fast connections.</li>
+    <li><b>Admission</b>: a controller increases an <i>admitted-up-to</i> counter by, say, 30 per second, the rate the protected system can serve. Adjusting this rate (manually or from the back-end's health) is the main control knob.</li>
+    <li><b>Position and wait</b>: position = ticket number − admitted-up-to; estimated wait = position ÷ admission rate. Polling every 15–30 s with jitter keeps load low; the queue page is static and served from the CDN.</li>
+    <li><b>Admission token</b>: a signed, short-lived token (with the visitor's session id to prevent sharing) that the edge validates without calling any service, so the protected site sees only admitted traffic.</li>
+    <li><b>Abandonment</b>: visitors who leave still hold numbers; admitting them wastes slots. Tickets not polled for a few minutes are skipped, and the effective admission rate is raised to keep actual arrivals at target.</li>
+  </ul>
+
+  <h3>30.2 Part B: a walk-in queue app</h3>
+  <p>Consider a product for Algerian and Hungarian businesses: restaurants, municipal offices, post offices, clinics. Customers scan a QR code at the entrance (or join remotely within a radius), get a ticket number, wait elsewhere, and receive a notification when they are next; staff call the next ticket from a tablet; a screen shows the numbers being served.</p>
+  <h4>Requirements</h4>
+  <ul>
+    <li>Multiple queues per location (services: "new passport", "payments"), multiple counters serving queues, priority tickets (elderly, appointments), transfer between queues, no-show handling.</li>
+    <li>Real-time updates to customers' phones and the in-store display within a second or two; SMS fallback for customers without the app or with poor data connectivity.</li>
+    <li>Works during internet outages at the location (staff must keep serving).</li>
+    <li>Scale: 5,000 locations, peaks of 200 tickets per minute nationally at morning opening, 50 concurrent viewers per location.</li>
+  </ul>
+  <h4>Data and state</h4>
+  <pre><code>locations(id, tenant_id, timezone, opening_hours, ...)
+queues(id, location_id, name, prefix, avg_service_s, status)
+tickets(id, queue_id, number, prefix, status,       <span class="c">-- WAITING | CALLED | SERVING | DONE | NO_SHOW | CANCELLED</span>
+        priority, created_at, called_at, counter_id, customer_contact, channel)
+counters(id, location_id, name, serving_queue_ids[], staff_id)</code></pre>
+  <p>Ticket numbers come from a per-queue, per-day counter (A-001, A-002…) incremented atomically with the ticket insert, so numbers are unique and gapless per day. The order of service is (priority, created_at) among WAITING tickets. "Call next" is a conditional update choosing the first waiting ticket and setting it CALLED for this counter (<code>… WHERE status = 'WAITING' ORDER BY priority DESC, created_at LIMIT 1 FOR UPDATE SKIP LOCKED</code> in PostgreSQL), so two counters pressing "next" simultaneously never call the same person.</p>
+  <h4>Architecture</h4>
+  <figure>
+    <svg class="d" viewBox="0 0 900 300" role="img" aria-label="Walk-in queue app architecture. Customers join through a web page opened from a QR code or a mobile app; staff use a tablet app; a display screen shows called numbers. All connect to the queue API; real-time updates are pushed over WebSocket or server-sent events per location channel. The queue service stores tickets in a relational database partitioned by tenant; events go to a notification service that sends push and SMS through providers. An optional local edge box at the location keeps serving during internet outages and syncs later.">
+      {{QAPP}}
+    </svg>
+    <figcaption><b>Figure 30.2 — Walk-in queue app.</b> One relational source of truth, per-location real-time channels, notifications with SMS fallback, and an optional local box for offline operation.</figcaption>
+  </figure>
+  <ul>
+    <li><b>Clients</b>: customer web page (no install needed from a QR code), optional mobile app for push notifications, staff tablet app, display screen in kiosk mode.</li>
+    <li><b>Real time</b>: each location is a channel; ticket changes publish events that the connection layer (Chapter 21) pushes to subscribed screens and customer pages. With 50 viewers per location, a modest connection tier suffices.</li>
+    <li><b>Notifications</b>: when a ticket becomes one of the next N (configurable, e.g. 3) and when called; push if available, otherwise SMS (Chapter 20). SMS costs money, so it is sent only at meaningful moments.</li>
+    <li><b>Wait estimates</b>: the service time per queue is measured (exponentially weighted moving average of called-to-done time per counter), and estimated wait = (people ahead ÷ active counters for the queue) × average service time, shown as a range and updated as counters open and close. Overly precise estimates that turn out wrong damage trust more than honest ranges.</li>
+    <li><b>Offline locations</b>: government offices and restaurants in areas with unreliable connectivity need the staff app to keep working. Options: the staff tablet holds the local queue state and syncs when online (conflicts are rare because one location owns its queues), or a small local box runs the queue service for that location and syncs with the cloud. Remote joining is unavailable while offline; walk-in joining continues via a local kiosk or printed tickets.</li>
+  </ul>
+  <h4>Scale and multi-tenancy</h4>
+  <p>The load is small (hundreds of writes per second nationally at peak), so one relational database with read replicas and tenant isolation (Chapter 16) suffices for years; partitioning by tenant or region later is straightforward because all operations are local to a location. The hard parts are product rules (priorities, transfers, appointments mixed with walk-ins), reliability at the location, and notification costs.</p>
+
+  <h3>30.3 Fairness and abuse</h3>
+  <ul>
+    <li>Remote joining can be abused (joining many queues "just in case"): limit active tickets per phone number, require confirmation of presence near the turn, and mark no-shows after a grace period.</li>
+    <li>Priority rules must be transparent and auditable, especially for public services.</li>
+    <li>Web waiting rooms should state the rules (randomised start, one token per session) to keep trust.</li>
+  </ul>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Waiting rooms: atomic ticket numbers, an admitted-up-to counter advancing at a set rate, static queue pages, signed admission tokens checked at the edge.</li>
+    <li>Walk-in queues: per-queue daily counters, conditional "call next" with SKIP LOCKED, per-location real-time channels, push with SMS fallback.</li>
+    <li>Wait estimates from measured service times and active counters, shown as ranges.</li>
+    <li>Plan for offline locations; limit abuse of remote joining; keep priority rules auditable.</li>
+  </ul></div>
+  <div class="ex"><h4>Real-life exercises</h4><ol>
+    <li>A municipal office has 4 counters, 2 of which serve only "passport" and 2 serve both "passport" and "payments". How should "call next" choose for a mixed counter?</li>
+    <li>Estimate the SMS cost per month for 5,000 locations × 150 tickets per day if 40 % of customers use SMS and each gets 2 messages at €0.04.</li>
+    <li>Design the restaurant variant: tables of different sizes, parties of 1–8, "notify me when a table for 4 is ready".</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Choose by a policy: the ticket that has waited longest across the counter's queues (global fairness), or weighted by queue targets (e.g. payments limited to 30 % of mixed-counter calls), or by service-level targets (call from the queue whose oldest ticket is closest to breaching its wait target). Implement as one conditional selection over the eligible queues.</li>
+    <li>5,000 × 150 × 30 days = 22.5 M tickets/month; 40 % × 2 SMS = 18 M SMS × €0.04 = €720,000/month: far too expensive. Prefer push and web notifications, send at most one SMS (when called), use WhatsApp or cheaper channels where available, or charge businesses per SMS.</li>
+    <li>Queue entries carry party size; tables have capacities and states; when a table frees, select the best waiting party that fits (oldest party whose size ≤ capacity, avoiding seating 2 at a table for 8 when a party of 7 waits, with a configurable rule), notify it with a hold timer, and fall back to the next if it does not confirm.</li>
+  </ol></div>
+</div></section>

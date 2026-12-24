@@ -1,0 +1,72 @@
+
+<!-- ================= CHAPTER 32 ================= -->
+<section class="chapter" id="ch32"><div class="wrap">
+  <span class="chno">Part IV · Designs worked end to end · Chapter 32</span>
+  <h2 class="ch">Distributed job scheduler</h2>
+  <p class="pre"><b>Read first:</b> Chapters 9 and 10.</p>
+  <p class="lead">Every system has work that runs later or periodically: send a reminder in 24 hours, generate invoices on the 1st, retry a failed webhook in 5 minutes, clean up expired holds, run nightly exports. A job scheduler stores these jobs durably, runs each one at the right time exactly once in effect, survives crashes, and shares workers fairly. This chapter designs one on a relational database, which serves most companies far better than cron on a single server.</p>
+
+  <h3>32.1 Requirements</h3>
+  <ul>
+    <li>One-off delayed jobs and recurring jobs (cron expressions, in a given time zone); priorities; per-tenant fairness and concurrency limits; retries with backoff; dead-lettering; visibility (status, history, logs); cancel and reschedule.</li>
+    <li>Jobs start within a few seconds of their due time; no job is lost; a job's effect happens once even if a worker crashes mid-run (jobs are idempotent).</li>
+    <li>Scale: 50 million jobs per day (~580/s, peaks at round hours several times higher).</li>
+  </ul>
+
+  <h3>32.2 Why cron is not enough</h3>
+  <p>Cron on one server is a single point of failure; running cron on several servers runs every job several times; jobs missed during downtime are not caught up; there is no retry, history or fairness. Cloud schedulers solve part of this for recurring triggers, but application jobs (millions of per-user reminders) need a job store.</p>
+
+  <h3>32.3 Data model and claiming</h3>
+  <pre><code>jobs(id, tenant_id, type, payload, priority,
+     run_at, status,           <span class="c">-- SCHEDULED | RUNNING | SUCCEEDED | FAILED | DEAD</span>
+     attempts, max_attempts, locked_by, locked_until, idempotency_key UNIQUE, created_at)
+INDEX ON jobs (status, run_at) WHERE status = 'SCHEDULED'</code></pre>
+  <p>Workers claim due jobs in small batches with a lease:</p>
+  <pre><code>UPDATE jobs SET status = 'RUNNING', locked_by = :worker, locked_until = now() + interval '5 min',
+                attempts = attempts + 1
+ WHERE id IN (SELECT id FROM jobs
+               WHERE status = 'SCHEDULED' AND run_at &lt;= now()
+               ORDER BY priority DESC, run_at
+               LIMIT 50
+               FOR UPDATE SKIP LOCKED)
+RETURNING *;</code></pre>
+  <p><code>SKIP LOCKED</code> lets many workers claim different jobs concurrently without blocking each other. A worker that crashes stops renewing its lease; a <b>reaper</b> returns jobs whose <code>locked_until</code> has passed to SCHEDULED (or FAILED if attempts are exhausted). Because a slow worker might still finish after its lease expired, job handlers are idempotent and completion is conditional on still holding the lease (<code>WHERE id = ? AND locked_by = :worker</code>), a fencing check (Chapter 9).</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 280" role="img" aria-label="Job scheduler. Producers insert jobs with run_at times into the job table. A recurring-job planner materialises the next occurrence of each cron schedule as a job. Workers poll for due jobs using SKIP LOCKED with leases, run handlers, and mark success or reschedule with backoff on failure; jobs exceeding max attempts become dead. A reaper returns jobs with expired leases. A fairness layer selects tenants round-robin. An admin UI shows status and allows retry and cancel.">
+      {{SCHED}}
+    </svg>
+    <figcaption><b>Figure 32.1 — Job scheduler on a database.</b> Due jobs are claimed with leases; the reaper recovers crashed work; recurring schedules produce their next occurrence.</figcaption>
+  </figure>
+
+  <h3>32.4 Recurring jobs and time zones</h3>
+  <p>A recurring definition (cron expression, time zone, job template) is stored once; a planner creates the <i>next</i> occurrence as an ordinary job, and when that job runs, the next one is created (in the same transaction as completion, or by the planner scanning definitions). "09:00 Europe/Budapest every weekday" must be computed with the time-zone database: on daylight-saving change days, local times shift relative to UTC, and times like 02:30 may not exist or occur twice; the schedule defines what happens then (skip, run once). Missed occurrences during an outage are either caught up or skipped according to the job type (catch up invoices, skip "refresh cache").</p>
+
+  <h3>32.5 Scaling the job store</h3>
+  <p>A single PostgreSQL table with partial indexes handles thousands of claims per second. Beyond that: partition the job table (by due-time bucket or by tenant hash) and assign workers to partitions; keep finished jobs out of the hot table (move to a history table or drop old partitions), since a table bloated with millions of completed rows slows claiming. Very high rates use a <b>timing wheel</b> or time-bucketed queues: jobs due within the next minutes are loaded into memory or a fast queue keyed by due second, and pushed into worker queues when due, while the database keeps the durable record. Systems like Temporal, Quartz clusters, Sidekiq, BullMQ, Celery beat and cloud task services implement variants of these ideas.</p>
+
+  <h3>32.6 Fairness and limits</h3>
+  <p>With one global queue ordered by due time, a tenant that schedules 500,000 jobs for 09:00 delays every other tenant's 09:00 jobs. Fair claiming picks tenants in rotation (claim up to k jobs per tenant per round) or by weights, and per-tenant concurrency limits cap how many jobs of one tenant run at once. Per job type limits protect downstream systems (no more than 20 concurrent calls to the tax authority).</p>
+
+  <h3>32.7 Retries and failures</h3>
+  <p>A failed job is rescheduled with exponential backoff and jitter (Chapter 11) until max attempts, then marked DEAD and shown in an admin view with its error, payload and history, with buttons to retry or discard. Errors are classified: transient (retry), permanent (fail immediately, e.g. invalid data), and rate-limited (retry after the indicated time).</p>
+
+  <h3>32.8 Workflows</h3>
+  <p>When jobs form multi-step processes with waits, branches and compensations ("send reminder; if no payment in 7 days, send second reminder; after 30 days, escalate"), modelling them as chains of ad-hoc jobs becomes fragile. Durable workflow engines (Temporal, Cadence, Step Functions, Camunda) persist each step's state and let developers write the process as code or a diagram, with retries, timers and visibility built in. They are the orchestrators for sagas in Chapter 9.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Jobs are durable rows with run_at, status, attempts and leases; workers claim with FOR UPDATE SKIP LOCKED.</li>
+    <li>Leases plus a reaper recover crashed work; idempotent handlers and lease-checked completion give exactly-once effect.</li>
+    <li>Recurring jobs materialise their next occurrence, computed with time zones and catch-up rules.</li>
+    <li>Partition and archive for scale; timing wheels for very high rates; fair per-tenant claiming and limits; backoff and dead jobs; workflow engines for multi-step processes.</li>
+  </ul></div>
+  <div class="ex"><h4>Real-life exercises</h4><ol>
+    <li>A job sends an email and then marks itself done; the worker crashes between the two. What happens and how should the job be written?</li>
+    <li>Design the schedule for "send each user a weekly summary every Monday at 08:00 in the user's local time" for 2 million users.</li>
+    <li>The job table has grown to 300 million rows and claiming is slow. Diagnose and fix.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>The lease expires, the reaper reschedules, and the email is sent again. Write the job idempotently: record "email for (user, week) sent" with a unique key before or atomically with sending (or use the provider's idempotency key), so the retry detects it and only marks the job done.</li>
+    <li>Do not create 2 million jobs for the same instant: group users by time zone (and shard), create one planner job per time zone per week at local 08:00, which enqueues per-user jobs in batches at a controlled rate; idempotency key (user, week); send window 08:00–08:30 is acceptable.</li>
+    <li>Completed jobs remain in the table, bloating indexes and table scans. Move finished jobs to a history table or partition by created date and drop old partitions; keep partial indexes only on SCHEDULED rows; vacuum; possibly partition the active table by due bucket.</li>
+  </ol></div>
+</div></section>

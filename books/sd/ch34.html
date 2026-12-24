@@ -1,0 +1,59 @@
+
+<!-- ================= CHAPTER 34 ================= -->
+<section class="chapter" id="ch34"><div class="wrap">
+  <span class="chno">Part IV · Designs worked end to end · Chapter 34</span>
+  <h2 class="ch">Web crawler</h2>
+  <p class="pre"><b>Read first:</b> Chapters 8, 10 and 37 (Bloom filters).</p>
+  <p class="lead">A crawler downloads web pages, extracts links and content, and repeats, building the raw material for search engines, price monitoring, archiving, and datasets for machine learning. It must be fast in aggregate yet polite to each site, avoid fetching the same content repeatedly, survive the web's endless traps, and prioritise what matters. The design is a distributed producer–consumer loop around a carefully partitioned frontier.</p>
+
+  <h3>34.1 Requirements and estimates</h3>
+  <ul>
+    <li>Crawl 1 billion pages per month and revisit important pages frequently; respect <code>robots.txt</code> and crawl delays; at most one request every few seconds per host by default.</li>
+    <li>Store raw HTML for 6 months; extract text and links; detect duplicates and near-duplicates.</li>
+  </ul>
+  <p>1 billion pages per month ≈ 390 pages/s, peaks of ~1,000/s. At 100 KB average (compressed ~20 KB stored), that is ~40 MB/s of downloads (~320 Mbit/s) and ~20 TB of compressed HTML per month. Throughput is limited less by bandwidth than by politeness: 1,000 pages/s at one request per 2 s per host requires 2,000 hosts being crawled in parallel at any moment.</p>
+
+  <h3>34.2 Architecture</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 300" role="img" aria-label="Crawler loop. The URL frontier holds URLs to fetch, organised as per-host queues with next-allowed fetch times and priorities. Fetchers take URLs whose host is due, resolve DNS through a cache, check robots rules, download, and store raw pages in object storage. Parsers extract text and links; links are normalised, filtered, checked against a seen-URL filter, and added to the frontier. Content fingerprints detect duplicates. The frontier is partitioned by host so one partition owns all URLs of a host.">
+      {{CRAWLER}}
+    </svg>
+    <figcaption><b>Figure 34.1 — Crawler loop.</b> The frontier, partitioned by host, enforces politeness and priority; parsers feed new URLs back after deduplication.</figcaption>
+  </figure>
+
+  <h3>34.3 The frontier</h3>
+  <p>The frontier is the core data structure. It has two jobs: <b>priority</b> (which URLs to fetch first: important sites, pages that change often, pages never fetched) and <b>politeness</b> (do not hit one host too often). A common structure (from the Mercator crawler) has front queues by priority feeding back queues per host, with a heap of hosts ordered by their next allowed fetch time. Partitioning the frontier by <b>host hash</b> places all URLs of a host on one node, so politeness is enforced locally without coordination, and DNS and robots caches are local too.</p>
+
+  <h3>34.4 Deduplication</h3>
+  <ul>
+    <li><b>URL normalisation</b>: lower-case host, remove default ports and fragments, sort or remove tracking query parameters, resolve relative paths; otherwise the same page appears under thousands of URLs.</li>
+    <li><b>Seen URLs</b>: billions of URLs make an exact set expensive; a Bloom filter (Chapter 37) answers "definitely not seen" cheaply, with a small false-positive rate meaning a few URLs are wrongly skipped, which is acceptable; exact sets partitioned by host are the alternative.</li>
+    <li><b>Duplicate content</b>: exact duplicates by hash of normalised text; near-duplicates (same article with different ads) by SimHash or MinHash fingerprints, where similar documents have fingerprints differing in few bits.</li>
+  </ul>
+
+  <h3>34.5 Traps and robustness</h3>
+  <p>The web contains infinite spaces: calendars with "next month" links forever, session ids in URLs, faceted search generating combinations. Defences: maximum URL length and depth, per-host page budgets, detecting repeating path patterns, and ignoring known parameters. Fetchers enforce timeouts and maximum sizes, handle redirects with limits, respect HTTP caching headers (conditional requests with ETag and Last-Modified save bandwidth on revisits), and back off on 429 and 5xx responses per host.</p>
+
+  <h3>34.6 Recrawl scheduling</h3>
+  <p>Pages change at different rates: news homepages every minute, archived articles never. The crawler estimates each page's change rate from previous visits (did the fingerprint change?) and schedules revisits accordingly, weighted by importance (link-based scores, traffic). Sitemaps and feeds announce changes directly and are polled frequently.</p>
+
+  <h3>34.7 Ethics and law</h3>
+  <p>Respect <code>robots.txt</code> and terms of service, identify the crawler with a user agent and contact URL, avoid personal data where not needed, honour removal requests, and consider copyright and database rights for how content is used (especially for training machine-learning models, where legal frameworks are evolving).</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Throughput is bounded by politeness: 1,000 pages/s needs thousands of hosts in parallel.</li>
+    <li>The frontier combines priority queues and per-host queues with next-fetch times; partition it by host.</li>
+    <li>Normalise URLs, use Bloom filters for seen URLs, hashes and SimHash for duplicate content.</li>
+    <li>Defend against crawler traps; schedule revisits by estimated change rate and importance; crawl ethically.</li>
+  </ul></div>
+  <div class="ex"><h4>Real-life exercises</h4><ol>
+    <li>Design a price monitor that checks 200,000 product pages on 300 shops daily.</li>
+    <li>Why partition the frontier by host rather than by URL hash?</li>
+    <li>A crawler gets blocked by many sites after a week. List likely causes.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>200,000/day ≈ 2.3 pages/s total; per shop ~670 pages/day, at one request per 5 s that takes under an hour per shop. A scheduler creates per-shop jobs spread over the day, fetchers respect per-shop rate limits, parsers use per-shop extraction rules (or structured data), prices are stored as time series, and changes trigger alerts; prefer official APIs or feeds where shops offer them.</li>
+    <li>Politeness is per host; if one host's URLs were spread over many nodes, every node would need to coordinate the host's request rate. With host partitioning, one node owns the host's queue, rate, robots rules and DNS cache.</li>
+    <li>Too high request rate per host, ignoring robots.txt or crawl-delay, no identifying user agent, crawling traps (huge request counts), not backing off on 429/503, fetching from few IP addresses that look abusive, or violating terms of service.</li>
+  </ol></div>
+</div></section>

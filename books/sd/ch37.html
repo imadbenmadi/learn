@@ -1,0 +1,54 @@
+
+<!-- ================= CHAPTER 37 ================= -->
+<section class="chapter" id="ch37"><div class="wrap">
+  <span class="chno">Part IV · Designs worked end to end · Chapter 37</span>
+  <h2 class="ch">Counters, leaderboards and probabilistic structures</h2>
+  <p class="pre"><b>Read first:</b> Chapters 6, 8 and 10.</p>
+  <p class="lead">Counting looks trivial until it is done at scale: views on a viral video, likes on a post, unique visitors per day, top players in a game, trending hashtags. Exact counting of everything is often too expensive or too contended, and usually unnecessary. This chapter designs high-rate counters and leaderboards and introduces three probabilistic data structures that trade a small, known error for huge savings in memory: Bloom filters, HyperLogLog and Count-Min sketches. A lab implements and measures all three.</p>
+
+  <h3>37.1 High-rate counters</h3>
+  <p>A single database row <code>UPDATE posts SET likes = likes + 1</code> serialises all increments on one row lock: a few thousand per second at best, and contention slows everything else touching the row. Techniques, from simplest:</p>
+  <ul>
+    <li><b>Atomic increments in memory</b> (Redis <code>INCR</code>), flushed periodically to the database.</li>
+    <li><b>Sharded counters</b>: split one logical counter into N sub-counters on different keys or rows (<code>likes:post42:0..15</code>); increment a random one; read by summing. Write throughput scales with N.</li>
+    <li><b>Aggregation in streams</b>: emit an event per action; a stream processor aggregates per key per second and writes totals (Chapter 10); counts are eventually consistent, typically seconds behind.</li>
+    <li><b>Separate the "fact" from the "count"</b>: a like is a row (user, post) with a unique constraint (so a user likes once and can unlike); the count is derived and can be recomputed from facts to repair drift.</li>
+  </ul>
+
+  <h3>37.2 Leaderboards</h3>
+  <p>A <b>sorted set</b> (Redis ZSET: a skip list plus a hash) keeps members ordered by score with O(log n) updates and rank queries: <code>ZINCRBY</code> to add points, <code>ZREVRANGE 0 9</code> for the top 10, <code>ZREVRANK</code> for a player's rank. One sorted set handles millions of members on a single node. Beyond that, or for very high write rates: partition players into shards, keep a top-K per shard, and merge the shard tops for the global top-K (exact for the top K); a player's exact global rank in a huge population is approximated from score histograms ("top 3 %"), which is what users need anyway. Time-windowed leaderboards (daily, weekly) use one set per window with expiry. The database keeps the durable scores; the sorted set is a rebuildable index.</p>
+
+  <h3>37.3 Probabilistic data structures</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 260" role="img" aria-label="Three probabilistic structures. Bloom filter: a bit array where each item sets k bits chosen by k hash functions; a query checks whether all k bits are set, giving no false negatives and a tunable false-positive rate. HyperLogLog: items are hashed and the position of the first one bit in each hash is recorded in one of many registers; the harmonic mean of the registers estimates the number of distinct items. Count-Min sketch: a small grid of counters with one hash per row; each item increments one counter per row; the estimate is the minimum across rows, which never undercounts.">
+      {{SKETCH}}
+    </svg>
+    <figcaption><b>Figure 37.1 — Bloom filter, HyperLogLog and Count-Min sketch.</b> Fixed small memory, known error, mergeable across machines.</figcaption>
+  </figure>
+  {{F:sketches}}
+  <p><b>Bloom filter</b>: a set-membership test that may say "maybe present" for an absent item but never "absent" for a present one. Sized for 100,000 URLs at 1 % false positives, it uses 117 KiB with 7 hash functions, compared with 5.7 MiB to store the URLs themselves; the measured false-positive rate was 0.98 %. Uses: skip disk lookups for keys that do not exist (LSM-tree databases such as Cassandra and RocksDB keep one per file), "already crawled?" (Chapter 34), "is this password in a breach list?", cache penetration protection (Chapter 6). Standard Bloom filters do not support deletion (counting Bloom filters and cuckoo filters do).</p>
+  <p><b>HyperLogLog</b>: estimates the number of distinct items (cardinality) with about 1.04/√m relative error using m registers. With 4,096 registers (about 3 KB), the estimates for 1,000, 100,000 and 1,000,000 unique users were within +0.5 %, −3.2 % and −0.3 %, consistent with the ~1.6 % standard error (individual estimates scatter around it). Unique visitors per page per day for millions of pages, distinct IPs per minute, distinct users per feature: each in kilobytes instead of a set of all ids. HyperLogLogs <b>merge</b> (take the maximum of each register), so per-hour sketches combine into per-day uniques without double counting, which plain counters cannot do. Redis provides <code>PFADD</code>/<code>PFCOUNT</code>/<code>PFMERGE</code>.</p>
+  <p><b>Count-Min sketch</b>: estimates the frequency of each item in a stream using a d × w grid of counters. Each item increments one counter per row; the estimate is the minimum over rows. It never undercounts; collisions only add. Deliberately made tiny here (4 × 64 counters for 893 distinct keys), it estimated heavy hitters within 0.2 % (267,218 vs 267,260) but reported keys that appeared once as 28–166: excellent for finding the most frequent items (trending topics, top IPs for abuse detection, hot keys in a cache), useless for rare items unless made larger. Combined with a small heap of candidates it gives streaming top-K.</p>
+  <div class="key"><b>Key idea</b><p>When the question is "roughly how many", "probably seen before?" or "which are the most frequent?", a sketch of a few kilobytes with a known error bound replaces gigabytes of exact state, and sketches from many machines merge into one. Use exact counting only where exactness is a requirement (money, inventory, votes).</p></div>
+
+  <h3>37.4 Trending</h3>
+  <p>Trending topics are items whose frequency is unusually high compared with their normal rate. A streaming job counts items per time window (Count-Min sketch plus top-K candidates), compares each candidate's current rate with its historical baseline (a ratio or a statistical score), filters spam and blocked terms, and publishes a small trending list per region every minute. The output is tiny and cached widely; the computation runs continuously over the event stream.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Hot counters: in-memory increments, sharded sub-counters, or stream aggregation; store facts separately so counts can be recomputed.</li>
+    <li>Leaderboards: sorted sets with O(log n) updates and ranks; shard and merge top-K at larger scale; approximate ranks for the long tail.</li>
+    <li>Bloom filter: 117 KiB vs 5.7 MiB for 100,000 URLs at 0.98 % false positives, no false negatives.</li>
+    <li>HyperLogLog: ~3 KB for distinct counts within a few percent; mergeable across hours and machines.</li>
+    <li>Count-Min sketch: never undercounts; accurate for heavy hitters, poor for rare items; basis of trending and hot-key detection.</li>
+  </ul></div>
+  <div class="ex"><h4>Real-life exercises</h4><ol>
+    <li>An ERP dashboard shows "distinct customers who ordered this month" per product for 200,000 products. Exact or HyperLogLog?</li>
+    <li>Design a "views" counter for videos with up to 50,000 views per second on a single video.</li>
+    <li>A game wants each player to see their exact global rank among 80 million players, updated in real time. Is this a good requirement?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>For an analytical dashboard, HyperLogLog per product per day, merged into months, is cheap and accurate within a couple of percent; if the number is used for billing or contractual reporting, compute it exactly in the warehouse with <code>COUNT(DISTINCT)</code> overnight.</li>
+    <li>Clients send view events; edge or ingestion services aggregate counts per video per second in memory and send increments to a stream; a processor sums and updates a sharded counter or the video's row every few seconds; displayed counts lag slightly; fraud filtering runs on the event stream before monetised counts are finalised.</li>
+    <li>It is expensive and of little value: exact rank among 80 million changes constantly and differences far down the list are meaningless. Offer exact rank for the top 10,000 (sharded sorted sets merged), percentile bands for others ("top 12 %"), and exact rank among friends or within a league.</li>
+  </ol></div>
+</div></section>

@@ -1,0 +1,85 @@
+
+<!-- ================= CHAPTER 31 ================= -->
+<section class="chapter" id="ch31"><div class="wrap">
+  <span class="chno">Part IV · Designs worked end to end · Chapter 31</span>
+  <h2 class="ch">A multi-tenant SaaS ERP</h2>
+  <p class="pre"><b>Read first:</b> Chapters 4, 8, 9, 16 and 17.</p>
+  <p class="lead">An ERP manages a company's core business: customers, products, orders, inventory, purchasing, invoicing, accounting, HR, reports. Sold as SaaS, one platform serves hundreds or thousands of companies (tenants) of very different sizes. The challenges are not raw scale but correctness, configurability, tenant isolation, heavy reporting next to transactional work, integrations, and evolving a large codebase safely for years.</p>
+
+  <h3>31.1 Requirements</h3>
+  <ul>
+    <li>Modules: CRM, sales orders, inventory and warehouses, purchasing, invoicing, accounting ledger, HR basics, documents, workflow approvals, reporting and dashboards, integrations (e-invoicing authorities, banks, e-commerce, shipping).</li>
+    <li>Tenants from 3 users to 3,000 users; per-tenant configuration (custom fields, workflows, document templates, permissions); data residency per country.</li>
+    <li>Strict correctness for money and stock; complete audit trail; legal retention (8–10 years for accounting documents in many EU countries).</li>
+    <li>Interactive pages p95 under 500 ms; reports may take seconds to minutes; 99.9 % availability during business hours.</li>
+  </ul>
+
+  <h3>31.2 Estimates</h3>
+  <p>1,000 tenants averaging 40 users = 40,000 users, perhaps 15,000 concurrent at the morning peak. Each active user generates a request every 10–20 s: ~1,000–1,500 requests/s, of which perhaps 10 % write. Data: a mid-size tenant has a few million documents and lines per year; the whole platform holds a few terabytes. This is well within reach of a relational database cluster; the risk is not volume but <b>noisy neighbours</b> (one tenant's huge report slowing everyone) and <b>large tenants</b> outgrowing shared infrastructure.</p>
+
+  <h3>31.3 Tenancy model</h3>
+  <table class="stack">
+    <tr><th>Model</th><th>Isolation</th><th>Cost per tenant</th><th>Operations</th><th>Fits</th></tr>
+    <tr><td>Shared tables with tenant_id</td><td>Logical (filters, row-level security)</td><td>Lowest</td><td>One schema to migrate; noisy neighbours need limits</td><td>Many small tenants</td></tr>
+    <tr><td>Schema per tenant (same database)</td><td>Stronger logical</td><td>Low–medium</td><td>Migrations run per schema (thousands of schemas strain catalogues and tools)</td><td>Hundreds of mid-size tenants</td></tr>
+    <tr><td>Database per tenant</td><td>Strong; per-tenant backup/restore and keys</td><td>Higher</td><td>Fleet management, migrations orchestrated across databases</td><td>Large or regulated tenants</td></tr>
+  </table>
+  <p>Mature platforms use a <b>hybrid</b>: small tenants in shared databases ("pools", each holding a few hundred tenants), large tenants on dedicated databases, all with the same schema and a <b>tenant directory</b> mapping tenant → database. Moving a tenant between pools is a supported operation (copy, catch up with change capture, switch the directory entry). Every query passes through a data-access layer that requires a tenant context; PostgreSQL row-level security adds a second barrier in shared databases.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 300" role="img" aria-label="Multi-tenant ERP architecture. Users reach the web app through the gateway, which authenticates and resolves the tenant. Application services (sales, inventory, accounting, documents, workflow) use a data-access layer that looks up the tenant directory and routes to shared pool databases for small tenants or dedicated databases for large tenants. Change data capture feeds a reporting warehouse and search index per region. Background jobs run on per-tenant fair queues. Integrations go through an outbound adapter layer.">
+      {{ERP}}
+    </svg>
+    <figcaption><b>Figure 31.1 — Multi-tenant ERP.</b> A tenant directory routes to pooled or dedicated databases; reporting and search are derived; jobs are queued fairly per tenant.</figcaption>
+  </figure>
+
+  <h3>31.4 Modular monolith first</h3>
+  <p>An ERP's modules share data intensely: an invoice references customers, orders, products, tax rules and ledger accounts. Splitting into microservices early turns these joins and transactions into distributed sagas (Chapter 9) and slows a small team down. A <b>modular monolith</b> (one deployable, strict module boundaries in code, each module owning its tables, cross-module calls through defined interfaces, events between modules via an in-process or outbox-based bus) keeps transactions simple while preparing for later extraction of modules with different scaling or release needs (document processing, integrations, reporting). Book 13 covers module design in detail.</p>
+
+  <h3>31.5 Configurability</h3>
+  <ul>
+    <li><b>Custom fields</b>: a JSONB column per entity validated against per-tenant field definitions, with GIN or expression indexes for fields that are filtered often. Entity-attribute-value tables are flexible but slow and hard to query; JSONB is usually the better compromise.</li>
+    <li><b>Workflows and approvals</b>: configurable state machines (e.g. purchase orders above €10,000 need two approvals) stored as data, executed by a workflow engine, with every transition audited.</li>
+    <li><b>Documents and templates</b>: per-tenant templates for invoices and delivery notes rendered to PDF asynchronously; legal numbering per company (Chapter 18's per-company counters).</li>
+    <li><b>Permissions</b>: roles plus record-level rules (warehouse clerks see only their warehouse), enforced in the data layer (Chapter 16).</li>
+  </ul>
+
+  <h3>31.6 Transactions and correctness</h3>
+  <p>Stock movements, invoices and ledger postings must be consistent: posting an invoice creates the invoice, its ledger transaction (balanced entries, Chapter 27), stock movements and the outbox events in one database transaction. Locking order matters to avoid deadlocks (always lock documents in a fixed order, e.g. by id), and long user edits use optimistic concurrency with versions (Chapter 3). Period closing in accounting is a state that blocks postings into closed periods.</p>
+
+  <h3>31.7 Reporting next to transactions</h3>
+  <p>Heavy reports on the transactional database hurt interactive users. Steps, in order of effort: indexes and pre-aggregated summary tables updated with postings; read replicas for reports; materialised views refreshed on a schedule; and a per-region analytical warehouse (ClickHouse, BigQuery, or columnar PostgreSQL extensions) fed by CDC, with tenant filters enforced in the reporting API. Reports show their data freshness ("as of 10:42").</p>
+
+  <h3>31.8 Background jobs and fairness</h3>
+  <p>Imports, exports, PDF generation, e-invoice submissions, recurring invoices and integrations run as background jobs. A shared FIFO queue lets one tenant's 200,000-row import delay everyone else's invoices. Fair scheduling gives each tenant its own logical queue and workers pick tenants round-robin or by weight, with per-tenant concurrency limits (Chapter 32).</p>
+
+  <h3>31.9 Integrations</h3>
+  <p>ERPs integrate with tax authorities (for example real-time invoice reporting in Hungary or e-invoicing mandates elsewhere), banks (statement import, payment files), e-commerce platforms and carriers. Each integration is an adapter with its own queue, retries, idempotency and status tracking, because external systems are slow, rate-limited and occasionally down. Outbound messages are recorded (what was sent, the response) for audits and support.</p>
+
+  <h3>31.10 Evolution and operations</h3>
+  <ul>
+    <li><b>Migrations</b> across many databases: expand-and-contract (Chapter 4), run by an orchestrator database by database, with code compatible with both schema versions during rollout.</li>
+    <li><b>Feature flags per tenant</b> for gradual rollout and beta customers.</li>
+    <li><b>Per-tenant observability</b>: request rates, latency and job backlog by tenant to find noisy neighbours and support customers.</li>
+    <li><b>Backups and restore per tenant</b>: point-in-time recovery for the whole database, plus logical per-tenant export/restore for "we deleted something yesterday" requests.</li>
+  </ul>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>ERP load is modest; correctness, configurability, isolation and reporting are the hard parts.</li>
+    <li>Hybrid tenancy: pooled shared-schema databases for small tenants, dedicated databases for large ones, a tenant directory, movable tenants, RLS as a second barrier.</li>
+    <li>Modular monolith with module-owned tables and an outbox event bus before microservices.</li>
+    <li>Custom fields in JSONB, workflows as data, legal numbering, audited transitions.</li>
+    <li>Single transactions for invoice + ledger + stock + outbox; reporting moved to replicas, summaries or a warehouse; fair per-tenant job queues; integrations as idempotent adapters.</li>
+  </ul></div>
+  <div class="ex"><h4>Real-life exercises</h4><ol>
+    <li>A tenant's month-end report locks tables and slows all tenants in the pool. Give an immediate mitigation and a long-term fix.</li>
+    <li>A large customer requires its data in its own database with its own encryption key. How does the hybrid model accommodate this?</li>
+    <li>Design the "recurring invoice" feature: all tenants' recurring invoices (about 300,000 per month) are generated on the 1st of each month.</li>
+    <li>When would you extract a module from the monolith into its own service? Give two concrete ERP examples.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Immediate: run reports on a read replica with a statement timeout and per-tenant report concurrency limit. Long-term: pre-aggregated summaries updated at posting time and a warehouse fed by CDC for heavy analytics; move the tenant to a dedicated database if its size warrants.</li>
+    <li>Provision a dedicated database (encrypted with a customer-managed key), add it to the directory, migrate the tenant with copy plus CDC catch-up and a short write freeze, then switch the directory entry; the application code is unchanged because it routes by directory.</li>
+    <li>Store recurrence rules as data; a scheduler enqueues one job per tenant at the tenant's local time (spreading load across time zones and hours); each job creates invoices idempotently with key (template_id, period); fair queues prevent large tenants from delaying small ones; failures retry and are reported to the tenant.</li>
+    <li>When a module has different scaling, availability, release cadence or technology needs and a narrow interface. Examples: document/PDF rendering and OCR (CPU-heavy, asynchronous, stateless); integration gateway to tax authorities (separate reliability and compliance needs, isolated failures); reporting/analytics (separate data store).</li>
+  </ol></div>
+</div></section>
