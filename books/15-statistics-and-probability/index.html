@@ -137,6 +137,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
 }
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<!-- reader:start --><link rel="stylesheet" href="../../assets/reader.css"><script src="../../assets/sync.js" defer></script><script src="../../assets/reader.js" defer></script><!-- reader:end -->
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -175,7 +176,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   <p class="pre"><b>Read first:</b> Nothing. Book 11, Chapter 0, covers linear algebra and calculus for machine learning.</p>
   <p class="lead">Statistics is written in a compact notation that is easy once each symbol is known. This chapter explains every symbol used in the book, the few algebra rules needed (sums, powers, logarithms, exponentials), and the conventions for samples versus populations. Later chapters refer back here instead of re-explaining.</p>
 
-  <h3>0.1 Variables, data and indices</h3>
+  <h3 id="ch0.0-1-variables-data-and-indices" data-sec="ch0.0-1-variables-data-and-indices">0.1 Variables, data and indices</h3>
   <ul>
     <li><span class="m">x</span> is a value; <span class="m">x</span><sub>1</sub>, <span class="m">x</span><sub>2</sub>, …, <span class="m">x</span><sub>n</sub> are n observed values ("data points"), and <span class="m">x<sub>i</sub></span> is the i-th one. <span class="m">n</span> is the sample size.</li>
     <li>Capital letters such as <span class="m">X</span> denote <b>random variables</b>: quantities whose value is uncertain before observing them (the amount of the next order). Lower case <span class="m">x</span> is an observed value of <span class="m">X</span>.</li>
@@ -183,7 +184,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
     <li>Latin letters and hats denote <b>sample statistics</b> (computed from data): <span class="m">x̄</span> ("x bar") the sample mean, <span class="m">s</span> the sample standard deviation, <span class="m">p̂</span> ("p hat") a sample proportion, <span class="m">θ̂</span> an estimate of <span class="m">θ</span>.</li>
   </ul>
 
-  <h3>0.2 The summation sign</h3>
+  <h3 id="ch0.0-2-the-summation-sign" data-sec="ch0.0-2-the-summation-sign">0.2 The summation sign</h3>
   <p>The Greek capital sigma Σ means "add up". The expression below reads "the sum of <span class="m">x<sub>i</sub></span> for <span class="m">i</span> from 1 to <span class="m">n</span>":</p>
   <div class="eq">Σ<sub>i=1</sub><sup>n</sup> <span class="m">x<sub>i</sub></span> = <span class="m">x</span><sub>1</sub> + <span class="m">x</span><sub>2</sub> + … + <span class="m">x<sub>n</sub></span></div>
   <p>Rules used constantly (each follows from writing the sum out term by term):</p>
@@ -194,14 +195,14 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
     <p>(4) But Σ <span class="m">x<sub>i</sub></span>² ≠ (Σ <span class="m">x<sub>i</sub></span>)²: for x = (1, 2), the first is 1 + 4 = 5, the second (1 + 2)² = 9.</p>
   </div>
 
-  <h3>0.3 Powers, roots, exponentials and logarithms</h3>
+  <h3 id="ch0.0-3-powers-roots-exponentials-and-logarithms" data-sec="ch0.0-3-powers-roots-exponentials-and-logarithms">0.3 Powers, roots, exponentials and logarithms</h3>
   <ul>
     <li><span class="m">x</span>² = <span class="m">x·x</span>; √<span class="m">x</span> is the non-negative number whose square is <span class="m">x</span>; <span class="m">x</span><sup>1/2</sup> = √<span class="m">x</span>.</li>
     <li><span class="m">e</span> ≈ 2.71828 is the base of natural exponentials; exp(<span class="m">x</span>) = <span class="m">e<sup>x</sup></span>. It appears in growth, the normal and Poisson distributions, and logistic regression.</li>
     <li>ln(<span class="m">x</span>) (natural logarithm) is the inverse: ln(<span class="m">e<sup>x</sup></span>) = <span class="m">x</span>. Rules: ln(<span class="m">ab</span>) = ln <span class="m">a</span> + ln <span class="m">b</span>; ln(<span class="m">a<sup>k</sup></span>) = <span class="m">k</span> ln <span class="m">a</span>. Logarithms turn products into sums, which is why likelihoods (Chapter 12) are maximised on the log scale.</li>
   </ul>
 
-  <h3>0.4 Probability notation</h3>
+  <h3 id="ch0.0-4-probability-notation" data-sec="ch0.0-4-probability-notation">0.4 Probability notation</h3>
   <table class="stack">
     <tr><th>Notation</th><th>Read as</th><th>Meaning</th></tr>
     <tr><td><span class="m">P</span>(<span class="m">A</span>)</td><td>probability of A</td><td>number between 0 and 1</td></tr>
@@ -219,12 +220,12 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
     <tr><td><span class="m">n</span>! and (<span class="m">n</span> choose <span class="m">k</span>)</td><td>factorial, binomial coefficient</td><td>counting (Chapter 4)</td></tr>
   </table>
 
-  <h3>0.5 Fractions in this book</h3>
+  <h3 id="ch0.0-5-fractions-in-this-book" data-sec="ch0.0-5-fractions-in-this-book">0.5 Fractions in this book</h3>
   <p>Fractions in displayed formulas are stacked:</p>
   <div class="eq"><span class="m">x̄</span> = <span class="frac"><span>1</span><span><span class="m">n</span></span></span> Σ<sub>i=1</sub><sup>n</sup> <span class="m">x<sub>i</sub></span></div>
   <p>reads "x bar equals one over n times the sum of the x<sub>i</sub>", that is, the ordinary average. Worked example: for x = (4, 8, 6), Σ <span class="m">x<sub>i</sub></span> = 4 + 8 + 6 = 18 and <span class="m">x̄</span> = 18 / 3 = 6.</p>
 
-  <h3>0.6 Python used in the labs</h3>
+  <h3 id="ch0.0-6-python-used-in-the-labs" data-sec="ch0.0-6-python-used-in-the-labs">0.6 Python used in the labs</h3>
   <pre><code>import numpy as np
 x = np.array([4, 8, 6])
 x.mean()               <span class="c"># 6.0       sample mean</span>
@@ -259,7 +260,7 @@ rng = np.random.default_rng(42)       <span class="c"># reproducible random numb
   <p class="pre"><b>Read first:</b> Chapter 0.</p>
   <p class="lead">Every statistical analysis starts with two questions: what kind of data is this, and where did it come from? The type of a variable decides which summaries and tests make sense; the way the data was collected decides what conclusions it can support. This chapter introduces both, with the sampling problems that ruin more analyses than any wrong formula.</p>
 
-  <h3>1.1 Types of variables</h3>
+  <h3 id="ch1.1-1-types-of-variables" data-sec="ch1.1-1-types-of-variables">1.1 Types of variables</h3>
   <table class="stack">
     <tr><th>Type</th><th>Examples</th><th>Meaningful operations</th><th>Typical summaries</th></tr>
     <tr><td><b>Categorical, nominal</b></td><td>country, payment method, product category</td><td>equal / not equal</td><td>counts, proportions, mode</td></tr>
@@ -269,7 +270,7 @@ rng = np.random.default_rng(42)       <span class="c"># reproducible random numb
   </table>
   <p>Two traps: codes that look numerical but are categorical (postcodes, customer ids: averaging them is meaningless), and ordinal scales treated as interval scales (the "distance" between "satisfied" and "very satisfied" need not equal that between "neutral" and "satisfied"; means of 1–5 ratings are common but must be interpreted cautiously). Time is special: timestamps support differences (durations) but also cycles (hour of day, weekday) that need their own encoding.</p>
 
-  <h3>1.2 Population, sample, parameter, statistic</h3>
+  <h3 id="ch1.1-2-population-sample-parameter-statistic" data-sec="ch1.1-2-population-sample-parameter-statistic">1.2 Population, sample, parameter, statistic</h3>
   <ul>
     <li>The <b>population</b> is the whole set of interest: all customers, all future orders, all invoices of 2026.</li>
     <li>A <b>sample</b> is the subset observed: 400 surveyed customers, last week's orders.</li>
@@ -277,7 +278,7 @@ rng = np.random.default_rng(42)       <span class="c"># reproducible random numb
   </ul>
   <p>Inference (Part III) quantifies how far a statistic is likely to be from the parameter, but only under assumptions about how the sample was drawn.</p>
 
-  <h3>1.3 Sampling methods</h3>
+  <h3 id="ch1.1-3-sampling-methods" data-sec="ch1.1-3-sampling-methods">1.3 Sampling methods</h3>
   <ul>
     <li><b>Simple random sample</b>: every member equally likely to be chosen, independently. The basis of the formulas in this book.</li>
     <li><b>Stratified sample</b>: split the population into groups (regions, customer segments) and sample within each; guarantees representation of small groups and improves precision.</li>
@@ -285,7 +286,7 @@ rng = np.random.default_rng(42)       <span class="c"># reproducible random numb
     <li><b>Systematic sample</b>: every k-th record; fine unless the data has a cycle with period k (every 7th day is always a Monday).</li>
   </ul>
 
-  <h3>1.4 Bias: when the sample is not the population</h3>
+  <h3 id="ch1.1-4-bias-when-the-sample-is-not-the-population" data-sec="ch1.1-4-bias-when-the-sample-is-not-the-population">1.4 Bias: when the sample is not the population</h3>
   <table class="stack">
     <tr><th>Bias</th><th>Example</th></tr>
     <tr><td><b>Selection bias</b></td><td>A satisfaction survey sent only to customers who logged in this month misses those who left.</td></tr>
@@ -297,10 +298,10 @@ rng = np.random.default_rng(42)       <span class="c"># reproducible random numb
   </table>
   <div class="key"><b>Key idea</b><p>No formula corrects a biased sample. A larger biased sample only gives a more precise wrong answer. Always ask how the data was generated and who or what is missing.</p></div>
 
-  <h3>1.5 Observational data and experiments</h3>
+  <h3 id="ch1.1-5-observational-data-and-experiments" data-sec="ch1.1-5-observational-data-and-experiments">1.5 Observational data and experiments</h3>
   <p>In <b>observational data</b> (logs, transactions, CRM records), the analyst sees what happened without controlling who got what. Differences between groups may be caused by other factors (confounders, Chapter 24). In an <b>experiment</b> (an A/B test, Chapter 18), units are randomly assigned to treatments, so other factors are balanced on average and differences can be attributed to the treatment. Most data science work uses observational data; knowing which conclusions it can and cannot support is part of the job.</p>
 
-  <h3>1.6 Tidy data</h3>
+  <h3 id="ch1.1-6-tidy-data" data-sec="ch1.1-6-tidy-data">1.6 Tidy data</h3>
   <p>Analysis is easiest when each variable is a column, each observation a row, and each type of observational unit a table ("tidy data"). Spreadsheets with months as columns, merged cells and subtotal rows must be reshaped first (pandas <code>melt</code>, SQL <code>UNPIVOT</code>).</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -329,7 +330,7 @@ rng = np.random.default_rng(42)       <span class="c"># reproducible random numb
   <p class="pre"><b>Read first:</b> Chapters 0 and 1.</p>
   <p class="lead">Two numbers summarise most numerical data: where its centre is and how spread out it is. This chapter defines the mean, median and mode, the variance and standard deviation (including why the sample variance divides by n − 1), percentiles and the interquartile range, and robust alternatives, with every calculation written out and a lab showing what a single wrong value does to each.</p>
 
-  <h3>2.1 Mean, median, mode</h3>
+  <h3 id="ch2.2-1-mean-median-mode" data-sec="ch2.2-1-mean-median-mode">2.1 Mean, median, mode</h3>
   <div class="eq"><span class="m">x̄</span> = <span class="frac"><span>1</span><span><span class="m">n</span></span></span> Σ<sub>i=1</sub><sup>n</sup> <span class="m">x<sub>i</sub></span> <span class="lbl">(sample mean)</span></div>
   <p>The <b>median</b> is the middle value after sorting: for odd n, the value at position (n + 1)/2; for even n, the average of the values at positions n/2 and n/2 + 1. The <b>mode</b> is the most frequent value (mainly for categorical data).</p>
   <div class="steps">
@@ -340,7 +341,7 @@ rng = np.random.default_rng(42)       <span class="c"># reproducible random numb
   </div>
   <p>The mean uses every value's magnitude, so one extreme value moves it; the median depends only on order. For skewed data (incomes, order values, response times), mean and median differ, and both are informative: the mean relates to totals (revenue = mean × count), the median to the typical case.</p>
 
-  <h3>2.2 Variance and standard deviation</h3>
+  <h3 id="ch2.2-2-variance-and-standard-deviation" data-sec="ch2.2-2-variance-and-standard-deviation">2.2 Variance and standard deviation</h3>
   <p>Spread measures how far values typically are from the centre. Deviations <span class="m">x<sub>i</sub></span> − <span class="m">x̄</span> sum to zero (Chapter 0, exercise 2), so they are squared before averaging:</p>
   <div class="eq"><span class="m">s</span>² = <span class="frac"><span>1</span><span><span class="m">n</span> − 1</span></span> Σ<sub>i=1</sub><sup>n</sup> (<span class="m">x<sub>i</sub></span> − <span class="m">x̄</span>)² <span class="lbl">(sample variance)</span></div>
   <div class="eq"><span class="m">s</span> = √<span class="m">s</span>² <span class="lbl">(sample standard deviation)</span></div>
@@ -354,14 +355,14 @@ rng = np.random.default_rng(42)       <span class="c"># reproducible random numb
   </div>
   <p>The standard deviation is in the original units (days), which makes it interpretable: values are typically about 2.8 days from the mean. The population versions use <span class="m">μ</span> and divide by <span class="m">N</span>: <span class="m">σ</span>² = (1/N) Σ (<span class="m">x<sub>i</sub></span> − <span class="m">μ</span>)².</p>
 
-  <h3>2.3 Why n − 1?</h3>
+  <h3 id="ch2.2-3-why-n-1" data-sec="ch2.2-3-why-n-1">2.3 Why n − 1?</h3>
   <p>The sample mean <span class="m">x̄</span> is computed from the same data, and it is the value that makes Σ(<span class="m">x<sub>i</sub></span> − <span class="m">c</span>)² smallest over all c. So deviations from <span class="m">x̄</span> are, on average, slightly smaller than deviations from the true <span class="m">μ</span>, and dividing by n would underestimate <span class="m">σ</span>². Dividing by n − 1 corrects this exactly on average (the estimator becomes <b>unbiased</b>, Chapter 12). Another view: once <span class="m">x̄</span> is fixed, only n − 1 deviations are free (the last is determined because they sum to zero): n − 1 <b>degrees of freedom</b>. In NumPy, <code>np.var(x)</code> divides by n by default; <code>ddof=1</code> gives n − 1 (pandas uses n − 1 by default).</p>
 
-  <h3>2.4 Percentiles, quartiles and the IQR</h3>
+  <h3 id="ch2.2-4-percentiles-quartiles-and-the-iqr" data-sec="ch2.2-4-percentiles-quartiles-and-the-iqr">2.4 Percentiles, quartiles and the IQR</h3>
   <p>The p-th <b>percentile</b> is a value below which p % of the data lies. The quartiles are the 25th (Q1), 50th (median, Q2) and 75th (Q3) percentiles; the <b>interquartile range</b> IQR = Q3 − Q1 contains the middle half of the data. Several interpolation conventions exist (NumPy's default interpolates linearly between ranks); for large data they agree closely. Percentiles are the right summaries for latency (p50, p95, p99: Book 12, Chapter 15) and for skewed business data.</p>
   <p>A common outlier rule (Tukey's fences) flags values below Q1 − 1.5·IQR or above Q3 + 1.5·IQR. Flagged values should be investigated, not automatically deleted: they may be errors, or the most important customers.</p>
 
-  <h3>2.5 Robust statistics</h3>
+  <h3 id="ch2.2-5-robust-statistics" data-sec="ch2.2-5-robust-statistics">2.5 Robust statistics</h3>
   <p>A statistic is <b>robust</b> if a few wrong or extreme values cannot move it arbitrarily. The lab takes ten monthly salaries (thousand HUF) and then introduces a single typo (95,000 instead of 950):</p>
   <pre class="lab" data-label="Real output · NumPy and SciPy, ten salaries with and without a typo"><code>correct data:
    mean     775.0   median  765.0   10% trimmed mean  772.5
@@ -371,7 +372,7 @@ one typo (950 -&gt; 95000):
    std    29802.8   IQR     132.5   MAD   75.0</code></pre>
   <p>One wrong value multiplied the mean by 13 and the standard deviation by 290, while the median, the 10 % trimmed mean (drop the lowest and highest 10 % before averaging), the IQR and the median absolute deviation (MAD: the median of |<span class="m">x<sub>i</sub></span> − median|) did not change at all. Robust statistics are the first defence against data errors; comparing mean and median is a quick check that something odd is in the data.</p>
 
-  <h3>2.6 Relative spread and standardisation</h3>
+  <h3 id="ch2.2-6-relative-spread-and-standardisation" data-sec="ch2.2-6-relative-spread-and-standardisation">2.6 Relative spread and standardisation</h3>
   <ul>
     <li><b>Coefficient of variation</b> CV = <span class="m">s</span> / <span class="m">x̄</span>: spread relative to the mean, for comparing variability of quantities with different scales (delivery times of two carriers).</li>
     <li><b>z-score</b> <span class="m">z<sub>i</sub></span> = (<span class="m">x<sub>i</sub></span> − <span class="m">x̄</span>) / <span class="m">s</span>: how many standard deviations a value lies from the mean; puts different variables on a common scale (feature scaling in machine learning, anomaly flags).</li>
@@ -403,7 +404,7 @@ one typo (950 -&gt; 95000):
   <p class="pre"><b>Read first:</b> Chapter 2.</p>
   <p class="lead">Summary numbers hide shape: two datasets can share a mean and standard deviation and look nothing alike. This chapter shows how to look at the whole distribution (histograms, box plots, empirical cumulative distributions), describes shapes (skewness, multimodality, heavy tails), and introduces correlation between two variables, with Anscombe's famous datasets as a warning to always plot.</p>
 
-  <h3>3.1 Histograms</h3>
+  <h3 id="ch3.3-1-histograms" data-sec="ch3.3-1-histograms">3.1 Histograms</h3>
   <p>A histogram divides the range into bins and draws the count (or proportion) in each. Bin width matters: too wide hides structure, too narrow shows noise. A starting rule is about √n bins, or the Freedman–Diaconis width 2·IQR·n<sup>−1/3</sup>. Skewed positive data (order values, durations) is often clearer on a logarithmic axis.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 260" role="img" aria-label="Four distribution shapes drawn as histograms: symmetric and bell-shaped; right-skewed with a long tail to the right and the mean to the right of the median; bimodal with two peaks; and heavy-tailed with occasional very large values.">
@@ -417,10 +418,10 @@ one typo (950 -&gt; 95000):
     <li><b>Heavy tails</b>: extreme values far more frequent than a normal distribution predicts (claim sizes, file sizes, latency spikes); averages converge slowly and standard deviations are unstable.</li>
   </ul>
 
-  <h3>3.2 Box plots and ECDFs</h3>
+  <h3 id="ch3.3-2-box-plots-and-ecdfs" data-sec="ch3.3-2-box-plots-and-ecdfs">3.2 Box plots and ECDFs</h3>
   <p>A <b>box plot</b> draws the quartiles as a box, the median as a line, whiskers to the most extreme points within 1.5·IQR, and individual points beyond: compact for comparing many groups (delivery times per carrier). The <b>empirical cumulative distribution function</b> (ECDF) plots, for each value x, the share of observations ≤ x; it needs no binning, shows every percentile directly (read p95 where the curve reaches 0.95) and compares distributions cleanly.</p>
 
-  <h3>3.3 Covariance and correlation</h3>
+  <h3 id="ch3.3-3-covariance-and-correlation" data-sec="ch3.3-3-covariance-and-correlation">3.3 Covariance and correlation</h3>
   <p>For paired data (<span class="m">x<sub>i</sub></span>, <span class="m">y<sub>i</sub></span>), the sample <b>covariance</b> averages the products of deviations:</p>
   <div class="eq">cov(<span class="m">x</span>, <span class="m">y</span>) = <span class="frac"><span>1</span><span><span class="m">n</span> − 1</span></span> Σ (<span class="m">x<sub>i</sub></span> − <span class="m">x̄</span>)(<span class="m">y<sub>i</sub></span> − <span class="m">ȳ</span>)</div>
   <p>When x and y tend to be above their means together (and below together), products are mostly positive: positive covariance. Its size depends on units, so it is standardised into the <b>Pearson correlation coefficient</b>:</p>
@@ -435,7 +436,7 @@ one typo (950 -&gt; 95000):
   </div>
   <p>r measures the strength of a <b>linear</b> relationship: ±1 for points exactly on a line, 0 for no linear trend. It is sensitive to outliers and blind to non-linear patterns.</p>
 
-  <h3>3.4 Always plot: Anscombe's quartet</h3>
+  <h3 id="ch3.3-4-always-plot-anscombe-s-quartet" data-sec="ch3.3-4-always-plot-anscombe-s-quartet">3.4 Always plot: Anscombe's quartet</h3>
   <pre class="lab" data-label="Real output · NumPy, Anscombe&#x27;s four datasets"><code>set   mean x  var x   mean y  var y   corr    regression line
 I       9.00  11.00    7.50   4.13   0.816   y = 3.00 + 0.500 x
 II      9.00  11.00    7.50   4.13   0.816   y = 3.00 + 0.500 x
@@ -449,10 +450,10 @@ IV      9.00  11.00    7.50   4.12   0.817   y = 3.00 + 0.500 x</code></pre>
     <figcaption><b>Figure 3.2 — Same statistics, different data.</b> The four sets share means, variances, r and the fitted line.</figcaption>
   </figure>
 
-  <h3>3.5 Rank correlation</h3>
+  <h3 id="ch3.3-5-rank-correlation" data-sec="ch3.3-5-rank-correlation">3.5 Rank correlation</h3>
   <p><b>Spearman's ρ</b> is the Pearson correlation of the ranks of x and y: it measures monotonic (consistently increasing or decreasing) relationships, not just linear ones, and is robust to outliers. Kendall's τ counts concordant versus discordant pairs. For skewed business data, rank correlations are often more trustworthy.</p>
 
-  <h3>3.6 Correlation is not causation</h3>
+  <h3 id="ch3.3-6-correlation-is-not-causation" data-sec="ch3.3-6-correlation-is-not-causation">3.6 Correlation is not causation</h3>
   <p>Ice cream sales correlate with drowning incidents (both rise in summer); the number of support tickets correlates with revenue (both grow with the number of customers). A correlation can come from a common cause (confounder), reverse causation, selection effects or chance among many comparisons. Chapter 24 covers how causal claims can be justified.</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -480,10 +481,10 @@ IV      9.00  11.00    7.50   4.12   0.817   y = 3.00 + 0.500 x</code></pre>
   <p class="pre"><b>Read first:</b> Chapter 0.</p>
   <p class="lead">Probability is the language of uncertainty: every statistical method is built on it. This chapter defines sample spaces and events, the three axioms and the rules derived from them, and the counting techniques (permutations and combinations) used to compute probabilities when outcomes are equally likely.</p>
 
-  <h3>4.1 Sample spaces and events</h3>
+  <h3 id="ch4.4-1-sample-spaces-and-events" data-sec="ch4.4-1-sample-spaces-and-events">4.1 Sample spaces and events</h3>
   <p>The <b>sample space</b> Ω is the set of all possible outcomes of a random process: for one die, Ω = {1, 2, 3, 4, 5, 6}; for a delivery, Ω = {on time, late, lost}; for a response time, all non-negative numbers. An <b>event</b> is a subset of Ω: "the die shows an even number" = {2, 4, 6}.</p>
 
-  <h3>4.2 The axioms and rules</h3>
+  <h3 id="ch4.4-2-the-axioms-and-rules" data-sec="ch4.4-2-the-axioms-and-rules">4.2 The axioms and rules</h3>
   <p>A probability P assigns numbers to events so that: (1) P(A) ≥ 0; (2) P(Ω) = 1; (3) for disjoint events (no common outcomes), P(A ∪ B) = P(A) + P(B). Everything else follows:</p>
   <div class="steps">
     <p><b>Complement</b>: A and A<sup>c</sup> are disjoint and together form Ω, so P(A) + P(A<sup>c</sup>) = 1, hence P(A<sup>c</sup>) = 1 − P(A).</p>
@@ -498,7 +499,7 @@ IV      9.00  11.00    7.50   4.12   0.817   y = 3.00 + 0.500 x</code></pre>
     <figcaption><b>Figure 4.1 — Addition rule.</b> P(A ∪ B) = 0.30 + 0.20 − 0.08 = 0.42.</figcaption>
   </figure>
 
-  <h3>4.3 Independence and the multiplication rule</h3>
+  <h3 id="ch4.4-3-independence-and-the-multiplication-rule" data-sec="ch4.4-3-independence-and-the-multiplication-rule">4.3 Independence and the multiplication rule</h3>
   <p>Events A and B are <b>independent</b> if knowing one occurred does not change the probability of the other; then P(A ∩ B) = P(A)·P(B). For independent events, "at least one" is easiest through the complement:</p>
   <div class="steps">
     <p>Each of 3 independent servers is down with probability 0.01. P(all down) = 0.01 × 0.01 × 0.01 = 10<sup>−6</sup>.</p>
@@ -506,7 +507,7 @@ IV      9.00  11.00    7.50   4.12   0.817   y = 3.00 + 0.500 x</code></pre>
   </div>
   <p>Independence is an assumption to check, not a default: failures in the same data centre, purchases by the same customer, or test results on the same day are often dependent (Book 12, Chapter 2's correlated failures).</p>
 
-  <h3>4.4 Counting</h3>
+  <h3 id="ch4.4-4-counting" data-sec="ch4.4-4-counting">4.4 Counting</h3>
   <ul>
     <li><b>Multiplication principle</b>: if a choice has k steps with n<sub>1</sub>, …, n<sub>k</sub> options, there are n<sub>1</sub>·…·n<sub>k</sub> outcomes (a 4-digit PIN: 10<sup>4</sup> = 10,000).</li>
     <li><b>Permutations</b>: ordered arrangements of n distinct items: n! = n·(n − 1)·…·1. Ordered selections of k from n: n!/(n − k)!.</li>
@@ -521,7 +522,7 @@ IV      9.00  11.00    7.50   4.12   0.817   y = 3.00 + 0.500 x</code></pre>
     <p>P(jackpot with one ticket) = 1 / 43,949,268 ≈ 2.3 × 10<sup>−8</sup></p>
   </div>
 
-  <h3>4.5 The birthday problem</h3>
+  <h3 id="ch4.4-5-the-birthday-problem" data-sec="ch4.4-5-the-birthday-problem">4.5 The birthday problem</h3>
   <p>In a group of n people, the chance that two share a birthday is surprisingly high: compute the complement (all different):</p>
   <div class="eq">P(all different) = <span class="frac"><span>365</span><span>365</span></span> · <span class="frac"><span>364</span><span>365</span></span> · … · <span class="frac"><span>365 − <span class="m">n</span> + 1</span><span>365</span></span></div>
   <p>For n = 23 this is about 0.493, so the probability of a shared birthday is about 0.507. The same mathematics gives collision probabilities for random ids and hashes (Book 12, Chapter 18): collisions become likely around √N items for N possible values.</p>
@@ -551,7 +552,7 @@ IV      9.00  11.00    7.50   4.12   0.817   y = 3.00 + 0.500 x</code></pre>
   <p class="pre"><b>Read first:</b> Chapter 4.</p>
   <p class="lead">Most practical questions are conditional: what is the probability a transaction is fraud given that the detector flagged it, that a customer churns given they opened three tickets, that a patient is ill given a positive test? This chapter defines conditional probability, the law of total probability and Bayes' theorem, and shows with exact calculation and a million-transaction simulation why ignoring base rates leads to badly wrong conclusions.</p>
 
-  <h3>5.1 Conditional probability</h3>
+  <h3 id="ch5.5-1-conditional-probability" data-sec="ch5.5-1-conditional-probability">5.1 Conditional probability</h3>
   <div class="eq"><span class="m">P</span>(<span class="m">A</span> | <span class="m">B</span>) = <span class="frac"><span><span class="m">P</span>(<span class="m">A</span> ∩ <span class="m">B</span>)</span><span><span class="m">P</span>(<span class="m">B</span>)</span></span>, &nbsp; for <span class="m">P</span>(<span class="m">B</span>) &gt; 0</div>
   <p>Conditioning on B restricts attention to the outcomes where B happened and renormalises. Rearranged, it gives the <b>multiplication rule</b> for any events: P(A ∩ B) = P(A | B)·P(B). A and B are independent exactly when P(A | B) = P(A).</p>
   <div class="steps">
@@ -561,17 +562,17 @@ IV      9.00  11.00    7.50   4.12   0.817   y = 3.00 + 0.500 x</code></pre>
     <p>P(churn) = (50 + 60) / 1000 = 0.11</p>
   </div>
 
-  <h3>5.2 The law of total probability</h3>
+  <h3 id="ch5.5-2-the-law-of-total-probability" data-sec="ch5.5-2-the-law-of-total-probability">5.2 The law of total probability</h3>
   <p>If B<sub>1</sub>, …, B<sub>k</sub> split Ω into disjoint pieces (customer segments, for example), any probability is the weighted average of the conditional probabilities:</p>
   <div class="eq"><span class="m">P</span>(<span class="m">A</span>) = Σ<sub>j</sub> <span class="m">P</span>(<span class="m">A</span> | <span class="m">B<sub>j</sub></span>) <span class="m">P</span>(<span class="m">B<sub>j</sub></span>)</div>
   <p>Check with the example: 0.25 × 0.2 + 0.075 × 0.8 = 0.05 + 0.06 = 0.11.</p>
 
-  <h3>5.3 Bayes' theorem</h3>
+  <h3 id="ch5.5-3-bayes-theorem" data-sec="ch5.5-3-bayes-theorem">5.3 Bayes' theorem</h3>
   <p>Writing P(A ∩ B) in two ways, P(A | B)P(B) = P(B | A)P(A), and dividing by P(B):</p>
   <div class="eq"><span class="m">P</span>(<span class="m">A</span> | <span class="m">B</span>) = <span class="frac"><span><span class="m">P</span>(<span class="m">B</span> | <span class="m">A</span>) · <span class="m">P</span>(<span class="m">A</span>)</span><span><span class="m">P</span>(<span class="m">B</span>)</span></span>, &nbsp; with <span class="m">P</span>(<span class="m">B</span>) = <span class="m">P</span>(<span class="m">B</span> | <span class="m">A</span>)<span class="m">P</span>(<span class="m">A</span>) + <span class="m">P</span>(<span class="m">B</span> | <span class="m">A</span><sup>c</sup>)<span class="m">P</span>(<span class="m">A</span><sup>c</sup>)</div>
   <p>Bayes' theorem reverses a conditional: from "how likely is the evidence if the hypothesis is true" to "how likely is the hypothesis given the evidence". P(A) is the <b>prior</b>, P(A | B) the <b>posterior</b>, P(B | A) the <b>likelihood</b>.</p>
 
-  <h3>5.4 Base rates: the fraud detector</h3>
+  <h3 id="ch5.5-4-base-rates-the-fraud-detector" data-sec="ch5.5-4-base-rates-the-fraud-detector">5.4 Base rates: the fraud detector</h3>
   <p>A fraud detector catches 99 % of frauds (sensitivity, P(flag | fraud) = 0.99) and correctly passes 98 % of legitimate transactions (specificity, P(no flag | legit) = 0.98). Fraud is rare: 0.5 % of transactions. A transaction is flagged. How likely is it to be fraud?</p>
   <div class="steps">
     <p>Prior: P(fraud) = 0.005, P(legit) = 0.995</p>
@@ -591,7 +592,7 @@ simulation of 1,000,000 transactions: 4,963 frauds, 24,868 flagged,
     <figcaption><b>Figure 5.1 — The same calculation in natural frequencies.</b> 495 true alarms among 2,485 alarms: 20 %.</figcaption>
   </figure>
 
-  <h3>5.5 Practical consequences</h3>
+  <h3 id="ch5.5-5-practical-consequences" data-sec="ch5.5-5-practical-consequences">5.5 Practical consequences</h3>
   <ul>
     <li>Report precision (P(fraud | flag)) alongside recall; for rare events, accuracy is misleading (a detector that never flags is 99.5 % accurate).</li>
     <li>Thresholds trade false positives and false negatives; set them by the costs of each and the capacity of the team reviewing alerts.</li>
@@ -599,7 +600,7 @@ simulation of 1,000,000 transactions: 4,963 frauds, 24,868 flagged,
     <li>Priors change by context: the same detector on a high-risk merchant category (prior 5 %) gives a much higher posterior.</li>
   </ul>
 
-  <h3>5.6 Bayes with odds</h3>
+  <h3 id="ch5.5-6-bayes-with-odds" data-sec="ch5.5-6-bayes-with-odds">5.6 Bayes with odds</h3>
   <p>In odds form, Bayes is a multiplication: posterior odds = prior odds × likelihood ratio. Prior odds of fraud: 0.005/0.995 ≈ 1:199. Likelihood ratio of a flag: 0.99/0.02 = 49.5. Posterior odds: 49.5/199 ≈ 0.249, i.e. probability 0.249/1.249 ≈ 0.199. Each independent piece of evidence multiplies the odds by its likelihood ratio, the idea behind naive Bayes classifiers.</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -627,14 +628,14 @@ simulation of 1,000,000 transactions: 4,963 frauds, 24,868 flagged,
   <p class="pre"><b>Read first:</b> Chapters 2 and 4.</p>
   <p class="lead">A random variable attaches a number to each outcome of a random process: the revenue of the next order, the number of failures tomorrow, the time until the next request. Its expected value and variance are the population versions of the mean and variance from Chapter 2. This chapter defines them, derives the rules for sums and scaled variables step by step, and applies them to business decisions.</p>
 
-  <h3>6.1 Distributions of discrete random variables</h3>
+  <h3 id="ch6.6-1-distributions-of-discrete-random-variables" data-sec="ch6.6-1-distributions-of-discrete-random-variables">6.1 Distributions of discrete random variables</h3>
   <p>A discrete random variable X takes values x<sub>1</sub>, x<sub>2</sub>, … with probabilities P(X = x<sub>k</sub>) = p<sub>k</sub> (the <b>probability mass function</b>), where all p<sub>k</sub> ≥ 0 and Σ p<sub>k</sub> = 1. Example: the number of items in an order.</p>
   <table class="stack">
     <tr><th>x (items)</th><th>1</th><th>2</th><th>3</th><th>4</th></tr>
     <tr><td>P(X = x)</td><td>0.5</td><td>0.3</td><td>0.15</td><td>0.05</td></tr>
   </table>
 
-  <h3>6.2 Expected value</h3>
+  <h3 id="ch6.6-2-expected-value" data-sec="ch6.6-2-expected-value">6.2 Expected value</h3>
   <div class="eq">E[<span class="m">X</span>] = Σ<sub>k</sub> <span class="m">x<sub>k</sub></span> · <span class="m">P</span>(<span class="m">X</span> = <span class="m">x<sub>k</sub></span>)</div>
   <div class="steps">
     <p>E[X] = 1 × 0.5 + 2 × 0.3 + 3 × 0.15 + 4 × 0.05</p>
@@ -642,7 +643,7 @@ simulation of 1,000,000 transactions: 4,963 frauds, 24,868 flagged,
   </div>
   <p>The expected value is the long-run average over many repetitions (Chapter 10 proves this), not necessarily a value X can take (no order has 1.75 items). It is the basis of decisions under uncertainty: expected revenue, expected cost of a policy, expected loss.</p>
 
-  <h3>6.3 Variance and standard deviation</h3>
+  <h3 id="ch6.6-3-variance-and-standard-deviation" data-sec="ch6.6-3-variance-and-standard-deviation">6.3 Variance and standard deviation</h3>
   <div class="eq">Var(<span class="m">X</span>) = E[(<span class="m">X</span> − <span class="m">μ</span>)²] = E[<span class="m">X</span>²] − <span class="m">μ</span>², &nbsp; <span class="m">μ</span> = E[<span class="m">X</span>]</div>
   <p>Derivation of the shortcut, step by step, using linearity (6.4):</p>
   <div class="steps">
@@ -655,7 +656,7 @@ simulation of 1,000,000 transactions: 4,963 frauds, 24,868 flagged,
     <p>Var(X) = 3.85 − 1.75² = 3.85 − 3.0625 = 0.7875; SD(X) = √0.7875 ≈ 0.887 items</p>
   </div>
 
-  <h3>6.4 Rules for expectations and variances</h3>
+  <h3 id="ch6.6-4-rules-for-expectations-and-variances" data-sec="ch6.6-4-rules-for-expectations-and-variances">6.4 Rules for expectations and variances</h3>
   <p>For constants a, b and random variables X, Y:</p>
   <div class="steps">
     <p>(1) E[aX + b] = a E[X] + b</p>
@@ -666,7 +667,7 @@ simulation of 1,000,000 transactions: 4,963 frauds, 24,868 flagged,
   </div>
   <p>Rule (5) explains diversification and the square-root law: the total of 100 independent orders has a standard deviation only 10 times that of one order, while its mean is 100 times larger, so relative uncertainty shrinks by √100 = 10. This is why the averages of large samples are precise (Chapter 11).</p>
 
-  <h3>6.5 An expected-value decision</h3>
+  <h3 id="ch6.6-5-an-expected-value-decision" data-sec="ch6.6-5-an-expected-value-decision">6.5 An expected-value decision</h3>
   <div class="steps">
     <p>A shop can offer free shipping (cost 1,200 HUF per order) expecting conversion to rise from 4.0 % to 4.6 % of 10,000 daily visitors. Average margin per order: 6,000 HUF.</p>
     <p>Without: expected orders 0.040 × 10,000 = 400; expected margin 400 × 6,000 = 2,400,000 HUF</p>
@@ -675,7 +676,7 @@ simulation of 1,000,000 transactions: 4,963 frauds, 24,868 flagged,
   </div>
   <p>Expected value ignores risk; decisions with rare large losses (insurance, fraud exposure) also consider variance or tail probabilities.</p>
 
-  <h3>6.6 Continuous random variables in one paragraph</h3>
+  <h3 id="ch6.6-6-continuous-random-variables-in-one-paragraph" data-sec="ch6.6-6-continuous-random-variables-in-one-paragraph">6.6 Continuous random variables in one paragraph</h3>
   <p>For continuous quantities (durations, amounts), probabilities come from a <b>density</b> f(x): P(a ≤ X ≤ b) is the area under f between a and b, and E[X] = ∫ x f(x) dx (the integral is the continuous version of the sum). All the rules above hold unchanged. Chapter 8 introduces the main continuous distributions.</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -703,7 +704,7 @@ simulation of 1,000,000 transactions: 4,963 frauds, 24,868 flagged,
   <p class="pre"><b>Read first:</b> Chapters 4 and 6.</p>
   <p class="lead">A few discrete distributions describe a large share of counting problems: success or failure (Bernoulli), the number of successes in n trials (binomial), the number of trials until the first success (geometric), and the number of events in an interval (Poisson). This chapter derives each formula, its mean and variance, and checks the Poisson model against simulated order arrivals.</p>
 
-  <h3>7.1 Bernoulli</h3>
+  <h3 id="ch7.7-1-bernoulli" data-sec="ch7.7-1-bernoulli">7.1 Bernoulli</h3>
   <p>One trial with success probability p: X = 1 with probability p, X = 0 with probability 1 − p (a visitor converts or not; a payment fails or not).</p>
   <div class="steps">
     <p>E[X] = 1·p + 0·(1 − p) = p</p>
@@ -711,7 +712,7 @@ simulation of 1,000,000 transactions: 4,963 frauds, 24,868 flagged,
   </div>
   <p>The variance is largest at p = 0.5 (0.25) and small near 0 or 1, which matters for sample sizes in A/B tests (Chapter 18).</p>
 
-  <h3>7.2 Binomial</h3>
+  <h3 id="ch7.7-2-binomial" data-sec="ch7.7-2-binomial">7.2 Binomial</h3>
   <p>The number of successes X in n independent Bernoulli trials with the same p: X ~ Binomial(n, p).</p>
   <div class="eq"><span class="m">P</span>(<span class="m">X</span> = <span class="m">k</span>) = (<span class="m">n</span> choose <span class="m">k</span>) <span class="m">p<sup>k</sup></span> (1 − <span class="m">p</span>)<sup><span class="m">n</span> − <span class="m">k</span></sup>, &nbsp; <span class="m">k</span> = 0, 1, …, <span class="m">n</span></div>
   <p>Why: any particular sequence with k successes and n − k failures has probability p<sup>k</sup>(1 − p)<sup>n−k</sup> (independence, multiplication rule), and there are (n choose k) such sequences (choose which trials succeed). Mean and variance follow from summing n independent Bernoullis (Chapter 6 rules 3 and 5): E[X] = np, Var(X) = np(1 − p).</p>
@@ -723,10 +724,10 @@ simulation of 1,000,000 transactions: 4,963 frauds, 24,868 flagged,
     <p>Mean np = 1; variance np(1 − p) = 20 × 0.05 × 0.95 = 0.95</p>
   </div>
 
-  <h3>7.3 Geometric</h3>
+  <h3 id="ch7.7-3-geometric" data-sec="ch7.7-3-geometric">7.3 Geometric</h3>
   <p>The number of trials X until the first success: P(X = k) = (1 − p)<sup>k−1</sup> p (k − 1 failures, then a success). Mean 1/p, variance (1 − p)/p². If a cold-call succeeds with p = 0.04, the expected number of calls until the first sale is 1/0.04 = 25. The geometric distribution is <b>memoryless</b>: having failed 30 times does not make the next success more likely ("gambler's fallacy").</p>
 
-  <h3>7.4 Poisson</h3>
+  <h3 id="ch7.7-4-poisson" data-sec="ch7.7-4-poisson">7.4 Poisson</h3>
   <p>The number of events in a fixed interval when events occur independently at a constant average rate λ: orders per minute, server errors per hour, defects per square metre, calls to a support line.</p>
   <div class="eq"><span class="m">P</span>(<span class="m">X</span> = <span class="m">k</span>) = <span class="frac"><span><span class="m">e</span><sup>−<span class="m">λ</span></sup> <span class="m">λ<sup>k</sup></span></span><span><span class="m">k</span>!</span></span>, &nbsp; <span class="m">k</span> = 0, 1, 2, …; &nbsp; E[<span class="m">X</span>] = Var(<span class="m">X</span>) = <span class="m">λ</span></div>
   <p>The Poisson distribution is the limit of the binomial when n is large and p small with np = λ (many customers, each with a tiny chance of ordering this minute). Its signature is <b>variance equal to the mean</b>. The lab places 1,800 orders at independent random times over 600 minutes and compares minute counts with Poisson(3):</p>
@@ -754,7 +755,7 @@ P(at least 8 orders in a minute) = 0.0119  -&gt; about 7.1 minutes per 10 h</cod
     <figcaption><b>Figure 7.1 — Three probability mass functions.</b> Binomial(20, 0.05), Poisson(3), Geometric(0.25).</figcaption>
   </figure>
 
-  <h3>7.5 Choosing a discrete model</h3>
+  <h3 id="ch7.7-5-choosing-a-discrete-model" data-sec="ch7.7-5-choosing-a-discrete-model">7.5 Choosing a discrete model</h3>
   <table class="stack">
     <tr><th>Situation</th><th>Distribution</th><th>Mean</th><th>Variance</th></tr>
     <tr><td>One yes/no outcome</td><td>Bernoulli(p)</td><td>p</td><td>p(1 − p)</td></tr>
@@ -789,10 +790,10 @@ P(at least 8 orders in a minute) = 0.0119  -&gt; about 7.1 minutes per 10 h</cod
   <p class="pre"><b>Read first:</b> Chapters 6 and 7.</p>
   <p class="lead">Continuous quantities (times, amounts, measurements) are described by densities. This chapter covers the distributions used constantly in data science: uniform, exponential, normal and log-normal, plus the heavy-tailed families that break naive assumptions. The normal distribution gets the most attention: its rules (68–95–99.7), z-scores and how to read probabilities from it, step by step.</p>
 
-  <h3>8.1 Density and cumulative distribution</h3>
+  <h3 id="ch8.8-1-density-and-cumulative-distribution" data-sec="ch8.8-1-density-and-cumulative-distribution">8.1 Density and cumulative distribution</h3>
   <p>A continuous random variable has a <b>density</b> f(x) ≥ 0 with total area 1. Probabilities are areas: P(a ≤ X ≤ b) = ∫<sub>a</sub><sup>b</sup> f(x) dx, and P(X = a) = 0 for any single value. The <b>cumulative distribution function</b> F(x) = P(X ≤ x) rises from 0 to 1; percentiles are its inverse (the p-quantile is the x with F(x) = p).</p>
 
-  <h3>8.2 Uniform and exponential</h3>
+  <h3 id="ch8.8-2-uniform-and-exponential" data-sec="ch8.8-2-uniform-and-exponential">8.2 Uniform and exponential</h3>
   <ul>
     <li><b>Uniform(a, b)</b>: every value in [a, b] equally likely; f(x) = 1/(b − a); mean (a + b)/2; variance (b − a)²/12. Random numbers in simulations start here.</li>
     <li><b>Exponential(λ)</b>: waiting time between Poisson events with rate λ (time to the next order, to the next failure); f(x) = λe<sup>−λx</sup> for x ≥ 0; F(x) = 1 − e<sup>−λx</sup>; mean 1/λ; SD 1/λ; memoryless like the geometric.</li>
@@ -802,7 +803,7 @@ P(at least 8 orders in a minute) = 0.0119  -&gt; about 7.1 minutes per 10 h</cod
     <p>X ~ Exponential(3) minutes; P(X &gt; 0.5) = 1 − F(0.5) = e<sup>−3 × 0.5</sup> = e<sup>−1.5</sup> ≈ 0.223</p>
   </div>
 
-  <h3>8.3 The normal distribution</h3>
+  <h3 id="ch8.8-3-the-normal-distribution" data-sec="ch8.8-3-the-normal-distribution">8.3 The normal distribution</h3>
   <div class="eq"><span class="m">f</span>(<span class="m">x</span>) = <span class="frac"><span>1</span><span><span class="m">σ</span>√(2π)</span></span> exp(−<span class="frac"><span>(<span class="m">x</span> − <span class="m">μ</span>)²</span><span>2<span class="m">σ</span>²</span></span>)</div>
   <p>X ~ N(μ, σ²) is symmetric and bell-shaped around μ with spread σ. It arises whenever a quantity is the sum of many small independent effects (measurement errors, heights, averages of samples: Chapter 10's central limit theorem). Every normal is a shifted and scaled <b>standard normal</b> Z ~ N(0, 1): if X ~ N(μ, σ²), then Z = (X − μ)/σ is standard normal.</p>
   <figure>
@@ -813,7 +814,7 @@ P(at least 8 orders in a minute) = 0.0119  -&gt; about 7.1 minutes per 10 h</cod
   </figure>
   <p>Key values of the standard normal (from tables or <code>scipy.stats.norm</code>): P(|Z| ≤ 1) ≈ 0.683, P(|Z| ≤ 1.96) = 0.95, P(|Z| ≤ 2.576) = 0.99, P(|Z| ≤ 3) ≈ 0.997.</p>
 
-  <h3>8.4 Computing normal probabilities</h3>
+  <h3 id="ch8.8-4-computing-normal-probabilities" data-sec="ch8.8-4-computing-normal-probabilities">8.4 Computing normal probabilities</h3>
   <div class="steps">
     <p>Delivery times are approximately N(μ = 48 h, σ = 8 h). What share takes more than 60 hours?</p>
     <p>Step 1, standardise: z = (60 − 48) / 8 = 12 / 8 = 1.5</p>
@@ -826,7 +827,7 @@ P(at least 8 orders in a minute) = 0.0119  -&gt; about 7.1 minutes per 10 h</cod
     <p>x = μ + zσ = 48 + 1.645 × 8 = 48 + 13.16 = 61.2 hours</p>
   </div>
 
-  <h3>8.5 When data is not normal</h3>
+  <h3 id="ch8.8-5-when-data-is-not-normal" data-sec="ch8.8-5-when-data-is-not-normal">8.5 When data is not normal</h3>
   <ul>
     <li><b>Log-normal</b>: X is log-normal if ln X is normal. Products of many positive factors (growth rates, prices, incomes, order values, file sizes, response times) are log-normal-like: skewed right, positive. Analyse on the log scale, where averages and intervals behave (the bootstrap lab of Chapter 17 uses log-normal order values).</li>
     <li><b>Heavy-tailed (power-law, Pareto)</b>: P(X &gt; x) decays like x<sup>−α</sup>. Wealth, city sizes, follower counts (Book 12, Chapter 22), insurance claims. With α ≤ 2 the variance is infinite and sample standard deviations never settle; with α ≤ 1 even the mean is infinite. Use medians, quantiles and log scales.</li>
@@ -859,7 +860,7 @@ P(at least 8 orders in a minute) = 0.0119  -&gt; about 7.1 minutes per 10 h</cod
   <p class="pre"><b>Read first:</b> Chapters 3, 5 and 6.</p>
   <p class="lead">Data science is about relationships between variables, so it needs the probability of several variables together. This chapter introduces joint and marginal distributions, conditional distributions, the population versions of covariance and correlation, and the rule for the variance of sums and portfolios, with worked numerical tables.</p>
 
-  <h3>9.1 Joint and marginal distributions</h3>
+  <h3 id="ch9.9-1-joint-and-marginal-distributions" data-sec="ch9.9-1-joint-and-marginal-distributions">9.1 Joint and marginal distributions</h3>
   <p>For two discrete variables, a joint table gives P(X = x, Y = y). Example: device (X) and whether a visitor buys (Y), from a site's traffic:</p>
   <table class="stack">
     <tr><th></th><th>buys (Y = 1)</th><th>does not buy (Y = 0)</th><th>marginal P(X)</th></tr>
@@ -869,7 +870,7 @@ P(at least 8 orders in a minute) = 0.0119  -&gt; about 7.1 minutes per 10 h</cod
   </table>
   <p>The <b>marginal</b> distributions are row and column totals. <b>Conditional</b> distributions divide by a marginal: P(buy | mobile) = 0.024/0.600 = 0.04; P(buy | desktop) = 0.024/0.400 = 0.06. Device and buying are not independent: if they were, every cell would equal the product of its marginals (P(mobile, buy) would be 0.6 × 0.048 = 0.0288, not 0.024).</p>
 
-  <h3>9.2 Covariance and correlation of random variables</h3>
+  <h3 id="ch9.9-2-covariance-and-correlation-of-random-variabl" data-sec="ch9.9-2-covariance-and-correlation-of-random-variabl">9.2 Covariance and correlation of random variables</h3>
   <div class="eq">Cov(<span class="m">X</span>, <span class="m">Y</span>) = E[(<span class="m">X</span> − <span class="m">μ<sub>X</sub></span>)(<span class="m">Y</span> − <span class="m">μ<sub>Y</sub></span>)] = E[<span class="m">XY</span>] − <span class="m">μ<sub>X</sub> μ<sub>Y</sub></span>, &nbsp;&nbsp; <span class="m">ρ</span> = <span class="frac"><span>Cov(<span class="m">X</span>, <span class="m">Y</span>)</span><span><span class="m">σ<sub>X</sub> σ<sub>Y</sub></span></span></span></div>
   <div class="steps">
     <p>With X = 1 for desktop, 0 for mobile, and Y = 1 for buying:</p>
@@ -880,7 +881,7 @@ P(at least 8 orders in a minute) = 0.0119  -&gt; about 7.1 minutes per 10 h</cod
   </div>
   <p>Independence implies zero covariance; zero covariance does not imply independence (Chapter 3's y = x² example). A small correlation can still matter: here desktop visitors convert 50 % more often than mobile ones (6 % vs 4 %), which is commercially large although ρ is only 0.046. Correlation measures how well a line predicts, not how important an effect is.</p>
 
-  <h3>9.3 Variance of sums and portfolios</h3>
+  <h3 id="ch9.9-3-variance-of-sums-and-portfolios" data-sec="ch9.9-3-variance-of-sums-and-portfolios">9.3 Variance of sums and portfolios</h3>
   <div class="eq">Var(<span class="m">aX</span> + <span class="m">bY</span>) = <span class="m">a</span>² Var(<span class="m">X</span>) + <span class="m">b</span>² Var(<span class="m">Y</span>) + 2<span class="m">ab</span> Cov(<span class="m">X</span>, <span class="m">Y</span>)</div>
   <div class="steps">
     <p>Two revenue streams: X with SD 100, Y with SD 100 (thousand €), correlation ρ.</p>
@@ -891,10 +892,10 @@ P(at least 8 orders in a minute) = 0.0119  -&gt; about 7.1 minutes per 10 h</cod
   </div>
   <p>Negatively correlated components reduce total risk: this is diversification in finance, but also capacity planning (services peaking at different times can share servers) and staffing (teams with complementary demand).</p>
 
-  <h3>9.4 Correlation matrices</h3>
+  <h3 id="ch9.9-4-correlation-matrices" data-sec="ch9.9-4-correlation-matrices">9.4 Correlation matrices</h3>
   <p>With many variables, pairwise correlations form a symmetric matrix with ones on the diagonal (pandas <code>df.corr()</code>). Uses: spotting redundant features before modelling (multicollinearity, Chapter 20), finding drivers worth investigating. Caveats: with many variables, some correlations are large by chance (Chapter 16); outliers dominate Pearson coefficients; and correlations between aggregates (per-country averages) can differ completely from correlations between individuals (the ecological fallacy).</p>
 
-  <h3>9.5 The multivariate normal (briefly)</h3>
+  <h3 id="ch9.9-5-the-multivariate-normal-briefly" data-sec="ch9.9-5-the-multivariate-normal-briefly">9.5 The multivariate normal (briefly)</h3>
   <p>A vector of variables is multivariate normal when every linear combination is normal; it is described by a mean vector and a covariance matrix. It underlies linear regression's error model, principal component analysis (Book 11), Gaussian processes and many anomaly detectors (distance from the mean scaled by the covariance, the Mahalanobis distance).</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -922,7 +923,7 @@ P(at least 8 orders in a minute) = 0.0119  -&gt; about 7.1 minutes per 10 h</cod
   <p class="pre"><b>Read first:</b> Chapters 6 and 8.</p>
   <p class="lead">Two theorems connect probability to data. The law of large numbers says sample averages settle at the expected value as samples grow. The central limit theorem says how they are distributed on the way: approximately normally, with a spread that shrinks like 1/√n, whatever the shape of the original data. Almost all of classical inference rests on these results, so this chapter states them precisely and checks them by simulation.</p>
 
-  <h3>10.1 The mean of a sample is a random variable</h3>
+  <h3 id="ch10.10-1-the-mean-of-a-sample-is-a-random-variable" data-sec="ch10.10-1-the-mean-of-a-sample-is-a-random-variable">10.1 The mean of a sample is a random variable</h3>
   <p>Draw n independent values X<sub>1</sub>, …, X<sub>n</sub> from a distribution with mean μ and standard deviation σ. The sample mean X̄ = (X<sub>1</sub> + … + X<sub>n</sub>)/n changes from sample to sample. Its mean and variance follow from the rules of Chapter 6:</p>
   <div class="steps">
     <p>E[X̄] = (1/n) · E[X<sub>1</sub> + … + X<sub>n</sub>] = (1/n) · nμ = μ  (rule 1 and linearity)</p>
@@ -930,10 +931,10 @@ P(at least 8 orders in a minute) = 0.0119  -&gt; about 7.1 minutes per 10 h</cod
     <p>SD(X̄) = σ/√n  (the <b>standard error</b> of the mean)</p>
   </div>
 
-  <h3>10.2 Law of large numbers</h3>
+  <h3 id="ch10.10-2-law-of-large-numbers" data-sec="ch10.10-2-law-of-large-numbers">10.2 Law of large numbers</h3>
   <p>As n grows, X̄ converges to μ: for any tolerance ε &gt; 0, P(|X̄ − μ| &gt; ε) → 0. Intuitively, Var(X̄) = σ²/n shrinks to zero. This justifies estimating expected values by averages and probabilities by frequencies, and it is why casinos and insurers, with very many independent bets or policies, have predictable results. It requires a finite mean; for very heavy tails (Chapter 8), convergence can be extremely slow.</p>
 
-  <h3>10.3 Central limit theorem</h3>
+  <h3 id="ch10.10-3-central-limit-theorem" data-sec="ch10.10-3-central-limit-theorem">10.3 Central limit theorem</h3>
   <p>For independent observations with finite variance, the standardised mean is approximately standard normal for large n:</p>
   <div class="eq">Z = <span class="frac"><span>X̄ − <span class="m">μ</span></span><span><span class="m">σ</span> / √<span class="m">n</span></span></span> ≈ N(0, 1)</div>
   <p>The striking part is "whatever the shape": the lab draws samples from an exponential distribution (strongly right-skewed, skewness 2) and looks at the distribution of their means:</p>
@@ -952,7 +953,7 @@ normal distribution: skewness 0, each tail 0.0250</code></pre>
     <figcaption><b>Figure 10.1 — Sample means become normal.</b> Means of exponential samples narrow like 1/√n and lose their skew.</figcaption>
   </figure>
 
-  <h3>10.4 Why it matters</h3>
+  <h3 id="ch10.10-4-why-it-matters" data-sec="ch10.10-4-why-it-matters">10.4 Why it matters</h3>
   <ul>
     <li>Confidence intervals and tests for means and proportions (Chapters 13–15) use the normal approximation to X̄ even when individual data is not normal.</li>
     <li>The 1/√n law sets sample sizes: to halve the uncertainty of an average, quadruple the sample.</li>
@@ -960,7 +961,7 @@ normal distribution: skewness 0, each tail 0.0250</code></pre>
     <li>Errors that are sums of many small causes are approximately normal, which motivates normal error models in regression (Chapter 19).</li>
   </ul>
 
-  <h3>10.5 Where it fails</h3>
+  <h3 id="ch10.10-5-where-it-fails" data-sec="ch10.10-5-where-it-fails">10.5 Where it fails</h3>
   <ul>
     <li><b>Dependence</b>: time series, clustered data (several orders per customer), network effects; the effective sample size is smaller than n and naive standard errors are too small.</li>
     <li><b>Heavy tails</b>: infinite-variance distributions have no CLT of this form; a few extreme values dominate averages.</li>
@@ -992,7 +993,7 @@ normal distribution: skewness 0, each tail 0.0250</code></pre>
   <p class="pre"><b>Read first:</b> Chapter 10.</p>
   <p class="lead">Inference asks what a sample says about a population. The key object is the <b>sampling distribution</b>: how a statistic would vary over repeated samples. Its standard deviation, the standard error, measures the precision of an estimate. This chapter computes standard errors for means, proportions and differences, and explains the t distribution used when σ must be estimated.</p>
 
-  <h3>11.1 The idea of a sampling distribution</h3>
+  <h3 id="ch11.11-1-the-idea-of-a-sampling-distribution" data-sec="ch11.11-1-the-idea-of-a-sampling-distribution">11.1 The idea of a sampling distribution</h3>
   <p>Imagine repeating a survey of 400 customers many times, each time computing the average satisfaction. The averages would differ; their distribution is the sampling distribution of the mean. In practice there is only one sample, but probability theory (Chapter 10) describes the sampling distribution anyway: centred at the true value, approximately normal, with standard deviation σ/√n.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 240" role="img" aria-label="Three layers: a population distribution of individual values; many samples of size n drawn from it, each with its own mean marked; and the distribution of those means, narrower and centred at the population mean, whose standard deviation is the standard error sigma over root n.">
@@ -1001,7 +1002,7 @@ normal distribution: skewness 0, each tail 0.0250</code></pre>
     <figcaption><b>Figure 11.1 — Population, samples, sampling distribution.</b> The spread of the statistic across samples is the standard error.</figcaption>
   </figure>
 
-  <h3>11.2 Standard errors you will use</h3>
+  <h3 id="ch11.11-2-standard-errors-you-will-use" data-sec="ch11.11-2-standard-errors-you-will-use">11.2 Standard errors you will use</h3>
   <table class="stack">
     <tr><th>Statistic</th><th>Standard error</th><th>Estimated by</th></tr>
     <tr><td>Mean x̄</td><td>σ / √n</td><td>s / √n</td></tr>
@@ -1020,10 +1021,10 @@ normal distribution: skewness 0, each tail 0.0250</code></pre>
     <p>Observed difference 700 HUF ≈ 2.4 standard errors (Chapter 14 turns this into a test).</p>
   </div>
 
-  <h3>11.3 The t distribution</h3>
+  <h3 id="ch11.11-3-the-t-distribution" data-sec="ch11.11-3-the-t-distribution">11.3 The t distribution</h3>
   <p>When σ is unknown and replaced by s, the standardised mean (x̄ − μ)/(s/√n) is not exactly normal: s itself varies, adding uncertainty. For normal data it follows the <b>t distribution with n − 1 degrees of freedom</b>, which has heavier tails than the normal for small n and approaches it as n grows. Critical values for 95 % (two-sided): t<sub>2</sub> = 4.30, t<sub>4</sub> = 2.78, t<sub>9</sub> = 2.26, t<sub>29</sub> = 2.05, t<sub>99</sub> = 1.98, normal 1.96. Chapter 13's lab shows what happens if 1.96 is used with small samples.</p>
 
-  <h3>11.4 Finite populations and clustered data</h3>
+  <h3 id="ch11.11-4-finite-populations-and-clustered-data" data-sec="ch11.11-4-finite-populations-and-clustered-data">11.4 Finite populations and clustered data</h3>
   <ul>
     <li><b>Finite population correction</b>: when sampling a large share of a finite population without replacement (auditing 400 of 1,000 invoices), multiply the SE by √((N − n)/(N − 1)); sampling all of it leaves no sampling error.</li>
     <li><b>Clustered data</b>: when observations come in groups (orders within customers, students within schools), the effective sample size is smaller; the <b>design effect</b> 1 + (m − 1)ρ<sub>icc</sub> (m = cluster size, ρ<sub>icc</sub> = within-cluster correlation) multiplies the variance. Analyse at the cluster level or use cluster-robust standard errors.</li>
@@ -1054,7 +1055,7 @@ normal distribution: skewness 0, each tail 0.0250</code></pre>
   <p class="pre"><b>Read first:</b> Chapters 6, 7 and 11.</p>
   <p class="lead">An estimator is a rule that turns data into a guess of a parameter. This chapter defines what makes an estimator good (bias, variance, mean squared error, consistency), derives estimators by the method of moments and by maximum likelihood (the principle behind most statistical and machine learning models), with every derivation step shown.</p>
 
-  <h3>12.1 Properties of estimators</h3>
+  <h3 id="ch12.12-1-properties-of-estimators" data-sec="ch12.12-1-properties-of-estimators">12.1 Properties of estimators</h3>
   <ul>
     <li><b>Bias</b>: E[θ̂] − θ. Unbiased estimators are right on average (x̄ for μ; s² with n − 1 for σ², Chapter 2).</li>
     <li><b>Variance</b>: how much θ̂ varies across samples (its squared standard error).</li>
@@ -1068,10 +1069,10 @@ normal distribution: skewness 0, each tail 0.0250</code></pre>
     <figcaption><b>Figure 12.1 — Bias and variance.</b> MSE = bias² + variance: both matter.</figcaption>
   </figure>
 
-  <h3>12.2 Method of moments</h3>
+  <h3 id="ch12.12-2-method-of-moments" data-sec="ch12.12-2-method-of-moments">12.2 Method of moments</h3>
   <p>Set the population moments (mean, variance) equal to the sample moments and solve for the parameters. For a Poisson model, E[X] = λ, so λ̂ = x̄. For an exponential waiting time, E[X] = 1/λ, so λ̂ = 1/x̄. Simple, but not always efficient.</p>
 
-  <h3>12.3 Maximum likelihood</h3>
+  <h3 id="ch12.12-3-maximum-likelihood" data-sec="ch12.12-3-maximum-likelihood">12.3 Maximum likelihood</h3>
   <p>The <b>likelihood</b> L(θ) is the probability (or density) of the observed data viewed as a function of the parameter θ. The <b>maximum likelihood estimate (MLE)</b> is the θ that makes the observed data most probable. Because the data are independent, the likelihood is a product, and it is easier to maximise its logarithm (Chapter 0: logs turn products into sums).</p>
   <h4>Worked derivation: conversion rate</h4>
   <p>n visitors, k conversions, each visitor converts with probability p independently.</p>
@@ -1092,7 +1093,7 @@ normal distribution: skewness 0, each tail 0.0250</code></pre>
   <h4>Normal mean and variance</h4>
   <p>For normal data the MLEs are μ̂ = x̄ and σ̂² = (1/n) Σ (x<sub>i</sub> − x̄)²: note the division by n, so the MLE of the variance is slightly biased (Chapter 2's n − 1 corrects it). MLEs are not always unbiased, but they are consistent and, for large samples, have the smallest possible variance among well-behaved estimators.</p>
 
-  <h3>12.4 Why maximum likelihood matters</h3>
+  <h3 id="ch12.12-4-why-maximum-likelihood-matters" data-sec="ch12.12-4-why-maximum-likelihood-matters">12.4 Why maximum likelihood matters</h3>
   <ul>
     <li><b>Linear regression</b> with normal errors: maximising the likelihood is the same as minimising the sum of squared errors (Chapter 19).</li>
     <li><b>Logistic regression</b> maximises the Bernoulli likelihood; its loss is the "log loss" or cross-entropy (Chapter 21).</li>
@@ -1125,7 +1126,7 @@ normal distribution: skewness 0, each tail 0.0250</code></pre>
   <p class="pre"><b>Read first:</b> Chapters 8, 10 and 11.</p>
   <p class="lead">A point estimate alone hides its uncertainty. A confidence interval gives a range of plausible values with a stated reliability. This chapter derives intervals for means and proportions step by step, explains exactly what "95 % confidence" means (and what it does not), and checks coverage by simulating 100,000 studies, including what goes wrong with small samples.</p>
 
-  <h3>13.1 Construction</h3>
+  <h3 id="ch13.13-1-construction" data-sec="ch13.13-1-construction">13.1 Construction</h3>
   <p>From the CLT, (x̄ − μ)/SE is approximately standard normal, so with probability 0.95 it lies between −1.96 and 1.96. Rearranging the inequality step by step:</p>
   <div class="steps">
     <p>−1.96 ≤ (x̄ − μ)/SE ≤ 1.96</p>
@@ -1142,7 +1143,7 @@ normal distribution: skewness 0, each tail 0.0250</code></pre>
     <p>95 % CI: 46.2 ± 3.1 = [43.1, 49.3] hours</p>
   </div>
 
-  <h3>13.2 What "95 % confidence" means</h3>
+  <h3 id="ch13.13-2-what-95-confidence-means" data-sec="ch13.13-2-what-95-confidence-means">13.2 What "95 % confidence" means</h3>
   <p>The procedure produces intervals that contain the true parameter in 95 % of repeated samples. For one computed interval, the true value is either inside or not; the 95 % describes the method's long-run reliability, not a probability for this interval (Bayesian credible intervals, Chapter 22, do have that interpretation). The lab simulates 100,000 studies per sample size from a normal population and counts how often intervals contain the true mean:</p>
   <pre class="lab" data-label="Real output · 100,000 simulated studies per sample size"><code>  n   z-interval coverage   t-interval coverage   t critical value
   3              81.1 %                95.0 %             4.303
@@ -1158,7 +1159,7 @@ normal distribution: skewness 0, each tail 0.0250</code></pre>
     <figcaption><b>Figure 13.1 — Coverage.</b> About 19 of 20 intervals from a 95 % procedure contain the true value.</figcaption>
   </figure>
 
-  <h3>13.3 Intervals for proportions</h3>
+  <h3 id="ch13.13-3-intervals-for-proportions" data-sec="ch13.13-3-intervals-for-proportions">13.3 Intervals for proportions</h3>
   <p>The simple (Wald) interval p̂ ± 1.96 √(p̂(1 − p̂)/n) behaves badly for small n or p̂ near 0 or 1 (it can even extend below 0). The <b>Wilson interval</b> is the recommended default:</p>
   <div class="eq">center = <span class="frac"><span><span class="m">p̂</span> + <span class="m">z</span>²/(2<span class="m">n</span>)</span><span>1 + <span class="m">z</span>²/<span class="m">n</span></span></span>, &nbsp; half-width = <span class="frac"><span><span class="m">z</span></span><span>1 + <span class="m">z</span>²/<span class="m">n</span></span></span> √(<span class="frac"><span><span class="m">p̂</span>(1 − <span class="m">p̂</span>)</span><span><span class="m">n</span></span></span> + <span class="frac"><span><span class="m">z</span>²</span><span>4<span class="m">n</span>²</span></span>)</div>
   <div class="steps">
@@ -1170,7 +1171,7 @@ normal distribution: skewness 0, each tail 0.0250</code></pre>
   </div>
   <p>In Python: <code>statsmodels.stats.proportion.proportion_confint(3, 50, method='wilson')</code>. With zero events out of n, the "rule of three" gives an approximate 95 % upper bound of 3/n.</p>
 
-  <h3>13.4 Width and sample size</h3>
+  <h3 id="ch13.13-4-width-and-sample-size" data-sec="ch13.13-4-width-and-sample-size">13.4 Width and sample size</h3>
   <p>The margin of error is z·σ/√n, so the sample size for a desired margin E is n = (zσ/E)². For a proportion, the worst case σ² = p(1 − p) ≤ 0.25 gives n = z²·0.25/E²: a ±3-point margin at 95 % needs 1.96² × 0.25/0.03² ≈ 1,068 respondents, the familiar "about 1,000" in opinion polls.</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -1198,7 +1199,7 @@ normal distribution: skewness 0, each tail 0.0250</code></pre>
   <p class="pre"><b>Read first:</b> Chapters 11 and 13.</p>
   <p class="lead">Hypothesis tests ask whether an observed difference could plausibly be produced by chance alone. They are among the most used and most misunderstood tools in data science. This chapter explains the logic step by step, defines p-values, significance levels, type I and II errors and power precisely, and uses 20,000 simulated experiments to show how p-values behave when there is and is not a real effect.</p>
 
-  <h3>14.1 The logic</h3>
+  <h3 id="ch14.14-1-the-logic" data-sec="ch14.14-1-the-logic">14.1 The logic</h3>
   <ol>
     <li>State a <b>null hypothesis</b> H<sub>0</sub> (no effect: the new checkout converts the same as the old) and an <b>alternative</b> H<sub>1</sub> (it converts differently).</li>
     <li>Choose a <b>test statistic</b> measuring the evidence against H<sub>0</sub>, usually (estimate − value under H<sub>0</sub>)/SE.</li>
@@ -1212,7 +1213,7 @@ normal distribution: skewness 0, each tail 0.0250</code></pre>
     <p>0.016 &lt; 0.05 → reject H<sub>0</sub>: the difference is unlikely to be due to chance alone.</p>
   </div>
 
-  <h3>14.2 What a p-value is not</h3>
+  <h3 id="ch14.14-2-what-a-p-value-is-not" data-sec="ch14.14-2-what-a-p-value-is-not">14.2 What a p-value is not</h3>
   <ul>
     <li>Not the probability that H<sub>0</sub> is true (that needs a prior: Chapter 5's base rates and Chapter 22).</li>
     <li>Not the probability that the result is a fluke.</li>
@@ -1220,7 +1221,7 @@ normal distribution: skewness 0, each tail 0.0250</code></pre>
     <li>p = 0.049 and p = 0.051 are practically the same evidence; the 0.05 line is a convention.</li>
   </ul>
 
-  <h3>14.3 Errors and power</h3>
+  <h3 id="ch14.14-3-errors-and-power" data-sec="ch14.14-3-errors-and-power">14.3 Errors and power</h3>
   <table class="stack">
     <tr><th></th><th>H<sub>0</sub> true (no effect)</th><th>H<sub>1</sub> true (real effect)</th></tr>
     <tr><td>Reject H<sub>0</sub></td><td><b>Type I error</b> (false positive), probability α</td><td>Correct detection, probability = <b>power</b> = 1 − β</td></tr>
@@ -1244,7 +1245,7 @@ real difference of 0.3 standard deviations: power = share of p &lt; 0.05
     <figcaption><b>Figure 14.1 — α, β and power.</b> Larger samples separate the two curves and raise power.</figcaption>
   </figure>
 
-  <h3>14.4 Power and sample size</h3>
+  <h3 id="ch14.14-4-power-and-sample-size" data-sec="ch14.14-4-power-and-sample-size">14.4 Power and sample size</h3>
   <p>Power depends on four things: effect size (larger is easier to detect), sample size (larger narrows the curves), noise (σ), and α. For comparing two means with equal groups, the required n per group for power 1 − β at two-sided level α is approximately:</p>
   <div class="eq"><span class="m">n</span> ≈ <span class="frac"><span>2 (<span class="m">z</span><sub>1−α/2</sub> + <span class="m">z</span><sub>1−β</sub>)² <span class="m">σ</span>²</span><span><span class="m">δ</span>²</span></span></div>
   <div class="steps">
@@ -1253,7 +1254,7 @@ real difference of 0.3 standard deviations: power = share of p &lt; 0.05
   </div>
   <p>This matches the simulation (power 0.798 at n = 175). Running underpowered studies wastes effort and produces unreliable "findings"; computing power before collecting data is part of designing any experiment.</p>
 
-  <h3>14.5 One-sided and two-sided tests; effect sizes</h3>
+  <h3 id="ch14.14-5-one-sided-and-two-sided-tests-effect-sizes" data-sec="ch14.14-5-one-sided-and-two-sided-tests-effect-sizes">14.5 One-sided and two-sided tests; effect sizes</h3>
   <p>A two-sided test asks "different?", a one-sided test "better?"; one-sided tests must be chosen before seeing data. Always report the <b>effect size</b> with a confidence interval (difference in means, relative lift, Cohen's d = difference/pooled SD) alongside the p-value: "B increased the average basket by 700 HUF (95 % CI 130 to 1,270 HUF), p = 0.016" tells decision makers what they need; "p &lt; 0.05" alone does not.</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -1282,7 +1283,7 @@ real difference of 0.3 standard deviations: power = share of p &lt; 0.05
   <p class="pre"><b>Read first:</b> Chapter 14.</p>
   <p class="lead">A small set of tests covers most everyday questions: is a mean different from a target, do two groups differ, do several groups differ, are two categorical variables related, are two numeric variables correlated. This chapter gives each test's question, assumptions, statistic and a fully worked example, then a decision table and the robust alternatives when assumptions fail.</p>
 
-  <h3>15.1 One-sample t-test</h3>
+  <h3 id="ch15.15-1-one-sample-t-test" data-sec="ch15.15-1-one-sample-t-test">15.1 One-sample t-test</h3>
   <p>Question: does a population mean differ from a target μ<sub>0</sub>? Statistic t = (x̄ − μ<sub>0</sub>)/(s/√n) with n − 1 degrees of freedom.</p>
   <div class="steps">
     <p>The service-level target is 48 h delivery. 25 parcels: x̄ = 46.2 h, s = 7.5 h.</p>
@@ -1292,7 +1293,7 @@ real difference of 0.3 standard deviations: power = share of p &lt; 0.05
   </div>
   <p>Tests and confidence intervals agree: a two-sided test at level α rejects exactly when the (1 − α) interval excludes μ<sub>0</sub>.</p>
 
-  <h3>15.2 Two-sample t-test (Welch)</h3>
+  <h3 id="ch15.15-2-two-sample-t-test-welch" data-sec="ch15.15-2-two-sample-t-test-welch">15.2 Two-sample t-test (Welch)</h3>
   <p>Question: do two independent groups have the same mean? Use <b>Welch's</b> version by default; it does not assume equal variances.</p>
   <div class="eq"><span class="m">t</span> = <span class="frac"><span><span class="m">x̄</span><sub>1</sub> − <span class="m">x̄</span><sub>2</sub></span><span>√(<span class="m">s</span><sub>1</sub>²/<span class="m">n</span><sub>1</sub> + <span class="m">s</span><sub>2</sub>²/<span class="m">n</span><sub>2</sub>)</span></span></div>
   <div class="steps">
@@ -1303,7 +1304,7 @@ real difference of 0.3 standard deviations: power = share of p &lt; 0.05
   </div>
   <p>In code: <code>stats.ttest_ind(a, b, equal_var=False)</code>. For large samples, the t-test is robust to non-normal data (CLT); for small, skewed samples use a permutation test (Chapter 17) or Mann–Whitney.</p>
 
-  <h3>15.3 Paired t-test</h3>
+  <h3 id="ch15.15-3-paired-t-test" data-sec="ch15.15-3-paired-t-test">15.3 Paired t-test</h3>
   <p>When the same units are measured twice (before/after, two models on the same test cases), analyse the differences d<sub>i</sub> with a one-sample t-test against 0. Pairing removes unit-to-unit variation and is often far more powerful.</p>
   <div class="steps">
     <p>8 stores, sales before and after a layout change (thousand €). Differences: 3, 5, −1, 4, 2, 6, 0, 3.</p>
@@ -1313,7 +1314,7 @@ real difference of 0.3 standard deviations: power = share of p &lt; 0.05
     <p>t = 2.75 / (2.375/√8) = 2.75/0.840 = 3.27 with 7 df → p ≈ 0.014</p>
   </div>
 
-  <h3>15.4 Proportions: z-test</h3>
+  <h3 id="ch15.15-4-proportions-z-test" data-sec="ch15.15-4-proportions-z-test">15.4 Proportions: z-test</h3>
   <p>Two proportions p̂<sub>1</sub> = k<sub>1</sub>/n<sub>1</sub>, p̂<sub>2</sub> = k<sub>2</sub>/n<sub>2</sub>. Under H<sub>0</sub> (equal rates), use the pooled rate p̂ = (k<sub>1</sub> + k<sub>2</sub>)/(n<sub>1</sub> + n<sub>2</sub>):</p>
   <div class="eq"><span class="m">z</span> = <span class="frac"><span><span class="m">p̂</span><sub>1</sub> − <span class="m">p̂</span><sub>2</sub></span><span>√(<span class="m">p̂</span>(1 − <span class="m">p̂</span>)(1/<span class="m">n</span><sub>1</sub> + 1/<span class="m">n</span><sub>2</sub>))</span></span></div>
   <div class="steps">
@@ -1323,7 +1324,7 @@ real difference of 0.3 standard deviations: power = share of p &lt; 0.05
     <p>A 10 % relative lift is not statistically significant at this sample size (Chapter 18 computes the sample size actually needed).</p>
   </div>
 
-  <h3>15.5 Chi-square test of independence</h3>
+  <h3 id="ch15.15-5-chi-square-test-of-independence" data-sec="ch15.15-5-chi-square-test-of-independence">15.5 Chi-square test of independence</h3>
   <p>Question: are two categorical variables related? Compare observed counts O with the counts E expected under independence, E = (row total × column total)/grand total:</p>
   <div class="eq"><span class="m">χ</span>² = Σ <span class="frac"><span>(<span class="m">O</span> − <span class="m">E</span>)²</span><span><span class="m">E</span></span></span>, &nbsp; df = (rows − 1)(columns − 1)</div>
   <table class="stack">
@@ -1340,13 +1341,13 @@ real difference of 0.3 standard deviations: power = share of p &lt; 0.05
   </div>
   <p>Requires expected counts of about 5 or more per cell; otherwise use Fisher's exact test. In code: <code>stats.chi2_contingency(table)</code>.</p>
 
-  <h3>15.6 ANOVA: several group means</h3>
+  <h3 id="ch15.15-6-anova-several-group-means" data-sec="ch15.15-6-anova-several-group-means">15.6 ANOVA: several group means</h3>
   <p>One-way ANOVA tests whether k group means are all equal by comparing between-group variation with within-group variation: F = (between-group mean square)/(within-group mean square). A large F means the groups differ more than noise would explain. If F is significant, follow up with pairwise comparisons corrected for multiplicity (Tukey's HSD, Chapter 16). Running many separate t-tests instead inflates false positives.</p>
 
-  <h3>15.7 Testing a correlation</h3>
+  <h3 id="ch15.15-7-testing-a-correlation" data-sec="ch15.15-7-testing-a-correlation">15.7 Testing a correlation</h3>
   <p>For Pearson's r from n pairs, t = r√(n − 2)/√(1 − r²) with n − 2 df. With n = 30 and r = 0.40: t = 0.40 × √28 / √0.84 = 0.40 × 5.29/0.917 = 2.31, p ≈ 0.029. With n = 10,000, even r = 0.03 is "significant" (t ≈ 3.0): significance is not strength.</p>
 
-  <h3>15.8 Non-parametric alternatives and choosing a test</h3>
+  <h3 id="ch15.15-8-non-parametric-alternatives-and-choosing-a" data-sec="ch15.15-8-non-parametric-alternatives-and-choosing-a">15.8 Non-parametric alternatives and choosing a test</h3>
   <table class="stack">
     <tr><th>Question</th><th>Standard test</th><th>Robust / non-parametric alternative</th></tr>
     <tr><td>One mean vs target</td><td>one-sample t</td><td>Wilcoxon signed-rank, bootstrap CI</td></tr>
@@ -1385,7 +1386,7 @@ real difference of 0.3 standard deviations: power = share of p &lt; 0.05
   <p class="pre"><b>Read first:</b> Chapter 14.</p>
   <p class="lead">Every test run at α = 0.05 has a 5 % chance of a false positive. Dashboards with dozens of metrics, segment-by-segment breakdowns and repeated analyses multiply that chance until a "significant" finding is almost guaranteed. This chapter quantifies the problem with 5,000 simulated A/A experiments, explains the Bonferroni and Benjamini–Hochberg corrections step by step, and describes the less visible form: flexible analysis choices.</p>
 
-  <h3>16.1 The family-wise error rate</h3>
+  <h3 id="ch16.16-1-the-family-wise-error-rate" data-sec="ch16.16-1-the-family-wise-error-rate">16.1 The family-wise error rate</h3>
   <p>With m independent tests of true null hypotheses, the probability of at least one false positive (the <b>family-wise error rate</b>, FWER) is:</p>
   <div class="steps">
     <p>P(no false positive in one test) = 1 − α = 0.95</p>
@@ -1399,10 +1400,10 @@ real difference of 0.3 standard deviations: power = share of p &lt; 0.05
    with Benjamini-Hochberg (FDR 5 %):            0.055</code></pre>
   <p>Without correction, 64.6 % of experiments in which nothing changed show at least one "significant" metric. A team that reports whichever metric moved will "find" effects in most experiments.</p>
 
-  <h3>16.2 Bonferroni</h3>
+  <h3 id="ch16.16-2-bonferroni" data-sec="ch16.16-2-bonferroni">16.2 Bonferroni</h3>
   <p>Test each of m hypotheses at α/m. By the union bound (P(A or B) ≤ P(A) + P(B)), FWER ≤ m × α/m = α, even for dependent tests. With 20 metrics: reject only if p &lt; 0.0025; the lab confirms FWER 0.053. Bonferroni is simple and safe but conservative: power drops sharply when m is large.</p>
 
-  <h3>16.3 False discovery rate and Benjamini–Hochberg</h3>
+  <h3 id="ch16.16-3-false-discovery-rate-and-benjaminihochberg" data-sec="ch16.16-3-false-discovery-rate-and-benjaminihochberg">16.3 False discovery rate and Benjamini–Hochberg</h3>
   <p>When screening many hypotheses (genes, features, segments), controlling the chance of any false positive is too strict. The <b>false discovery rate</b> (FDR) is the expected share of false positives among the discoveries. The Benjamini–Hochberg (BH) procedure controls FDR at level q:</p>
   <div class="steps">
     <p>1. Sort the m p-values: p<sub>(1)</sub> ≤ p<sub>(2)</sub> ≤ … ≤ p<sub>(m)</sub></p>
@@ -1417,7 +1418,7 @@ real difference of 0.3 standard deviations: power = share of p &lt; 0.05
   </div>
   <p>When all nulls are true, FDR control equals FWER control (the lab: 0.055). In code: <code>statsmodels.stats.multitest.multipletests(p, method='fdr_bh')</code>.</p>
 
-  <h3>16.4 The garden of forking paths</h3>
+  <h3 id="ch16.16-4-the-garden-of-forking-paths" data-sec="ch16.16-4-the-garden-of-forking-paths">16.4 The garden of forking paths</h3>
   <p>Multiplicity also hides in analysis choices made after seeing the data: which outliers to remove, which date range, which segment ("it works for mobile users in Germany"), which metric definition, whether to log-transform, when to stop collecting. Each choice is a fork; trying several and reporting the one that "works" is <b>p-hacking</b>, even without intent. Symptoms: p-values clustered just below 0.05, effects that disappear on new data, subgroup findings without a prior reason.</p>
   <p>Defences:</p>
   <ul>
@@ -1427,7 +1428,7 @@ real difference of 0.3 standard deviations: power = share of p &lt; 0.05
     <li>Correct for the number of comparisons actually made, including those not reported.</li>
   </ul>
 
-  <h3>16.5 Regression to the mean and the winner's curse</h3>
+  <h3 id="ch16.16-5-regression-to-the-mean-and-the-winner-s-cur" data-sec="ch16.16-5-regression-to-the-mean-and-the-winner-s-cur">16.5 Regression to the mean and the winner's curse</h3>
   <p>When many noisy estimates are compared and the best is picked, its estimate is biased upward: it was selected partly for its luck. The best-performing store, salesperson or ad variant this quarter tends to be closer to average next quarter (<b>regression to the mean</b>), and the effect sizes of "winning" experiments shrink when re-tested (<b>winner's curse</b>). Shrinkage estimators (Bayesian hierarchical models, Chapter 22) correct for this systematically.</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -1456,7 +1457,7 @@ real difference of 0.3 standard deviations: power = share of p &lt; 0.05
   <p class="pre"><b>Read first:</b> Chapters 11, 13 and 14.</p>
   <p class="lead">Formulas for standard errors exist for means and proportions, but not for medians, percentiles, ratios, or the output of a complicated pipeline. Resampling methods replace formulas with computation: the bootstrap estimates a sampling distribution by resampling the data itself, and permutation tests build the null distribution by shuffling labels. This chapter explains why they work, shows the algorithms in code, and checks coverage by simulation.</p>
 
-  <h3>17.1 The bootstrap idea</h3>
+  <h3 id="ch17.17-1-the-bootstrap-idea" data-sec="ch17.17-1-the-bootstrap-idea">17.1 The bootstrap idea</h3>
   <p>The sampling distribution describes how a statistic varies across samples from the population. The population is unknown, but the sample is the best available picture of it. The bootstrap treats the sample as a stand-in population: draw many samples of the same size <b>with replacement</b> from the data, compute the statistic on each, and use the spread of those values as the sampling distribution.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 230" role="img" aria-label="Bootstrap diagram: the original sample of n values on the left; arrows to several resamples drawn with replacement, each of size n, in which some values repeat and others are missing; each resample gives a statistic such as a median; the statistics form a histogram whose 2.5 and 97.5 percentiles give the confidence interval.">
@@ -1474,7 +1475,7 @@ def bootstrap_ci(data, stat=np.median, B=20_000, level=0.95):
     lo, hi = np.percentile(stats, [(1 - level) / 2 * 100, (1 + level) / 2 * 100])
     return lo, hi</code></pre>
 
-  <h3>17.2 Lab: median order value</h3>
+  <h3 id="ch17.17-2-lab-median-order-value" data-sec="ch17.17-2-lab-median-order-value">17.2 Lab: median order value</h3>
   <p>The lab takes 400 log-normal order values (heavily right-skewed, like real baskets), computes a percentile bootstrap interval for the median, and checks how often such intervals contain the true median over 400 repeated studies:</p>
   <pre class="lab" data-label="Real output · NumPy bootstrap on 400 skewed order values"><code>400 orders: mean 17,979 HUF, median 12,620 HUF, max 108,379 HUF
 bootstrap 95% CI for the median (20,000 resamples): 11,734 .. 14,314 HUF
@@ -1482,7 +1483,7 @@ normal 95% CI for the mean: 16,450 .. 19,508 HUF
 coverage of the bootstrap interval in 400 repeated studies: 96.0 %</code></pre>
   <p>The median of 12,620 HUF is much lower than the mean of 17,979 HUF because of the long right tail; the bootstrap gives a 95 % interval for it with no formula. The interval is asymmetric (about 900 below, 1,700 above), reflecting the skew. Its coverage in repeated studies was 96 %, close to the nominal 95 %.</p>
 
-  <h3>17.3 Variants and limits</h3>
+  <h3 id="ch17.17-3-variants-and-limits" data-sec="ch17.17-3-variants-and-limits">17.3 Variants and limits</h3>
   <ul>
     <li><b>Percentile interval</b> (above): simple; good when the bootstrap distribution is roughly symmetric and unbiased.</li>
     <li><b>BCa</b> (bias-corrected and accelerated): adjusts for bias and skew; the default in <code>scipy.stats.bootstrap</code>.</li>
@@ -1490,7 +1491,7 @@ coverage of the bootstrap interval in 400 repeated studies: 96.0 %</code></pre>
     <li>Fails for extremes (the maximum: a resample can never exceed the sample maximum), for very small samples (n &lt; 15 or so), and for heavy tails with infinite variance.</li>
   </ul>
 
-  <h3>17.4 Permutation tests</h3>
+  <h3 id="ch17.17-4-permutation-tests" data-sec="ch17.17-4-permutation-tests">17.4 Permutation tests</h3>
   <p>To test whether two groups differ, the null hypothesis says the group labels are arbitrary. So shuffle the labels many times, recompute the difference each time, and see how extreme the observed difference is among the shuffled ones:</p>
 <pre><code>def permutation_test(a, b, B=20_000):
     observed = a.mean() - b.mean()
@@ -1529,10 +1530,10 @@ coverage of the bootstrap interval in 400 repeated studies: 96.0 %</code></pre>
   <p class="pre"><b>Read first:</b> Chapters 14, 15 and 16.</p>
   <p class="lead">A/B tests (online controlled experiments) are the most common use of statistics in product companies. Users are randomly assigned to a control (A) or a treatment (B), and a metric is compared. The statistics are Chapters 14–16; the hard part is the practice: choosing metrics, computing sample sizes, randomising correctly, not peeking, and checking that the experiment itself worked. This chapter covers the full workflow, with a simulation of what peeking does.</p>
 
-  <h3>18.1 Why randomise</h3>
+  <h3 id="ch18.18-1-why-randomise" data-sec="ch18.18-1-why-randomise">18.1 Why randomise</h3>
   <p>Comparing users who chose a feature with users who did not mixes the feature's effect with the differences between those users (Chapter 24). Random assignment makes the two groups equal on average in everything, measured and unmeasured, so a difference in outcomes can be attributed to the treatment. Randomisation is the reason an A/B test supports causal claims.</p>
 
-  <h3>18.2 Design</h3>
+  <h3 id="ch18.18-2-design" data-sec="ch18.18-2-design">18.2 Design</h3>
   <ol>
     <li><b>Hypothesis and primary metric</b>: one metric that reflects the goal (conversion rate, revenue per user), decided in advance. Add <b>guardrail metrics</b> that must not get worse (latency, refund rate, unsubscribes).</li>
     <li><b>Randomisation unit</b>: usually the user (consistent experience across visits), hashed into buckets: bucket = hash(user_id + experiment_id) mod 100. The analysis unit must match: if users are randomised, compute per-user metrics, not per-pageview (pageviews from one user are correlated, Chapter 11).</li>
@@ -1549,7 +1550,7 @@ coverage of the bootstrap interval in 400 repeated studies: 96.0 %</code></pre>
   </div>
   <p>Detecting a 10 % lift on a 4 % conversion rate needs about 39,500 users per group, almost 79,000 in total. Halving the MDE quadruples the sample. Small sites cannot detect small effects; they should test bold changes or use more sensitive metrics.</p>
 
-  <h3>18.3 The peeking problem</h3>
+  <h3 id="ch18.18-3-the-peeking-problem" data-sec="ch18.18-3-the-peeking-problem">18.3 The peeking problem</h3>
   <p>Looking at the p-value every day and stopping as soon as it drops below 0.05 is the most common error in A/B testing. Each look is another chance for a false positive (Chapter 16). The lab simulates 4,000 A/A tests (no real difference) over 20 days:</p>
   <pre class="lab" data-label="Real output · sample-size formula and 4,000 simulated A/A tests"><code>baseline 4.0%, target 4.40%: n per group for 80 % power at alpha 0.05 = 39,475
 A/A simulation, 4,000 tests over 20 days (1,974 users per arm per day):
@@ -1569,7 +1570,7 @@ A/A simulation, 4,000 tests over 20 days (1,974 users per arm per day):
     <figcaption><b>Figure 18.1 — Peeking.</b> P-values wander under the null; stopping at the first dip finds false winners.</figcaption>
   </figure>
 
-  <h3>18.4 Checking the experiment itself</h3>
+  <h3 id="ch18.18-4-checking-the-experiment-itself" data-sec="ch18.18-4-checking-the-experiment-itself">18.4 Checking the experiment itself</h3>
   <ul>
     <li><b>Sample ratio mismatch (SRM)</b>: with a 50/50 split, 50,000 vs 48,600 users is suspicious. χ² = (50,000 − 49,300)²/49,300 + (48,600 − 49,300)²/49,300 = 9.94 + 9.94 = 19.88, p ≈ 8 × 10<sup>−6</sup>. Causes: bots filtered in one arm, redirects losing users, crashes in the treatment. Results from an experiment with SRM are not trustworthy.</li>
     <li><b>A/A tests</b>: run the platform with identical arms; about 5 % should be "significant".</li>
@@ -1577,10 +1578,10 @@ A/A simulation, 4,000 tests over 20 days (1,974 users per arm per day):
     <li><b>Interference</b>: in marketplaces and social networks, treated users affect control users (shared inventory, messages); randomise by region or time (switchback) instead.</li>
   </ul>
 
-  <h3>18.5 Variance reduction (CUPED)</h3>
+  <h3 id="ch18.18-5-variance-reduction-cuped" data-sec="ch18.18-5-variance-reduction-cuped">18.5 Variance reduction (CUPED)</h3>
   <p>Metrics are noisy partly because users differ before the experiment. CUPED adjusts each user's metric Y with a pre-experiment covariate X (the same metric in the previous weeks): Y<sub>adj</sub> = Y − θ(X − X̄), with θ = Cov(X, Y)/Var(X). The variance shrinks by a factor (1 − ρ²), where ρ is the correlation between X and Y: with ρ = 0.6, variance falls by 36 % and the required sample by the same share. Randomisation guarantees the adjustment does not bias the effect estimate.</p>
 
-  <h3>18.6 Reading the result</h3>
+  <h3 id="ch18.18-6-reading-the-result" data-sec="ch18.18-6-reading-the-result">18.6 Reading the result</h3>
   <p>Report the absolute and relative effect with a confidence interval, the p-value, guardrails and SRM status: "B increased conversion from 4.00 % to 4.42 % (+10.5 %, 95 % CI +3 % to +18 %), p = 0.006; no guardrail regressions; split 50.1/49.9." A non-significant result means "no detectable effect at this sample size", not "no effect": report the interval, which shows which effects are ruled out.</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -1608,11 +1609,11 @@ A/A simulation, 4,000 tests over 20 days (1,974 users per arm per day):
   <p class="pre"><b>Read first:</b> Chapters 3, 12 and 13.</p>
   <p class="lead">Regression models how an outcome changes with a predictor. Simple linear regression fits a straight line by least squares; it is the foundation for multiple regression, logistic regression and much of machine learning. This chapter derives the least squares formulas step by step, computes them by hand on simulated flat prices, and explains R², standard errors, confidence and prediction intervals.</p>
 
-  <h3>19.1 The model</h3>
+  <h3 id="ch19.19-1-the-model" data-sec="ch19.19-1-the-model">19.1 The model</h3>
   <div class="eq"><span class="m">y<sub>i</sub></span> = <span class="m">β</span><sub>0</sub> + <span class="m">β</span><sub>1</sub><span class="m">x<sub>i</sub></span> + <span class="m">ε<sub>i</sub></span>, &nbsp; <span class="m">ε<sub>i</sub></span> independent, mean 0, variance <span class="m">σ</span>²</div>
   <p>β<sub>0</sub> is the intercept (expected y at x = 0), β<sub>1</sub> the slope (expected change in y for a one-unit increase in x), ε the error: everything not explained by x. The fitted line ŷ = b<sub>0</sub> + b<sub>1</sub>x uses estimates b<sub>0</sub>, b<sub>1</sub>; the <b>residuals</b> e<sub>i</sub> = y<sub>i</sub> − ŷ<sub>i</sub> are the vertical distances from points to the line.</p>
 
-  <h3>19.2 Least squares, derived</h3>
+  <h3 id="ch19.19-2-least-squares-derived" data-sec="ch19.19-2-least-squares-derived">19.2 Least squares, derived</h3>
   <p>Choose b<sub>0</sub>, b<sub>1</sub> to minimise the sum of squared residuals S = Σ (y<sub>i</sub> − b<sub>0</sub> − b<sub>1</sub>x<sub>i</sub>)². Set both partial derivatives to zero:</p>
   <div class="steps">
     <p>∂S/∂b<sub>0</sub> = −2 Σ (y<sub>i</sub> − b<sub>0</sub> − b<sub>1</sub>x<sub>i</sub>) = 0 → Σy<sub>i</sub> = n b<sub>0</sub> + b<sub>1</sub>Σx<sub>i</sub> → divide by n: ȳ = b<sub>0</sub> + b<sub>1</sub>x̄ → <b>b<sub>0</sub> = ȳ − b<sub>1</sub>x̄</b></p>
@@ -1623,7 +1624,7 @@ A/A simulation, 4,000 tests over 20 days (1,974 users per arm per day):
   </div>
   <p>Equivalently b<sub>1</sub> = r · s<sub>y</sub>/s<sub>x</sub>: the slope is the correlation rescaled to the units of the variables. With normal errors, least squares is also the maximum likelihood estimate (Chapter 12).</p>
 
-  <h3>19.3 Lab: flat prices</h3>
+  <h3 id="ch19.19-3-lab-flat-prices" data-sec="ch19.19-3-lab-flat-prices">19.3 Lab: flat prices</h3>
   <p>60 simulated flats, area 30–120 m², price = 15 + 0.9 × area + noise (SD 8), in million HUF. The lab computes the formulas by hand and checks them against <code>numpy.polyfit</code>:</p>
   <pre class="lab" data-label="Real output · least squares by formula and by NumPy on 60 flats"><code>x mean 81.45, y mean 88.62, Sxy 30,578.4, Sxx 37,452.8
 slope b1 = Sxy / Sxx = 0.8165   intercept b0 = y mean - b1 x mean = 22.117
@@ -1643,10 +1644,10 @@ prediction for 75 m2: 83.4 million HUF</code></pre>
     <figcaption><b>Figure 19.1 — Least squares line.</b> The line minimises the sum of squared vertical distances (residuals).</figcaption>
   </figure>
 
-  <h3>19.4 R² and residual standard error</h3>
+  <h3 id="ch19.19-4-r2-and-residual-standard-error" data-sec="ch19.19-4-r2-and-residual-standard-error">19.4 R² and residual standard error</h3>
   <p>The total variation SST = Σ(y<sub>i</sub> − ȳ)² splits into explained variation and residual variation SSE = Σ e<sub>i</sub>². R² = 1 − SSE/SST is the share of variance explained: 1 − 3,219/28,185 = 0.886. For simple regression R² = r². The residual standard error s = √(SSE/(n − 2)) = √(3,219/58) = 7.45 estimates σ (true 8): typical prediction errors are about ±7.5 million HUF. A high R² does not mean the model is correct (Anscombe, Chapter 3) or causal; a low R² can still come with a precisely estimated, important slope.</p>
 
-  <h3>19.5 Inference for the slope</h3>
+  <h3 id="ch19.19-5-inference-for-the-slope" data-sec="ch19.19-5-inference-for-the-slope">19.5 Inference for the slope</h3>
   <div class="eq">SE(<span class="m">b</span><sub>1</sub>) = <span class="frac"><span><span class="m">s</span></span><span>√<span class="m">S<sub>xx</sub></span></span></span>, &nbsp; <span class="m">t</span> = <span class="frac"><span><span class="m">b</span><sub>1</sub></span><span>SE(<span class="m">b</span><sub>1</sub>)</span></span> with <span class="m">n</span> − 2 df</div>
   <div class="steps">
     <p>SE(b<sub>1</sub>) = 7.45 / √37,452.8 = 7.45 / 193.5 = 0.0385</p>
@@ -1655,7 +1656,7 @@ prediction for 75 m2: 83.4 million HUF</code></pre>
   </div>
   <p>The interval [0.739, 0.894] just misses the true 0.9: one of the 5 % of intervals that do not cover (random seeds do that). SE(b<sub>1</sub>) shrinks with more data and with a wider spread of x (larger S<sub>xx</sub>): to estimate a slope precisely, observe a wide range of x.</p>
 
-  <h3>19.6 Confidence versus prediction intervals</h3>
+  <h3 id="ch19.19-6-confidence-versus-prediction-intervals" data-sec="ch19.19-6-confidence-versus-prediction-intervals">19.6 Confidence versus prediction intervals</h3>
   <ul>
     <li><b>Confidence interval for the mean</b> at x<sub>0</sub> (average price of all 75 m² flats): ŷ ± t · s √(1/n + (x<sub>0</sub> − x̄)²/S<sub>xx</sub>). Narrow: about ±2 million here.</li>
     <li><b>Prediction interval for one new observation</b> (the price of one particular 75 m² flat): ŷ ± t · s √(1 + 1/n + (x<sub>0</sub> − x̄)²/S<sub>xx</sub>). The extra "1" is the individual noise: about ±15 million here.</li>
@@ -1667,7 +1668,7 @@ prediction for 75 m2: 83.4 million HUF</code></pre>
   </div>
   <p>Both widen away from x̄; extrapolating beyond the observed range (a 300 m² flat) is unreliable whatever the interval says.</p>
 
-  <h3>19.7 Assumptions and diagnostics</h3>
+  <h3 id="ch19.19-7-assumptions-and-diagnostics" data-sec="ch19.19-7-assumptions-and-diagnostics">19.7 Assumptions and diagnostics</h3>
   <ul>
     <li><b>Linearity</b>: the mean of y is linear in x. Check the residuals vs fitted plot for curves; fix by transforming (log price, log area) or adding terms (x²).</li>
     <li><b>Independence</b> of errors: violated by time series and clustered data.</li>
@@ -1701,11 +1702,11 @@ prediction for 75 m2: 83.4 million HUF</code></pre>
   <p class="pre"><b>Read first:</b> Chapter 19.</p>
   <p class="lead">Real outcomes depend on many variables at once. Multiple regression estimates the effect of each predictor while holding the others fixed, which can change conclusions completely compared with one-variable analyses. This chapter covers the matrix form, the interpretation of coefficients, omitted-variable bias, categorical variables, interactions, collinearity, and model checking, with a lab on flat prices that shows a coefficient moving when a confounder is added.</p>
 
-  <h3>20.1 The model in matrix form</h3>
+  <h3 id="ch20.20-1-the-model-in-matrix-form" data-sec="ch20.20-1-the-model-in-matrix-form">20.1 The model in matrix form</h3>
   <div class="eq"><span class="m">y</span> = <span class="m">Xβ</span> + <span class="m">ε</span>, &nbsp;&nbsp; <span class="m">β̂</span> = (<span class="m">X</span><sup>T</sup><span class="m">X</span>)<sup>−1</sup><span class="m">X</span><sup>T</sup><span class="m">y</span></div>
   <p>y is the vector of n outcomes; X the n × (p + 1) matrix whose first column is all ones (for the intercept) and whose other columns are the p predictors; β the coefficient vector. The formula comes from the same least squares idea as Chapter 19: setting the gradient of ‖y − Xβ‖² to zero gives the <b>normal equations</b> X<sup>T</sup>Xβ = X<sup>T</sup>y. Software solves them with a QR decomposition rather than an explicit inverse, for numerical stability.</p>
 
-  <h3>20.2 "Holding the others fixed"</h3>
+  <h3 id="ch20.20-2-holding-the-others-fixed" data-sec="ch20.20-2-holding-the-others-fixed">20.2 "Holding the others fixed"</h3>
   <p>Each coefficient β<sub>j</sub> is the expected change in y for a one-unit increase in x<sub>j</sub> <b>with all other predictors in the model held constant</b>. The lab simulates 500 flats where price depends on area (+0.9 per m²), distance from the centre (−2.5 per km) and building age (−0.15 per year), and where larger flats tend to be further out (correlation 0.46):</p>
   <pre class="lab" data-label="Real output · statsmodels OLS on 500 simulated flats"><code>price ~ area:               area +0.672 (SE 0.022)  R2 0.646
 price ~ area + dist + age:   area +0.866 (SE 0.015)
@@ -1720,17 +1721,17 @@ adding rooms (corr with area 0.989): area +1.010 (SE 0.091)  rooms -3.644 (SE 2.
     <p>bias ≈ −2.5 × 0.08 = −0.20 → 0.9 − 0.20 = 0.70, close to the observed 0.672</p>
   </div>
 
-  <h3>20.3 Categorical predictors and interactions</h3>
+  <h3 id="ch20.20-3-categorical-predictors-and-interactions" data-sec="ch20.20-3-categorical-predictors-and-interactions">20.3 Categorical predictors and interactions</h3>
   <ul>
     <li>A categorical variable with k levels (district: I, V, VIII, XI) becomes k − 1 <b>dummy</b> (0/1) columns; the omitted level is the baseline and each coefficient is the difference from it. Including all k dummies with an intercept makes X<sup>T</sup>X singular (the "dummy variable trap").</li>
     <li>An <b>interaction</b> term x<sub>1</sub> × x<sub>2</sub> lets the effect of x<sub>1</sub> depend on x<sub>2</sub>: price = β<sub>0</sub> + β<sub>1</sub>area + β<sub>2</sub>new + β<sub>3</sub>(area × new) means each m² is worth β<sub>1</sub> in old buildings and β<sub>1</sub> + β<sub>3</sub> in new ones.</li>
     <li><b>Transformations</b>: log y makes coefficients approximately relative effects (β = 0.02 ≈ +2 % per unit); log x on both sides gives elasticities (a 1 % larger flat is β % more expensive).</li>
   </ul>
 
-  <h3>20.4 Collinearity</h3>
+  <h3 id="ch20.20-4-collinearity" data-sec="ch20.20-4-collinearity">20.4 Collinearity</h3>
   <p>When predictors are highly correlated, the data cannot separate their effects. The lab adds "rooms", almost exactly area/25 (correlation 0.989): the area coefficient's standard error jumps from 0.015 to 0.091 and rooms gets a meaningless −3.6 with a huge SE. Predictions remain fine; individual coefficients become unstable. The <b>variance inflation factor</b> VIF<sub>j</sub> = 1/(1 − R<sub>j</sub>²), where R<sub>j</sub>² comes from regressing x<sub>j</sub> on the other predictors, measures it: VIF 45 means the coefficient's variance is 45 times larger than without collinearity (SE about √45 ≈ 6.7 times larger; the lab's 0.091/0.015 ≈ 6 is in line, since the other predictors also changed slightly). Values above 5–10 are a warning. Remedies: drop or combine redundant variables, or use regularisation (ridge, Book 11).</p>
 
-  <h3>20.5 Model selection and overfitting</h3>
+  <h3 id="ch20.20-5-model-selection-and-overfitting" data-sec="ch20.20-5-model-selection-and-overfitting">20.5 Model selection and overfitting</h3>
   <p>Adding predictors always increases R² on the training data, even pure noise columns. Better criteria:</p>
   <ul>
     <li><b>Adjusted R²</b> = 1 − (1 − R²)(n − 1)/(n − p − 1), penalising the number of predictors.</li>
@@ -1739,7 +1740,7 @@ adding rooms (corr with area 0.989): area +1.010 (SE 0.091)  rooms -3.644 (SE 2.
   </ul>
   <p>For explanation (what is the effect of area?), choose variables by subject knowledge about confounders (Chapter 24), not by automated selection, which produces biased coefficients and invalid p-values.</p>
 
-  <h3>20.6 Diagnostics checklist</h3>
+  <h3 id="ch20.20-6-diagnostics-checklist" data-sec="ch20.20-6-diagnostics-checklist">20.6 Diagnostics checklist</h3>
   <ol>
     <li>Residuals vs fitted: no pattern (linearity), constant spread (homoscedasticity).</li>
     <li>Residuals vs each predictor: curvature suggests a missing transformation.</li>
@@ -1778,7 +1779,7 @@ print(m.summary())          # coefficients, robust SEs, CIs, R², AIC</code></pr
   <p class="pre"><b>Read first:</b> Chapters 12 and 20.</p>
   <p class="lead">Many outcomes are yes/no: churn, conversion, fraud, default. Linear regression on a 0/1 outcome can predict probabilities below 0 or above 1. Logistic regression models the log-odds as a linear function, fits by maximum likelihood, and gives coefficients interpretable as odds ratios. This chapter builds it from odds, fits it on 20,000 simulated customers, and evaluates it with calibration and ROC curves.</p>
 
-  <h3>21.1 Odds and log-odds</h3>
+  <h3 id="ch21.21-1-odds-and-log-odds" data-sec="ch21.21-1-odds-and-log-odds">21.1 Odds and log-odds</h3>
   <p>For probability p, the <b>odds</b> are p/(1 − p): p = 0.2 gives odds 0.25 ("1 to 4"); p = 0.5 gives 1; p = 0.8 gives 4. The <b>log-odds</b> (logit) ln(p/(1 − p)) ranges over all real numbers, so it can be modelled linearly:</p>
   <div class="eq">ln <span class="frac"><span><span class="m">p</span></span><span>1 − <span class="m">p</span></span></span> = <span class="m">β</span><sub>0</sub> + <span class="m">β</span><sub>1</sub><span class="m">x</span><sub>1</sub> + … + <span class="m">β<sub>k</sub>x<sub>k</sub></span> &nbsp; ⇔ &nbsp; <span class="m">p</span> = <span class="frac"><span>1</span><span>1 + <span class="m">e</span><sup>−(<span class="m">β</span><sub>0</sub> + … + <span class="m">β<sub>k</sub>x<sub>k</sub></span>)</sup></span></span></div>
   <div class="steps">
@@ -1794,12 +1795,12 @@ print(m.summary())          # coefficients, robust SEs, CIs, R², AIC</code></pr
     <figcaption><b>Figure 21.1 — The sigmoid.</b> Linear in log-odds, S-shaped in probability.</figcaption>
   </figure>
 
-  <h3>21.2 Fitting by maximum likelihood</h3>
+  <h3 id="ch21.21-2-fitting-by-maximum-likelihood" data-sec="ch21.21-2-fitting-by-maximum-likelihood">21.2 Fitting by maximum likelihood</h3>
   <p>Each customer i has outcome y<sub>i</sub> ∈ {0, 1} and predicted probability p<sub>i</sub>. The likelihood is Π p<sub>i</sub><sup>y<sub>i</sub></sup>(1 − p<sub>i</sub>)<sup>1 − y<sub>i</sub></sup> (Bernoulli, Chapter 12), and the negative log-likelihood is the <b>log loss</b> (cross-entropy):</p>
   <div class="eq">−ℓ(<span class="m">β</span>) = −Σ [<span class="m">y<sub>i</sub></span> ln <span class="m">p<sub>i</sub></span> + (1 − <span class="m">y<sub>i</sub></span>) ln(1 − <span class="m">p<sub>i</sub></span>)]</div>
   <p>There is no closed form; iterative methods (Newton–Raphson, also called iteratively reweighted least squares, or gradient descent) find the minimum, which is unique because the loss is convex.</p>
 
-  <h3>21.3 Lab: churn</h3>
+  <h3 id="ch21.21-3-lab-churn" data-sec="ch21.21-3-lab-churn">21.3 Lab: churn</h3>
   <p>20,000 simulated customers; true model logit = −1.0 − 0.04 × months + 0.5 × tickets (tenure in months, support tickets in the last quarter):</p>
   <pre class="lab" data-label="Real output · scikit-learn logistic regression on 20,000 simulated customers"><code>churn rate 0.226 among 20,000 customers
 intercept -0.908 (true -1.0); months -0.0417 (true -0.04); tickets 0.483 (true 0.5)
@@ -1815,7 +1816,7 @@ AUC 0.735;  P(churn) for 6 months, 4 tickets: 0.684</code></pre>
   </div>
   <p>Odds ratios are not risk ratios: a 62 % increase in odds is a smaller relative increase in probability when the probability is high. For a customer at p = 0.684, one more ticket gives odds 2.165 × 1.62 = 3.51 and p = 3.51/4.51 = 0.778: +9.4 points, +14 % relative. Report predicted probabilities for typical cases when communicating results.</p>
 
-  <h3>21.4 Evaluating a classifier</h3>
+  <h3 id="ch21.21-4-evaluating-a-classifier" data-sec="ch21.21-4-evaluating-a-classifier">21.4 Evaluating a classifier</h3>
   <ul>
     <li><b>Confusion matrix at a threshold</b>: predicting "churn" when p &gt; 0.5 gives true/false positives/negatives; precision = TP/(TP + FP), recall = TP/(TP + FN). The threshold should come from costs (a retention offer costs 2,000 HUF, a lost customer 40,000 HUF → act when p &gt; 2,000/40,000 = 0.05 if the offer always works), not from 0.5 by default.</li>
     <li><b>ROC curve and AUC</b>: true positive rate vs false positive rate over all thresholds. AUC is the probability that a random churner gets a higher score than a random non-churner: 0.5 = random, 1 = perfect; the lab model reaches 0.735.</li>
@@ -1829,7 +1830,7 @@ AUC 0.735;  P(churn) for 6 months, 4 tickets: 0.684</code></pre>
     <figcaption><b>Figure 21.2 — ROC curve and calibration.</b> Discrimination (AUC) and calibration are separate qualities.</figcaption>
   </figure>
 
-  <h3>21.5 Pitfalls</h3>
+  <h3 id="ch21.21-5-pitfalls" data-sec="ch21.21-5-pitfalls">21.5 Pitfalls</h3>
   <ul>
     <li><b>Perfect separation</b>: if a predictor perfectly splits the classes, coefficients go to infinity; use regularisation (sklearn regularises by default: <code>C=1.0</code> means a penalty, which shrinks coefficients; the lab uses a huge C to match the unpenalised fit).</li>
     <li><b>Events per variable</b>: with few events (say 50 churners), more than about 5 predictors overfits.</li>
@@ -1861,7 +1862,7 @@ AUC 0.735;  P(churn) for 6 months, 4 tickets: 0.684</code></pre>
   <p class="pre"><b>Read first:</b> Chapters 5, 12 and 13.</p>
   <p class="lead">Frequentist methods treat parameters as fixed and data as random. Bayesian inference treats unknown parameters as uncertain quantities with probability distributions, and updates them with data using Bayes' theorem. The result answers the questions people actually ask ("what is the probability that B is better than A?"). This chapter derives the Beta–Binomial model step by step, runs it on conversion data, compares it with the frequentist answers, and introduces hierarchical models and MCMC.</p>
 
-  <h3>22.1 Prior, likelihood, posterior</h3>
+  <h3 id="ch22.22-1-prior-likelihood-posterior" data-sec="ch22.22-1-prior-likelihood-posterior">22.1 Prior, likelihood, posterior</h3>
   <div class="eq"><span class="m">p</span>(<span class="m">θ</span> | data) = <span class="frac"><span><span class="m">p</span>(data | <span class="m">θ</span>) · <span class="m">p</span>(<span class="m">θ</span>)</span><span><span class="m">p</span>(data)</span></span> &nbsp; ∝ &nbsp; likelihood × prior</div>
   <ul>
     <li><b>Prior</b> p(θ): what is believed about θ before the data (from past experiments, domain knowledge, or a deliberately weak choice).</li>
@@ -1869,7 +1870,7 @@ AUC 0.735;  P(churn) for 6 months, 4 tickets: 0.684</code></pre>
     <li><b>Posterior</b> p(θ | data): the updated belief. The denominator p(data) only normalises; "∝" means "proportional to".</li>
   </ul>
 
-  <h3>22.2 The Beta–Binomial model, derived</h3>
+  <h3 id="ch22.22-2-the-betabinomial-model-derived" data-sec="ch22.22-2-the-betabinomial-model-derived">22.2 The Beta–Binomial model, derived</h3>
   <p>The conversion rate θ lies between 0 and 1. The <b>Beta(a, b)</b> distribution on [0, 1] has density proportional to θ<sup>a−1</sup>(1 − θ)<sup>b−1</sup>, mean a/(a + b), and behaves like "a − 1 prior successes and b − 1 prior failures" (roughly a successes in a + b visits).</p>
   <div class="steps">
     <p>Prior: p(θ) ∝ θ<sup>a−1</sup>(1 − θ)<sup>b−1</sup></p>
@@ -1879,7 +1880,7 @@ AUC 0.735;  P(churn) for 6 months, 4 tickets: 0.684</code></pre>
   </div>
   <p>When the posterior has the same family as the prior, the prior is <b>conjugate</b>; updating is just arithmetic.</p>
 
-  <h3>22.3 Lab: conversion rate with growing data</h3>
+  <h3 id="ch22.22-3-lab-conversion-rate-with-growing-data" data-sec="ch22.22-3-lab-conversion-rate-with-growing-data">22.3 Lab: conversion rate with growing data</h3>
   <p>Prior Beta(2, 48): mean 4 %, weak (worth about 50 visits). Then three data sizes, and a comparison of two variants by sampling from their posteriors:</p>
   <pre class="lab" data-label="Real output · SciPy Beta posteriors and 200,000 posterior samples"><code>prior Beta(2, 48): mean 0.040, 95% interval 0.005..0.109
    100 visits,   7 conv.: Beta(9, 141) mean 0.0600, 95% cred. 0.0280..0.1031
@@ -1899,14 +1900,14 @@ A: 480/10,000, B: 530/10,000 -&gt; P(B &gt; A) = 0.947, expected lift +10.6%</co
     <figcaption><b>Figure 22.1 — Posteriors narrow as data accumulates.</b> The prior matters with 100 visits, hardly at all with 10,000.</figcaption>
   </figure>
 
-  <h3>22.4 Comparing A and B</h3>
+  <h3 id="ch22.22-4-comparing-a-and-b" data-sec="ch22.22-4-comparing-a-and-b">22.4 Comparing A and B</h3>
   <p>For A (480/10,000) and B (530/10,000), sampling 200,000 values from each posterior and counting how often B's exceeds A's gives P(B &gt; A) = 0.947, with expected lift +10.6 %. The frequentist z-test on the same data gave p = 0.107 (Chapter 15). The two are different questions, and the numbers should not be compared as if they were: p is about data under the null; 0.947 is the probability of the hypothesis under the model.</p>
   <p>Decisions are better based on <b>expected loss</b>: the average conversion lost if B is chosen and is actually worse, E[max(θ<sub>A</sub> − θ<sub>B</sub>, 0)]. Ship B when that loss falls below a threshold of caring (for example 0.01 percentage points). Caution: Bayesian probabilities do not by themselves control the false positive rate under repeated peeking (Chapter 18); a sensible prior and a decision threshold set in advance are still needed.</p>
 
-  <h3>22.5 Hierarchical models and shrinkage</h3>
+  <h3 id="ch22.22-5-hierarchical-models-and-shrinkage" data-sec="ch22.22-5-hierarchical-models-and-shrinkage">22.5 Hierarchical models and shrinkage</h3>
   <p>Estimating conversion for 300 product pages, some with 20 visits and some with 20,000, raw rates are unreliable for small pages (0 of 20 is not 0 %). A <b>hierarchical model</b> gives each page its own rate θ<sub>j</sub>, drawn from a common Beta(a, b) whose parameters are estimated from all pages. Small pages are shrunk strongly toward the overall rate, large pages hardly at all. This "borrowing strength" is the principled cure for the winner's curse (Chapter 16) and underlies ranking systems, small-area estimates and sports ratings.</p>
 
-  <h3>22.6 Beyond conjugacy: MCMC</h3>
+  <h3 id="ch22.22-6-beyond-conjugacy-mcmc" data-sec="ch22.22-6-beyond-conjugacy-mcmc">22.6 Beyond conjugacy: MCMC</h3>
   <p>For most realistic models (regression with many parameters, hierarchical structures) the posterior has no closed form. <b>Markov chain Monte Carlo</b> methods draw samples from it: Metropolis–Hastings proposes moves and accepts them with a probability that makes the chain visit regions in proportion to posterior probability; Hamiltonian Monte Carlo (NUTS, used by Stan and PyMC) uses gradients to move efficiently in many dimensions. Diagnostics: several chains should agree (R̂ ≈ 1.00), effective sample sizes should be in the hundreds or more, and there should be no divergent transitions.</p>
 <pre><code>import pymc as pm
 with pm.Model():
@@ -1914,7 +1915,7 @@ with pm.Model():
     pm.Binomial("conv", n=10_000, p=rate, observed=480)
     trace = pm.sample(2_000, chains=4)        # NUTS sampler; posterior samples of rate</code></pre>
 
-  <h3>22.7 Frequentist or Bayesian?</h3>
+  <h3 id="ch22.22-7-frequentist-or-bayesian" data-sec="ch22.22-7-frequentist-or-bayesian">22.7 Frequentist or Bayesian?</h3>
   <p>Both are standard and both are correct mathematics; they answer different questions. Frequentist tools give procedures with guaranteed error rates and need no prior; Bayesian tools give direct probability statements, combine prior information and data naturally, and handle hierarchical structures well, at the cost of choosing priors and more computation. With weak priors and large samples they usually agree numerically. In practice: report the effect with its interval, state the assumptions, and choose the framework that answers the decision maker's question.</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -1943,7 +1944,7 @@ with pm.Model():
   <p class="pre"><b>Read first:</b> Chapters 9, 19 and 20.</p>
   <p class="lead">Much business data is ordered in time: daily sales, hourly traffic, monthly churn. Observations close in time are correlated, which breaks the independence assumption behind earlier chapters and creates spurious relationships. This chapter covers decomposition, autocorrelation, stationarity, baseline forecasts, honest evaluation, and the classical models, with a lab on simulated daily sales.</p>
 
-  <h3>23.1 Components</h3>
+  <h3 id="ch23.23-1-components" data-sec="ch23.23-1-components">23.1 Components</h3>
   <p>A series is usually described as <b>trend</b> (long-run direction) + <b>seasonality</b> (repeating patterns: day of week, month, hour of day) + <b>remainder</b> (noise and irregular events). Additive decomposition y = T + S + R suits stable seasonal amplitudes; multiplicative y = T × S × R (additive on the log scale) suits seasonal swings that grow with the level, which is typical for sales.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 260" role="img" aria-label="Four stacked panels over 16 weeks: the observed daily sales with a weekly saw-tooth pattern and an upward drift; the trend, a smooth rising line; the weekly seasonal component repeating every 7 days with a Saturday peak and a Sunday dip; and the remainder, small random noise around zero.">
@@ -1952,7 +1953,7 @@ with pm.Model():
     <figcaption><b>Figure 23.1 — Decomposition.</b> Observed = trend × weekly season × remainder.</figcaption>
   </figure>
 
-  <h3>23.2 Autocorrelation</h3>
+  <h3 id="ch23.23-2-autocorrelation" data-sec="ch23.23-2-autocorrelation">23.2 Autocorrelation</h3>
   <p>The <b>autocorrelation at lag k</b> is the correlation between the series and itself shifted by k steps: r<sub>k</sub> = Σ(y<sub>t</sub> − ȳ)(y<sub>t+k</sub> − ȳ)/Σ(y<sub>t</sub> − ȳ)². The plot of r<sub>k</sub> against k (the ACF) reveals structure: a slow decay means trend; spikes at 7, 14, 21 mean weekly seasonality. The lab simulates a year of daily sales with growth and a weekly pattern (Saturday high, Sunday low):</p>
   <pre class="lab" data-label="Real output · NumPy, one simulated year of daily sales and 2,000 random walks"><code>daily sales, 52 weeks: autocorrelation at lag 1 = 0.21, lag 7 = 0.93
 MAE on last 28 days: overall mean 66.9, naive (last day) 96.0, seasonal naive 13.4
@@ -1960,7 +1961,7 @@ two independent random walks: |r| &gt; 0.5 in 37.0% of 1000 pairs
 same pairs after differencing:   |r| &gt; 0.5 in 0.0%</code></pre>
   <p>Lag-7 autocorrelation is 0.93: each day looks like the same weekday last week. Lag 1 is only 0.21 because adjacent days are different weekdays.</p>
 
-  <h3>23.3 Forecasting baselines and honest evaluation</h3>
+  <h3 id="ch23.23-3-forecasting-baselines-and-honest-evaluation" data-sec="ch23.23-3-forecasting-baselines-and-honest-evaluation">23.3 Forecasting baselines and honest evaluation</h3>
   <p>Every forecast model must beat simple baselines:</p>
   <ul>
     <li><b>Mean</b>: the average of history.</li>
@@ -1970,10 +1971,10 @@ same pairs after differencing:   |r| &gt; 0.5 in 0.0%</code></pre>
   <p>Evaluation must respect time: train on the past and test on the future (here: train on 48 weeks, test on the last 4). Random train/test splits leak future information and flatter the model. On the held-out 28 days, the seasonal naive forecast has mean absolute error 13.4 against 66.9 for the overall mean and 96.0 for the naive last-day forecast (which carried one weekday's level into all others). A sophisticated model that cannot beat 13.4 is not worth deploying. For several horizons, use <b>rolling-origin</b> evaluation (refit and forecast repeatedly as the origin moves forward).</p>
   <p>Error metrics: MAE (in units, robust), RMSE (punishes large errors), MAPE (percentage, undefined at zero and asymmetric), and MASE (MAE divided by the in-sample seasonal naive MAE: below 1 means better than the baseline).</p>
 
-  <h3>23.4 Stationarity and spurious regression</h3>
+  <h3 id="ch23.23-4-stationarity-and-spurious-regression" data-sec="ch23.23-4-stationarity-and-spurious-regression">23.4 Stationarity and spurious regression</h3>
   <p>A <b>stationary</b> series has constant mean, variance and autocorrelation over time. Trending series are not stationary, and two unrelated trending series correlate strongly by accident. The lab generates pairs of independent random walks (cumulative sums of noise, like prices): 37 % of pairs have |r| &gt; 0.5. After <b>differencing</b> (taking day-to-day changes y<sub>t</sub> − y<sub>t−1</sub>), none do. Before correlating or regressing time series, remove trends (difference, or work with growth rates), or use methods designed for it (cointegration analysis). Tests for stationarity: augmented Dickey–Fuller (null: non-stationary), KPSS (null: stationary).</p>
 
-  <h3>23.5 Classical models</h3>
+  <h3 id="ch23.23-5-classical-models" data-sec="ch23.23-5-classical-models">23.5 Classical models</h3>
   <ul>
     <li><b>Exponential smoothing</b> (ETS, Holt–Winters): forecasts as weighted averages with exponentially decaying weights on the past; components for level, trend and seasonality. Robust and hard to beat for many business series.</li>
     <li><b>ARIMA(p, d, q)</b>: d differences to reach stationarity, then y depends on its own p past values (autoregressive part) and q past errors (moving-average part). SARIMA adds seasonal terms. AR(1): y<sub>t</sub> = c + φy<sub>t−1</sub> + ε<sub>t</sub>, stationary when |φ| &lt; 1.</li>
@@ -1981,7 +1982,7 @@ same pairs after differencing:   |r| &gt; 0.5 in 0.0%</code></pre>
   </ul>
   <p>Forecasts should be reported with <b>prediction intervals</b> that widen with the horizon; point forecasts alone invite over-confidence in staffing and inventory decisions.</p>
 
-  <h3>23.6 Inference with time series data</h3>
+  <h3 id="ch23.23-6-inference-with-time-series-data" data-sec="ch23.23-6-inference-with-time-series-data">23.6 Inference with time series data</h3>
   <p>Standard errors assuming independence are too small when residuals are autocorrelated: with lag-1 autocorrelation ρ, the effective sample size for a mean is roughly n(1 − ρ)/(1 + ρ), so ρ = 0.5 cuts 365 days to about 122 effective observations. Use Newey–West (HAC) standard errors, block bootstraps (Chapter 17), or model the dependence. For "did the campaign change sales?", compare with a control series or use interrupted time series designs (Chapter 24) rather than a before/after difference that confuses the campaign with the trend and season.</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -2010,7 +2011,7 @@ same pairs after differencing:   |r| &gt; 0.5 in 0.0%</code></pre>
   <p class="pre"><b>Read first:</b> Chapters 18 and 20.</p>
   <p class="lead">Most important business questions are causal: will this feature increase spending, will this discount reduce churn, does this training improve productivity? Observational data answers a different question (what is associated with what) unless confounding is handled. This chapter explains confounding with causal diagrams, shows Simpson's paradox and a confounded feature analysis in labs, and surveys the methods used when experiments are not possible.</p>
 
-  <h3>24.1 Three reasons for an association</h3>
+  <h3 id="ch24.24-1-three-reasons-for-an-association" data-sec="ch24.24-1-three-reasons-for-an-association">24.1 Three reasons for an association</h3>
   <p>When X and Y are correlated: X causes Y; Y causes X (reverse causation: struggling customers contact support, support does not cause struggle); or a third variable Z causes both (<b>confounding</b>). Chance (Chapter 16) and selection (only some units are observed) add two more.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 230" role="img" aria-label="Three small causal diagrams. Confounder: Z with arrows to both X and Y, creating a non-causal association between X and Y. Mediator: X to M to Y, a causal path through M. Collider: X and Y both point into C; conditioning on C creates a spurious association.">
@@ -2019,7 +2020,7 @@ same pairs after differencing:   |r| &gt; 0.5 in 0.0%</code></pre>
     <figcaption><b>Figure 24.1 — Confounder, mediator, collider.</b> Adjust for confounders; do not adjust for mediators (when the total effect is wanted) or colliders.</figcaption>
   </figure>
 
-  <h3>24.2 Lab: a confounded feature analysis</h3>
+  <h3 id="ch24.24-2-lab-a-confounded-feature-analysis" data-sec="ch24.24-2-lab-a-confounded-feature-analysis">24.2 Lab: a confounded feature analysis</h3>
   <p>50,000 simulated users. Engaged users are more likely to adopt a new feature and also spend more regardless; the true effect of the feature on spending is +5:</p>
   <pre class="lab" data-label="Real output · 50,000 simulated users, observational vs randomised"><code>adopters 32.9% of 50,000 users;  true effect of the feature: +5.0
 naive difference adopters - non-adopters:      +37.6
@@ -2027,7 +2028,7 @@ regression adjusted for engagement:            +5.0  (SE 0.22)
 randomised experiment, difference in means:    +5.2</code></pre>
   <p>The naive comparison of adopters and non-adopters claims +37.6, seven times the true effect: most of the gap is engagement. Adjusting for the confounder in a regression recovers +5.0. A randomised experiment recovers it (+5.2) without needing to know what the confounders are. The adjustment only worked because the simulation measured the one confounder; in real data, unmeasured confounders remain a threat, which is why experiments are preferred when possible.</p>
 
-  <h3>24.3 Simpson's paradox</h3>
+  <h3 id="ch24.24-3-simpson-s-paradox" data-sec="ch24.24-3-simpson-s-paradox">24.3 Simpson's paradox</h3>
   <p>An association can reverse when data is aggregated. Two treatments, cases split by severity:</p>
   <pre class="lab" data-label="Real output · Python arithmetic on a classic two-group dataset"><code>group           A success rate        B success rate
 mild cases      234/270  = 0.867     81/87   = 0.931
@@ -2040,7 +2041,7 @@ all cases       289/350  = 0.826    273/350  = 0.780</code></pre>
   </div>
   <p>Which table is right depends on the causal structure, not the numbers: if severity influences treatment choice, compare within severity (B is better). If the grouping variable were a consequence of treatment (a mediator), the aggregate would be the right comparison. Data alone cannot decide; a causal diagram can.</p>
 
-  <h3>24.4 Causal diagrams and what to adjust for</h3>
+  <h3 id="ch24.24-4-causal-diagrams-and-what-to-adjust-for" data-sec="ch24.24-4-causal-diagrams-and-what-to-adjust-for">24.4 Causal diagrams and what to adjust for</h3>
   <p>A directed acyclic graph (DAG) draws assumed causal arrows between variables. Rules (the "backdoor criterion" in short form):</p>
   <ul>
     <li>Adjust for <b>confounders</b> (common causes of treatment and outcome) to block non-causal paths.</li>
@@ -2048,7 +2049,7 @@ all cases       289/350  = 0.826    273/350  = 0.780</code></pre>
     <li>Do not adjust for <b>colliders</b> (common effects): among hired employees (hiring depends on both skill and connections), skill and connections appear negatively correlated even if unrelated in the population. Selection on a collider is a common source of spurious findings (survivorship bias).</li>
   </ul>
 
-  <h3>24.5 Methods for observational data</h3>
+  <h3 id="ch24.24-5-methods-for-observational-data" data-sec="ch24.24-5-methods-for-observational-data">24.5 Methods for observational data</h3>
   <table class="stack">
     <tr><th>Method</th><th>Idea</th><th>Key assumption</th></tr>
     <tr><td>Regression adjustment</td><td>Include confounders as predictors</td><td>All confounders measured; model form adequate</td></tr>
@@ -2065,7 +2066,7 @@ all cases       289/350  = 0.826    273/350  = 0.780</code></pre>
     <p>Estimated effect = (+250) − (+100) = +150 orders per week</p>
   </div>
 
-  <h3>24.6 A checklist for causal claims</h3>
+  <h3 id="ch24.24-6-a-checklist-for-causal-claims" data-sec="ch24.24-6-a-checklist-for-causal-claims">24.6 A checklist for causal claims</h3>
   <ol>
     <li>Was treatment randomised? If yes, A/B test analysis (Chapter 18).</li>
     <li>If not: draw the DAG; list confounders; are they measured?</li>
@@ -2100,7 +2101,7 @@ all cases       289/350  = 0.826    273/350  = 0.780</code></pre>
   <p class="pre"><b>Read first:</b> Chapters 8, 12 and 21.</p>
   <p class="lead">Many data science questions are about time until something happens: how long customers stay before churning, how long until a machine fails, how long until a lead converts, how long a support ticket stays open. The difficulty is that for many units the event has not happened yet: they are <b>censored</b>. Ignoring or mishandling censoring gives badly wrong answers. This chapter explains censoring, the survival and hazard functions, the Kaplan–Meier estimator derived step by step and computed by hand in a lab, and the Cox proportional hazards model.</p>
 
-  <h3>25.1 Censoring</h3>
+  <h3 id="ch25.25-1-censoring" data-sec="ch25.25-1-censoring">25.1 Censoring</h3>
   <p>A subscription service looks at customers who signed up over the last 24 months. Some have churned (the event time is known). Others are still active today: their tenure is at least their time so far, but the full value is unknown. These are <b>right-censored</b> observations. Two tempting shortcuts are both wrong:</p>
   <ul>
     <li><b>Averaging only the churned customers</b>: they are, by selection, the ones who left early; long-lived customers are excluded because they have not churned yet.</li>
@@ -2113,14 +2114,14 @@ all cases       289/350  = 0.826    273/350  = 0.780</code></pre>
     <figcaption><b>Figure 25.1 — Right censoring.</b> Filled dots: observed churn. Open circles at "today": still active, tenure only known to be at least this long.</figcaption>
   </figure>
 
-  <h3>25.2 Survival and hazard functions</h3>
+  <h3 id="ch25.25-2-survival-and-hazard-functions" data-sec="ch25.25-2-survival-and-hazard-functions">25.2 Survival and hazard functions</h3>
   <ul>
     <li><b>Survival function</b> S(t) = P(T &gt; t): the probability of still being active (not having had the event) after time t. S(0) = 1 and S decreases.</li>
     <li><b>Hazard</b> h(t): the instantaneous rate of the event at time t among those still at risk; for discrete time, the probability of churning in month t given active at the start of month t.</li>
     <li>They are linked: S(t) = product over periods up to t of (1 − h). A constant hazard gives the exponential distribution (Chapter 8); a hazard that rises over time (wear-out) or falls (customers who survive the first months become loyal) is modelled by the <b>Weibull</b> distribution, S(t) = exp(−(t/λ)<sup>k</sup>), with k &gt; 1 rising and k &lt; 1 falling hazard.</li>
   </ul>
 
-  <h3>25.3 The Kaplan–Meier estimator</h3>
+  <h3 id="ch25.25-3-the-kaplanmeier-estimator" data-sec="ch25.25-3-the-kaplanmeier-estimator">25.3 The Kaplan–Meier estimator</h3>
   <p>Kaplan–Meier estimates S(t) without assuming a distribution, using every customer for as long as they are observed. Order the distinct event times t<sub>1</sub> &lt; t<sub>2</sub> &lt; …. At each, let n<sub>i</sub> be the number <b>at risk</b> (still active and still observed just before t<sub>i</sub>) and d<sub>i</sub> the number of events at t<sub>i</sub>:</p>
   <div class="eq"><span class="m">Ŝ</span>(<span class="m">t</span>) = Π<sub><span class="m">t<sub>i</sub></span> ≤ <span class="m">t</span></sub> (1 − <span class="frac"><span><span class="m">d<sub>i</sub></span></span><span><span class="m">n<sub>i</sub></span></span></span>)</div>
   <p>Why it works: surviving past t means surviving each event time in turn, so S(t) is a product of conditional survival probabilities (multiplication rule, Chapter 4). Each factor is estimated from the people actually at risk then. Censored customers count in n<sub>i</sub> while they are observed and leave the risk set when their observation ends, without counting as events.</p>
@@ -2133,7 +2134,7 @@ all cases       289/350  = 0.826    273/350  = 0.780</code></pre>
     <p>t = 8: at risk 1, events 1 → factor 0; Ŝ = 0</p>
   </div>
 
-  <h3>25.4 Lab: churn with censoring</h3>
+  <h3 id="ch25.25-4-lab-churn-with-censoring" data-sec="ch25.25-4-lab-churn-with-censoring">25.4 Lab: churn with censoring</h3>
   <p>2,000 simulated customers who signed up uniformly over 24 months; true tenure is Weibull (shape 1.3, scale 20 months). Today, 62.5 % are still active (censored). The lab compares the naive averages with Kaplan–Meier, implemented in a dozen lines:</p>
   <pre class="lab" data-label="Real output · Kaplan-Meier computed by hand on 2,000 censored customers"><code>2,000 customers, churn observed for 750, censored (still active) 1,250
 naive mean tenure of churned customers only:   7.8 months
@@ -2152,12 +2153,12 @@ truth:        S(6) = 0.811, S(12) = 0.598, median 15.1 months</code></pre>
     return out</code></pre>
   <p>Ties are handled correctly by this loop for continuous times (one event at a time gives the same product). Libraries (<code>lifelines</code>, R's <code>survival</code>) add confidence bands (Greenwood's formula) and handle ties and delayed entry.</p>
 
-  <h3>25.5 Comparing groups and the Cox model</h3>
+  <h3 id="ch25.25-5-comparing-groups-and-the-cox-model" data-sec="ch25.25-5-comparing-groups-and-the-cox-model">25.5 Comparing groups and the Cox model</h3>
   <p>To compare retention between plans, draw a Kaplan–Meier curve per group and test with the <b>log-rank test</b>, which compares observed and expected events in each group at each event time. To include several predictors, the <b>Cox proportional hazards model</b> assumes:</p>
   <div class="eq"><span class="m">h</span>(<span class="m">t</span> | <span class="m">x</span>) = <span class="m">h</span><sub>0</sub>(<span class="m">t</span>) · exp(<span class="m">β</span><sub>1</sub><span class="m">x</span><sub>1</sub> + … + <span class="m">β<sub>k</sub>x<sub>k</sub></span>)</div>
   <p>The baseline hazard h<sub>0</sub>(t) is left unspecified; e<sup>β</sup> is a <b>hazard ratio</b>: e<sup>0.4</sup> = 1.49 means 49 % higher churn rate at every point in time. The key assumption is proportionality (the ratio is constant over time); check it with Schoenfeld residuals or by plotting log(−log Ŝ) curves, which should be parallel.</p>
 
-  <h3>25.6 Where survival analysis appears</h3>
+  <h3 id="ch25.25-6-where-survival-analysis-appears" data-sec="ch25.25-6-where-survival-analysis-appears">25.6 Where survival analysis appears</h3>
   <table class="stack">
     <tr><th>Domain</th><th>Event</th><th>Censoring</th></tr>
     <tr><td>Subscriptions</td><td>churn</td><td>still subscribed today</td></tr>
@@ -2194,7 +2195,7 @@ truth:        S(6) = 0.811, S(12) = 0.598, median 15.1 months</code></pre>
   <p class="pre"><b>Read first:</b> Chapters 6, 10 and 17.</p>
   <p class="lead">When a quantity depends on several uncertain inputs, the formulas of earlier chapters quickly become impossible. Monte Carlo simulation replaces algebra with random sampling: draw the inputs from their distributions many times, compute the output each time, and read probabilities and percentiles from the results. Every lab in this book is a Monte Carlo experiment. This chapter explains the method, its accuracy, how to model inputs, and applies it to a revenue plan.</p>
 
-  <h3>26.1 The method</h3>
+  <h3 id="ch26.26-1-the-method" data-sec="ch26.26-1-the-method">26.1 The method</h3>
   <ol>
     <li>Write the output as a function of inputs: revenue = visits × conversion × basket.</li>
     <li>Give each uncertain input a distribution (from data, from experts, from experiments).</li>
@@ -2203,7 +2204,7 @@ truth:        S(6) = 0.811, S(12) = 0.598, median 15.1 months</code></pre>
   </ol>
   <p>Why it works: the law of large numbers (Chapter 10). A probability is an expected value of an indicator (1 if the event happens, 0 otherwise), so the share of simulations in which the event happens converges to the probability.</p>
 
-  <h3>26.2 Lab: how risky is the quarterly plan?</h3>
+  <h3 id="ch26.26-2-lab-how-risky-is-the-quarterly-plan" data-sec="ch26.26-2-lab-how-risky-is-the-quarterly-plan">26.2 Lab: how risky is the quarterly plan?</h3>
   <p>The plan assumes 1,000,000 visits, 4 % conversion and a 15,000 HUF basket: 600 million HUF. Each input is uncertain: visits ~ N(1,000,000, 80,000²); conversion ~ Beta(40, 960) (mean 4 %, as if estimated from about 1,000 observations, Chapter 22); basket log-normal around 15,000 HUF with 10 % spread.</p>
   <pre class="lab" data-label="Real output · NumPy, 200,000 simulated quarters"><code>plug-in point estimate: 600 million HUF
 simulated mean 603, median 593, 5th-95th percentile 422 .. 820
@@ -2221,10 +2222,10 @@ re-estimating that probability with N simulations, 200 repeats each:
     <figcaption><b>Figure 26.1 — Revenue as a distribution.</b> 36 % of simulated quarters fall below the 550 million target.</figcaption>
   </figure>
 
-  <h3>26.3 Accuracy: the 1/√N law</h3>
+  <h3 id="ch26.26-3-accuracy-the-1-n-law" data-sec="ch26.26-3-accuracy-the-1-n-law">26.3 Accuracy: the 1/√N law</h3>
   <p>A Monte Carlo estimate is itself a sample mean, so its standard error is σ/√N (Chapter 10). For a probability p, it is √(p(1 − p)/N). The second half of the lab repeats the estimate with different N: the spread matches the formula, falling from 0.05 at N = 100 to 0.0015 at N = 100,000. Each extra digit of accuracy costs 100 times more simulations. Practical rules: report the Monte Carlo error with the result; fix the random seed for reproducibility; for rare events (p = 0.001) use many simulations or variance-reduction techniques (importance sampling).</p>
 
-  <h3>26.4 Modelling the inputs</h3>
+  <h3 id="ch26.26-4-modelling-the-inputs" data-sec="ch26.26-4-modelling-the-inputs">26.4 Modelling the inputs</h3>
   <ul>
     <li><b>From data</b>: fit a distribution (Chapter 12) or resample historical values directly (bootstrap, Chapter 17).</li>
     <li><b>From experts</b>: ask for a minimum, most likely and maximum value and use a triangular or PERT distribution; or ask for a 90 % interval and fit a normal or log-normal.</li>
@@ -2234,7 +2235,7 @@ re-estimating that probability with N simulations, 200 repeats each:
     <li><b>Dependence between inputs</b> matters: if a recession lowers both visits and basket, drawing them independently understates risk. Model correlation explicitly (sample from a multivariate normal on the log scale, or simulate a common driver such as an "economy" factor).</li>
   </ul>
 
-  <h3>26.5 Uses in data science</h3>
+  <h3 id="ch26.26-5-uses-in-data-science" data-sec="ch26.26-5-uses-in-data-science">26.5 Uses in data science</h3>
   <table class="stack">
     <tr><th>Use</th><th>Example</th><th>Chapter</th></tr>
     <tr><td>Check a statistical method</td><td>CI coverage, test error rates</td><td>13, 14, 16</td></tr>
@@ -2275,7 +2276,7 @@ re-estimating that probability with N simulations, 200 repeats each:
   <p class="pre"><b>Read first:</b> Chapters 18 and 22.</p>
   <p class="lead">The simple A/B test splits users at random into two equal groups. Better designs extract more information from the same traffic or answer questions a two-arm test cannot: stratification and blocking reduce noise, factorial designs test several changes at once, bandits shift traffic toward winners during the test, and cluster and switchback designs handle interference. This chapter explains each with its trade-offs, and simulates the two most useful ones.</p>
 
-  <h3>27.1 Stratified (blocked) randomisation</h3>
+  <h3 id="ch27.27-1-stratified-blocked-randomisation" data-sec="ch27.27-1-stratified-blocked-randomisation">27.1 Stratified (blocked) randomisation</h3>
   <p>When a known variable strongly affects the outcome (heavy vs light users, country, platform), simple randomisation can by chance put more heavy users in one arm, adding noise to the estimate. <b>Stratified randomisation</b> randomises separately within each stratum, so every arm gets the same share of each type. The lab simulates 2,000 experiments with 400 users, 30 % of them heavy spenders (about 300 vs 50 per user), and a true effect of +5:</p>
   <pre class="lab" data-label="Real output · 2,000 simulated experiments and 2,000 simulated bandit runs"><code>estimated effect (truth +5), 2,000 experiments of 400 users:
    simple randomisation:      mean +4.93, SD 11.49
@@ -2286,10 +2287,10 @@ bandit, 3 variants (4.0 / 4.4 / 5.0 %), 30,000 visitors, 200 runs:
   <p>Both designs are unbiased (mean ≈ +5), but the stratified estimate has a standard deviation of 2.6 instead of 11.5: the same precision as a simple experiment with about (11.5/2.6)² ≈ 20 times more users. The gain is large because the stratifying variable explains most of the outcome variance. A practical pitfall found while building this lab: when a stratum has an odd number of users, always putting the extra one in the same arm biases the estimate; the odd unit must be assigned at random.</p>
   <p>When stratifying at assignment time is not possible (users arrive one by one), the same gain is mostly available afterwards through <b>post-stratification</b> or regression adjustment with the stratum variable, or CUPED with pre-experiment data (Chapter 18).</p>
 
-  <h3>27.2 Paired and within-subject designs</h3>
+  <h3 id="ch27.27-2-paired-and-within-subject-designs" data-sec="ch27.27-2-paired-and-within-subject-designs">27.2 Paired and within-subject designs</h3>
   <p>When each unit can experience both conditions (two ranking algorithms interleaved in the same results page, two prices in different weeks for the same store), comparing within units removes between-unit variation entirely (paired test, Chapter 15). <b>Interleaving</b> for search and recommendation systems mixes results from both algorithms in one list and counts which algorithm's results are clicked; it often needs 10–100 times less traffic than an A/B test on a downstream metric. Risks: carry-over effects (the first condition changes behaviour in the second), which are handled by randomising order and adding washout periods.</p>
 
-  <h3>27.3 Factorial designs</h3>
+  <h3 id="ch27.27-3-factorial-designs" data-sec="ch27.27-3-factorial-designs">27.3 Factorial designs</h3>
   <p>Testing a new headline (H) and a new button colour (B) as two separate A/B tests needs two experiments and misses interactions. A 2 × 2 <b>factorial design</b> randomises users into four cells (old/new H × old/new B). Each main effect is estimated using all users (half see new H, half old H, balanced over B), so the factorial needs no more traffic than one A/B test for each main effect, and it also estimates the <b>interaction</b> (whether the new headline works better with the new button).</p>
   <table class="stack">
     <tr><th></th><th>old button</th><th>new button</th></tr>
@@ -2303,7 +2304,7 @@ bandit, 3 variants (4.0 / 4.4 / 5.0 %), 30,000 visitors, 200 runs:
   </div>
   <p>Interactions are estimated with four times the variance of main effects, so detecting them needs much larger samples; most product experiments are powered only for main effects.</p>
 
-  <h3>27.4 Multi-armed bandits</h3>
+  <h3 id="ch27.27-4-multi-armed-bandits" data-sec="ch27.27-4-multi-armed-bandits">27.4 Multi-armed bandits</h3>
   <p>A fixed A/B/n test sends equal traffic to all variants until the end, including clearly inferior ones. A <b>bandit</b> algorithm shifts traffic toward variants that look better while still exploring. <b>Thompson sampling</b> is the standard choice: keep a Beta posterior for each variant's conversion rate (Chapter 22); for each visitor, draw one sample from each posterior and show the variant with the highest draw. Variants that are probably best get most traffic; uncertain ones still get some.</p>
 <pre><code>a, b = np.ones(k), np.ones(k)              # Beta(1, 1) prior per variant
 for visitor in stream:
@@ -2318,14 +2319,14 @@ for visitor in stream:
     <figcaption><b>Figure 27.1 — Thompson sampling at work.</b> Traffic moves to the best variant as evidence accumulates (one simulated run).</figcaption>
   </figure>
 
-  <h3>27.5 When units interfere: cluster and switchback designs</h3>
+  <h3 id="ch27.27-5-when-units-interfere-cluster-and-switchback" data-sec="ch27.27-5-when-units-interfere-cluster-and-switchback">27.5 When units interfere: cluster and switchback designs</h3>
   <p>A/B tests assume one user's treatment does not affect another's outcome. Marketplaces (riders and drivers share supply), social features (a treated user messages a control user) and pricing (treated users buy up limited stock) violate this. Remedies:</p>
   <ul>
     <li><b>Cluster randomisation</b>: randomise whole cities, schools or social clusters. Analysis must be at the cluster level; with few clusters, power is low (the effective sample size is the number of clusters, adjusted by the design effect of Chapter 11).</li>
     <li><b>Switchback designs</b>: alternate the whole market between treatment and control over time windows (for example, 1-hour blocks in random order). Used by ride-hailing and delivery companies; requires windows long enough for effects to settle and an analysis that accounts for carry-over and time-of-day patterns.</li>
   </ul>
 
-  <h3>27.6 Choosing a design</h3>
+  <h3 id="ch27.27-6-choosing-a-design" data-sec="ch27.27-6-choosing-a-design">27.6 Choosing a design</h3>
   <table class="stack">
     <tr><th>Situation</th><th>Design</th></tr>
     <tr><td>Known strong predictor of the outcome</td><td>Stratified randomisation or CUPED</td></tr>
@@ -2362,7 +2363,7 @@ for visitor in stream:
   <p class="pre"><b>Read first:</b> Chapters 2, 8, 16 and 23.</p>
   <p class="lead">Dashboards and alerts watch metrics such as orders per day, error rates and latency, and must decide when a value is unusual enough to wake someone up. This is hypothesis testing run continuously: too sensitive and the team drowns in false alarms, too lax and incidents go unnoticed. This chapter shows why naive "3 sigma" rules fail on real metrics, and builds better detectors with deseasonalising, robust statistics, control charts and change detection.</p>
 
-  <h3>28.1 Why naive thresholds fail</h3>
+  <h3 id="ch28.28-1-why-naive-thresholds-fail" data-sec="ch28.28-1-why-naive-thresholds-fail">28.1 Why naive thresholds fail</h3>
   <p>The textbook rule flags a value when |z| = |x − x̄|/s &gt; 3, which a normal variable exceeds with probability 0.27 %. Three problems appear on real metrics:</p>
   <ul>
     <li><b>Seasonality</b>: weekends and nights are normally low; their deviation from the overall mean inflates s and hides real drops on weekdays.</li>
@@ -2370,7 +2371,7 @@ for visitor in stream:
     <li><b>Multiplicity</b>: 0.27 % per check × 500 metrics × 24 checks per day = 32 false alarms per day, even if every assumption held (Chapter 16).</li>
   </ul>
 
-  <h3>28.2 Lab: catching drops in daily orders</h3>
+  <h3 id="ch28.28-2-lab-catching-drops-in-daily-orders" data-sec="ch28.28-2-lab-catching-drops-in-daily-orders">28.2 Lab: catching drops in daily orders</h3>
   <p>A simulated year of daily orders around 10,000 with a weekend dip (weekends at 70–75 % of weekdays), 3 % noise, one historical spike (×1.8) and five incidents in which orders dropped 12 %:</p>
   <pre class="lab" data-label="Real output · NumPy, one simulated year of a daily metric with injected incidents"><code>rule                               alerts  drops caught  spike caught  false alarms
 raw, |z| &gt; 3 (mean, SD)                 1        0 of 5           yes             0
@@ -2386,7 +2387,7 @@ spread of deseasonalised ratio: SD 0.0542, MAD-based 0.0294 (true noise 0.03)</c
     <figcaption><b>Figure 28.1 — Remove structure, then use robust thresholds.</b> The drops are invisible in raw data and obvious after deseasonalising.</figcaption>
   </figure>
 
-  <h3>28.3 Control charts</h3>
+  <h3 id="ch28.28-3-control-charts" data-sec="ch28.28-3-control-charts">28.3 Control charts</h3>
   <p>Statistical process control, invented for manufacturing in the 1920s, offers tools for sequences of measurements:</p>
   <ul>
     <li><b>Shewhart chart</b>: centre line and limits at ±3σ estimated from a stable reference period; flags single extreme points. Good for large, sudden changes.</li>
@@ -2401,7 +2402,7 @@ spread of deseasonalised ratio: SD 0.0542, MAD-based 0.0294 (true noise 0.03)</c
   </div>
   <p>The design quantity is the <b>average run length</b>: the expected number of checks until a false alarm (in control) and until detection (after a shift). Thresholds are set to give an acceptable false-alarm interval, for example one per metric per quarter.</p>
 
-  <h3>28.4 Detection in practice</h3>
+  <h3 id="ch28.28-4-detection-in-practice" data-sec="ch28.28-4-detection-in-practice">28.4 Detection in practice</h3>
   <ul>
     <li><b>Model the expected value</b>: seasonal naive, same hour last week, or a forecast model (Chapter 23); alert on residuals, scaled by robust spread.</li>
     <li><b>Use counts properly</b>: for rare events (errors per minute), use Poisson limits rather than normal ones: with expected 4 errors, P(X ≥ 11) ≈ 0.003 (Chapter 7).</li>
@@ -2436,7 +2437,7 @@ spread of deseasonalised ratio: SD 0.0542, MAD-based 0.0294 (true noise 0.03)</c
   <p class="pre"><b>Read first:</b> Chapters 12, 19–21.</p>
   <p class="lead">Machine learning is applied statistics with a focus on prediction. Its central ideas (loss functions, overfitting, regularisation, validation, calibration) are the statistical ideas of this book in different vocabulary. This chapter makes the connections explicit, demonstrates overfitting and regularisation in a lab, and covers the statistics needed to evaluate models honestly: cross-validation, uncertainty of metrics, and comparisons between models.</p>
 
-  <h3>29.1 Losses are likelihoods</h3>
+  <h3 id="ch29.29-1-losses-are-likelihoods" data-sec="ch29.29-1-losses-are-likelihoods">29.1 Losses are likelihoods</h3>
   <table class="stack">
     <tr><th>ML loss</th><th>Statistical model behind it</th><th>Chapter</th></tr>
     <tr><td>Mean squared error</td><td>normal errors; minimising MSE = maximum likelihood</td><td>12, 19</td></tr>
@@ -2455,7 +2456,7 @@ spread of deseasonalised ratio: SD 0.0542, MAD-based 0.0294 (true noise 0.03)</c
     <p>A confident wrong prediction q = [0.01, 0.99] costs −ln 0.01 = 4.61: log loss punishes over-confidence heavily</p>
   </div>
 
-  <h3>29.2 Overfitting and the bias–variance trade-off</h3>
+  <h3 id="ch29.29-2-overfitting-and-the-biasvariance-trade-off" data-sec="ch29.29-2-overfitting-and-the-biasvariance-trade-off">29.2 Overfitting and the bias–variance trade-off</h3>
   <p>Expected prediction error on new data decomposes as bias² + variance + irreducible noise (the same decomposition as an estimator's MSE, Chapter 12). Simple models have high bias; flexible models have high variance: they fit noise in the training data. The lab fits polynomials of increasing degree to 40 noisy points and measures error on 2,000 new points:</p>
   <pre class="lab" data-label="Real output · scikit-learn on 40 training and 2,000 test points"><code>degree  train RMSE  test RMSE  5-fold CV RMSE      (noise SD 0.30)
      1       0.487      0.519           0.518
@@ -2477,10 +2478,10 @@ degree 15 with ridge penalty alpha:
     <figcaption><b>Figure 29.1 — Training vs test error.</b> Training error always falls; test error is U-shaped.</figcaption>
   </figure>
 
-  <h3>29.3 Regularisation is shrinkage</h3>
+  <h3 id="ch29.29-3-regularisation-is-shrinkage" data-sec="ch29.29-3-regularisation-is-shrinkage">29.3 Regularisation is shrinkage</h3>
   <p>Ridge regression minimises Σ(y<sub>i</sub> − ŷ<sub>i</sub>)² + α Σ β<sub>j</sub>²; lasso uses α Σ |β<sub>j</sub>| and can set coefficients exactly to zero. The penalty trades a little bias for a large reduction in variance. In the lab, the degree-15 polynomial with almost no penalty has coefficients summing to 696 in absolute value and test error 0.348; α = 0.001 shrinks them to 24.7 and reaches 0.316, close to the best simple model; too much penalty (α = 10) underfits (0.467). Statistically, ridge is the posterior mode under a normal prior on the coefficients and lasso under a Laplace prior: regularisation is Bayesian shrinkage (Chapter 22) in disguise. α is chosen by cross-validation.</p>
 
-  <h3>29.4 Validation done right</h3>
+  <h3 id="ch29.29-4-validation-done-right" data-sec="ch29.29-4-validation-done-right">29.4 Validation done right</h3>
   <ul>
     <li><b>Three-way split</b>: train (fit), validation (choose hyperparameters), test (touch once, at the end). Using the test set repeatedly for decisions turns it into a validation set and its error becomes optimistic (multiple testing, Chapter 16).</li>
     <li><b>k-fold cross-validation</b>: average error over k held-out folds; use nested CV when also tuning.</li>
@@ -2489,7 +2490,7 @@ degree 15 with ridge penalty alpha:
     <li><b>Leakage</b>: features that encode the target or the future ("account closed date" when predicting churn; scaling fitted on all data before the split). Suspiciously high accuracy is a leakage alarm.</li>
   </ul>
 
-  <h3>29.5 Uncertainty in metrics and model comparison</h3>
+  <h3 id="ch29.29-5-uncertainty-in-metrics-and-model-comparison" data-sec="ch29.29-5-uncertainty-in-metrics-and-model-comparison">29.5 Uncertainty in metrics and model comparison</h3>
   <p>A test accuracy is an estimate with a standard error. With 1,000 test cases and 85 % accuracy: SE = √(0.85 × 0.15/1,000) = 0.0113, so the 95 % CI is roughly 82.8 %–87.2 %. A model at 86 % is not demonstrably better. To compare two models on the same test set, use a paired analysis: McNemar's test on the cases where they disagree, or a bootstrap of the per-case difference (Chapters 15 and 17).</p>
   <div class="steps">
     <p>McNemar: model A right and B wrong on b = 40 cases; A wrong and B right on c = 22 cases</p>
@@ -2498,7 +2499,7 @@ degree 15 with ridge penalty alpha:
   </div>
   <p>Calibration (Chapter 21) matters whenever predicted probabilities feed decisions (pricing, risk, expected-value thresholds); tree ensembles and neural networks often need recalibration (Platt scaling, isotonic regression) on a held-out set.</p>
 
-  <h3>29.6 Prediction is not explanation</h3>
+  <h3 id="ch29.29-6-prediction-is-not-explanation" data-sec="ch29.29-6-prediction-is-not-explanation">29.6 Prediction is not explanation</h3>
   <p>A model that predicts churn well does not reveal what causes churn: its features may be symptoms (support tickets), proxies (device type for income) or leakage. Feature importance and SHAP values describe the model, not the world. Questions of the form "what happens if we change X" need the causal tools of Chapters 18 and 24. Conversely, a causal model with a modest R² can be exactly right for a decision.</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -2527,7 +2528,7 @@ degree 15 with ridge penalty alpha:
   <p class="pre"><b>Read first:</b> Parts I–IV; Chapters 26–29 help.</p>
   <p class="lead">The previous chapters give tools; real work needs an order for using them and habits that prevent the common failures. This chapter assembles a workflow from question to communication, with checklists, the Python libraries that implement each step, a complete worked case, and the mistakes that appear most often in data science reviews.</p>
 
-  <h3>30.1 From question to answer</h3>
+  <h3 id="ch30.30-1-from-question-to-answer" data-sec="ch30.30-1-from-question-to-answer">30.1 From question to answer</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 200" role="img" aria-label="A workflow of seven boxes left to right: Question, Data, Explore, Model or Test, Check, Communicate, Decide; with a feedback arrow from Check back to Model and from Decide back to Question.">
       <rect x="10.0" y="50.0" width="112.0" height="80.0" rx="8" class="tf"/><text x="66.0" y="78.0" text-anchor="middle" class="wt bd">Question</text><text x="66.0" y="96.0" text-anchor="middle" class="wt">descriptive,</text><text x="66.0" y="112.0" text-anchor="middle" class="wt">predictive, causal</text><rect x="138.0" y="50.0" width="112.0" height="80.0" rx="8" class="b"/><text x="194.0" y="78.0" text-anchor="middle" class="bd">Data</text><text x="194.0" y="96.0" text-anchor="middle" class="s">provenance,</text><text x="194.0" y="112.0" text-anchor="middle" class="s">unit, gaps</text><line x1="123.0" y1="90.0" x2="136.0" y2="90.0" class="lt" marker-end="url(#at)"/><rect x="266.0" y="50.0" width="112.0" height="80.0" rx="8" class="b"/><text x="322.0" y="78.0" text-anchor="middle" class="bd">Explore</text><text x="322.0" y="96.0" text-anchor="middle" class="s">plots,</text><text x="322.0" y="112.0" text-anchor="middle" class="s">summaries</text><line x1="251.0" y1="90.0" x2="264.0" y2="90.0" class="lt" marker-end="url(#at)"/><rect x="394.0" y="50.0" width="112.0" height="80.0" rx="8" class="t"/><text x="450.0" y="78.0" text-anchor="middle" class="bd">Model / test</text><text x="450.0" y="96.0" text-anchor="middle" class="s">planned</text><text x="450.0" y="112.0" text-anchor="middle" class="s">in advance</text><line x1="379.0" y1="90.0" x2="392.0" y2="90.0" class="lt" marker-end="url(#at)"/><rect x="522.0" y="50.0" width="112.0" height="80.0" rx="8" class="h"/><text x="578.0" y="78.0" text-anchor="middle" class="bd">Check</text><text x="578.0" y="96.0" text-anchor="middle" class="s">assumptions,</text><text x="578.0" y="112.0" text-anchor="middle" class="s">simulation</text><line x1="507.0" y1="90.0" x2="520.0" y2="90.0" class="lt" marker-end="url(#at)"/><rect x="650.0" y="50.0" width="112.0" height="80.0" rx="8" class="b"/><text x="706.0" y="78.0" text-anchor="middle" class="bd">Communicate</text><text x="706.0" y="96.0" text-anchor="middle" class="s">effects,</text><text x="706.0" y="112.0" text-anchor="middle" class="s">intervals</text><line x1="635.0" y1="90.0" x2="648.0" y2="90.0" class="lt" marker-end="url(#at)"/><rect x="778.0" y="50.0" width="112.0" height="80.0" rx="8" class="tf"/><text x="834.0" y="78.0" text-anchor="middle" class="wt bd">Decide</text><text x="834.0" y="96.0" text-anchor="middle" class="wt">costs and</text><text x="834.0" y="112.0" text-anchor="middle" class="wt">benefits</text><line x1="763.0" y1="90.0" x2="776.0" y2="90.0" class="lt" marker-end="url(#at)"/><path d="M578.0,132 L578.0,158 L450.0,158 L450.0,134" class="lh" fill="none" marker-end="url(#ah)"/><text x="514.0" y="174.0" text-anchor="middle" class="s">fix and refit</text><path d="M834.0,48 L834.0,22 L66.0,22 L66.0,46" class="ld" fill="none" marker-end="url(#a)"/><text x="450.0" y="16.0" text-anchor="middle" class="s">decisions raise new questions</text>
@@ -2544,10 +2545,10 @@ degree 15 with ridge penalty alpha:
     <li><b>Decide</b>: combine the estimate with costs and benefits (expected value, Chapter 6; expected loss, Chapter 22).</li>
   </ol>
 
-  <h3>30.2 Simulate to understand</h3>
+  <h3 id="ch30.30-2-simulate-to-understand" data-sec="ch30.30-2-simulate-to-understand">30.2 Simulate to understand</h3>
   <p>Every lab in this book follows one habit worth keeping: when unsure whether a method works, simulate data where the truth is known and see whether the method recovers it. Simulation checked CI coverage (Chapter 13), false positive rates (Chapters 14, 16, 18), bootstrap coverage (Chapter 17) and confounding (Chapter 24). It takes minutes and catches errors no formula review would.</p>
 
-  <h3>30.3 Worked case: did the new onboarding increase activation?</h3>
+  <h3 id="ch30.30-3-worked-case-did-the-new-onboarding-increase" data-sec="ch30.30-3-worked-case-did-the-new-onboarding-increase">30.3 Worked case: did the new onboarding increase activation?</h3>
   <div class="steps">
     <p><b>Question</b> (causal): does onboarding v2 increase 7-day activation?</p>
     <p><b>Design</b>: user-level randomisation 50/50; primary metric 7-day activation; guardrail: support tickets per user; MDE +1.5 points on a 30 % baseline</p>
@@ -2560,7 +2561,7 @@ degree 15 with ridge penalty alpha:
     <p><b>Communication</b>: "Onboarding v2 raised 7-day activation from 30.0 % to 31.6 % (+1.6 points, 95 % CI +0.6 to +2.6). No increase in support load. Recommend rollout; the true lift could be as small as 0.6 points, so the revenue forecast should use a range."</p>
   </div>
 
-  <h3>30.4 The most common mistakes</h3>
+  <h3 id="ch30.30-4-the-most-common-mistakes" data-sec="ch30.30-4-the-most-common-mistakes">30.4 The most common mistakes</h3>
   <table class="stack">
     <tr><th>Mistake</th><th>Chapter</th><th>Prevention</th></tr>
     <tr><td>Averages of skewed data hide the typical case</td><td>2</td><td>Report medians and quantiles; plot distributions</td></tr>
@@ -2573,7 +2574,7 @@ degree 15 with ridge penalty alpha:
     <tr><td>Significance mistaken for importance</td><td>14, 15</td><td>Effect sizes in business units</td></tr>
   </table>
 
-  <h3>30.5 Tools</h3>
+  <h3 id="ch30.30-5-tools" data-sec="ch30.30-5-tools">30.5 Tools</h3>
   <table class="stack">
     <tr><th>Task</th><th>Python</th></tr>
     <tr><td>Data handling, summaries</td><td>pandas (<code>describe</code>, <code>groupby</code>, <code>quantile</code>)</td></tr>
@@ -2585,7 +2586,7 @@ degree 15 with ridge penalty alpha:
     <tr><td>Causal inference</td><td>DoWhy, EconML, linearmodels (panel data, IV)</td></tr>
   </table>
 
-  <h3>30.6 Communicating uncertainty</h3>
+  <h3 id="ch30.30-6-communicating-uncertainty" data-sec="ch30.30-6-communicating-uncertainty">30.6 Communicating uncertainty</h3>
   <ul>
     <li>Lead with the decision-relevant number in business units, then its interval.</li>
     <li>Use natural frequencies ("about 2 in 100 customers") rather than conditional probabilities when the audience is non-technical.</li>
@@ -2616,7 +2617,7 @@ degree 15 with ridge penalty alpha:
 <section class="chapter" id="appx"><div class="wrap">
   <span class="chno">Appendix A</span>
   <h2 class="ch">Formula sheet</h2>
-  <h3>A.1 Describing data</h3>
+  <h3 id="appx.a-1-describing-data" data-sec="appx.a-1-describing-data">A.1 Describing data</h3>
   <table class="stack">
     <tr><th>Quantity</th><th>Formula</th><th>Chapter</th></tr>
     <tr><td>Mean</td><td>x̄ = (1/n) Σ x<sub>i</sub></td><td>2</td></tr>
@@ -2627,7 +2628,7 @@ degree 15 with ridge penalty alpha:
     <tr><td>Covariance</td><td>Σ (x<sub>i</sub> − x̄)(y<sub>i</sub> − ȳ)/(n − 1)</td><td>3</td></tr>
     <tr><td>Pearson r</td><td>cov(x, y)/(s<sub>x</sub>s<sub>y</sub>)</td><td>3</td></tr>
   </table>
-  <h3>A.2 Probability</h3>
+  <h3 id="appx.a-2-probability" data-sec="appx.a-2-probability">A.2 Probability</h3>
   <table class="stack">
     <tr><th>Rule</th><th>Formula</th><th>Chapter</th></tr>
     <tr><td>Complement</td><td>P(not A) = 1 − P(A)</td><td>4</td></tr>
@@ -2642,7 +2643,7 @@ degree 15 with ridge penalty alpha:
     <tr><td>Sum of two variables</td><td>Var(X + Y) = Var(X) + Var(Y) + 2Cov(X, Y)</td><td>9</td></tr>
     <tr><td>Standard error of a mean</td><td>σ/√n</td><td>10</td></tr>
   </table>
-  <h3>A.3 Inference</h3>
+  <h3 id="appx.a-3-inference" data-sec="appx.a-3-inference">A.3 Inference</h3>
   <table class="stack">
     <tr><th>Quantity</th><th>Formula</th><th>Chapter</th></tr>
     <tr><td>CI for a mean</td><td>x̄ ± t<sub>0.975, n−1</sub> s/√n</td><td>13</td></tr>
@@ -2657,7 +2658,7 @@ degree 15 with ridge penalty alpha:
     <tr><td>Family-wise error</td><td>1 − (1 − α)<sup>m</sup>; Bonferroni α/m</td><td>16</td></tr>
     <tr><td>Benjamini–Hochberg</td><td>largest k with p<sub>(k)</sub> ≤ (k/m)q</td><td>16</td></tr>
   </table>
-  <h3>A.4 Models</h3>
+  <h3 id="appx.a-4-models" data-sec="appx.a-4-models">A.4 Models</h3>
   <table class="stack">
     <tr><th>Quantity</th><th>Formula</th><th>Chapter</th></tr>
     <tr><td>Simple regression</td><td>b<sub>1</sub> = S<sub>xy</sub>/S<sub>xx</sub>; b<sub>0</sub> = ȳ − b<sub>1</sub>x̄</td><td>19</td></tr>
@@ -2679,7 +2680,7 @@ degree 15 with ridge penalty alpha:
 <section class="chapter" id="appxb"><div class="wrap">
   <span class="chno">Appendix B</span>
   <h2 class="ch">Distribution table and critical values</h2>
-  <h3>B.1 Distributions</h3>
+  <h3 id="appxb.b-1-distributions" data-sec="appxb.b-1-distributions">B.1 Distributions</h3>
   <table class="stack">
     <tr><th>Distribution</th><th>Support</th><th>P(X = k) or density</th><th>Mean</th><th>Variance</th><th>Typical use</th></tr>
     <tr><td>Bernoulli(p)</td><td>{0, 1}</td><td>p<sup>k</sup>(1 − p)<sup>1−k</sup></td><td>p</td><td>p(1 − p)</td><td>one conversion</td></tr>
@@ -2694,7 +2695,7 @@ degree 15 with ridge penalty alpha:
     <tr><td>t(ν)</td><td>ℝ</td><td>heavier-tailed bell</td><td>0 (ν &gt; 1)</td><td>ν/(ν − 2) (ν &gt; 2)</td><td>means with estimated σ</td></tr>
     <tr><td>χ²(k)</td><td>x ≥ 0</td><td>sum of k squared N(0, 1)</td><td>k</td><td>2k</td><td>tests of counts, variances</td></tr>
   </table>
-  <h3>B.2 Critical values</h3>
+  <h3 id="appxb.b-2-critical-values" data-sec="appxb.b-2-critical-values">B.2 Critical values</h3>
   <table class="stack">
     <tr><th>Two-sided level</th><th>90 %</th><th>95 %</th><th>99 %</th></tr>
     <tr><td>Normal z</td><td>1.645</td><td>1.960</td><td>2.576</td></tr>
@@ -2709,7 +2710,7 @@ degree 15 with ridge penalty alpha:
 
 <section class="chapter" id="appxc"><div class="wrap">
   <span class="chno">Appendix C</span>
-  <h2 class="ch">Glossary</h2>
+  <h2 class="ch" data-sec="appxc.all">Glossary</h2>
   <table class="stack">
     <tr><th>Term</th><th>Meaning</th></tr>
     <tr><td>A/B test</td><td>Randomised experiment comparing a control and a treatment (Ch. 18).</td></tr>

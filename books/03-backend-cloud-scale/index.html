@@ -130,6 +130,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
 }
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<!-- reader:start --><link rel="stylesheet" href="../../assets/reader.css"><script src="../../assets/sync.js" defer></script><script src="../../assets/reader.js" defer></script><!-- reader:end -->
 </head>
 <body>
 
@@ -170,11 +171,11 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   <h2 class="ch">The machine underneath</h2>
   <p class="lead">Every runtime, however clever, is a strategy for keeping a few CPU cores busy while the rest of the world is slow. Before Node.js or Spring can make sense, five hardware and operating-system facts must be clear.</p>
 
-  <h3>1.1 Cores, hardware threads and vCPUs</h3>
+  <h3 id="ch1.1-1-cores-hardware-threads-and-vcpus" data-sec="ch1.1-1-cores-hardware-threads-and-vcpus">1.1 Cores, hardware threads and vCPUs</h3>
   <p>A <strong>CPU core</strong> executes one stream of instructions at a time. A modern server chip has many cores, and each core usually exposes two <strong>hardware threads</strong> (Intel calls this Hyper-Threading, AMD calls it SMT). Two hardware threads share one core's execution units, so together they deliver roughly 1.1 to 1.3 times the throughput of one thread, not twice.</p>
   <p>Cloud providers sell <strong>vCPUs</strong>. On most AWS x86 instance families, one vCPU is one hardware thread. An AWS <code>t3.small</code> therefore has 2 vCPUs that are the two hyperthreads of a single physical core. This detail matters in Chapter 11: running two CPU-heavy processes on a <code>t3.small</code> does not double CPU capacity.</p>
 
-  <h3>1.2 Processes and threads</h3>
+  <h3 id="ch1.1-2-processes-and-threads" data-sec="ch1.1-2-processes-and-threads">1.2 Processes and threads</h3>
   <p>A <strong>process</strong> is a running program with its own private memory (its <em>address space</em>), its own open files and sockets, and at least one thread. A <strong>thread</strong> is a single line of execution inside a process: it has its own stack and its own CPU registers, but it shares the process's heap and everything else with the other threads of that process.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 330" role="img" aria-label="Threads in one process share its heap, code and sockets but each has its own stack; separate processes share nothing and communicate through IPC; the OS scheduler maps threads onto cores.">
@@ -205,7 +206,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   </figure>
   <p>The operating system's <strong>scheduler</strong> decides which runnable thread runs on which core. When more threads want to run than there are cores, the scheduler time-slices them; each swap is a <strong>context switch</strong> that costs a few microseconds and pollutes CPU caches. A thread that is <em>waiting</em> (for a disk, a socket or a lock) is not runnable and costs no CPU, only memory.</p>
 
-  <h3>1.3 The latency ladder</h3>
+  <h3 id="ch1.1-3-the-latency-ladder" data-sec="ch1.1-3-the-latency-ladder">1.3 The latency ladder</h3>
   <p>The single most important table in systems design is the cost of reaching data at each distance from the CPU. The values below are typical orders of magnitude, not benchmarks; the right-hand column rescales them so that one nanosecond becomes one second.</p>
   <div class="lat" role="table" aria-label="Approximate latency of common operations on a log scale">
     <div class="row hd" role="row"><span>Operation (typical)</span><span>Time, log scale</span><span class="hum">if 1 ns = 1 s</span></div>
@@ -223,7 +224,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   <p style="font-size:13.5px;color:var(--mut)">Bar length is logarithmic: each tenth of the width is ten times slower. Red bars are the operations a web request typically waits on.</p>
   <div class="key"><b>Key idea</b><p>A database round trip is about a million times slower than a CPU instruction. A server that makes a thread <em>sit and wait</em> for each such trip wastes that thread; a server that <em>does something else</em> while waiting gets far more work from the same cores. Everything in Chapters 4 and 5 is a different answer to the question of what to do while waiting.</p></div>
 
-  <h3>1.4 Blocking and non-blocking I/O</h3>
+  <h3 id="ch1.1-4-blocking-and-non-blocking-i-o" data-sec="ch1.1-4-blocking-and-non-blocking-i-o">1.4 Blocking and non-blocking I/O</h3>
   <p>When a program reads from a socket, the operating system offers two styles:</p>
   <ul>
     <li><strong>Blocking I/O.</strong> The thread calls <code>read()</code> and the kernel puts it to sleep until data arrives. Simple to write, but each concurrent wait needs its own thread.</li>
@@ -254,7 +255,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   </figure>
   <p>Files are the awkward exception. On Linux, <code>epoll</code> does not work for regular files: a disk file is always "ready" from its point of view, and a read can still stall on the disk. That is why Node.js sends file operations to a thread pool (Chapter 4) rather than to the event loop.</p>
 
-  <h3>1.5 What a GPU is, and is not</h3>
+  <h3 id="ch1.1-5-what-a-gpu-is-and-is-not" data-sec="ch1.1-5-what-a-gpu-is-and-is-not">1.5 What a GPU is, and is not</h3>
   <p>A <strong>GPU</strong> is a separate processor with thousands of simple cores and its own memory (VRAM). It excels at one pattern: applying the same instruction to huge arrays of data at once (matrix multiplication, image filters, neural-network inference, video encoding). It is poor at branching business logic and cannot run JavaScript or Java bytecode directly.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 300" role="img" aria-label="A CPU has a few powerful cores with large caches; a GPU has thousands of small cores and its own VRAM; data must be copied across the PCIe bus between them.">
@@ -293,7 +294,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   <h2 class="ch">Java and the JVM</h2>
   <p class="lead">Java is a statically typed, class-based language designed around shared-memory multithreading. Its programs do not run directly on the CPU; they run on the Java Virtual Machine, which compiles them to machine code while they execute.</p>
 
-  <h3>2.1 The language in one page</h3>
+  <h3 id="ch2.2-1-the-language-in-one-page" data-sec="ch2.2-1-the-language-in-one-page">2.1 The language in one page</h3>
   <ul>
     <li><strong>Static typing.</strong> Every variable has a type checked at compile time. The compiler rejects <code>int x = "hello"</code> before the program ever runs. Types also exist at run time: an object always knows its class.</li>
     <li><strong>Classes and interfaces.</strong> Code lives in classes; behaviour contracts live in interfaces. Inheritance is single for classes, multiple for interfaces. Since Java 16, <code>record</code> gives immutable data carriers in one line; since Java 21, sealed types and pattern matching in <code>switch</code> make data-oriented code concise.</li>
@@ -303,7 +304,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
     <li><strong>Memory is managed.</strong> There is no <code>free()</code>; a garbage collector reclaims unreachable objects.</li>
   </ul>
 
-  <h3>2.2 From source code to machine code</h3>
+  <h3 id="ch2.2-2-from-source-code-to-machine-code" data-sec="ch2.2-2-from-source-code-to-machine-code">2.2 From source code to machine code</h3>
   <p>Java compiles twice. At build time, <code>javac</code> turns <code>.java</code> source into <strong>bytecode</strong> in <code>.class</code> files: a compact instruction set for an imaginary stack machine, identical on every operating system. At run time, the JVM (normally <strong>HotSpot</strong>, the engine inside OpenJDK, Temurin, Corretto and Oracle JDK) loads that bytecode and turns the parts that matter into native machine code.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 280" role="img" aria-label="javac compiles source to bytecode at build time; at run time the JVM loads classes, interprets them, compiles hot methods with C1 and very hot methods with C2 into the code cache, and deoptimises back to the interpreter when an assumption breaks.">
@@ -330,7 +331,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   </figure>
   <p>This design explains two well-known JVM traits. First, <strong>warm-up</strong>: a freshly started service is slower for its first seconds or minutes, until the hot paths are compiled by C2. Second, <strong>high peak throughput</strong>: after warm-up, long-running Java services are among the fastest managed runtimes available. When start-up time matters more than peak speed (serverless functions, scale-to-zero), GraalVM <em>native image</em> compiles everything ahead of time into a standalone binary, trading some peak throughput and some dynamic features for millisecond start-up and a smaller memory footprint.</p>
 
-  <h3>2.3 JVM memory</h3>
+  <h3 id="ch2.2-3-jvm-memory" data-sec="ch2.2-3-jvm-memory">2.3 JVM memory</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 200" role="img" aria-label="JVM memory is split into the Java heap (young generation with Eden and survivor spaces, and the old generation) and native memory (metaspace, code cache, thread stacks, direct buffers).">
       <path d="M20,44 V36 H540 V44" class="l"/><text x="280" y="28" text-anchor="middle" class="bd">Java heap (sized by -Xmx) — managed by the garbage collector</text>
@@ -362,7 +363,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
     </tbody>
   </table>
 
-  <h3>2.4 Threads: platform and virtual</h3>
+  <h3 id="ch2.2-4-threads-platform-and-virtual" data-sec="ch2.2-4-threads-platform-and-virtual">2.4 Threads: platform and virtual</h3>
   <p>A classic Java <code>Thread</code> is a <strong>platform thread</strong>: a thin wrapper over one operating-system thread, mapped one to one. It reserves a stack (1 MB of address space by default on 64-bit Linux, committed lazily), and creating one costs a system call. A few thousand are practical; a million are not. This is why servers built on platform threads use <strong>thread pools</strong>: a fixed set of threads reused for many tasks.</p>
   <p>Java 21 added <strong>virtual threads</strong> (Project Loom, JEP 444). A virtual thread is a Java object scheduled by the JVM, not by the OS. The JVM runs virtual threads on a small pool of <em>carrier</em> platform threads (one per core by default). When a virtual thread performs blocking I/O, such as a JDBC query, the JVM <strong>unmounts</strong> it: its stack is saved to the heap and the carrier picks up another virtual thread. When the data arrives, the virtual thread is mounted again and continues as if it had simply blocked.</p>
   <figure>
@@ -401,7 +402,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   <h2 class="ch">JavaScript and V8</h2>
   <p class="lead">JavaScript is a dynamically typed, prototype-based language whose specification deliberately contains no threads. A single piece of JavaScript code always runs to completion before any other JavaScript runs. Node.js inherits that rule and builds its whole concurrency model on it.</p>
 
-  <h3>3.1 The language in one page</h3>
+  <h3 id="ch3.3-1-the-language-in-one-page" data-sec="ch3.3-1-the-language-in-one-page">3.1 The language in one page</h3>
   <ul>
     <li><strong>Dynamic typing.</strong> Values carry types; variables do not. <code>let x = 1; x = "one";</code> is legal. TypeScript adds static checks at build time and is then erased: at run time, a TypeScript program is plain JavaScript with no type information.</li>
     <li><strong>Objects and prototypes.</strong> Objects are dynamic bags of properties; inheritance follows a prototype chain. The <code>class</code> keyword is syntax over prototypes.</li>
@@ -412,7 +413,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   </ul>
   <div class="key"><b>Key idea: no data races, but logical races still exist</b><p>Because only one piece of JavaScript runs at a time, two requests can never corrupt an object by writing it at the same instant. However, every <code>await</code> is a point where other requests run. A read–modify–write that spans an <code>await</code> (read a balance, await something, write balance − 10) can still interleave with another request and lose an update. The fix is the same as in any system: make the database do the update atomically (<code>$inc</code>, a transaction, or a conditional update).</p></div>
 
-  <h3>3.2 Inside V8</h3>
+  <h3 id="ch3.3-2-inside-v8" data-sec="ch3.3-2-inside-v8">3.2 Inside V8</h3>
   <p>V8 is Google's JavaScript engine, used by Chrome and Node.js. It shares the JVM's central trick, adaptive compilation, but must solve a harder problem: without static types, the engine has to <em>discover</em> the shape of the program while it runs.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 220" role="img" aria-label="V8 parses source to an AST, Ignition interprets bytecode while collecting type feedback, Sparkplug, Maglev and TurboFan compile progressively hotter code, and optimised code deoptimises back to Ignition when types change.">
@@ -450,7 +451,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   <h2 class="ch">Node.js under the hood</h2>
   <p class="lead">Node.js is V8 plus libuv plus a standard library. V8 executes JavaScript; libuv supplies the event loop, non-blocking networking and a thread pool; the standard library connects the two. "Single-threaded" describes only where JavaScript runs.</p>
 
-  <h3>4.1 The layers</h3>
+  <h3 id="ch4.4-1-the-layers" data-sec="ch4.4-1-the-layers">4.1 The layers</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 290" role="img" aria-label="Node.js layers: application JavaScript, the Node core library, C++ bindings, then V8, libuv and other C libraries, on top of the operating system.">
       <rect x="20" y="16" width="860" height="44" rx="8" class="t"/><text x="450" y="43" text-anchor="middle"><tspan class="bd">Application code</tspan> — Express / NestJS / Fastify routes, services, the MongoDB driver (all JavaScript)</text>
@@ -464,7 +465,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
     <figcaption><b>Figure 4.1 — Node.js is a stack of libraries.</b> HTTP parsing (llhttp), TLS (OpenSSL) and compression (zlib) are C code; JSON parsing, routing and business logic are JavaScript on the main thread.</figcaption>
   </figure>
 
-  <h3>4.2 libuv: who actually does the work</h3>
+  <h3 id="ch4.4-2-libuv-who-actually-does-the-work" data-sec="ch4.4-2-libuv-who-actually-does-the-work">4.2 libuv: who actually does the work</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 310" role="img" aria-label="The main thread runs all JavaScript; network sockets are registered with the kernel's epoll and never use a thread; file, DNS lookup, crypto and zlib jobs go to the libuv thread pool; completions return to the main thread as callbacks.">
       <rect x="20" y="96" width="220" height="124" rx="10" class="t"/>
@@ -492,7 +493,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   </figure>
   <div class="warn"><b>The thread pool is small and shared</b><p>Four threads serve every file read, every <code>dns.lookup</code> (used by default whenever a hostname is connected to), every async password hash and every gzip in the process. Four slow <code>bcrypt</code> or <code>scrypt</code> calls can delay unrelated file reads and DNS lookups. For services that hash passwords or compress heavily, raise <code>UV_THREADPOOL_SIZE</code> (set it in the environment before the process starts) and measure.</p></div>
 
-  <h3>4.3 The event loop, phase by phase</h3>
+  <h3 id="ch4.4-3-the-event-loop-phase-by-phase" data-sec="ch4.4-3-the-event-loop-phase-by-phase">4.3 The event loop, phase by phase</h3>
   <p>The event loop is a <code>while</code> loop in C inside libuv. Each turn ("tick") passes through fixed phases, and each phase drains its own queue of callbacks:</p>
   <figure>
     <svg class="d" viewBox="0 0 900 390" role="img" aria-label="The event loop cycles through timers, pending callbacks, idle and prepare, poll, check, and close callbacks; after every single callback Node drains the process.nextTick queue and then the promise microtask queue.">
@@ -528,7 +529,7 @@ console.log('sync');
   <h4>What "blocking the event loop" really means</h4>
   <p>Every callback runs on the one main thread, to completion. If a handler spends 300 ms in a <code>for</code> loop, in <code>JSON.parse</code> of a 40 MB string, in a synchronous <code>fs.readFileSync</code>, or in a regular expression with catastrophic backtracking, then for those 300 ms <em>no other request on that process makes progress</em>: no new connection is accepted, no database reply is processed, no timer fires. Latency for every user rises together. This is the one failure mode that defines Node.js operations, and Chapter 6 shows how to avoid it.</p>
 
-  <h3>4.4 Using more than one core</h3>
+  <h3 id="ch4.4-4-using-more-than-one-core" data-sec="ch4.4-4-using-more-than-one-core">4.4 Using more than one core</h3>
   <p>A single Node.js process executes JavaScript on one core (V8's GC helpers and the libuv pool use a little more). There are three ways to use more:</p>
   <figure>
     <svg class="d" viewBox="0 0 900 270" role="img" aria-label="worker_threads run extra V8 isolates inside one process; cluster runs several Node processes sharing a listening port; child_process runs an external program.">
@@ -576,7 +577,7 @@ console.log('sync');
   <h2 class="ch">Spring Boot under the hood</h2>
   <p class="lead">Spring Framework is a dependency-injection container plus a large set of integration libraries. Spring Boot is an opinionated launcher on top: it auto-configures the container from the libraries present on the classpath and embeds the web server. The concurrency model comes from the web stack chosen: Spring MVC on Tomcat, or Spring WebFlux on Netty.</p>
 
-  <h3>5.1 Start-up: from <code>main()</code> to a listening port</h3>
+  <h3 id="ch5.5-1-start-up-from-main-to-a-listening-port" data-sec="ch5.5-1-start-up-from-main-to-a-listening-port">5.1 Start-up: from <code>main()</code> to a listening port</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 250" role="img" aria-label="Spring Boot start-up: main calls SpringApplication.run, which creates the application context, scans components, applies conditional auto-configuration, creates and wires beans with proxies, then starts the embedded web server.">
       <rect x="20" y="20" width="260" height="76" rx="8" class="b"/><text x="150" y="50" text-anchor="middle" class="bd">1 · main()</text><text x="150" y="72" text-anchor="middle" class="s">SpringApplication.run(App.class)</text>
@@ -599,7 +600,7 @@ console.log('sync');
     <li>Beans are <strong>singletons</strong> by default: one instance serves every request, on up to hundreds of threads simultaneously. A service must therefore be stateless or thread-safe. A mutable field such as a request counter in a <code>HashMap</code> is a genuine data race in Spring, while the equivalent code in Node.js is not.</li>
   </ul>
 
-  <h3>5.2 The life of a request in Spring MVC</h3>
+  <h3 id="ch5.5-2-the-life-of-a-request-in-spring-mvc" data-sec="ch5.5-2-the-life-of-a-request-in-spring-mvc">5.2 The life of a request in Spring MVC</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 330" role="img" aria-label="Tomcat's acceptor thread accepts the connection, the poller detects readable data, a worker thread from the pool of up to 200 takes the request through filters, DispatcherServlet, controller, service and repository, and blocks while borrowing a HikariCP connection to query the database.">
       <rect x="20" y="20" width="110" height="50" rx="8" class="w"/><text x="75" y="50" text-anchor="middle">Client</text>
@@ -628,7 +629,7 @@ console.log('sync');
   </figure>
   <p>The defaults are worth memorising: <code>server.tomcat.threads.max=200</code>, <code>server.tomcat.max-connections=8192</code> (connections accepted and held), <code>server.tomcat.accept-count=100</code> (operating-system backlog once that limit is reached), and HikariCP <code>maximum-pool-size=10</code> with a <code>connection-timeout</code> of 30 seconds. Note the mismatch: 200 threads compete for 10 database connections. When every request needs the database, the pool is the real concurrency limit and threads 11 to 200 queue inside HikariCP. That is usually correct (databases slow down with too many concurrent queries), but it must be a deliberate choice.</p>
 
-  <h3>5.3 Spring WebFlux: the event-loop variant</h3>
+  <h3 id="ch5.5-3-spring-webflux-the-event-loop-variant" data-sec="ch5.5-3-spring-webflux-the-event-loop-variant">5.3 Spring WebFlux: the event-loop variant</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 230" role="img" aria-label="WebFlux handles many connections on a few Netty event-loop threads, composes work as Mono and Flux pipelines, and needs non-blocking drivers; a blocking call on an event-loop thread stalls all its connections.">
       <circle cx="40" cy="60" r="8" class="w"/><circle cx="40" cy="90" r="8" class="w"/><circle cx="40" cy="120" r="8" class="w"/><circle cx="40" cy="150" r="8" class="w"/>
@@ -645,7 +646,7 @@ console.log('sync');
     <figcaption><b>Figure 5.3 — WebFlux.</b> WebFlux is architecturally the Node.js model on the JVM, with the advantage that several event loops run in parallel (one per core) inside one process. Blocking work must be moved off the loop with <code>publishOn(Schedulers.boundedElastic())</code>.</figcaption>
   </figure>
 
-  <h3>5.4 Virtual threads in Spring Boot</h3>
+  <h3 id="ch5.5-4-virtual-threads-in-spring-boot" data-sec="ch5.5-4-virtual-threads-in-spring-boot">5.4 Virtual threads in Spring Boot</h3>
   <p>Since Spring Boot 3.2 on Java 21, a single property switches Tomcat's request handling, <code>@Async</code> tasks, scheduled tasks and several messaging listeners onto virtual threads:</p>
 <pre><code><span class="c"># application.yml — Spring Boot 3.2+ on Java 21+</span>
 spring:
@@ -691,7 +692,7 @@ server:
   </table>
   </div>
 
-  <h3>6.1 CPU-bound work</h3>
+  <h3 id="ch6.6-1-cpu-bound-work" data-sec="ch6.6-1-cpu-bound-work">6.1 CPU-bound work</h3>
   <p>CPU-bound work is limited by the number of cores and nothing else. A JVM thread pool spreads it across cores automatically. In Node.js, CPU work on the main thread is the single most damaging mistake, because it delays every other request on the process.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 250" role="img" aria-label="Without offloading, an 800 ms CPU job on the main thread makes requests R2 and R3 wait until it finishes; with a worker thread, the main thread keeps serving R2 and R3 immediately while the worker runs the job.">
@@ -757,7 +758,7 @@ class ReportService {
 }</code></pre>
   <p>When CPU jobs take seconds or minutes, neither in-process approach is right: such work belongs in a <strong>job queue</strong> (BullMQ on Redis, RabbitMQ, SQS) consumed by separate workers, with the API returning a job id immediately.</p>
 
-  <h3>6.2 Network and database I/O</h3>
+  <h3 id="ch6.6-2-network-and-database-i-o" data-sec="ch6.6-2-network-and-database-i-o">6.2 Network and database I/O</h3>
   <p>This is where most API time goes, and where both stacks are strong. The work itself happens on another machine; the application server only waits. The cost on the application side has three parts:</p>
   <ol>
     <li><strong>The wait</strong>: free in Node.js and with virtual threads; one sleeping thread per request in classic Spring MVC.</li>
@@ -765,14 +766,14 @@ class ReportService {
     <li><strong>The decoding</strong>: turning the reply into objects is CPU work on the application server. The MongoDB Node.js driver decodes BSON in JavaScript on the main thread. Fetching 50 000 documents costs real CPU on the event loop even though the query ran elsewhere.</li>
   </ol>
 
-  <h3>6.3 File I/O</h3>
+  <h3 id="ch6.6-3-file-i-o" data-sec="ch6.6-3-file-i-o">6.3 File I/O</h3>
   <p>In Node.js, asynchronous <code>fs</code> calls run on the libuv pool, so they do not block the loop, but only four run at once. Synchronous variants (<code>readFileSync</code>, <code>writeFileSync</code>, <code>existsSync</code>) block the loop and belong only in start-up code. Large files must be <strong>streamed</strong> with <code>stream.pipeline</code>, which applies backpressure so a slow client cannot force the whole file into memory. (libuv can use Linux <code>io_uring</code> for some file operations, but Node.js has disabled it by default since 2024 for security reasons, so the thread pool remains the model to plan around.) On the JVM, file I/O is ordinary blocking I/O on whichever thread calls it, and <code>Files.newInputStream</code> plus <code>transferTo</code> streams efficiently. For uploads and exports in either stack, object storage such as S3 with pre-signed URLs often removes the application server from the file path entirely.</p>
 
-  <h3>6.4 GPU work</h3>
+  <h3 id="ch6.6-4-gpu-work" data-sec="ch6.6-4-gpu-work">6.4 GPU work</h3>
   <p>Neither Node.js nor the JVM can run its own code on a GPU. Both can <em>call</em> native libraries that do: in Node.js through native add-ons (<code>onnxruntime-node</code> with the CUDA execution provider, <code>@tensorflow/tfjs-node-gpu</code>); on the JVM through Deep Java Library, ONNX Runtime for Java, TornadoVM, JCuda, or the Foreign Function &amp; Memory API (final since Java 22) to call CUDA directly.</p>
   <div class="key"><b>Key idea: from the API server's view, GPU work is I/O</b><p>In production, GPU inference almost always runs in a dedicated service (often Python with PyTorch, vLLM or NVIDIA Triton) on GPU instances, reached over HTTP or gRPC. That service batches requests, keeps models resident in VRAM, and scales separately on expensive hardware. The Node.js or Spring API simply sends a request and waits, so GPU work becomes network I/O, which both stacks handle well.</p></div>
 
-  <h3>6.5 Memory</h3>
+  <h3 id="ch6.6-5-memory" data-sec="ch6.6-5-memory">6.5 Memory</h3>
   <p>Memory is the resource that fails hardest: CPU overload makes a server slow, memory overload kills it. The usual cause in API servers is materialising whole result sets (<code>cursor.toArray()</code>, <code>findAll()</code>) and then serialising them into one large JSON string, which briefly needs the data in memory two or three times over. Per-request memory multiplied by concurrent requests must fit in the heap; streaming and pagination keep the per-request term small and constant.</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -790,7 +791,7 @@ class ReportService {
   <h2 class="ch">Load and capacity</h2>
   <p class="lead">A system's throughput is set by its narrowest stage. Finding that stage needs one formula and a habit of measuring before changing anything.</p>
 
-  <h3>7.1 Little's law</h3>
+  <h3 id="ch7.7-1-little-s-law" data-sec="ch7.7-1-little-s-law">7.1 Little's law</h3>
   <p>For any stable system: <strong>concurrency = throughput × latency</strong> (L = λ·W). If an endpoint serves 200 requests per second and each takes 0.25 s, then on average 50 requests are in flight. Rearranged, it gives the maximum throughput of any stage with a fixed number of slots: <strong>max throughput = slots ÷ time per request</strong>.</p>
   <table>
     <thead><tr><th>Stage</th><th>Slots</th><th>Time held</th><th class="n">Max throughput</th></tr></thead>
@@ -821,7 +822,7 @@ class ReportService {
   </figure>
   <div class="warn"><b>Bigger pools are not automatically better</b><p>A database executes only as many queries in parallel as it has cores and disk bandwidth. Above that point, more connections add contention, and every query gets slower. The HikariCP authors' rule of thumb for SQL databases, connections ≈ (cores × 2) + effective disk spindles, is a reminder that the right pool is usually small. Measure database CPU and query latency while changing pool size.</p></div>
 
-  <h3>7.2 Latency under load: why it explodes</h3>
+  <h3 id="ch7.7-2-latency-under-load-why-it-explodes" data-sec="ch7.7-2-latency-under-load-why-it-explodes">7.2 Latency under load: why it explodes</h3>
   <p>As utilisation of the bottleneck stage approaches 100%, queueing time grows without bound. At 50% utilisation a request rarely waits; at 90% it waits several times its own service time; at 100% and beyond, queues grow until timeouts fire. Healthy services therefore keep their bottleneck comfortably below saturation at peak and treat sustained p99 latency growth as the early warning.</p>
 
   <div class="note"><b>Keeping a system stable</b><p>Timeouts, bounded queues, rate limiting, caching, backpressure and the other overload controls are covered in depth in Chapter 8.</p></div>
@@ -839,7 +840,7 @@ class ReportService {
   <h2 class="ch">High-load management</h2>
   <p class="lead">Every system has a finite capacity. High-load management is the set of mechanisms that decide what happens when demand exceeds it: which requests are refused early and cheaply, which wait in a queue, which degrade gracefully, and how quickly capacity grows. A system without these mechanisms does not slow down gracefully under overload; it collapses.</p>
 
-  <h3>8.1 Why overloaded systems collapse</h3>
+  <h3 id="ch8.8-1-why-overloaded-systems-collapse" data-sec="ch8.8-1-why-overloaded-systems-collapse">8.1 Why overloaded systems collapse</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 320" role="img" aria-label="Goodput versus offered load: without load management, useful throughput rises to capacity and then falls sharply as timeouts, retries and queueing waste work; with admission control and load shedding, goodput stays at capacity while excess requests are rejected quickly.">
       <line x1="90" y1="260" x2="830" y2="260" stroke="#b9c3c6"/><line x1="90" y1="30" x2="90" y2="260" stroke="#b9c3c6"/><text x="90.0" y="278.0" text-anchor="middle" class="s">0%</text><text x="336.7" y="278.0" text-anchor="middle" class="s">100%</text><text x="583.3" y="278.0" text-anchor="middle" class="s">200%</text><text x="830.0" y="278.0" text-anchor="middle" class="s">300%</text><text x="460.0" y="298.0" text-anchor="middle" class="s">offered load (% of capacity)</text><text x="82.0" y="264.0" text-anchor="end" class="s">0%</text><text x="82.0" y="159.5" text-anchor="end" class="s">50%</text><text x="82.0" y="54.9" text-anchor="end" class="s">100%</text><text x="20.0" y="20.0" class="s">successful requests (goodput)</text><line x1="336.7" y1="30" x2="336.7" y2="260" stroke="#d8dee0" stroke-dasharray="4 4"/><polyline points="90.0,260.0 102.3,249.5 114.7,239.1 127.0,228.6 139.3,218.2 151.7,207.7 164.0,197.3 176.3,186.8 188.7,176.4 201.0,165.9 213.3,155.5 225.7,145.0 238.0,134.5 250.3,124.1 262.7,113.6 275.0,103.2 287.3,92.7 299.7,82.3 312.0,71.8 324.3,61.4 336.7,50.9 349.0,57.2 361.3,57.2 373.7,57.2 386.0,57.2 398.3,57.2 410.7,57.2 423.0,57.2 435.3,57.2 447.7,57.2 460.0,57.2 472.3,57.2 484.7,57.2 497.0,57.2 509.3,57.2 521.7,57.2 534.0,57.2 546.3,57.2 558.7,57.2 571.0,57.2 583.3,57.2 595.7,57.2 608.0,57.2 620.3,57.2 632.7,57.2 645.0,57.2 657.3,57.2 669.7,57.2 682.0,57.2 694.3,57.2 706.7,57.2 719.0,57.2 731.3,57.2 743.7,57.2 756.0,57.2 768.3,57.2 780.7,57.2 793.0,57.2 805.3,57.2 817.7,57.2 830.0,57.2" fill="none" stroke="var(--teal)" stroke-width="3"/><polyline points="90.0,260.0 102.3,249.5 114.7,239.1 127.0,228.6 139.3,218.2 151.7,207.7 164.0,197.3 176.3,186.8 188.7,176.4 201.0,165.9 213.3,155.5 225.7,145.0 238.0,134.5 250.3,124.1 262.7,113.6 275.0,103.2 287.3,92.7 299.7,82.3 312.0,71.8 324.3,61.4 336.7,50.9 349.0,58.8 361.3,66.6 373.7,74.4 386.0,82.3 398.3,90.1 410.7,98.0 423.0,105.8 435.3,113.6 447.7,121.5 460.0,129.3 472.3,137.2 484.7,145.0 497.0,152.8 509.3,160.7 521.7,168.5 534.0,176.4 546.3,184.2 558.7,192.0 571.0,199.9 583.3,207.7 595.7,215.6 608.0,223.4 620.3,231.2 632.7,239.1 645.0,246.9 657.3,251.6 669.7,251.6 682.0,251.6 694.3,251.6 706.7,251.6 719.0,251.6 731.3,251.6 743.7,251.6 756.0,251.6 768.3,251.6 780.7,251.6 793.0,251.6 805.3,251.6 817.7,251.6 830.0,251.6" fill="none" stroke="var(--hot)" stroke-width="3"/><text x="657.3" y="47.2" text-anchor="middle" class="s">with admission control + shedding</text><text x="751.1" y="234.9" text-anchor="middle" class="s">unprotected: congestion collapse</text>
@@ -847,7 +848,7 @@ class ReportService {
     <figcaption><b>Figure 8.1 — Congestion collapse.</b> Beyond capacity, an unprotected server accepts everything, latency grows, clients time out and retry, and the server spends its capacity on requests whose clients have already given up. Its useful output (goodput) falls toward zero exactly when demand is highest. A protected server rejects the excess in microseconds and keeps serving its capacity's worth of requests successfully.</figcaption>
   </figure>
 
-  <h3>8.2 Defence in depth</h3>
+  <h3 id="ch8.8-2-defence-in-depth" data-sec="ch8.8-2-defence-in-depth">8.2 Defence in depth</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 360" role="img" aria-label="Load management layers from the edge inward: CDN and WAF absorb static traffic and attacks; the gateway applies rate limits per client; the application applies admission control, timeouts and bulkheads; calls to dependencies use pools, circuit breakers and retries with budgets; heavy work goes through queues to workers; data stores are protected by caches and read replicas.">
       <rect x="20" y="20" width="860" height="44" rx="8" class="t"/><text x="40" y="47" class="bd">1 · Edge</text><text x="190" y="47">CDN caching, WAF, bot filtering, DDoS protection, connection limits</text>
@@ -861,7 +862,7 @@ class ReportService {
     <figcaption><b>Figure 8.2 — Layers of protection.</b> No single mechanism is sufficient; together they turn overload into a few fast rejections instead of a cascade.</figcaption>
   </figure>
 
-  <h3>8.3 Rate limiting</h3>
+  <h3 id="ch8.8-3-rate-limiting" data-sec="ch8.8-3-rate-limiting">8.3 Rate limiting</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 270" role="img" aria-label="Token bucket: tokens drip into a bucket at a fixed rate up to a maximum burst size; each request takes a token; when the bucket is empty, requests are rejected with 429 and a Retry-After header.">
       <rect x="320" y="20" width="260" height="40" rx="8" class="b"/><text x="450" y="45" text-anchor="middle">refill: r tokens per second</text>
@@ -925,7 +926,7 @@ export function rateLimit(redis: RedisClientType, opts: { rate: number; burst: n
 <span class="c">// app.use('/api', rateLimit(redis, { rate: 20, burst: 40, key: (req) =&gt; req.user?.id ?? req.ip ?? 'anon' }));</span></code></pre>
   <p>Whether to fail open or closed is a policy decision per endpoint: login and payment-creation endpoints may prefer failing closed. In Spring, the same script runs through <code>RedisTemplate.execute(RedisScript, keys, args)</code>, or Resilience4j's <code>RateLimiter</code> provides per-instance limits.</p>
 
-  <h3>8.4 Admission control and load shedding</h3>
+  <h3 id="ch8.8-4-admission-control-and-load-shedding" data-sec="ch8.8-4-admission-control-and-load-shedding">8.4 Admission control and load shedding</h3>
   <p>Rate limits protect against individual clients; admission control protects the server from total demand. The idea is to measure a saturation signal and refuse new work, with a fast <code>503</code>, before the server is past its knee:</p>
   <ul>
     <li><strong>Node.js:</strong> event-loop delay is the saturation signal (Chapter 11). When its recent p99 exceeds a threshold, reject new low-priority requests at the first middleware.</li>
@@ -979,7 +980,7 @@ class ConcurrencyLimitFilter extends OncePerRequestFilter {
     }
 }</code></pre>
 
-  <h3>8.5 Timeouts, retries and retry budgets</h3>
+  <h3 id="ch8.8-5-timeouts-retries-and-retry-budgets" data-sec="ch8.8-5-timeouts-retries-and-retry-budgets">8.5 Timeouts, retries and retry budgets</h3>
   <p>Retries turn transient failures into successes and sustained overload into a disaster: if every layer retries three times, a failing database sees 3 × 3 × 3 = 27 times the load from a three-tier call chain. Rules:</p>
   <ul>
     <li>Retry only idempotent operations, or operations made idempotent with keys (Section 19.3).</li>
@@ -988,7 +989,7 @@ class ConcurrencyLimitFilter extends OncePerRequestFilter {
     <li>Every call has a timeout, and deeper timeouts are shorter (Chapter 7).</li>
   </ul>
 
-  <h3>8.6 Circuit breakers and bulkheads</h3>
+  <h3 id="ch8.8-6-circuit-breakers-and-bulkheads" data-sec="ch8.8-6-circuit-breakers-and-bulkheads">8.6 Circuit breakers and bulkheads</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 260" role="img" aria-label="Circuit breaker states: CLOSED passes calls and counts failures; when the failure rate crosses a threshold it opens and fails calls immediately; after a cool-down it goes HALF-OPEN and lets a few trial calls through; success closes it, failure opens it again.">
       <rect x="40" y="90" width="180" height="70" rx="35" class="t"/><text x="130" y="122" text-anchor="middle" class="bd">CLOSED</text><text x="130" y="140" text-anchor="middle" class="s">calls pass, failures counted</text>
@@ -1052,7 +1053,7 @@ resilience4j:
       recommendations: { maxAttempts: 2, waitDuration: 200ms, enableExponentialBackoff: true, enableRandomizedWait: true }</code></pre>
   <p>Remember to set connect and read timeouts on the <code>RestClient</code>'s underlying request factory as well: a breaker only counts failures that actually happen, and a call without a timeout never fails.</p>
 
-  <h3>8.7 Queues: turning spikes into backlog</h3>
+  <h3 id="ch8.8-7-queues-turning-spikes-into-backlog" data-sec="ch8.8-7-queues-turning-spikes-into-backlog">8.7 Queues: turning spikes into backlog</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 280" role="img" aria-label="Queue-based load levelling: incoming work arrives in sharp spikes, the queue depth rises and falls, and workers process at a steady rate near their capacity; a dead-letter queue collects messages that repeatedly fail.">
       <text x="20.0" y="44.0" class="bd">arrivals</text><line x1="90" y1="74" x2="870" y2="74" stroke="#b9c3c6"/><rect x="91.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="104.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="117.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="130.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="143.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="156.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="169.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="182.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="195.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="208.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="221.0" y="23.2" width="11.0" height="50.8" class="hf"/><rect x="234.0" y="23.2" width="11.0" height="50.8" class="hf"/><rect x="247.0" y="23.2" width="11.0" height="50.8" class="hf"/><rect x="260.0" y="23.2" width="11.0" height="50.8" class="hf"/><rect x="273.0" y="23.2" width="11.0" height="50.8" class="hf"/><rect x="286.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="299.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="312.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="325.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="338.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="351.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="364.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="377.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="390.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="403.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="416.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="429.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="442.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="455.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="468.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="481.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="494.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="507.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="520.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="533.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="546.0" y="14.0" width="11.0" height="60.0" class="hf"/><rect x="559.0" y="14.0" width="11.0" height="60.0" class="hf"/><rect x="572.0" y="14.0" width="11.0" height="60.0" class="hf"/><rect x="585.0" y="14.0" width="11.0" height="60.0" class="hf"/><rect x="598.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="611.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="624.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="637.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="650.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="663.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="676.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="689.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="702.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="715.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="728.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="741.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="754.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="767.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="780.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="793.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="806.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="819.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="832.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="845.0" y="67.1" width="11.0" height="6.9" class="hf"/><rect x="858.0" y="67.1" width="11.0" height="6.9" class="hf"/><text x="20.0" y="140.0" class="bd">queue depth</text><line x1="90" y1="170" x2="870" y2="170" stroke="#b9c3c6"/><polyline points="90,170 96.5,170.0 109.5,170.0 122.5,170.0 135.5,170.0 148.5,170.0 161.5,170.0 174.5,170.0 187.5,170.0 200.5,170.0 213.5,170.0 226.5,156.4 239.5,142.8 252.5,129.2 265.5,115.6 278.5,101.9 291.5,106.8 304.5,111.7 317.5,116.5 330.5,121.4 343.5,126.2 356.5,131.1 369.5,136.0 382.5,140.8 395.5,145.7 408.5,150.6 421.5,155.4 434.5,160.3 447.5,165.1 460.5,170.0 473.5,170.0 486.5,170.0 499.5,170.0 512.5,170.0 525.5,170.0 538.5,170.0 551.5,152.5 564.5,135.0 577.5,117.5 590.5,100.0 603.5,104.9 616.5,109.7 629.5,114.6 642.5,119.4 655.5,124.3 668.5,129.2 681.5,134.0 694.5,138.9 707.5,143.8 720.5,148.6 733.5,153.5 746.5,158.3 759.5,163.2 772.5,168.1 785.5,170.0 798.5,170.0 811.5,170.0 824.5,170.0 837.5,170.0 850.5,170.0 863.5,170.0 870,170" fill="var(--warnbg)" stroke="var(--warn)" stroke-width="2"/><text x="20.0" y="226.0" class="bd">processed</text><line x1="90" y1="256" x2="870" y2="256" stroke="#b9c3c6"/><rect x="91.0" y="249.1" width="11.0" height="6.9" class="tf"/><rect x="104.0" y="249.1" width="11.0" height="6.9" class="tf"/><rect x="117.0" y="249.1" width="11.0" height="6.9" class="tf"/><rect x="130.0" y="249.1" width="11.0" height="6.9" class="tf"/><rect x="143.0" y="249.1" width="11.0" height="6.9" class="tf"/><rect x="156.0" y="249.1" width="11.0" height="6.9" class="tf"/><rect x="169.0" y="249.1" width="11.0" height="6.9" class="tf"/><rect x="182.0" y="249.1" width="11.0" height="6.9" class="tf"/><rect x="195.0" y="249.1" width="11.0" height="6.9" class="tf"/><rect x="208.0" y="249.1" width="11.0" height="6.9" class="tf"/><rect x="221.0" y="237.5" width="11.0" height="18.5" class="tf"/><rect x="234.0" y="237.5" width="11.0" height="18.5" class="tf"/><rect x="247.0" y="237.5" width="11.0" height="18.5" class="tf"/><rect x="260.0" y="237.5" width="11.0" height="18.5" class="tf"/><rect x="273.0" y="237.5" width="11.0" height="18.5" class="tf"/><rect x="286.0" y="237.5" width="11.0" height="18.5" class="tf"/><rect x="299.0" y="237.5" width="11.0" height="18.5" class="tf"/><rect x="312.0" y="237.5" width="11.0" height="18.5" class="tf"/><rect x="325.0" y="237.5" width="11.0" height="18.5" class="tf"/><rect x="338.0" y="237.5" width="11.0" height="18.5" class="tf"/><rect x="351.0" y="237.5" width="11.0" height="18.5" class="tf"/><rect x="364.0" y="237.5" width="11.0" height="18.5" class="tf"/><rect x="377.0" y="237.5" width="11.0" height="18.5" class="tf"/><rect x="390.0" y="237.5" width="11.0" height="18.5" class="tf"/><rect x="403.0" y="237.5" width="11.0" height="18.5" class="tf"/><rect x="416.0" y="237.5" width="11.0" height="18.5" class="tf"/><rect x="429.0" y="237.5" width="11.0" height="18.5" class="tf"/><rect x="442.0" y="237.5" width="11.0" height="18.5" class="tf"/><rect x="455.0" y="237.5" width="11.0" height="18.5" class="tf"/><rect x="468.0" y="249.1" width="11.0" height="6.9" class="tf"/><rect x="481.0" y="249.1" width="11.0" height="6.9" class="tf"/><rect x="494.0" y="249.1" width="11.0" height="6.9" class="tf"/><rect x="507.0" y="249.1" width="11.0" height="6.9" class="tf"/><rect x="520.0" y="249.1" width="11.0" height="6.9" class="tf"/><rect x="533.0" y="249.1" width="11.0" height="6.9" class="tf"/><rect x="546.0" y="237.5" width="11.0" height="18.5" class="tf"/><rect x="559.0" y="237.5" width="11.0" height="18.5" class="tf"/><rect x="572.0" y="237.5" width="11.0" height="18.5" class="tf"/><rect x="585.0" y="237.5" width="11.0" height="18.5" class="tf"/><rect x="598.0" y="237.5" width="11.0" height="18.5" class="tf"/><rect x="611.0" y="237.5" width="11.0" height="18.5" class="tf"/><rect x="624.0" y="237.5" width="11.0" height="18.5" class="tf"/><rect x="637.0" y="237.5" width="11.0" height="18.5" class="tf"/><rect x="650.0" y="237.5" width="11.0" height="18.5" class="tf"/><rect x="663.0" y="237.5" width="11.0" height="18.5" class="tf"/><rect x="676.0" y="237.5" width="11.0" height="18.5" class="tf"/><rect x="689.0" y="237.5" width="11.0" height="18.5" class="tf"/><rect x="702.0" y="237.5" width="11.0" height="18.5" class="tf"/><rect x="715.0" y="237.5" width="11.0" height="18.5" class="tf"/><rect x="728.0" y="237.5" width="11.0" height="18.5" class="tf"/><rect x="741.0" y="237.5" width="11.0" height="18.5" class="tf"/><rect x="754.0" y="237.5" width="11.0" height="18.5" class="tf"/><rect x="767.0" y="237.5" width="11.0" height="18.5" class="tf"/><rect x="780.0" y="244.5" width="11.0" height="11.5" class="tf"/><rect x="793.0" y="249.1" width="11.0" height="6.9" class="tf"/><rect x="806.0" y="249.1" width="11.0" height="6.9" class="tf"/><rect x="819.0" y="249.1" width="11.0" height="6.9" class="tf"/><rect x="832.0" y="249.1" width="11.0" height="6.9" class="tf"/><rect x="845.0" y="249.1" width="11.0" height="6.9" class="tf"/><rect x="858.0" y="249.1" width="11.0" height="6.9" class="tf"/><text x="870.0" y="270.0" text-anchor="end" class="s">workers stay at a steady ~8/tick; the backlog absorbs the bursts</text>
@@ -1066,7 +1067,7 @@ resilience4j:
     <li><strong>Bound the queue</strong> or the producer: an unbounded backlog of hours may be worse than rejecting new work with a clear message.</li>
   </ul>
 
-  <h3>8.8 Caching and the thundering herd</h3>
+  <h3 id="ch8.8-8-caching-and-the-thundering-herd" data-sec="ch8.8-8-caching-and-the-thundering-herd">8.8 Caching and the thundering herd</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 250" role="img" aria-label="When a popular cache entry expires, a thousand concurrent requests miss at once and all query the database; with request coalescing only one request recomputes the value while the others wait for its result.">
       <text x="20" y="24" class="t1">Without coalescing</text>
@@ -1121,7 +1122,7 @@ async function refresh&lt;T&gt;(redis: RedisClientType, key: string, ttlSec: num
 }</code></pre>
   <p>Single-flight works per process; with many instances, at most one query per instance reaches the database, which is usually enough. For extreme fan-in, a short Redis lock (<code>SET key NX PX</code>) extends coalescing across instances.</p>
 
-  <h3>8.9 Caching as a data layer</h3>
+  <h3 id="ch8.8-9-caching-as-a-data-layer" data-sec="ch8.8-9-caching-as-a-data-layer">8.9 Caching as a data layer</h3>
   <table class="stack">
     <thead><tr><th>Pattern</th><th>How</th><th>Risk</th></tr></thead>
     <tbody>
@@ -1132,7 +1133,7 @@ async function refresh&lt;T&gt;(redis: RedisClientType, key: string, ttlSec: num
     </tbody>
   </table>
 
-  <h3>8.10 Autoscaling</h3>
+  <h3 id="ch8.8-10-autoscaling" data-sec="ch8.8-10-autoscaling">8.10 Autoscaling</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 280" role="img" aria-label="Demand rises steeply; capacity follows in steps after a delay for metrics, decision and instance start-up; the gap between demand and capacity is the overload window that admission control must cover.">
       <line x1="80" y1="230" x2="860" y2="230" stroke="#b9c3c6"/><line x1="80" y1="30" x2="80" y2="230" stroke="#b9c3c6"/><polygon points="325.7,154.7 327.6,153.8 329.6,152.8 331.6,151.8 333.5,150.8 335.5,149.9 337.4,148.9 339.4,147.9 341.3,146.9 343.2,146.0 345.2,145.0 347.1,144.0 349.1,143.1 351.1,142.1 353.0,141.1 354.9,140.1 356.9,139.2 358.9,138.2 360.8,137.2 362.8,136.2 364.7,135.3 366.6,134.3 368.6,133.3 370.6,132.4 372.5,131.4 374.4,130.4 376.4,129.4 378.4,128.5 380.3,127.5 382.2,126.5 384.2,125.6 386.1,124.6 388.1,123.6 390.1,122.6 394.0,120.7 395.9,119.7 397.9,118.8 399.8,117.8 401.8,116.8 403.7,115.8 405.6,114.9 407.6,113.9 409.6,112.9 411.5,111.9 413.5,111.0 415.4,110.0 417.4,109.0 419.3,108.1 421.2,107.1 423.2,106.1 425.1,105.1 427.1,104.2 429.0,103.2 431.0,102.2 432.9,101.2 434.9,100.3 436.9,99.3 438.8,98.3 440.8,97.4 442.7,96.4 444.6,95.4 446.6,94.4 448.5,93.5 450.5,92.5 452.5,91.5 454.4,90.6 456.4,89.6 458.3,88.6 460.2,87.6 462.2,86.7 464.1,85.7 466.1,84.7 468.0,83.8 470.0,82.8 472.0,81.8 473.9,80.8 475.9,79.9 477.8,78.9 479.7,77.9 481.7,76.9 483.6,76.0 485.6,75.0 487.5,74.0 489.5,73.1 491.5,72.1 493.4,71.1 495.3,70.1 497.3,69.2 499.2,68.2 501.2,67.2 503.1,66.3 505.1,65.3 507.1,64.3 509.0,63.3 510.9,63.3 512.9,63.3 514.9,63.3 516.8,63.3 518.8,63.3 520.7,63.3 522.6,63.3 524.6,63.3 526.5,63.3 528.5,63.3 530.5,63.3 532.4,63.3 534.4,63.3 536.3,63.3 538.2,63.3 540.2,63.3 542.2,63.3 544.1,63.3 546.0,63.3 546.0,88.3 544.1,88.3 542.2,88.3 540.2,88.3 538.2,88.3 536.3,88.3 534.4,88.3 532.4,88.3 530.5,88.3 528.5,88.3 526.5,88.3 524.6,88.3 522.6,88.3 520.7,88.3 518.8,88.3 516.8,88.3 514.9,88.3 512.9,88.3 510.9,88.3 509.0,88.3 507.1,88.3 505.1,88.3 503.1,88.3 501.2,88.3 499.2,88.3 497.3,88.3 495.3,88.3 493.4,88.3 491.5,88.3 489.5,88.3 487.5,88.3 485.6,88.3 483.6,88.3 481.7,88.3 479.7,88.3 477.8,88.3 475.9,88.3 473.9,88.3 472.0,88.3 470.0,88.3 468.0,121.7 466.1,121.7 464.1,121.7 462.2,121.7 460.2,121.7 458.3,121.7 456.4,121.7 454.4,121.7 452.5,121.7 450.5,121.7 448.5,121.7 446.6,121.7 444.6,121.7 442.7,121.7 440.8,121.7 438.8,121.7 436.9,121.7 434.9,121.7 432.9,121.7 431.0,121.7 429.0,121.7 427.1,121.7 425.1,121.7 423.2,121.7 421.2,121.7 419.3,121.7 417.4,121.7 415.4,121.7 413.5,121.7 411.5,121.7 409.6,121.7 407.6,121.7 405.6,121.7 403.7,121.7 401.8,121.7 399.8,121.7 397.9,121.7 395.9,121.7 394.0,121.7 390.1,155.0 388.1,155.0 386.1,155.0 384.2,155.0 382.2,155.0 380.3,155.0 378.4,155.0 376.4,155.0 374.4,155.0 372.5,155.0 370.6,155.0 368.6,155.0 366.6,155.0 364.7,155.0 362.8,155.0 360.8,155.0 358.9,155.0 356.9,155.0 354.9,155.0 353.0,155.0 351.1,155.0 349.1,155.0 347.1,155.0 345.2,155.0 343.2,155.0 341.3,155.0 339.4,155.0 337.4,155.0 335.5,155.0 333.5,155.0 331.6,155.0 329.6,155.0 327.6,155.0 325.7,155.0" fill="var(--hotbg)" stroke="none"/><polyline points="80.0,180.0 99.5,180.0 119.0,180.0 138.5,180.0 158.0,180.0 177.5,180.0 197.0,180.0 216.5,180.0 236.0,180.0 255.5,180.0 275.0,180.0 294.5,170.3 314.0,160.6 333.5,150.8 353.0,141.1 372.5,131.4 392.0,121.7 411.5,111.9 431.0,102.2 450.5,92.5 470.0,82.8 489.5,73.1 509.0,63.3 528.5,63.3 548.0,63.3 567.5,63.3 587.0,63.3 606.5,63.3 626.0,63.3 645.5,63.3 665.0,63.3 684.5,63.3 704.0,63.3 723.5,63.3 743.0,63.3 762.5,63.3 782.0,63.3 801.5,63.3 821.0,63.3 840.5,63.3 860.0,63.3" fill="none" stroke="var(--hot)" stroke-width="3"/><polyline points="80.0,155.0 392.0,155.0 392.0,121.7 470.0,121.7 470.0,88.3 548.0,88.3 548.0,46.7 860.0,46.7" fill="none" stroke="var(--teal)" stroke-width="3"/><text x="762.5" y="81.3" text-anchor="middle" class="s">demand</text><text x="762.5" y="38.7" text-anchor="middle" class="s">capacity</text><text x="411.5" y="166.7" text-anchor="middle" class="s">overload window:</text><text x="411.5" y="182.7" text-anchor="middle" class="s">shedding covers this</text><text x="470.0" y="254.0" text-anchor="middle" class="s">minutes →  (metrics window + decision + boot + warm-up)</text>
@@ -1151,7 +1152,7 @@ async function refresh&lt;T&gt;(redis: RedisClientType, key: string, ttlSec: num
   </table>
   <p>For predictable peaks (a sale at 10:00, a live match), schedule scaling in advance and pre-warm caches and CDNs; reactive autoscaling is too slow for a step change of ten times the traffic.</p>
 
-  <h3>8.11 Load testing and capacity planning</h3>
+  <h3 id="ch8.8-11-load-testing-and-capacity-planning" data-sec="ch8.8-11-load-testing-and-capacity-planning">8.11 Load testing and capacity planning</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 230" role="img" aria-label="Four load-test shapes: a load test ramps to expected peak and holds; a stress test ramps beyond capacity to find the breaking point; a spike test jumps abruptly; a soak test holds moderate load for hours to expose leaks.">
       <rect x="20" y="30" width="200" height="150" rx="8" class="w"/><text x="30.0" y="50.0" class="bd">Load</text><line x1="28" y1="70.0" x2="212" y2="70.0" stroke="var(--ink)" stroke-dasharray="4 3"/><polyline points="30.0,170.0 57.0,100.0 183.0,100.0 210.0,170.0" fill="none" stroke="var(--teal)" stroke-width="2.5"/><rect x="242" y="30" width="200" height="150" rx="8" class="w"/><text x="252.0" y="50.0" class="bd">Stress</text><line x1="250" y1="70.0" x2="434" y2="70.0" stroke="var(--ink)" stroke-dasharray="4 3"/><polyline points="252.0,170.0 279.0,130.0 306.0,130.0 306.0,100.0 342.0,100.0 342.0,70.0 378.0,70.0 378.0,40.0 414.0,40.0 432.0,170.0" fill="none" stroke="var(--teal)" stroke-width="2.5"/><rect x="464" y="30" width="200" height="150" rx="8" class="w"/><text x="474.0" y="50.0" class="bd">Spike</text><line x1="472" y1="70.0" x2="656" y2="70.0" stroke="var(--ink)" stroke-dasharray="4 3"/><polyline points="474.0,140.0 546.0,140.0 549.6,40.0 582.0,40.0 585.6,140.0 654.0,140.0" fill="none" stroke="var(--teal)" stroke-width="2.5"/><rect x="686" y="30" width="200" height="150" rx="8" class="w"/><text x="696.0" y="50.0" class="bd">Soak</text><line x1="694" y1="70.0" x2="878" y2="70.0" stroke="var(--ink)" stroke-dasharray="4 3"/><polyline points="696.0,170.0 705.0,110.0 867.0,110.0 876.0,170.0" fill="none" stroke="var(--teal)" stroke-width="2.5"/><text x="20.0" y="205.0" class="s">dashed line: measured capacity. Soak runs for hours; the others for minutes.</text>
@@ -1181,10 +1182,10 @@ export default function () {
 }</code></pre>
   <p>Capacity planning turns test results into numbers: the measured peak throughput per instance at acceptable latency, divided into the forecast peak, plus headroom for one instance or zone failing and for the scaling delay. Re-run the tests after significant changes; capacity is a property of the code, not only of the hardware.</p>
 
-  <h3>8.12 Graceful degradation</h3>
+  <h3 id="ch8.8-12-graceful-degradation" data-sec="ch8.8-12-graceful-degradation">8.12 Graceful degradation</h3>
   <p>When load exceeds what can be served fully, serve less, deliberately. Feature flags or load-aware switches can disable expensive extras (recommendations, live counters, high video rungs, typing indicators in large chat rooms), serve cached pages to anonymous users, defer non-urgent writes, or put a virtual waiting room in front of checkout. Each degradation is planned, tested and observable, so operators can apply it in seconds during an incident.</p>
 
-  <h3>8.13 The four subsystems under load</h3>
+  <h3 id="ch8.8-13-the-four-subsystems-under-load" data-sec="ch8.8-13-the-four-subsystems-under-load">8.13 The four subsystems under load</h3>
   <table class="stack">
     <thead><tr><th>Subsystem</th><th>What spikes</th><th>Primary protection</th></tr></thead>
     <tbody>
@@ -1220,7 +1221,7 @@ export default function () {
 
   <div class="note"><b>Queueing</b><p>Little's law and why latency explodes near saturation are covered in Chapter 7.</p></div>
 
-  <h3>9.1 Scaling techniques mapped to layers</h3>
+  <h3 id="ch9.9-1-scaling-techniques-mapped-to-layers" data-sec="ch9.9-1-scaling-techniques-mapped-to-layers">9.1 Scaling techniques mapped to layers</h3>
   <table class="stack">
     <thead><tr><th>Layer</th><th>Bottleneck</th><th>Technique</th></tr></thead>
     <tbody>
@@ -1247,7 +1248,7 @@ export default function () {
   <h2 class="ch">Observing and debugging every layer</h2>
   <p class="lead">When something is slow or broken, the fastest path to the cause is to walk the layers: confirm that each one works, from the name lookup to the database, and stop at the first that does not. Each layer has its own tools and its own signals.</p>
 
-  <h3>10.1 Metrics, logs and traces</h3>
+  <h3 id="ch10.10-1-metrics-logs-and-traces" data-sec="ch10.10-1-metrics-logs-and-traces">10.1 Metrics, logs and traces</h3>
   <ul>
     <li><strong>Metrics</strong>: numbers over time (request rate, error rate, latency percentiles, CPU, queue depth). The RED method (rate, errors, duration) for services and the USE method (utilisation, saturation, errors) for resources cover most needs. Averages hide problems: watch p95 and p99.</li>
     <li><strong>Logs</strong>: structured events (JSON) with a request ID, never secrets or full connection strings.</li>
@@ -1260,7 +1261,7 @@ export default function () {
     <figcaption><b>Figure 10.1 — A trace answers "where did the time go?".</b> The spans show that the request is slow because of the external payment call, not the database. Without tracing, each team sees only its own service and every service looks healthy.</figcaption>
   </figure>
 
-  <h3>10.2 Debugging by layer</h3>
+  <h3 id="ch10.10-2-debugging-by-layer" data-sec="ch10.10-2-debugging-by-layer">10.2 Debugging by layer</h3>
   <table class="stack">
     <thead><tr><th>Layer</th><th>Question</th><th>Tool</th></tr></thead>
     <tbody>
@@ -1330,7 +1331,7 @@ curl -s -o /dev/null https://example.com \
     <figcaption><b>Figure 11.1 — The actual topology.</b> Two details are easy to miss. Unless the application sets a read preference, every aggregation hits the primary and the secondaries sit idle for reads. And the Node.js process still does real CPU work per request (decoding, transforming, serialising) on one thread of one physical core.</figcaption>
   </figure>
 
-  <h3>11.1 Reviewing the Gemini explanation</h3>
+  <h3 id="ch11.11-1-reviewing-the-gemini-explanation" data-sec="ch11.11-1-reviewing-the-gemini-explanation">11.1 Reviewing the Gemini explanation</h3>
   <p>The explanation is broadly sound, and its central message (a slow aggregation will not be fixed by switching from Node.js to Spring) is correct and important. It is imprecise or incomplete in five places, and two of those (read scaling and BSON decoding) matter directly for this scenario.</p>
   <table class="stack">
     <thead><tr><th>Claim</th><th>Verdict</th><th>Correction or detail</th></tr></thead>
@@ -1349,7 +1350,7 @@ curl -s -o /dev/null https://example.com \
   </table>
   <p>Gemini's closing question (is the endpoint slow with one or two users, or only under concurrency?) is exactly the right first question. The playbook below answers it with measurements instead of guesses.</p>
 
-  <h3>11.2 The diagnosis playbook</h3>
+  <h3 id="ch11.11-2-the-diagnosis-playbook" data-sec="ch11.11-2-the-diagnosis-playbook">11.2 The diagnosis playbook</h3>
   <h4>Step 1 — Measure one request alone</h4>
   <p>Call the slow endpoint with no other traffic. If it is already slow, the problem is the query, not concurrency. Run the same pipeline with <code>explain</code> in <code>mongosh</code>:</p>
 <pre><code><span class="c">// mongosh — run against the same member the app reads from</span>
@@ -1510,7 +1511,7 @@ app.get('/exports/orders', async (req, res, next) =&gt; {
     </tbody>
   </table>
 
-  <h3>12.1 A systems-design checklist for any endpoint</h3>
+  <h3 id="ch12.12-1-a-systems-design-checklist-for-any-endpoint" data-sec="ch12.12-1-a-systems-design-checklist-for-any-endpoint">12.1 A systems-design checklist for any endpoint</h3>
   <ol>
     <li>What is the work: CPU, network/DB, file, GPU, memory? (Chapter 6)</li>
     <li>What holds a slot while it runs: a thread, a connection, the event loop? For how long? (Chapter 7)</li>
@@ -1565,7 +1566,7 @@ app.get('/exports/orders', async (req, res, next) =&gt; {
     <figcaption><b>Figure 13.1 — One platform.</b> Bytes (video, files) flow through the CDN and object storage; control flows through the API; real-time pushes flow through the gateways; slow work flows through queues. Redis is shared by sessions, rate limits, pub/sub and caching, which makes it the most important single dependency to make highly available and to keep from becoming a single point of failure.</figcaption>
   </figure>
 
-  <h3>13.1 Failure modes and responses</h3>
+  <h3 id="ch13.13-1-failure-modes-and-responses" data-sec="ch13.13-1-failure-modes-and-responses">13.1 Failure modes and responses</h3>
   <table class="stack">
     <thead><tr><th>Failure</th><th>Symptom</th><th>Designed response</th></tr></thead>
     <tbody>
@@ -1580,7 +1581,7 @@ app.get('/exports/orders', async (req, res, next) =&gt; {
     </tbody>
   </table>
 
-  <h3>13.2 Launch checklist</h3>
+  <h3 id="ch13.13-2-launch-checklist" data-sec="ch13.13-2-launch-checklist">13.2 Launch checklist</h3>
   <ol>
     <li>Every endpoint and connection has a timeout, a size limit, a rate limit and an owner for its alert.</li>
     <li>Large bytes never pass through the API; uploads are direct, scanned and quarantined; downloads are presigned or CDN-served.</li>
@@ -1598,7 +1599,7 @@ app.get('/exports/orders', async (req, res, next) =&gt; {
   <h2 class="ch">Upload protocols for huge files</h2>
   <p class="lead">A 20 KB JSON body and an 8 GB video are both "a request body", but they fail in completely different ways. A large upload takes minutes, crosses unreliable networks, hits every size limit and timeout on its path, and can exhaust server memory or disk. The solutions are streaming, splitting and sending the bytes somewhere other than the application server.</p>
 
-  <h3>14.1 What a browser actually sends: multipart/form-data</h3>
+  <h3 id="ch14.14-1-what-a-browser-actually-sends-multipart-for" data-sec="ch14.14-1-what-a-browser-actually-sends-multipart-for">14.1 What a browser actually sends: multipart/form-data</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 300" role="img" aria-label="A multipart/form-data body: parts separated by a boundary string, each with its own headers such as Content-Disposition with field name and filename and Content-Type, then raw bytes, ending with the boundary followed by two dashes.">
       <rect x="20" y="10" width="860" height="280" rx="10" class="w"/>
@@ -1622,7 +1623,7 @@ app.get('/exports/orders', async (req, res, next) =&gt; {
     <figcaption><b>Figure 14.1 — Anatomy of a multipart body.</b> The parser must scan for the boundary string inside the stream to know where the file ends. A streaming parser does that on the fly; a naive one reads the whole body into memory first. The <code>filename</code> and <code>Content-Type</code> are supplied by the client and must be treated as untrusted.</figcaption>
   </figure>
 
-  <h3>14.2 Three architectures</h3>
+  <h3 id="ch14.14-2-three-architectures" data-sec="ch14.14-2-three-architectures">14.2 Three architectures</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 360" role="img" aria-label="Three upload architectures: buffered through the app, where the whole file sits in memory or temp disk; streamed through the app, where bytes flow chunk by chunk into storage; and direct to storage with a presigned URL, where the app only signs and records.">
       <text x="20" y="28" class="t1">A · Buffered through the app</text><text x="560" y="28" class="s tag">avoid</text>
@@ -1650,10 +1651,10 @@ app.get('/exports/orders', async (req, res, next) =&gt; {
     <figcaption><b>Figure 14.2 — Where the bytes travel.</b> Architecture A fails with the first few concurrent large uploads. B is correct for moderate sizes when the server must inspect or transform the stream. C removes the application from the data path entirely and inherits the storage service's bandwidth, durability and resumability.</figcaption>
   </figure>
 
-  <h3>14.3 Presigned URLs</h3>
+  <h3 id="ch14.14-3-presigned-urls" data-sec="ch14.14-3-presigned-urls">14.3 Presigned URLs</h3>
   <p>A <strong>presigned URL</strong> is a storage URL carrying a signature, made with the server's credentials, that authorises exactly one operation (for example, <code>PUT</code> to one key) until an expiry time. The client can use it without credentials of its own. The server decides the key, the expiry, and optionally the content type and checksum; the client cannot change them without invalidating the signature. A single <code>PUT</code> to S3 is limited to 5 GB; anything larger, and anything that should be resumable or parallel, uses multipart upload.</p>
 
-  <h3>14.4 S3 multipart upload</h3>
+  <h3 id="ch14.14-4-s3-multipart-upload" data-sec="ch14.14-4-s3-multipart-upload">14.4 S3 multipart upload</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 400" role="img" aria-label="Multipart upload sequence: the browser asks the API to start; the API calls CreateMultipartUpload and stores the upload id; the browser requests presigned URLs for parts and PUTs parts in parallel directly to S3, collecting each part's ETag; a failed part is retried alone; finally the API calls CompleteMultipartUpload with the list of part numbers and ETags.">
       <text x="130" y="24" text-anchor="middle" class="t1">Browser</text><text x="450" y="24" text-anchor="middle" class="t1">Your API</text><text x="770" y="24" text-anchor="middle" class="t1">S3</text>
@@ -1678,7 +1679,7 @@ app.get('/exports/orders', async (req, res, next) =&gt; {
   <p>The limits shape the design: parts are 5 MiB to 5 GiB (the last part may be smaller), an upload may have at most 10 000 parts, and since December 2025 the maximum object size is 50 TB (previously 5 TB). The part count is the constraint to plan for: with 16 MiB parts, 10 000 parts cap an object at about 156 GiB, so the part size should be computed from the file size (<code>max(16 MiB, ceil(size / 10 000))</code>).</p>
   <div class="warn"><b>The CORS detail that breaks every first attempt</b><p>The browser must read each part's <code>ETag</code> response header to complete the upload, but cross-origin responses hide headers by default. The bucket's CORS configuration must allow <code>PUT</code> from the app's origin and list <code>ETag</code> under <code>ExposeHeaders</code>.</p></div>
 
-  <h3>14.5 Resumable uploads and tus</h3>
+  <h3 id="ch14.14-5-resumable-uploads-and-tus" data-sec="ch14.14-5-resumable-uploads-and-tus">14.5 Resumable uploads and tus</h3>
   <p>Multipart upload is resumable if the client remembers the <code>uploadId</code> (for example in <code>localStorage</code>) and asks the server which parts already exist (S3 <code>ListParts</code>), then uploads only the missing ones. <strong>tus</strong> is an open protocol that standardises the same idea for any server:</p>
   <figure>
     <svg class="d" viewBox="0 0 900 250" role="img" aria-label="tus protocol: POST creates an upload with Upload-Length and returns its URL; PATCH requests append bytes at Upload-Offset; after an interruption HEAD returns the current offset and the client continues with PATCH from there.">
@@ -1695,7 +1696,7 @@ app.get('/exports/orders', async (req, res, next) =&gt; {
     <figcaption><b>Figure 14.4 — tus.</b> The server, not the client, is the source of truth for how many bytes have arrived. That makes resumption correct even after a browser restart or a device switch.</figcaption>
   </figure>
 
-  <h3>14.6 Integrity and safety</h3>
+  <h3 id="ch14.14-6-integrity-and-safety" data-sec="ch14.14-6-integrity-and-safety">14.6 Integrity and safety</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 220" role="img" aria-label="Uploaded files land in a private quarantine bucket; a scanner verifies size and checksum, detects the real type from file content, and runs malware scanning; clean files are copied to the clean bucket and marked available, rejected files are deleted and the user notified.">
       <rect x="20" y="80" width="140" height="60" rx="8" class="w"/><text x="90" y="114" text-anchor="middle" class="bd">Upload</text>
@@ -1715,7 +1716,7 @@ app.get('/exports/orders', async (req, res, next) =&gt; {
     <li><strong>Serving user content.</strong> Serve from a separate domain or with <code>Content-Disposition: attachment</code> and <code>X-Content-Type-Options: nosniff</code>, so an uploaded HTML or SVG file cannot run scripts in the application's origin.</li>
   </ul>
 
-  <h3>14.7 Uploads under high load</h3>
+  <h3 id="ch14.14-7-uploads-under-high-load" data-sec="ch14.14-7-uploads-under-high-load">14.7 Uploads under high load</h3>
   <p>Through-the-app uploads tie up resources for minutes: 200 users uploading 2 GB files at 20 Mbit/s each hold 200 connections for about 13 minutes and push 4 Gbit/s through the application tier's network interfaces, load balancers and proxies, all of which also carry ordinary API traffic. Direct-to-storage uploads move that load to a service built for it. Whichever architecture is used:</p>
   <ul>
     <li>Rate-limit upload <em>starts</em> per user and globally, and cap concurrent uploads per user.</li>
@@ -1738,7 +1739,7 @@ app.get('/exports/orders', async (req, res, next) =&gt; {
   <h2 class="ch">Download protocols for huge files</h2>
   <p class="lead">Downloads are the mirror image of uploads: the same Range, validator and streaming mechanisms, applied in the other direction. Static files should come from storage or a CDN; generated files must be streamed with backpressure.</p>
 
-  <h3>15.1 Resumable and parallel downloads</h3>
+  <h3 id="ch15.15-1-resumable-and-parallel-downloads" data-sec="ch15.15-1-resumable-and-parallel-downloads">15.1 Resumable and parallel downloads</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 270" role="img" aria-label="A download is interrupted at 2 GB; the client resumes with Range bytes=2147483648- and If-Range carrying the ETag; if the file is unchanged the server returns 206 with the remaining bytes, if it changed the server returns 200 with the full new file.">
       <text x="130" y="24" text-anchor="middle" class="t1">Client</text><text x="770" y="24" text-anchor="middle" class="t1">Server / CDN</text>
@@ -1753,7 +1754,7 @@ app.get('/exports/orders', async (req, res, next) =&gt; {
     <figcaption><b>Figure 15.1 — Safe resumption.</b> <code>If-Range</code> makes the range conditional on the validator. Download managers also open several ranges in parallel to saturate a link; large S3 objects are read the same way.</figcaption>
   </figure>
 
-  <h3>15.2 The headers that matter</h3>
+  <h3 id="ch15.15-2-the-headers-that-matter" data-sec="ch15.15-2-the-headers-that-matter">15.2 The headers that matter</h3>
   <table class="stack">
     <thead><tr><th>Header</th><th>Purpose</th><th>Example</th></tr></thead>
     <tbody>
@@ -1766,10 +1767,10 @@ app.get('/exports/orders', async (req, res, next) =&gt; {
     </tbody>
   </table>
 
-  <h3>15.3 Private files: presigned GET</h3>
+  <h3 id="ch15.15-3-private-files-presigned-get" data-sec="ch15.15-3-private-files-presigned-get">15.3 Private files: presigned GET</h3>
   <p>For private files in object storage, the API authorises the user, then answers <code>303 See Other</code> with a presigned GET URL valid for a few minutes. The storage service streams the bytes, supports Range and resumption, and the application spends a few milliseconds. The signature can also override response headers, such as <code>response-content-disposition</code>, so the saved file gets its original name. For popular private files, a CDN with signed URLs or cookies adds caching on top.</p>
 
-  <h3>15.4 Generated files: streaming with backpressure</h3>
+  <h3 id="ch15.15-4-generated-files-streaming-with-backpressure" data-sec="ch15.15-4-generated-files-streaming-with-backpressure">15.4 Generated files: streaming with backpressure</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 230" role="img" aria-label="A streamed export: a database cursor feeds batches into a CSV transform, then an optional gzip stage, then the HTTP response to the client; when the client reads slowly, backpressure propagates backwards and pauses the cursor so memory stays constant.">
       <rect x="20" y="70" width="160" height="70" rx="8" class="b"/><text x="100" y="98" text-anchor="middle" class="bd">DB cursor</text><text x="100" y="116" text-anchor="middle" class="s">batches of 1 000</text>
@@ -1791,7 +1792,7 @@ app.get('/exports/orders', async (req, res, next) =&gt; {
   </figure>
   <p>Exports that take minutes should not hold an HTTP request open at all: create an export job, generate the file in a worker into storage, notify the user (WebSocket, SSE or email), and serve it with a presigned GET. This keeps request timeouts, deploys and load-balancer limits out of the picture.</p>
 
-  <h3>15.5 Downloads under high load</h3>
+  <h3 id="ch15.15-5-downloads-under-high-load" data-sec="ch15.15-5-downloads-under-high-load">15.5 Downloads under high load</h3>
   <ul>
     <li><strong>Egress</strong> is the dominant cost and bottleneck: put downloads behind a CDN where files are shared, and on presigned storage URLs where they are private.</li>
     <li><strong>Rate-limit</strong> download authorisations per user; signed URLs should expire in minutes.</li>
@@ -1813,7 +1814,7 @@ app.get('/exports/orders', async (req, res, next) =&gt; {
   <span class="chno">Part III · Chapter 16</span>
   <h2 class="ch">Huge files in Node.js and Spring Boot</h2>
 
-  <h3>16.1 Node.js: presigned multipart API</h3>
+  <h3 id="ch16.16-1-node-js-presigned-multipart-api" data-sec="ch16.16-1-node-js-presigned-multipart-api">16.1 Node.js: presigned multipart API</h3>
 <pre><code><span class="c">// uploads.routes.ts — Express + AWS SDK v3. Assumes express.json() and an auth middleware.</span>
 import { randomUUID } from 'node:crypto';
 import { Router, type Request, type Response, type NextFunction } from 'express';
@@ -1902,7 +1903,7 @@ export function uploadsRouter(s3: S3Client, bucket: string, store: UploadStore, 
 }</code></pre>
   <p>Because <code>ChecksumAlgorithm: 'CRC32C'</code> is declared, each part PUT must carry its checksum header; browser clients typically compute CRC32C per part with a small WebAssembly or JavaScript library. If client-side checksums are not wanted, omit the algorithm and rely on TLS and the size check.</p>
 
-  <h3>16.2 The browser side: parallel parts with retry</h3>
+  <h3 id="ch16.16-2-the-browser-side-parallel-parts-with-retry" data-sec="ch16.16-2-the-browser-side-parallel-parts-with-retry">16.2 The browser side: parallel parts with retry</h3>
 <pre><code><span class="c">// upload-client.ts — parallel multipart upload with per-part retry</span>
 export interface UploadApi {
   start(file: File): Promise&lt;{ uploadId: string; partSize: number }&gt;;
@@ -1961,7 +1962,7 @@ async function putPart(api: UploadApi, uploadId: string, partNumber: number, blo
   }
 }</code></pre>
 
-  <h3>16.3 Node.js: streaming a multipart upload through the server</h3>
+  <h3 id="ch16.16-3-node-js-streaming-a-multipart-upload-throug" data-sec="ch16.16-3-node-js-streaming-a-multipart-upload-throug">16.3 Node.js: streaming a multipart upload through the server</h3>
   <p>When the server must see the bytes (for example to hash, transform or forward them), stream the multipart body straight into storage with constant memory:</p>
 <pre><code><span class="c">// stream-upload.ts — busboy 1.x → S3 via @aws-sdk/lib-storage, no buffering</span>
 import type { Request } from 'express';
@@ -2019,7 +2020,7 @@ export function streamUploadToS3(req: Request, s3: S3Client, bucket: string, use
   });
 }</code></pre>
 
-  <h3>16.4 Node.js: streamed CSV export and ZIP</h3>
+  <h3 id="ch16.16-4-node-js-streamed-csv-export-and-zip" data-sec="ch16.16-4-node-js-streamed-csv-export-and-zip">16.4 Node.js: streamed CSV export and ZIP</h3>
 <pre><code><span class="c">// exports.ts — constant-memory CSV export from MongoDB</span>
 import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
@@ -2076,7 +2077,7 @@ export async function streamZip(res: Response, s3: S3Client, bucket: string,
   await archive.finalize();
 }</code></pre>
 
-  <h3>16.5 Spring Boot: limits, presigned multipart, streaming</h3>
+  <h3 id="ch16.16-5-spring-boot-limits-presigned-multipart-stre" data-sec="ch16.16-5-spring-boot-limits-presigned-multipart-stre">16.5 Spring Boot: limits, presigned multipart, streaming</h3>
 <pre><code><span class="c"># application.yml — only for endpoints that accept multipart through the app</span>
 spring:
   servlet:
@@ -2218,7 +2219,7 @@ class DownloadController {
   <h2 class="ch">How card payments work</h2>
   <p class="lead">A card payment is a conversation between five or six organisations, most of which the merchant never talks to directly. A payment gateway hides that conversation behind an API, but its states, delays and failure modes leak through, and the integration must be designed around them.</p>
 
-  <h3>17.1 The actors and the authorisation path</h3>
+  <h3 id="ch17.17-1-the-actors-and-the-authorisation-path" data-sec="ch17.17-1-the-actors-and-the-authorisation-path">17.1 The actors and the authorisation path</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 330" role="img" aria-label="Authorisation path: the customer enters card details on the gateway's form; the gateway sends an authorisation request to the acquirer, which forwards it through the card network to the issuing bank; the issuer approves or declines; the answer travels back. Settlement moves money later, in batches.">
       <rect x="20" y="40" width="120" height="70" rx="8" class="w"/><text x="80" y="70" text-anchor="middle" class="bd">Customer</text><text x="80" y="88" text-anchor="middle" class="s">cardholder</text>
@@ -2242,7 +2243,7 @@ class DownloadController {
     <figcaption><b>Figure 17.1 — Who does what.</b> The gateway (payment service provider) is the only party the application integrates with. Hungarian merchants commonly use international PSPs such as Stripe or Adyen, or local ones such as Barion or OTP SimplePay; the concepts in this part are identical across them, only the API names differ.</figcaption>
   </figure>
 
-  <h3>17.2 Strong Customer Authentication and 3-D Secure</h3>
+  <h3 id="ch17.17-2-strong-customer-authentication-and-3-d-secu" data-sec="ch17.17-2-strong-customer-authentication-and-3-d-secu">17.2 Strong Customer Authentication and 3-D Secure</h3>
   <p>In the European Economic Area, PSD2 requires Strong Customer Authentication (SCA) for most online card payments: two of knowledge (PIN, password), possession (phone) and inherence (fingerprint, face). The card networks implement it with <strong>3-D Secure 2</strong> (3DS2). During the payment the issuer either approves silently based on risk data ("frictionless") or demands a <strong>challenge</strong>, typically a banking-app confirmation.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 230" role="img" aria-label="3-D Secure: the gateway sends device and transaction data to the issuer's access control server; low risk results in a frictionless approval; higher risk triggers a challenge where the customer confirms in the banking app before authorisation continues.">
@@ -2259,7 +2260,7 @@ class DownloadController {
     <figcaption><b>Figure 17.2 — 3-D Secure.</b> A challenge means the payment can take minutes, can be abandoned half-way, and may involve redirects through bank pages. A successful 3DS authentication generally shifts fraud-chargeback liability to the issuer.</figcaption>
   </figure>
 
-  <h3>17.3 PCI DSS: keeping card data out of the system</h3>
+  <h3 id="ch17.17-3-pci-dss-keeping-card-data-out-of-the-system" data-sec="ch17.17-3-pci-dss-keeping-card-data-out-of-the-system">17.3 PCI DSS: keeping card data out of the system</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 230" role="img" aria-label="With a hosted payment page or gateway-hosted fields, card numbers travel from the browser directly to the gateway and the merchant's servers never see them, keeping PCI scope minimal; if the merchant's server receives card numbers, the whole server environment falls into PCI scope.">
       <text x="20" y="26" class="t1">Hosted page / hosted fields</text>
@@ -2278,7 +2279,7 @@ class DownloadController {
     <figcaption><b>Figure 17.3 — PCI scope follows the card number.</b> Use the gateway's hosted checkout page, or its embedded fields that run in gateway-controlled iframes, so the primary account number (PAN) never reaches the application, its logs or its database.</figcaption>
   </figure>
 
-  <h3>17.4 Payment states in a gateway</h3>
+  <h3 id="ch17.17-4-payment-states-in-a-gateway" data-sec="ch17.17-4-payment-states-in-a-gateway">17.4 Payment states in a gateway</h3>
   <p>Gateways model a payment as a state machine. Stripe's PaymentIntent statuses are representative: <code>requires_payment_method</code>, <code>requires_confirmation</code>, <code>requires_action</code> (3DS needed), <code>processing</code> (asynchronous methods such as bank debits), <code>requires_capture</code> (authorised, awaiting manual capture), <code>succeeded</code> and <code>canceled</code>. Two facts follow. A payment can sit in <code>processing</code> for days with some payment methods, so "the customer clicked pay" never means "paid". And uncaptured authorisations expire (Stripe cancels them after 7 days by default), so delayed capture needs a deadline in the order workflow.</p>
   <table class="stack">
     <thead><tr><th>Event after payment</th><th>Meaning</th><th>System response</th></tr></thead>
@@ -2305,7 +2306,7 @@ class DownloadController {
 
   <div class="note"><b>Sessions and cookies in general</b><p>Server-side sessions versus tokens, cookie attributes and session security are covered in Book 6, Chapter 5. This chapter covers only what checkout adds.</p></div>
 
-  <h3>18.1 Surviving the trip to the payment page</h3>
+  <h3 id="ch18.18-1-surviving-the-trip-to-the-payment-page" data-sec="ch18.18-1-surviving-the-trip-to-the-payment-page">18.1 Surviving the trip to the payment page</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 260" role="img" aria-label="Returning from the gateway with a top-level GET redirect sends a SameSite=Lax cookie, so the user is still logged in; a gateway or bank that returns with a cross-site POST form does not carry the Lax cookie, so the return endpoint must not depend on the session.">
       <rect x="20" y="20" width="200" height="60" rx="8" class="w"/><text x="120" y="46" text-anchor="middle" class="bd">shop.example</text><text x="120" y="64" text-anchor="middle" class="s">session cookie (Lax)</text>
@@ -2320,7 +2321,7 @@ class DownloadController {
     <figcaption><b>Figure 18.1 — SameSite and redirects.</b> Stripe Checkout returns with a GET, so Lax cookies work. Some gateways and bank 3DS flows return with a cross-site POST; with <code>Strict</code> or <code>Lax</code> cookies the session is absent on that request. Designing the return page to work without the session avoids both problems.</figcaption>
   </figure>
 
-  <h3>18.2 Session security</h3>
+  <h3 id="ch18.18-2-session-security" data-sec="ch18.18-2-session-security">18.2 Session security</h3>
   <ul>
     <li><strong>Fixation.</strong> Issue a new session id at login (and at privilege changes) so an id planted before login is useless. Express: <code>req.session.regenerate()</code>; Spring Security does it by default.</li>
     <li><strong>CSRF.</strong> <code>SameSite=Lax</code> blocks most cross-site POSTs, but state-changing endpoints should still verify a CSRF token (Spring Security does this by default; in Express use a maintained CSRF middleware or the synchroniser-token pattern). Webhook endpoints are excluded, because they authenticate with signatures instead.</li>
@@ -2389,7 +2390,7 @@ server:
   <h2 class="ch">Checkout architecture</h2>
   <p class="lead">A correct checkout rests on three rules. The server, not the browser, decides what is charged. The gateway's signed webhook, not the browser's redirect, decides what is paid. And every step can run twice without charging or fulfilling twice.</p>
 
-  <h3>19.1 The order state machine</h3>
+  <h3 id="ch19.19-1-the-order-state-machine" data-sec="ch19.19-1-the-order-state-machine">19.1 The order state machine</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 270" role="img" aria-label="Order states: PENDING_PAYMENT moves to PAID on a successful payment webhook, or to EXPIRED or FAILED; PAID moves to FULFILLED, and later to REFUNDED, PARTIALLY_REFUNDED or DISPUTED.">
       <rect x="20" y="110" width="170" height="56" rx="28" class="b"/><text x="105" y="143" text-anchor="middle" class="bd">PENDING_PAYMENT</text>
@@ -2411,7 +2412,7 @@ server:
     <figcaption><b>Figure 19.1 — Orders are state machines.</b> The order, stored in the application's database, is the business truth; the gateway's payment object is the money truth. Webhooks keep the first in step with the second.</figcaption>
   </figure>
 
-  <h3>19.2 The full flow</h3>
+  <h3 id="ch19.19-2-the-full-flow" data-sec="ch19.19-2-the-full-flow">19.2 The full flow</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 470" role="img" aria-label="Checkout sequence across browser, API, database and gateway: create a pending order from server-side prices, create a checkout session with an idempotency key, redirect, customer pays and passes 3-D Secure on the gateway, gateway redirects back to a status page, gateway sends a signed webhook, API verifies, de-duplicates, marks the order paid in a transaction with an outbox entry, and replies 200.">
       <text x="100" y="22" text-anchor="middle" class="t1">Browser</text><text x="370" y="22" text-anchor="middle" class="t1">Your API</text><text x="590" y="22" text-anchor="middle" class="t1">Database</text><text x="800" y="22" text-anchor="middle" class="t1">Gateway</text>
@@ -2436,7 +2437,7 @@ server:
     <figcaption><b>Figure 19.2 — Checkout with a hosted payment page.</b> The browser may close at any moment after step 5, the redirect in step 6 may never happen, and the webhook in step 8 may arrive before, after, twice, or hours later. The design is correct in every one of those orders.</figcaption>
   </figure>
 
-  <h3>19.3 Idempotency</h3>
+  <h3 id="ch19.19-3-idempotency" data-sec="ch19.19-3-idempotency">19.3 Idempotency</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 220" role="img" aria-label="The API's call to create a checkout session times out; the API retries with the same idempotency key; the gateway recognises the key and returns the original session instead of creating a second one.">
       <rect x="20" y="70" width="150" height="70" rx="8" class="b"/><text x="95" y="100" text-anchor="middle" class="bd">Your API</text><text x="95" y="118" text-anchor="middle" class="s">order 7781</text>
@@ -2449,7 +2450,7 @@ server:
     <figcaption><b>Figure 19.3 — Idempotency keys make retries safe.</b> Every write to a gateway (create, capture, refund) carries a key. The same principle applies inward: webhook handlers de-duplicate on the event id, and state transitions are conditional updates.</figcaption>
   </figure>
 
-  <h3>19.4 Webhooks done right</h3>
+  <h3 id="ch19.19-4-webhooks-done-right" data-sec="ch19.19-4-webhooks-done-right">19.4 Webhooks done right</h3>
   <ol>
     <li><strong>Verify the signature over the raw body.</strong> Gateways sign the exact bytes sent (Stripe: HMAC-SHA256 over the timestamp and payload, rejecting timestamps older than five minutes by default). A JSON parser that runs first and re-serialises the body breaks verification.</li>
     <li><strong>De-duplicate.</strong> Store processed event ids under a unique index; delivery is at-least-once.</li>
@@ -2459,7 +2460,7 @@ server:
     <li><strong>Reconcile.</strong> A daily job compares gateway records (payments, refunds, payouts) with orders and alerts on differences. It catches missed webhooks, bugs and fraud.</li>
   </ol>
 
-  <h3>19.5 Payments under high load</h3>
+  <h3 id="ch19.19-5-payments-under-high-load" data-sec="ch19.19-5-payments-under-high-load">19.5 Payments under high load</h3>
   <ul>
     <li><strong>Flash sales</strong> concentrate checkouts into minutes. The gateway scales; the bottlenecks are inventory reservation (a hot row or document per product) and order creation. Reserve stock with atomic conditional decrements (<code>$inc</code> with a <code>quantity &gt;= n</code> filter, or <code>UPDATE … WHERE stock &gt;= n</code>), with reservations that expire with the checkout session, and put a queue or a virtual waiting room in front when demand exceeds stock by orders of magnitude.</li>
     <li><strong>Gateway rate limits</strong> exist (Stripe answers HTTP 429 when exceeded). Retry with back-off and jitter, with the same idempotency key.</li>
@@ -2481,7 +2482,7 @@ server:
   <h2 class="ch">Payments in Node.js and Spring Boot</h2>
   <p class="lead">The examples use Stripe Checkout because its API is widely documented; the structure carries over directly to other gateways.</p>
 
-  <h3>20.1 Node.js: creating the checkout</h3>
+  <h3 id="ch20.20-1-node-js-creating-the-checkout" data-sec="ch20.20-1-node-js-creating-the-checkout">20.1 Node.js: creating the checkout</h3>
 <pre><code><span class="c">// checkout.routes.ts — Express + stripe-node</span>
 import Stripe from 'stripe';
 import { Router, type Request, type Response, type NextFunction } from 'express';
@@ -2532,7 +2533,7 @@ export function checkoutRouter(stripe: Stripe, orders: OrderService, appUrl: str
   return router;
 }</code></pre>
 
-  <h3>20.2 Node.js: the webhook</h3>
+  <h3 id="ch20.20-2-node-js-the-webhook" data-sec="ch20.20-2-node-js-the-webhook">20.2 Node.js: the webhook</h3>
 <pre><code><span class="c">// webhooks.ts — register BEFORE express.json(), because verification needs the raw bytes</span>
 import express, { type Express } from 'express';
 import type Stripe from 'stripe';
@@ -2619,7 +2620,7 @@ async function transition(db: Db, s: ClientSession, cs: Stripe.Checkout.Session,
 }</code></pre>
   <p>MongoDB transactions require a replica set (which production deployments use anyway). The <code>as never</code> casts exist only because the example uses string order ids against the driver's default <code>ObjectId</code> typing; a typed <code>Collection&lt;Order&gt;</code> removes them.</p>
 
-  <h3>20.3 Spring Boot: checkout and webhook</h3>
+  <h3 id="ch20.20-3-spring-boot-checkout-and-webhook" data-sec="ch20.20-3-spring-boot-checkout-and-webhook">20.3 Spring Boot: checkout and webhook</h3>
 <pre><code>@Configuration
 class StripeConfig {
     StripeConfig(@Value("${stripe.secret-key}") String secretKey) {
@@ -2750,7 +2751,7 @@ class SecurityConfig {
   <h2 class="ch">Virtualization and orchestration</h2>
   <p class="lead">Applications rarely run on bare hardware any more. A hypervisor slices physical servers into virtual machines, containers slice operating systems into isolated processes, and an orchestrator such as Kubernetes decides which container runs on which machine and keeps them running. Each is a layer with its own overhead and failure modes.</p>
 
-  <h3>21.1 Machines inside machines</h3>
+  <h3 id="ch21.21-1-machines-inside-machines" data-sec="ch21.21-1-machines-inside-machines">21.1 Machines inside machines</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 330" role="img" aria-label="Virtualisation layers: physical hardware runs a hypervisor; the hypervisor runs virtual machines, each with its own guest kernel; inside one VM a container runtime runs containers that share the guest kernel; on AWS, the Nitro cards offload networking, storage and security from the host CPU so the hypervisor is very thin.">
       <rect x="20" y="270" width="860" height="44" rx="6" class="hf"/><text x="450" y="297" text-anchor="middle" class="wt bd">Physical server: CPUs, RAM, NICs, SSDs (+ Nitro cards on AWS)</text>
@@ -2771,7 +2772,7 @@ class SecurityConfig {
   </figure>
   <div class="note"><b>Burstable instances</b><p>T-family instances (t3, t4g) accumulate CPU credits while idle and spend them when busy; with credits exhausted, a t3.small is throttled to a fraction of a core (20% per vCPU baseline). A server that is fast in the morning and slow by afternoon, with nothing else changed, is often this virtualisation-layer limit, visible as <code>CPUCreditBalance</code> reaching zero in CloudWatch.</p></div>
 
-  <h3>21.2 Kubernetes as layers</h3>
+  <h3 id="ch21.21-2-kubernetes-as-layers" data-sec="ch21.21-2-kubernetes-as-layers">21.2 Kubernetes as layers</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 430" role="img" aria-label="Kubernetes architecture: the control plane has the API server, etcd storing desired state, the scheduler placing pods on nodes, and controllers reconciling state; each worker node runs the kubelet which starts containers through the container runtime, kube-proxy or an eBPF data plane that implements service virtual IPs, and pods with their own IP addresses; an ingress controller or cloud load balancer brings outside traffic to services.">
       <rect x="20" y="20" width="860" height="120" rx="12" class="w"/>
@@ -2814,7 +2815,7 @@ class SecurityConfig {
 
   <div class="note"><b>Containers versus virtual machines</b><p>Hypervisors, virtual machines and containers are compared in the previous chapter.</p></div>
 
-  <h3>22.1 What an image is made of</h3>
+  <h3 id="ch22.22-1-what-an-image-is-made-of" data-sec="ch22.22-1-what-an-image-is-made-of">22.1 What an image is made of</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 340" role="img" aria-label="An OCI image is a manifest listing a config file and a stack of layers, each identified by the SHA-256 digest of its content; each layer is a tar archive of file changes; at run time the layers are stacked read-only with overlayfs and a thin writable layer on top becomes the container.">
       <rect x="20" y="30" width="240" height="120" rx="10" class="h"/><text x="140" y="56" text-anchor="middle" class="t1">Manifest</text>
@@ -2835,7 +2836,7 @@ class SecurityConfig {
     <figcaption><b>Figure 22.1 — An image is content-addressed layers plus JSON.</b> The Open Container Initiative (OCI) specification standardises this format, so images built by Docker, Podman or Buildah run on containerd, CRI-O or Kubernetes alike. A tag such as <code>node:22-slim</code> is a movable name; a digest (<code>@sha256:…</code>) names exact bytes.</figcaption>
   </figure>
 
-  <h3>22.2 From <code>docker run</code> to a process</h3>
+  <h3 id="ch22.22-2-from-docker-run-to-a-process" data-sec="ch22.22-2-from-docker-run-to-a-process">22.2 From <code>docker run</code> to a process</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 220" role="img" aria-label="docker run asks the Docker daemon, which pulls missing layers from a registry and asks containerd to create a container; containerd calls runc, which sets up namespaces, cgroups and the overlay root file system and then executes the image's entrypoint as an ordinary process on the host kernel.">
       <rect x="20" y="70" width="120" height="70" rx="8" class="w"/><text x="80" y="100" text-anchor="middle" class="bd">docker run</text><text x="80" y="118" text-anchor="middle" class="s">CLI</text>
@@ -2852,7 +2853,7 @@ class SecurityConfig {
     <figcaption><b>Figure 22.2 — The runtime chain.</b> Because a container shares the host kernel, an image built for <code>linux/amd64</code> cannot run natively on an ARM host. Registries store multi-architecture images as an <em>index</em> pointing to one manifest per platform, and the runtime picks the matching one.</figcaption>
   </figure>
 
-  <h3>22.3 Small, safe images</h3>
+  <h3 id="ch22.22-3-small-safe-images" data-sec="ch22.22-3-small-safe-images">22.3 Small, safe images</h3>
   <div class="lat" role="table" aria-label="Approximate uncompressed sizes of base images for a Node.js service">
     <div class="row hd" role="row"><span>Base image for a Node.js service (approximate)</span><span>Size, linear to 1 GB</span><span class="hum">Typical</span></div>
     <div class="row slow" role="row"><span>Full Debian image (node:22)</span><div class="bar" style="width:100%"></div><span class="hum">~1 GB</span></div>
@@ -2913,7 +2914,7 @@ ENTRYPOINT ["java", "-XX:MaxRAMPercentage=70", "org.springframework.boot.loader.
   <h2 class="ch">Running untrusted code</h2>
   <p class="lead">Online judges, notebooks, CI runners, serverless platforms and "run this snippet" features all execute code written by strangers. The executor layer then becomes a security layer: the code must get CPU, memory and a file system, and nothing else.</p>
 
-  <h3>23.1 The isolation spectrum</h3>
+  <h3 id="ch23.23-1-the-isolation-spectrum" data-sec="ch23.23-1-the-isolation-spectrum">23.1 The isolation spectrum</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 320" role="img" aria-label="Isolation options from weakest to strongest: a plain process with resource limits; a container with namespaces, cgroups, seccomp and dropped capabilities; gVisor, which intercepts system calls with a user-space kernel; a Firecracker microVM with its own guest kernel on KVM; and a full virtual machine. Language-level sandboxes such as V8 isolates and WebAssembly sit beside them with the fastest start-up.">
       <text x="20.0" y="24.0" class="bd">Isolation strength →</text><rect x="20.0" y="134.0" width="164.0" height="86.0" rx="8" class="w"/><text x="102.0" y="156.0" text-anchor="middle" class="bd">Process + rlimits</text><text x="102.0" y="238.0" text-anchor="middle" class="s">same kernel</text><text x="102.0" y="252.0" text-anchor="middle" class="s">same files</text><text x="102.0" y="176.0" text-anchor="middle" class="s">start: ~1 ms</text><rect x="196.0" y="108.0" width="164.0" height="112.0" rx="8" class="b"/><text x="278.0" y="130.0" text-anchor="middle" class="bd">Container</text><text x="278.0" y="238.0" text-anchor="middle" class="s">namespaces</text><text x="278.0" y="252.0" text-anchor="middle" class="s">cgroups, seccomp</text><text x="278.0" y="150.0" text-anchor="middle" class="s">start: ~100 ms</text><rect x="372.0" y="82.0" width="164.0" height="138.0" rx="8" class="t"/><text x="454.0" y="104.0" text-anchor="middle" class="bd">gVisor</text><text x="454.0" y="238.0" text-anchor="middle" class="s">user-space kernel</text><text x="454.0" y="252.0" text-anchor="middle" class="s">intercepts syscalls</text><text x="454.0" y="124.0" text-anchor="middle" class="s">start: ~150 ms</text><rect x="548.0" y="56.0" width="164.0" height="164.0" rx="8" class="h"/><text x="630.0" y="78.0" text-anchor="middle" class="bd">Firecracker microVM</text><text x="630.0" y="238.0" text-anchor="middle" class="s">own guest kernel</text><text x="630.0" y="252.0" text-anchor="middle" class="s">on KVM</text><text x="630.0" y="98.0" text-anchor="middle" class="s">start: ~125 ms boot</text><rect x="724.0" y="30.0" width="164.0" height="190.0" rx="8" class="hf"/><text x="806.0" y="52.0" text-anchor="middle" class="wt bd">Full VM</text><text x="806.0" y="238.0" text-anchor="middle" class="s">own kernel</text><text x="806.0" y="252.0" text-anchor="middle" class="s">full devices</text><text x="806.0" y="72.0" text-anchor="middle" class="wt">start: seconds–minutes</text><rect x="20.0" y="266.0" width="860.0" height="46.0" rx="8" class="w"/><text x="450.0" y="285.0" text-anchor="middle" class="bd">Language sandboxes: V8 isolates (Cloudflare Workers) start in ~ms; WebAssembly runtimes (Wasmtime) in µs–ms</text><text x="450.0" y="303.0" text-anchor="middle" class="s">strong memory isolation inside one process, but only for code compiled to that VM; start times are typical orders of magnitude</text>
@@ -2921,7 +2922,7 @@ ENTRYPOINT ["java", "-XX:MaxRAMPercentage=70", "org.springframework.boot.loader.
     <figcaption><b>Figure 23.1 — Stronger isolation costs start-up time and overhead.</b> Containers share the host kernel, so a kernel vulnerability can become an escape; gVisor shrinks the kernel surface by re-implementing system calls in user space; microVMs give each workload its own kernel behind hardware virtualisation. AWS Lambda and Fargate run on Firecracker microVMs; Cloudflare Workers run many tenants as V8 isolates inside one process.</figcaption>
   </figure>
 
-  <h3>23.2 Designing a code-execution service</h3>
+  <h3 id="ch23.23-2-designing-a-code-execution-service" data-sec="ch23.23-2-designing-a-code-execution-service">23.2 Designing a code-execution service</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 300" role="img" aria-label="Code runner architecture: the API accepts a submission and puts a job on a queue; a pool of workers takes jobs, starts a fresh sandbox per job with no network, CPU, memory, process and time limits, runs compile and test steps, captures output and exit status, destroys the sandbox, and stores the verdict which is pushed to the user.">
       <rect x="20" y="110" width="120" height="70" rx="8" class="w"/><text x="80" y="140" text-anchor="middle" class="bd">User</text><text x="80" y="158" text-anchor="middle" class="s">submits code</text>
@@ -2957,7 +2958,7 @@ docker run --rm \
   -v "$PWD/submission:/code:ro" \
   python:3.13-slim timeout --signal=KILL 5s python /code/main.py</code></pre>
 
-  <h3>23.3 Serverless execution: AWS Lambda as a case study</h3>
+  <h3 id="ch23.23-3-serverless-execution-aws-lambda-as-a-case-s" data-sec="ch23.23-3-serverless-execution-aws-lambda-as-a-case-s">23.3 Serverless execution: AWS Lambda as a case study</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 230" role="img" aria-label="Lambda request lifecycle: on a cold start the service places the function on a worker, boots a Firecracker microVM, downloads the code or image, starts the language runtime and runs initialisation code; then the handler runs; the environment is kept warm and reused for later requests, one request at a time per environment.">
       <text x="20" y="30" class="bd">Cold start</text>
@@ -2987,7 +2988,7 @@ docker run --rm \
   <h2 class="ch">AWS physical and network foundations</h2>
   <p class="lead">A cloud provider is the same layer stack built at planetary scale and sold through APIs. AWS's physical layout decides latency and failure boundaries; its virtual network (the VPC) re-creates layers 2–4 in software on top of that hardware.</p>
 
-  <h3>24.1 Regions, availability zones and the edge</h3>
+  <h3 id="ch24.24-1-regions-availability-zones-and-the-edge" data-sec="ch24.24-1-regions-availability-zones-and-the-edge">24.1 Regions, availability zones and the edge</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 320" role="img" aria-label="AWS physical hierarchy: a region such as eu-central-1 Frankfurt contains three or more availability zones, each one or more data centres with independent power and networking, connected by low-latency private fibre; separate edge locations host CloudFront caches and Route 53 servers close to users; the AWS backbone links regions.">
       <rect x="20" y="20" width="560" height="280" rx="14" class="w"/>
@@ -3013,7 +3014,7 @@ docker run --rm \
     <figcaption><b>Figure 24.1 — Failure domains.</b> An AZ is the unit of failure that AWS designs around: a fire, flood or power fault should take out at most one. A region is the unit of data residency and latency. For a Budapest company, Frankfurt (eu-central-1) is the natural home region; some services also exist in closer or newer regions, so latency should be measured rather than assumed.</figcaption>
   </figure>
 
-  <h3>24.2 The VPC: layers 2–4 in software</h3>
+  <h3 id="ch24.24-2-the-vpc-layers-24-in-software" data-sec="ch24.24-2-the-vpc-layers-24-in-software">24.2 The VPC: layers 2–4 in software</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 470" role="img" aria-label="A typical VPC: CIDR 10.0.0.0/16 spanning two availability zones; public subnets contain the load balancer and NAT gateways and route 0.0.0.0/0 to the internet gateway; private application subnets route outbound traffic through the NAT gateway; private data subnets hold RDS and ElastiCache with no internet route; security groups attach to network interfaces and are stateful; network ACLs attach to subnets and are stateless; a gateway endpoint gives private access to S3.">
       <rect x="20" y="20" width="860" height="430" rx="14" class="w"/>
@@ -3068,7 +3069,7 @@ docker run --rm \
     <figcaption><b>Figure 25.1 — The AWS catalogue as a layer diagram.</b> Higher boxes trade control for less operational work. IAM, KMS and CloudWatch span every layer because every request is authorised, every secret encrypted and every component measured.</figcaption>
   </figure>
 
-  <h3>25.1 Load balancers by layer</h3>
+  <h3 id="ch25.25-1-load-balancers-by-layer" data-sec="ch25.25-1-load-balancers-by-layer">25.1 Load balancers by layer</h3>
   <table class="stack">
     <thead><tr><th></th><th>Application Load Balancer</th><th>Network Load Balancer</th><th>Gateway Load Balancer</th></tr></thead>
     <tbody>
@@ -3079,7 +3080,7 @@ docker run --rm \
     </tbody>
   </table>
 
-  <h3>25.2 Compute: how much of the stack is managed</h3>
+  <h3 id="ch25.25-2-compute-how-much-of-the-stack-is-managed" data-sec="ch25.25-2-compute-how-much-of-the-stack-is-managed">25.2 Compute: how much of the stack is managed</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 300" role="img" aria-label="Responsibility across compute options: with EC2 the customer manages the operating system, runtime, scaling and application; with ECS or EKS on EC2 the customer still manages instances but containers are orchestrated; with Fargate AWS manages servers and the customer manages container images and tasks; with Lambda AWS manages everything except the function code and its configuration.">
       <text x="20.0" y="64.0" class="s">Application code</text><text x="20.0" y="110.0" class="s">Runtime + dependencies</text><text x="20.0" y="156.0" class="s">Scaling + placement</text><text x="20.0" y="202.0" class="s">Operating system + patching</text><text x="20.0" y="248.0" class="s">Virtualisation + hardware</text><text x="320.0" y="26.0" text-anchor="middle" class="bd">EC2</text><rect x="250.0" y="40.0" width="140.0" height="38.0" rx="4" class="w"/><text x="320.0" y="64.0" text-anchor="middle" class="s">you</text><rect x="250.0" y="86.0" width="140.0" height="38.0" rx="4" class="w"/><text x="320.0" y="110.0" text-anchor="middle" class="s">you</text><rect x="250.0" y="132.0" width="140.0" height="38.0" rx="4" class="w"/><text x="320.0" y="156.0" text-anchor="middle" class="s">you</text><rect x="250.0" y="178.0" width="140.0" height="38.0" rx="4" class="w"/><text x="320.0" y="202.0" text-anchor="middle" class="s">you</text><rect x="250.0" y="224.0" width="140.0" height="38.0" rx="4" class="tf"/><text x="320.0" y="248.0" text-anchor="middle" class="wt bd">AWS</text><text x="480.0" y="26.0" text-anchor="middle" class="bd">ECS/EKS on EC2</text><rect x="410.0" y="40.0" width="140.0" height="38.0" rx="4" class="w"/><text x="480.0" y="64.0" text-anchor="middle" class="s">you</text><rect x="410.0" y="86.0" width="140.0" height="38.0" rx="4" class="w"/><text x="480.0" y="110.0" text-anchor="middle" class="s">you</text><rect x="410.0" y="132.0" width="140.0" height="38.0" rx="4" class="tf"/><text x="480.0" y="156.0" text-anchor="middle" class="wt bd">AWS</text><rect x="410.0" y="178.0" width="140.0" height="38.0" rx="4" class="w"/><text x="480.0" y="202.0" text-anchor="middle" class="s">you</text><rect x="410.0" y="224.0" width="140.0" height="38.0" rx="4" class="tf"/><text x="480.0" y="248.0" text-anchor="middle" class="wt bd">AWS</text><text x="640.0" y="26.0" text-anchor="middle" class="bd">Fargate</text><rect x="570.0" y="40.0" width="140.0" height="38.0" rx="4" class="w"/><text x="640.0" y="64.0" text-anchor="middle" class="s">you</text><rect x="570.0" y="86.0" width="140.0" height="38.0" rx="4" class="w"/><text x="640.0" y="110.0" text-anchor="middle" class="s">you</text><rect x="570.0" y="132.0" width="140.0" height="38.0" rx="4" class="tf"/><text x="640.0" y="156.0" text-anchor="middle" class="wt bd">AWS</text><rect x="570.0" y="178.0" width="140.0" height="38.0" rx="4" class="tf"/><text x="640.0" y="202.0" text-anchor="middle" class="wt bd">AWS</text><rect x="570.0" y="224.0" width="140.0" height="38.0" rx="4" class="tf"/><text x="640.0" y="248.0" text-anchor="middle" class="wt bd">AWS</text><text x="800.0" y="26.0" text-anchor="middle" class="bd">Lambda</text><rect x="730.0" y="40.0" width="140.0" height="38.0" rx="4" class="w"/><text x="800.0" y="64.0" text-anchor="middle" class="s">you</text><rect x="730.0" y="86.0" width="140.0" height="38.0" rx="4" class="tf"/><text x="800.0" y="110.0" text-anchor="middle" class="wt bd">AWS</text><rect x="730.0" y="132.0" width="140.0" height="38.0" rx="4" class="tf"/><text x="800.0" y="156.0" text-anchor="middle" class="wt bd">AWS</text><rect x="730.0" y="178.0" width="140.0" height="38.0" rx="4" class="tf"/><text x="800.0" y="202.0" text-anchor="middle" class="wt bd">AWS</text><rect x="730.0" y="224.0" width="140.0" height="38.0" rx="4" class="tf"/><text x="800.0" y="248.0" text-anchor="middle" class="wt bd">AWS</text><text x="450.0" y="290.0" text-anchor="middle" class="s">For containers, "Scaling + placement" means the orchestrator; the instances underneath are still yours to patch on EC2.</text>
@@ -3087,7 +3088,7 @@ docker run --rm \
     <figcaption><b>Figure 25.2 — Moving up the managed-compute ladder.</b> Each step hands another layer to AWS and removes some control: Lambda cannot keep a WebSocket open for hours or run longer than 15 minutes per invocation, Fargate tasks cannot use custom kernels, and EC2 can do anything but must be patched. Long-lived connections (WebSockets, SFUs) belong on ECS, EKS or EC2; bursty event-driven work suits Lambda.</figcaption>
   </figure>
 
-  <h3>25.3 Storage and databases by engine type</h3>
+  <h3 id="ch25.25-3-storage-and-databases-by-engine-type" data-sec="ch25.25-3-storage-and-databases-by-engine-type">25.3 Storage and databases by engine type</h3>
   <table class="stack">
     <thead><tr><th>Service</th><th>Engine family (Part III)</th><th>Notes</th></tr></thead>
     <tbody>
@@ -3108,7 +3109,7 @@ docker run --rm \
     <figcaption><b>Figure 25.3 — Aurora moves replication into the storage layer.</b> The database engine sends only redo-log records to storage, and storage nodes apply them. This is Book 5, Chapter 16's quorum idea applied below the database engine: losing an entire AZ still leaves four copies, enough to keep writing.</figcaption>
   </figure>
 
-  <h3>25.4 Messaging and media services</h3>
+  <h3 id="ch25.25-4-messaging-and-media-services" data-sec="ch25.25-4-messaging-and-media-services">25.4 Messaging and media services</h3>
   <ul>
     <li><strong>SQS</strong>: a queue; at-least-once delivery, visibility timeouts, dead-letter queues; FIFO queues for ordering per group. <strong>SNS</strong>: fan-out publish/subscribe. <strong>EventBridge</strong>: event bus with routing rules. <strong>Kinesis</strong> and <strong>MSK</strong> (managed Kafka): ordered, replayable streams partitioned by key.</li>
     <li><strong>IVS</strong> (Interactive Video Service): managed live streaming with low-latency HLS and real-time WebRTC stages. <strong>MediaLive / MediaPackage / MediaConvert</strong>: broadcast-grade encoding, packaging and file transcoding. <strong>Chime SDK</strong>: managed WebRTC meetings (SFUs, TURN, recording) and SIP/PSTN connectivity. <strong>Kinesis Video Streams</strong>: camera ingestion with WebRTC.</li>
@@ -3125,7 +3126,7 @@ docker run --rm \
 <section class="chapter" id="appx"><div class="wrap">
   <span class="chno">Appendix</span>
   <h2 class="ch">Reference tables</h2>
-  <h3>A.1 Default values worth memorising</h3>
+  <h3 id="appx.a-1-default-values-worth-memorising" data-sec="appx.a-1-default-values-worth-memorising">A.1 Default values worth memorising</h3>
   <table class="stack">
     <thead><tr><th>Setting</th><th>Default</th><th>Where it bites</th></tr></thead>
     <tbody>
@@ -3144,7 +3145,7 @@ docker run --rm \
   </table>
 
   
-  <h3>A.2 Further reading (primary sources)</h3>
+  <h3 id="appx.a-2-further-reading-primary-sources" data-sec="appx.a-2-further-reading-primary-sources">A.2 Further reading (primary sources)</h3>
   <ul>
     <li>Node.js documentation: "The Node.js Event Loop" and "Don't Block the Event Loop (or the Worker Pool)" — <a href="https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick">nodejs.org/en/learn</a></li>
     <li>libuv design overview — <a href="https://docs.libuv.org/en/v1.x/design.html">docs.libuv.org</a></li>
@@ -3157,7 +3158,7 @@ docker run --rm \
   </ul>
   
 
-  <h3>A.3 Status codes used in this book</h3>
+  <h3 id="appx.a-3-status-codes-used-in-this-book" data-sec="appx.a-3-status-codes-used-in-this-book">A.3 Status codes used in this book</h3>
   <table class="stack">
     <thead><tr><th>Code</th><th>Meaning</th><th>Where</th></tr></thead>
     <tbody>
@@ -3176,7 +3177,7 @@ docker run --rm \
   </table>
 
   
-  <h3>A.4 Limits and defaults worth memorising</h3>
+  <h3 id="appx.a-4-limits-and-defaults-worth-memorising" data-sec="appx.a-4-limits-and-defaults-worth-memorising">A.4 Limits and defaults worth memorising</h3>
   <table class="stack">
     <thead><tr><th>Item</th><th>Value</th></tr></thead>
     <tbody>
@@ -3192,7 +3193,7 @@ docker run --rm \
   </table>
 
   
-  <h3>A.5 Primary sources</h3>
+  <h3 id="appx.a-5-primary-sources" data-sec="appx.a-5-primary-sources">A.5 Primary sources</h3>
   <ul>
     <li>RFC 6455 The WebSocket Protocol; RFC 7692 permessage-deflate; RFC 8441 WebSockets over HTTP/2 — <a href="https://www.rfc-editor.org/rfc/rfc6455">rfc-editor.org</a></li>
     <li>RFC 9110 HTTP Semantics (ranges, conditional requests, status codes) — <a href="https://www.rfc-editor.org/rfc/rfc9110">rfc-editor.org</a></li>
@@ -3207,7 +3208,7 @@ docker run --rm \
   </ul>
   
 
-  <h3>A.6 Glossary</h3>
+  <h3 id="appx.a-6-glossary" data-sec="appx.a-6-glossary">A.6 Glossary</h3>
   <table class="stack">
     <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
     <tbody>

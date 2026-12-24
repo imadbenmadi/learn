@@ -5,114 +5,298 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Under the Hood · Learning Library</title>
 <style>
-  :root { --ink:#1c2526; --mut:#5d6b6e; --line:#dfe5e6; --teal:#0f5c63; --teal2:#e3eff0; --or:#b5532a; --or2:#fbece6; --bg:#ffffff; }
+  :root { --ink:#1c2526; --mut:#5d6b6e; --line:#e2e8e9; --teal:#0f5c63; --teal2:#e3eff0; --or:#b5532a; --or2:#fdf1ec; --panel:#f6f9f9; }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.5; }
-  .wrap { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
-  h1 { font-size: 30px; margin: 0 0 4px; letter-spacing: -0.01em; }
-  .sub { color: var(--mut); margin: 0 0 24px; }
-  .bar { height: 10px; background: var(--teal2); border-radius: 6px; overflow: hidden; }
-  .bar > div { height: 100%; background: var(--teal); width: 0; transition: width .3s; }
-  .stats { display: flex; flex-wrap: wrap; gap: 18px; margin: 10px 0 26px; color: var(--mut); font-size: 14px; }
-  .stats b { color: var(--ink); }
-  .tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
-  button, .btn { font: inherit; font-size: 13px; border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 7px; cursor: pointer; text-decoration: none; }
-  button:hover, .btn:hover { border-color: var(--teal); }
-  .book { display: grid; grid-template-columns: 44px 1fr auto; gap: 14px; align-items: start; padding: 16px 0; border-top: 1px solid var(--line); }
-  .num { width: 44px; height: 44px; border-radius: 10px; background: var(--teal2); color: var(--teal); font-weight: 700; display: flex; align-items: center; justify-content: center; }
-  .book.done .num { background: var(--teal); color: #fff; }
-  .book.reading .num { background: var(--or2); color: var(--or); }
-  .book.planned { opacity: .55; }
-  .title { font-weight: 650; font-size: 16px; }
-  .about { color: var(--mut); font-size: 14px; margin: 2px 0 8px; }
-  .links { display: flex; gap: 8px; flex-wrap: wrap; font-size: 13px; }
-  .links a { color: var(--teal); text-decoration: none; border-bottom: 1px solid var(--teal2); }
-  .meta { font-size: 12px; color: var(--mut); margin-top: 6px; }
-  select { font: inherit; font-size: 13px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 7px; background: #fff; }
-  .note { margin-top: 30px; font-size: 13px; color: var(--mut); border-top: 1px solid var(--line); padding-top: 14px; }
-  @media (max-width: 640px) { .book { grid-template-columns: 36px 1fr; } .book select { grid-column: 2; } .num { width: 36px; height: 36px; } }
+  body { margin: 0; font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--ink); background: #fff; line-height: 1.5; }
+  a { color: inherit; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  button { font: inherit; cursor: pointer; }
+
+  header.top { border-bottom: 1px solid var(--line); }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 62px; }
+  .brand { font-weight: 750; letter-spacing: -.01em; font-size: 17px; }
+  .brand span { color: var(--teal); }
+  .sync { display: flex; align-items: center; gap: 8px; }
+  .chip { font-size: 12.5px; font-weight: 600; padding: 4px 10px; border-radius: 99px; background: var(--panel); color: var(--mut); white-space: nowrap; }
+  .chip.synced { background: var(--teal2); color: var(--teal); }
+  .chip.saving { background: #fff4d6; color: #8a6100; }
+  .chip.error, .chip.offline { background: #fbe6e1; color: var(--or); }
+  .btn { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; border: 1px solid var(--line); background: #fff; color: var(--ink);
+         padding: 7px 13px; border-radius: 9px; text-decoration: none; white-space: nowrap; }
+  .btn:hover { border-color: var(--teal); }
+  .btn.primary { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .btn.ghost { border-color: transparent; color: var(--mut); }
+
+  .hero { display: grid; grid-template-columns: auto 1fr minmax(280px, 380px); gap: 28px; align-items: center; padding: 30px 0 26px; }
+  .ring { width: 112px; height: 112px; position: relative; }
+  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring circle { fill: none; stroke-width: 10; }
+  .ring .bg { stroke: var(--teal2); } .ring .fg { stroke: var(--teal); stroke-linecap: round; transition: stroke-dashoffset .5s; }
+  .ring .pct { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 750; font-size: 24px; }
+  .ring .pct small { font-size: 11px; font-weight: 600; color: var(--mut); }
+  h1 { font-size: 28px; margin: 0 0 6px; letter-spacing: -.015em; }
+  .sub { color: var(--mut); margin: 0 0 12px; max-width: 560px; }
+  .kpis { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 14px; color: var(--mut); }
+  .kpis b { color: var(--ink); font-size: 16px; }
+  .continue { border: 1px solid #f1d4c7; background: var(--or2); border-radius: 14px; padding: 16px 18px; text-decoration: none; display: block; }
+  .continue:hover { border-color: var(--or); }
+  .continue .k { font-size: 12px; font-weight: 700; color: var(--or); text-transform: uppercase; letter-spacing: .06em; }
+  .continue .t { font-weight: 700; margin: 4px 0 2px; }
+  .continue .s { color: var(--mut); font-size: 13.5px; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding: 14px 0; border-top: 1px solid var(--line); }
+  .tabs { display: flex; gap: 4px; background: var(--panel); padding: 4px; border-radius: 10px; }
+  .tabs button { border: 0; background: none; padding: 6px 12px; border-radius: 7px; font-size: 13.5px; font-weight: 600; color: var(--mut); }
+  .tabs button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .search { font: inherit; font-size: 14px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 9px; min-width: 240px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; padding-bottom: 40px; }
+  .card { border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; background: #fff; transition: box-shadow .15s, border-color .15s; }
+  .card:hover { border-color: #c9d6d8; box-shadow: 0 6px 20px rgba(15,92,99,.07); }
+  .card .head { display: flex; gap: 12px; align-items: flex-start; }
+  .num { flex: none; width: 42px; height: 42px; border-radius: 11px; background: var(--teal2); color: var(--teal); font-weight: 750; display: flex; align-items: center; justify-content: center; }
+  .card.done .num { background: var(--teal); color: #fff; }
+  .card.reading .num { background: var(--or2); color: var(--or); }
+  .title { font-weight: 700; font-size: 15.5px; line-height: 1.3; }
+  .tag { display: inline-block; font-size: 11.5px; font-weight: 700; margin-top: 4px; color: var(--mut); }
+  .card.reading .tag { color: var(--or); } .card.done .tag { color: var(--teal); }
+  .about { color: var(--mut); font-size: 13.5px; margin: 0; }
+  .prog { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--mut); font-variant-numeric: tabular-nums; }
+  .bar { flex: 1; height: 7px; background: var(--teal2); border-radius: 99px; overflow: hidden; }
+  .bar > div { height: 100%; background: var(--teal); width: 0; transition: width .4s; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+  .resume { font-size: 12.5px; color: var(--mut); }
+  .resume a { color: var(--or); font-weight: 600; text-decoration: none; }
+  details.chapters summary { cursor: pointer; font-size: 13px; color: var(--teal); font-weight: 600; list-style: none; }
+  details.chapters summary::-webkit-details-marker { display: none; }
+  details.chapters summary::before { content: "▸ "; } details.chapters[open] summary::before { content: "▾ "; }
+  .chs { margin-top: 8px; max-height: 320px; overflow-y: auto; padding-right: 4px; }
+  .ch { display: grid; grid-template-columns: 1fr 70px 38px; gap: 8px; align-items: center; padding: 4px 6px; border-radius: 6px; font-size: 12.5px; text-decoration: none; }
+  .ch:hover { background: var(--panel); }
+  .ch .bar { height: 5px; }
+  .ch .n { color: var(--mut); text-align: right; }
+  .ch.full { color: var(--teal); font-weight: 600; }
+  .empty { color: var(--mut); padding: 30px 0; grid-column: 1 / -1; text-align: center; }
+
+  footer { border-top: 1px solid var(--line); color: var(--mut); font-size: 13px; padding: 18px 0 40px; }
+
+  dialog { border: 0; border-radius: 16px; padding: 0; width: min(520px, calc(100vw - 24px)); box-shadow: 0 20px 60px rgba(0,0,0,.25); color: var(--ink); }
+  dialog::backdrop { background: rgba(20,30,32,.35); }
+  .dlg { padding: 22px; }
+  .dlg h2 { margin: 0 0 6px; font-size: 19px; }
+  .dlg p { color: var(--mut); font-size: 14px; margin: 0 0 14px; }
+  .dlg label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 4px; }
+  .dlg input { width: 100%; font: inherit; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px; }
+  .dlg .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
+  .dlg .msg { min-height: 20px; color: var(--or); font-size: 13.5px; margin-top: 10px; }
+  .dlg ol { color: var(--mut); font-size: 13.5px; padding-left: 20px; margin: 0 0 8px; }
+  .dlg code { background: var(--panel); padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+  .switch { font-size: 13px; color: var(--teal); background: none; border: 0; padding: 0; text-decoration: underline; }
+
+  @media (max-width: 860px) { .hero { grid-template-columns: auto 1fr; } .continue { grid-column: 1 / -1; } }
+  @media (max-width: 520px) { .hero { grid-template-columns: 1fr; } .grid { grid-template-columns: 1fr; } .search { min-width: 0; width: 100%; } }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>Under the Hood · Learning Library</h1>
-  <p class="sub">A book series on how software, systems, data and AI really work. Read in order; mark each book as it progresses.</p>
-  <div class="bar"><div id="fill"></div></div>
-  <div class="stats" id="stats"></div>
-  <div class="tools">
-    <button id="export">Export progress</button>
-    <button id="import">Import progress</button>
-    <input type="file" id="file" accept="application/json" hidden>
-    <button id="reset">Reset</button>
+<header class="top"><div class="wrap">
+  <div class="brand">Under the Hood <span>· Library</span></div>
+  <div class="sync">
+    <span class="chip" id="chip">Loading…</span>
+    <button class="btn" id="lockBtn" type="button">Unlock</button>
   </div>
-  <div id="list"></div>
-  <p class="note">Progress is saved in this browser (localStorage) and survives refreshes and restarts. To move it to another device or browser, use Export on one and Import on the other.</p>
-</div>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="ring" aria-hidden="true">
+      <svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="50"/><circle class="fg" id="ringFg" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"/></svg>
+      <div class="pct"><span id="ringPct">0%</span><small>of all sections</small></div>
+    </div>
+    <div>
+      <h1>Learning Library</h1>
+      <p class="sub">A book series on how software, systems, data and AI really work. Tick sections as you read them and pin where to continue; progress follows you to every laptop.</p>
+      <div class="kpis" id="kpis"></div>
+    </div>
+    <a class="continue" id="continue" href="#"></a>
+  </section>
+
+  <div class="controls">
+    <div class="tabs" role="tablist" id="tabs">
+      <button type="button" data-f="all" class="on">All</button>
+      <button type="button" data-f="reading">Reading</button>
+      <button type="button" data-f="todo">Not started</button>
+      <button type="button" data-f="done">Finished</button>
+    </div>
+    <input class="search" id="search" type="search" placeholder="Search books and chapters" aria-label="Search">
+  </div>
+
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer><div class="wrap">
+  Progress is one shared record stored in this repository (branch <code>progress</code>). Anyone can view it; only a browser unlocked with the password can change it.
+  <button class="switch" id="exportBtn" type="button">Download a backup</button>
+</div></footer>
+
+<dialog id="dlg"><form method="dialog" class="dlg" id="dlgForm"></form></dialog>
+
 <script src="books.js"></script>
+<script src="assets/sections.js"></script>
+<script src="assets/sync.js"></script>
 <script>
-const KEY = "uth-progress-v1";
-const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
-const save = (p) => { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) { alert("This browser blocks local storage; use Export to keep progress."); } };
-let progress = load();
-const today = () => new Date().toISOString().slice(0, 10);
+(function () {
+  "use strict";
+  const UTH = window.UTH, SECTIONS = window.SECTIONS || {};
+  const $ = (id) => document.getElementById(id);
+  let filter = "all", query = "";
 
-function render() {
-  const list = document.getElementById("list"); list.innerHTML = "";
-  let done = 0, reading = 0, pagesDone = 0, pagesAll = 0;
-  for (const b of BOOKS) {
-    const st = progress[b.n] || { status: "todo" };
-    pagesAll += b.pages;
-    if (st.status === "done") { done++; pagesDone += b.pages; }
-    if (st.status === "reading") reading++;
-    const row = document.createElement("div");
-    row.className = "book " + (st.status === "done" ? "done" : st.status === "reading" ? "reading" : "");
-    const base = "books/" + b.dir + "/";
-    const when = st.status === "done" && st.date ? "Finished " + st.date : st.status === "reading" && st.date ? "Started " + st.date : "";
-    row.innerHTML = `
-      <div class="num">${b.n}</div>
-      <div>
-        <div class="title">Book ${b.n} · ${b.title}</div>
-        <div class="about">${b.about}</div>
-        <div class="links"><a href="${base}index.html">Read online</a><a href="${base}book.pdf">PDF</a><span style="color:var(--mut)">~${b.pages} pages</span></div>
-        <div class="meta">${when}</div>
-      </div>
-      <select aria-label="Status of book ${b.n}">
-        <option value="todo">Not started</option>
-        <option value="reading">Reading</option>
-        <option value="done">Finished</option>
-      </select>`;
-    const sel = row.querySelector("select"); sel.value = st.status;
-    sel.addEventListener("change", () => {
-      progress[b.n] = { status: sel.value, date: sel.value === "todo" ? null : today() };
-      save(progress); render();
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const base = (b) => "books/" + b.dir + "/";
+  const sectionTitle = (n, key) => {
+    for (const ch of SECTIONS[n] || []) for (const [k, t] of ch.s) if (k === key) return { title: t, chapter: ch };
+    return null;
+  };
+
+  function bookProgress(b) {
+    const chapters = (SECTIONS[b.n] || []).map((ch) => {
+      const done = ch.s.filter(([k]) => UTH.isDone(b.n, k)).length;
+      return { ...ch, done, total: ch.s.length };
     });
-    list.appendChild(row);
+    const done = chapters.reduce((a, c) => a + c.done, 0), total = chapters.reduce((a, c) => a + c.total, 0);
+    const status = total && done === total ? "done" : done > 0 || UTH.getPin(b.n) ? "reading" : "todo";
+    return { chapters, done, total, pct: total ? Math.round((100 * done) / total) : 0, status };
   }
-  for (const b of PLANNED) {
-    const row = document.createElement("div"); row.className = "book planned";
-    row.innerHTML = `<div class="num">${b.n}</div><div><div class="title">Book ${b.n} · ${b.title}</div><div class="about">${b.about}</div><div class="meta">Being written</div></div>`;
-    list.appendChild(row);
-  }
-  document.getElementById("fill").style.width = (100 * pagesDone / pagesAll).toFixed(1) + "%";
-  document.getElementById("stats").innerHTML =
-    `<span>Finished <b>${done} / ${BOOKS.length}</b> books</span><span>Reading <b>${reading}</b></span>` +
-    `<span><b>${pagesDone.toLocaleString()}</b> of ${pagesAll.toLocaleString()} pages</span>`;
-}
 
-document.getElementById("export").onclick = () => {
-  const blob = new Blob([JSON.stringify(progress, null, 2)], { type: "application/json" });
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
-  a.download = "under-the-hood-progress-" + today() + ".json"; a.click(); URL.revokeObjectURL(a.href);
-};
-document.getElementById("import").onclick = () => document.getElementById("file").click();
-document.getElementById("file").onchange = async (e) => {
-  const f = e.target.files[0]; if (!f) return;
-  try { const data = JSON.parse(await f.text()); if (typeof data !== "object" || Array.isArray(data)) throw 0; progress = data; save(progress); render(); }
-  catch (err) { alert("That file is not a progress export."); }
-  e.target.value = "";
-};
-document.getElementById("reset").onclick = () => { if (confirm("Clear all progress in this browser?")) { progress = {}; save(progress); render(); } };
-render();
+  function render() {
+    const stats = BOOKS.map((b) => ({ b, p: bookProgress(b) }));
+    const done = stats.reduce((a, x) => a + x.p.done, 0), total = stats.reduce((a, x) => a + x.p.total, 0);
+    const pct = total ? (100 * done) / total : 0;
+    $("ringFg").setAttribute("stroke-dashoffset", (314.16 * (1 - pct / 100)).toFixed(1));
+    $("ringPct").textContent = (pct < 10 && pct > 0 ? pct.toFixed(1) : Math.round(pct)) + "%";
+    const finished = stats.filter((x) => x.p.status === "done").length, reading = stats.filter((x) => x.p.status === "reading").length;
+    $("kpis").innerHTML = `<span><b>${finished}</b> / ${BOOKS.length} books finished</span><span><b>${reading}</b> in progress</span>` +
+      `<span><b>${done.toLocaleString()}</b> / ${total.toLocaleString()} sections</span>`;
+
+    // continue card: most recent pin, else first book in progress, else first unfinished book
+    const pin = UTH.latestPin();
+    const cont = $("continue");
+    const pinBook = pin && BOOKS.find((b) => b.n === pin.book);
+    const pinInfo = pinBook && sectionTitle(pinBook.n, pin.key);
+    if (pinBook && pinInfo) {
+      cont.href = base(pinBook) + "index.html#" + encodeURIComponent(pin.key);
+      cont.innerHTML = `<div class="k">Continue reading</div><div class="t">${esc(pinInfo.title)}</div><div class="s">Book ${pinBook.n} · ${esc(pinBook.title)}</div>`;
+    } else {
+      const next = (stats.find((x) => x.p.status === "reading") || stats.find((x) => x.p.status !== "done") || stats[0]).b;
+      cont.href = base(next) + "index.html";
+      cont.innerHTML = `<div class="k">${stats.some((x) => x.p.done) ? "Up next" : "Start here"}</div><div class="t">Book ${next.n} · ${esc(next.title)}</div><div class="s">Pin a section while reading to resume exactly there.</div>`;
+    }
+
+    const grid = $("grid"); grid.innerHTML = "";
+    const q = query.trim().toLowerCase();
+    let shown = 0;
+    for (const { b, p } of stats) {
+      if (filter !== "all" && p.status !== filter) continue;
+      const chapterHit = q && p.chapters.some((c) => c.t.toLowerCase().includes(q));
+      if (q && !(b.title + " " + b.about).toLowerCase().includes(q) && !chapterHit) continue;
+      shown++;
+      const bookPin = UTH.getPin(b.n), pinInfo = bookPin && sectionTitle(b.n, bookPin);
+      const card = document.createElement("article");
+      card.className = "card " + p.status;
+      card.innerHTML = `
+        <div class="head"><div class="num">${b.n}</div><div>
+          <div class="title">${esc(b.title)}</div>
+          <span class="tag">${p.status === "done" ? "Finished" : p.status === "reading" ? "Reading" : "Not started"} · ~${b.pages} pages</span>
+        </div></div>
+        <p class="about">${esc(b.about)}</p>
+        <div class="prog"><div class="bar"><div style="width:${p.pct}%"></div></div><span>${p.done}/${p.total} · ${p.pct}%</span></div>
+        ${pinInfo ? `<div class="resume">Pinned: <a href="${base(b)}index.html#${encodeURIComponent(bookPin)}">${esc(pinInfo.title)}</a></div>` : ""}
+        <details class="chapters"${chapterHit ? " open" : ""}><summary>${p.chapters.length} chapters</summary><div class="chs">${p.chapters.map((c) => `
+          <a class="ch${c.done === c.total ? " full" : ""}" href="${base(b)}index.html#${encodeURIComponent(c.c)}" title="${esc(c.l)}">
+            <span>${esc(c.t)}</span><span class="bar"><div style="width:${c.total ? (100 * c.done) / c.total : 0}%"></div></span><span class="n">${c.done}/${c.total}</span></a>`).join("")}
+        </div></details>
+        <div class="actions">
+          <a class="btn primary" href="${pinInfo ? `${base(b)}index.html#${encodeURIComponent(bookPin)}` : `${base(b)}index.html`}">${pinInfo ? "Continue" : p.status === "done" ? "Open" : "Read"}</a>
+          <a class="btn" href="${base(b)}book.pdf">PDF</a>
+        </div>`;
+      grid.append(card);
+    }
+    for (const b of window.PLANNED || []) {
+      if (filter !== "all" || (q && !b.title.toLowerCase().includes(q))) continue;
+      shown++;
+      const card = document.createElement("article");
+      card.className = "card"; card.style.opacity = ".55";
+      card.innerHTML = `<div class="head"><div class="num">${b.n}</div><div><div class="title">${esc(b.title)}</div><span class="tag">Being written</span></div></div><p class="about">${esc(b.about)}</p>`;
+      grid.append(card);
+    }
+    if (!shown) grid.innerHTML = `<div class="empty">No books match.</div>`;
+
+    const chip = $("chip");
+    chip.textContent = { loading: "Loading…", locked: "View only", synced: "Synced", saving: "Saving…", offline: "Offline", error: "Sync error" }[UTH.status] || UTH.status;
+    chip.className = "chip " + UTH.status; chip.title = UTH.error || "";
+    $("lockBtn").textContent = UTH.unlocked ? "Lock" : "Unlock";
+  }
+
+  /* ---------- dialogs: unlock, first-time setup ---------- */
+
+  const dlg = $("dlg"), form = $("dlgForm");
+  function showUnlock() {
+    form.innerHTML = `<h2>Unlock progress</h2>
+      <p>Enter the password to track progress on this browser. It stays unlocked here until you lock it.</p>
+      <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+      <div class="msg" id="msg"></div>
+      <div class="row"><button type="button" class="switch" id="toSetup">First time? Set up sync</button>
+        <button type="button" class="btn" value="cancel" id="cancel">Cancel</button><button class="btn primary" type="submit">Unlock</button></div>`;
+    $("toSetup").onclick = showSetup;
+    $("cancel").onclick = () => dlg.close();
+    form.onsubmit = async (e) => {
+      e.preventDefault(); $("msg").textContent = "Checking… (deriving the key takes a second)";
+      try { await UTH.unlock($("pw").value); dlg.close(); } catch (err) { $("msg").textContent = err.message; }
+    };
+    dlg.showModal(); $("pw").focus();
+  }
+  function showSetup() {
+    form.innerHTML = `<h2>Set up sync (once)</h2>
+      <p>Progress is saved to this repository through the GitHub API. That needs a GitHub token, which is stored encrypted with your password; afterwards every laptop only needs the password.</p>
+      <ol>
+        <li>GitHub → Settings → Developer settings → <b>Fine-grained tokens</b> → Generate new token.</li>
+        <li>Repository access: <b>Only select repositories</b> → <code>learn</code>.</li>
+        <li>Permissions → Repository → <b>Contents: Read and write</b>. Nothing else. Choose a long expiry.</li>
+      </ol>
+      <label for="tok">GitHub token</label><input id="tok" type="password" autocomplete="off" placeholder="github_pat_…" required>
+      <label for="pw1">New password (at least 10 characters)</label><input id="pw1" type="password" autocomplete="new-password" required minlength="10">
+      <label for="pw2">Repeat password</label><input id="pw2" type="password" autocomplete="new-password" required minlength="10">
+      <div class="msg" id="msg"></div>
+      <div class="row"><button type="button" class="btn" id="cancel">Cancel</button><button class="btn primary" type="submit">Save</button></div>`;
+    $("cancel").onclick = () => dlg.close();
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      if ($("pw1").value !== $("pw2").value) { $("msg").textContent = "The passwords do not match."; return; }
+      $("msg").textContent = "Checking the token and encrypting…";
+      try { await UTH.setup($("tok").value, $("pw1").value); dlg.close(); } catch (err) { $("msg").textContent = err.message; }
+    };
+    if (!dlg.open) dlg.showModal();
+    $("tok").focus();
+  }
+
+  $("lockBtn").onclick = () => {
+    if (UTH.unlocked) { if (confirm("Lock progress on this browser? It becomes view-only until the password is entered again.")) UTH.lock(); }
+    else showUnlock();
+  };
+  $("exportBtn").onclick = () => {
+    const blob = new Blob([JSON.stringify(UTH.exportState(), null, 1)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    a.download = "reading-progress-" + new Date().toISOString().slice(0, 10) + ".json"; a.click(); URL.revokeObjectURL(a.href);
+  };
+  $("tabs").onclick = (e) => {
+    const f = e.target.dataset && e.target.dataset.f; if (!f) return;
+    filter = f; for (const b of $("tabs").children) b.classList.toggle("on", b.dataset.f === f); render();
+  };
+  $("search").oninput = (e) => { query = e.target.value; render(); };
+
+  UTH.onChange(render);
+  render();
+})();
 </script>
 </body>
 </html>

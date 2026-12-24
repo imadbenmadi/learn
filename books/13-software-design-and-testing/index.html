@@ -137,6 +137,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
 }
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<!-- reader:start --><link rel="stylesheet" href="../../assets/reader.css"><script src="../../assets/sync.js" defer></script><script src="../../assets/reader.js" defer></script><!-- reader:end -->
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -165,7 +166,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   <p class="pre"><b>Read first:</b> Nothing. Basic programming in Java or JavaScript/TypeScript is assumed; Book 12 covers design across services, this book covers design inside them.</p>
   <p class="lead">Software that works today is the easy part. Software design is about tomorrow: how expensive the next change will be, how many bugs it will introduce, and how quickly a new developer can understand the code. Testing is the safety net that makes change possible at all. This chapter defines what "good design" means in practical terms and how the rest of the book is organised.</p>
 
-  <h3>0.1 The cost of change</h3>
+  <h3 id="ch0.0-1-the-cost-of-change" data-sec="ch0.0-1-the-cost-of-change">0.1 The cost of change</h3>
   <p>Most of the cost of software is spent after its first release: fixing, extending, adapting to new rules, integrating with new systems. In a well-designed codebase, the cost of a typical change stays roughly constant as the system grows. In a poorly designed one, every change touches more places, breaks more things and needs more people to understand it, so the cost per change rises until the team spends most of its time on accidental work.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 260" role="img" aria-label="Cost of a typical change over the life of a codebase. Without design attention, cost rises steeply as features accumulate. With continuous design and tests, cost rises slowly. Early on, the careless approach is slightly cheaper; after a crossover point, usually within months, the designed codebase is much cheaper to change.">
@@ -174,7 +175,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
     <figcaption><b>Figure 0.1 — Cost of change over time.</b> Skipping design and tests is cheaper for a few weeks and much more expensive afterwards.</figcaption>
   </figure>
 
-  <h3>0.2 Complexity is the enemy</h3>
+  <h3 id="ch0.0-2-complexity-is-the-enemy" data-sec="ch0.0-2-complexity-is-the-enemy">0.2 Complexity is the enemy</h3>
   <p>Complexity is anything in the structure of software that makes it hard to understand or change. It shows up in three ways:</p>
   <ul>
     <li><b>Change amplification</b>: a simple change requires edits in many places (a VAT rate hard-coded in fifteen files).</li>
@@ -183,7 +184,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   </ul>
   <p>Complexity comes from two sources: <b>dependencies</b> (code that cannot be understood or changed without other code) and <b>obscurity</b> (important information that is not obvious: unclear names, hidden side effects, implicit rules). Almost every principle in this book reduces one or the other.</p>
 
-  <h3>0.3 What good design looks like</h3>
+  <h3 id="ch0.0-3-what-good-design-looks-like" data-sec="ch0.0-3-what-good-design-looks-like">0.3 What good design looks like</h3>
   <ul>
     <li>A change in requirements maps to a change in one place, or a small number of obvious places.</li>
     <li>Modules can be understood from their interface without reading their implementation.</li>
@@ -194,10 +195,10 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   </ul>
   <div class="key"><b>Key idea</b><p>Design and testing are one subject. Code that is easy to test is almost always well designed (small units, explicit dependencies, clear inputs and outputs), and code that is hard to test is telling something about its design.</p></div>
 
-  <h3>0.4 Tactical and strategic programming</h3>
+  <h3 id="ch0.0-4-tactical-and-strategic-programming" data-sec="ch0.0-4-tactical-and-strategic-programming">0.4 Tactical and strategic programming</h3>
   <p>A <b>tactical</b> programmer aims to make the current task work as fast as possible: copy a block, add a flag, patch the symptom. Each shortcut is small; together they create the rising cost curve. A <b>strategic</b> programmer treats working code as necessary but not sufficient, and invests a little in every change (10–20 % extra) to leave the design better: a clearer name, an extracted function, a missing test. The investment pays for itself within months, and it is the main practical habit this book tries to build.</p>
 
-  <h3>0.5 How the book is organised</h3>
+  <h3 id="ch0.0-5-how-the-book-is-organised" data-sec="ch0.0-5-how-the-book-is-organised">0.5 How the book is organised</h3>
   <p>Part I designs code: complexity, readability, object-oriented and functional design, modelling with types, error handling and the patterns that matter. Part II designs a service: layering, hexagonal architecture, domain-driven design, module boundaries, data access, concurrency, refactoring and legacy code. Part III covers testing from unit tests to CI, with real runs showing what each technique catches and what it misses. Part IV applies everything to an ERP module. Examples use Java (the backend language of many enterprises, and Spring Boot) and TypeScript (Angular and Node.js), side by side where useful.</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -225,7 +226,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   <p class="pre"><b>Read first:</b> Chapter 0.</p>
   <p class="lead">Two words describe most of what makes code easy or hard to change. <b>Coupling</b> is how much one piece of code depends on another; <b>cohesion</b> is how much the parts inside one piece belong together. Good design has low coupling between modules and high cohesion inside them. This chapter makes these ideas concrete, introduces information hiding and "deep modules", and shows how to recognise each kind of coupling in Java and TypeScript code.</p>
 
-  <h3>1.1 Modules and interfaces</h3>
+  <h3 id="ch1.1-1-modules-and-interfaces" data-sec="ch1.1-1-modules-and-interfaces">1.1 Modules and interfaces</h3>
   <p>A <b>module</b> is any unit with an interface and an implementation: a function, a class, a package, an Angular service, a Spring bean, a whole service. The <b>interface</b> is everything a user of the module must know: method signatures, but also side effects, preconditions, performance, error behaviour. The <b>implementation</b> is everything else. The goal is to make interfaces small and simple relative to the functionality behind them.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 240" role="img" aria-label="Deep and shallow modules drawn as rectangles whose width is the interface and height is the functionality. A deep module has a narrow interface and a tall body: much functionality behind a simple interface, like a file system read call. A shallow module has a wide interface and a short body: users must learn almost as much as the module does, like a class with many getters and setters that just pass through.">
@@ -235,7 +236,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   </figure>
   <p>A <b>deep module</b> hides a lot behind a little: <code>fs.readFile(path)</code> hides disk blocks, caching, permissions and encodings; <code>repository.findOpenOrders(customerId)</code> hides SQL, mapping and pagination. A <b>shallow module</b> exposes almost as much as it hides: a "service" whose methods each forward one call to a repository, or a class with twenty getters and setters. Shallow modules add interfaces without removing complexity, so many small pass-through layers can make code harder to follow, not easier.</p>
 
-  <h3>1.2 Information hiding</h3>
+  <h3 id="ch1.1-2-information-hiding" data-sec="ch1.1-2-information-hiding">1.2 Information hiding</h3>
   <p>Each module should encapsulate decisions that are likely to change: a storage format, an algorithm, an external API's quirks, a business rule. If the decision changes, only the module changes. <b>Information leakage</b> is the opposite: the same knowledge spread over several modules. Classic leaks:</p>
   <ul>
     <li>Two classes both knowing the layout of a CSV file (reader and writer written separately).</li>
@@ -243,7 +244,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
     <li>Splitting code by execution order (read, then process, then write) when all three steps need the same format knowledge; <b>temporal decomposition</b> leaks the format into three places.</li>
   </ul>
 
-  <h3>1.3 Kinds of coupling</h3>
+  <h3 id="ch1.1-3-kinds-of-coupling" data-sec="ch1.1-3-kinds-of-coupling">1.3 Kinds of coupling</h3>
   <table class="stack">
     <tr><th>Coupling</th><th>Example</th><th>Remedy</th></tr>
     <tr><td><b>Content</b> (worst)</td><td>One module modifies another's internal state or private fields (reflection, shared mutable objects)</td><td>Go through the interface</td></tr>
@@ -256,7 +257,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   </table>
   <p>A practical measure is <b>connascence</b>: two pieces of code are connascent if changing one requires changing the other. Connascence of name (both use the method name) is weak and unavoidable; connascence of position (argument order), meaning (magic values) and timing are stronger and should be reduced, especially across module boundaries.</p>
 
-  <h3>1.4 Cohesion</h3>
+  <h3 id="ch1.1-4-cohesion" data-sec="ch1.1-4-cohesion">1.4 Cohesion</h3>
   <p>A module is cohesive when its parts serve one purpose and change for the same reasons. Low cohesion appears as "utility" classes (<code>Helpers</code>, <code>CommonService</code>) that collect unrelated functions, or classes whose methods use disjoint sets of fields (a sign the class is two classes). High cohesion means a reader who opens the module finds everything about one concept, and nothing else.</p>
   <pre><code><span class="c">// Low cohesion: one Angular service doing four unrelated things</span>
 @Injectable({ providedIn: 'root' })
@@ -271,10 +272,10 @@ export class AuthService { login(...) {} logout() {} currentUser$ = ... }
 export class InvoiceApi  { list(customerId: string) {} get(id: string) {} }
 export function toCsv(rows: unknown[]): string { /* pure helper in its own module */ }</code></pre>
 
-  <h3>1.5 Dependencies have direction</h3>
+  <h3 id="ch1.1-5-dependencies-have-direction" data-sec="ch1.1-5-dependencies-have-direction">1.5 Dependencies have direction</h3>
   <p>Coupling is not symmetric. If module A depends on B, a change in B may break A, but not the other way around. Good structures make dependencies point toward stable things: business rules should not depend on frameworks, user interfaces or databases, which change more often; frameworks and databases should depend on (plug into) business rules. This is the <b>dependency inversion principle</b> (Chapter 3) and the basis of hexagonal architecture (Chapter 10). Cycles between modules are the strongest form of tangling: two modules in a cycle are effectively one module and must be changed and tested together.</p>
 
-  <h3>1.6 Measuring, roughly</h3>
+  <h3 id="ch1.1-6-measuring-roughly" data-sec="ch1.1-6-measuring-roughly">1.6 Measuring, roughly</h3>
   <p>Tools report afferent coupling (who depends on me), efferent coupling (whom I depend on), instability, cyclomatic complexity, package cycles (JDepend, ArchUnit for Java; madge and dependency-cruiser for TypeScript). Numbers alone do not make good design, but rules such as "no cycles between packages" and "domain packages must not import framework packages" can be enforced automatically in tests (Chapter 29).</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -303,7 +304,7 @@ export function toCsv(rows: unknown[]): string { /* pure helper in its own modul
   <p class="pre"><b>Read first:</b> Chapter 1.</p>
   <p class="lead">Code is read far more often than it is written. Most of the reading happens during changes, under time pressure, by someone who did not write it. Readability is therefore not a style preference but a cost driver. This chapter gives concrete rules for names, functions, control flow and comments, with before-and-after examples.</p>
 
-  <h3>2.1 Names</h3>
+  <h3 id="ch2.2-1-names" data-sec="ch2.2-1-names">2.1 Names</h3>
   <ul>
     <li><b>Use the domain's words</b>: <code>invoice.isOverdue()</code>, not <code>inv.chk2()</code>. If the business says "dunning level", the code says <code>dunningLevel</code>.</li>
     <li><b>Precision over brevity</b>: <code>elapsedMs</code>, <code>timeoutSeconds</code>, <code>priceGrossHuf</code>. Units and meanings in names prevent whole classes of bugs.</li>
@@ -314,7 +315,7 @@ export function toCsv(rows: unknown[]): string { /* pure helper in its own modul
   </ul>
   <p>A name that is hard to choose is a design signal: the thing probably does too much or is not a clear concept yet.</p>
 
-  <h3>2.2 Functions</h3>
+  <h3 id="ch2.2-2-functions" data-sec="ch2.2-2-functions">2.2 Functions</h3>
   <p>A good function does one thing at one level of abstraction, has a name that says what, few parameters, and no surprising side effects.</p>
   <pre><code><span class="c">// Before: mixed levels, nested conditions, side effects hidden in the middle</span>
 async function handle(o: any) {
@@ -348,7 +349,7 @@ function applyB2bDiscount(c: Customer, amount: number): number {
     <li><b>Length</b> is a symptom, not the rule: a 40-line function with one clear purpose is fine; a 10-line function mixing three concerns is not.</li>
   </ul>
 
-  <h3>2.3 Control flow and state</h3>
+  <h3 id="ch2.2-3-control-flow-and-state" data-sec="ch2.2-3-control-flow-and-state">2.3 Control flow and state</h3>
   <ul>
     <li>Prefer expressions and immutable locals (<code>const</code>, <code>final</code>) to variables reassigned across a function.</li>
     <li>Replace long <code>if/else</code> chains on a type code with polymorphism or a lookup table (Chapter 9's strategy).</li>
@@ -356,7 +357,7 @@ function applyB2bDiscount(c: Customer, amount: number): number {
     <li>Avoid output parameters and functions that modify their arguments unexpectedly.</li>
   </ul>
 
-  <h3>2.4 Comments</h3>
+  <h3 id="ch2.2-4-comments" data-sec="ch2.2-4-comments">2.4 Comments</h3>
   <p>Comments should say what the code cannot: <b>why</b> a decision was made, what is non-obvious, what the interface promises. They should not repeat what the code says.</p>
   <pre><code><span class="c">// Bad: repeats the code</span>
 i++; <span class="c">// increment i</span>
@@ -371,7 +372,7 @@ const total = lines.map(roundHuf).reduce(add, 0);
 List&lt;Invoice&gt; openInvoices(CustomerId id);</code></pre>
   <p>Interface comments (Javadoc, TSDoc) document contracts: inputs, outputs, errors, side effects, thread safety, performance. Writing them first is a design technique: if the comment is long and complicated, the interface is probably wrong.</p>
 
-  <h3>2.5 Formatting and consistency</h3>
+  <h3 id="ch2.2-5-formatting-and-consistency" data-sec="ch2.2-5-formatting-and-consistency">2.5 Formatting and consistency</h3>
   <p>Automatic formatters (Prettier for TypeScript, google-java-format or Spotless for Java) and linters (ESLint, Checkstyle, SpotBugs, Sonar rules) end style debates and let reviews focus on design. Consistency with the surrounding code beats personal preference; a codebase with three styles is harder to read than one with a style one disagrees with.</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -399,7 +400,7 @@ List&lt;Invoice&gt; openInvoices(CustomerId id);</code></pre>
   <p class="pre"><b>Read first:</b> Chapters 1 and 2.</p>
   <p class="lead">Object-oriented design groups data with the behaviour that protects it, hides implementation behind interfaces, and lets new behaviour be added by adding classes rather than editing existing ones. The five SOLID principles summarise how to do this well. This chapter explains each principle with Java and TypeScript examples from business software, including when following a principle blindly makes code worse.</p>
 
-  <h3>3.1 Encapsulation: objects protect their rules</h3>
+  <h3 id="ch3.3-1-encapsulation-objects-protect-their-rules" data-sec="ch3.3-1-encapsulation-objects-protect-their-rules">3.1 Encapsulation: objects protect their rules</h3>
   <p>An object should keep itself valid. An "anemic" object with public setters lets any caller put it into an invalid state, and the rules end up scattered across services:</p>
   <pre><code><span class="c">// Anemic: anyone can set any status at any time</span>
 invoice.setStatus("PAID"); invoice.setPaidAmount(invoice.getTotal());
@@ -423,19 +424,19 @@ public final class Invoice {
 }</code></pre>
   <p>"Tell, don't ask": callers tell the object what happened (<code>registerPayment</code>) instead of asking for its data and deciding themselves. Getters for display are fine; setters for state transitions are not.</p>
 
-  <h3>3.2 S: single responsibility</h3>
+  <h3 id="ch3.3-2-s-single-responsibility" data-sec="ch3.3-2-s-single-responsibility">3.2 S: single responsibility</h3>
   <p>A module should have one reason to change, meaning one actor or concern that drives its changes. A class that calculates payroll, formats the payslip PDF and saves to the database changes when HR rules, document layout or persistence change: three reasons, three teams, merge conflicts. Split by reason to change: <code>PayrollCalculator</code>, <code>PayslipRenderer</code>, <code>PayslipRepository</code>. The principle is about change, not size; splitting a cohesive class into many tiny ones only to have "one method per class" creates shallow modules.</p>
 
-  <h3>3.3 O: open/closed</h3>
+  <h3 id="ch3.3-3-o-open-closed" data-sec="ch3.3-3-o-open-closed">3.3 O: open/closed</h3>
   <p>Modules should be open for extension and closed for modification: new behaviour is added by adding code, not by editing a growing <code>switch</code>. The pricing engine in the lab of Chapter 18 applies a list of <code>PricingRule</code> objects; a new promotion is a new class registered in configuration, and the engine is untouched. Apply this where variation is real and expected (payment providers, export formats, tax rules per country), not everywhere "just in case".</p>
 
-  <h3>3.4 L: Liskov substitution</h3>
+  <h3 id="ch3.3-4-l-liskov-substitution" data-sec="ch3.3-4-l-liskov-substitution">3.4 L: Liskov substitution</h3>
   <p>A subtype must be usable wherever its parent is expected, without surprises: no stronger preconditions, no weaker guarantees, no new exceptions. A <code>ReadOnlyList</code> that extends <code>List</code> and throws on <code>add</code> violates it; so does a <code>DiscountedProduct</code> whose <code>getPrice()</code> can return a negative value where callers assume non-negative. Violations usually mean inheritance was used for code reuse rather than for a true "is-a substitutable" relationship; composition is the fix.</p>
 
-  <h3>3.5 I: interface segregation</h3>
+  <h3 id="ch3.3-5-i-interface-segregation" data-sec="ch3.3-5-i-interface-segregation">3.5 I: interface segregation</h3>
   <p>Clients should not depend on methods they do not use. A fat <code>CustomerService</code> interface with forty methods forces every consumer (and every test double) to know all forty. Narrow, role-based interfaces (<code>CustomerLookup</code>, <code>CreditLimitChecker</code>) let each client depend on just what it needs, and make fakes trivial to write.</p>
 
-  <h3>3.6 D: dependency inversion</h3>
+  <h3 id="ch3.3-6-d-dependency-inversion" data-sec="ch3.3-6-d-dependency-inversion">3.6 D: dependency inversion</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 250" role="img" aria-label="Dependency inversion. Left: the OrderService depends directly on a concrete PostgresOrderRepository and an SmtpMailer, so business code depends on technical details. Right: the OrderService depends on interfaces OrderRepository and Notifier that belong to the business layer; PostgresOrderRepository and SmtpMailer implement them, so the arrows from technical code point toward the business layer.">
       <text x="200.0" y="20.0" text-anchor="middle" class="bd">Without inversion</text><rect x="110.0" y="40.0" width="180.0" height="50.0" rx="8" class="t"/><text x="200.0" y="61.0" text-anchor="middle" class="bd">OrderService</text><text x="200.0" y="79.0" text-anchor="middle" class="s">business rules</text><rect x="20.0" y="160.0" width="170.0" height="50.0" rx="8" class="b"/><text x="105.0" y="190.0" text-anchor="middle" class="bd">PostgresOrderRepo</text><rect x="210.0" y="160.0" width="170.0" height="50.0" rx="8" class="b"/><text x="295.0" y="190.0" text-anchor="middle" class="bd">SmtpMailer</text><line x1="170.0" y1="90.0" x2="110.0" y2="158.0" class="l" marker-end="url(#a)"/><line x1="230.0" y1="90.0" x2="290.0" y2="158.0" class="l" marker-end="url(#a)"/><text x="660.0" y="20.0" text-anchor="middle" class="bd">With inversion</text><rect x="480.0" y="32.0" width="400.0" height="110.0" rx="10" class="dash"/><text x="490.0" y="50.0" class="s">domain</text><rect x="570.0" y="45.0" width="180.0" height="40.0" rx="8" class="t"/><text x="660.0" y="70.0" text-anchor="middle" class="bd">OrderService</text><rect x="500.0" y="95.0" width="170.0" height="38.0" rx="8" class="tf"/><text x="585.0" y="119.0" text-anchor="middle" class="wt bd">OrderRepository «port»</text><rect x="690.0" y="95.0" width="170.0" height="38.0" rx="8" class="tf"/><text x="775.0" y="119.0" text-anchor="middle" class="wt bd">Notifier «port»</text><line x1="620.0" y1="85.0" x2="590.0" y2="93.0" class="l" marker-end="url(#a)"/><line x1="700.0" y1="85.0" x2="760.0" y2="93.0" class="l" marker-end="url(#a)"/><rect x="500.0" y="170.0" width="170.0" height="46.0" rx="8" class="b"/><text x="585.0" y="198.0" text-anchor="middle" class="bd">PostgresOrderRepo</text><rect x="690.0" y="170.0" width="170.0" height="46.0" rx="8" class="b"/><text x="775.0" y="198.0" text-anchor="middle" class="bd">SmtpMailer</text><line x1="585.0" y1="168.0" x2="585.0" y2="135.0" class="lt" marker-end="url(#at)"/><line x1="775.0" y1="168.0" x2="775.0" y2="135.0" class="lt" marker-end="url(#at)"/><text x="490.0" y="240.0" class="s">infrastructure implements domain interfaces: arrows point inward</text>
@@ -454,10 +455,10 @@ export class PlaceOrder {
 }
 // infrastructure/postgres-order-repository.ts implements OrderRepository</code></pre>
 
-  <h3>3.7 Composition over inheritance</h3>
+  <h3 id="ch3.3-7-composition-over-inheritance" data-sec="ch3.3-7-composition-over-inheritance">3.7 Composition over inheritance</h3>
   <p>Inheritance couples a subclass to its parent's implementation: changes in the parent ripple down ("fragile base class"), and deep hierarchies (<code>BaseEntity → AuditableEntity → TenantEntity → Document → Invoice</code>) become hard to follow. Composition assembles behaviour from small objects passed in or held as fields (an <code>Invoice</code> has an <code>AuditInfo</code> and uses a <code>NumberingPolicy</code>). Inheritance remains appropriate for genuine type hierarchies with stable parents and for frameworks that require it.</p>
 
-  <h3>3.8 When principles conflict</h3>
+  <h3 id="ch3.3-8-when-principles-conflict" data-sec="ch3.3-8-when-principles-conflict">3.8 When principles conflict</h3>
   <p>SOLID principles are heuristics serving the goals of Chapter 0, not laws. Interfaces for every class (<code>IUserService</code> with one implementation forever) add files without decoupling anything; strict single responsibility can produce dozens of shallow classes; open/closed for variation that never comes is speculative generality. The question is always: does this make the next likely change cheaper and the code easier to understand?</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -485,7 +486,7 @@ export class PlaceOrder {
   <p class="pre"><b>Read first:</b> Chapter 3.</p>
   <p class="lead">Functional programming contributes three ideas that make any codebase easier to reason about and test: pure functions, immutable data, and composition of small transformations. Java (streams, records, lambdas) and TypeScript (array methods, readonly types, RxJS) support them directly. This chapter shows how to use them in everyday business code, including the "functional core, imperative shell" structure.</p>
 
-  <h3>4.1 Pure functions</h3>
+  <h3 id="ch4.4-1-pure-functions" data-sec="ch4.4-1-pure-functions">4.1 Pure functions</h3>
   <p>A <b>pure function</b> returns a result that depends only on its arguments and has no side effects: no I/O, no mutation of shared state, no reading the clock or random numbers. Pure functions are trivially testable (input → expected output), safe to call in any order and from any thread, and easy to cache. Business calculations (prices, taxes, schedules, eligibility, report aggregations) should be pure.</p>
   <pre><code><span class="c">// Impure: reads the clock and a global config, mutates its argument</span>
 function lateFee(invoice) { const days = (Date.now() - invoice.due) / 864e5;
@@ -497,7 +498,7 @@ const lateFee = (dueDate: Date, today: Date, dailyRate: Money): Money =&gt; {
   return dailyRate.times(days);
 };</code></pre>
 
-  <h3>4.2 Immutability</h3>
+  <h3 id="ch4.4-2-immutability" data-sec="ch4.4-2-immutability">4.2 Immutability</h3>
   <p>Immutable objects cannot change after creation; "changing" produces a new object. This removes a whole family of bugs (an object modified by someone else while in use, a shared list mutated during iteration, a cached value altered by a caller) and makes concurrency safe without locks.</p>
   <pre><code>// Java 16+ records: immutable value carriers with equals/hashCode
 public record Money(BigDecimal amount, Currency currency) {
@@ -510,7 +511,7 @@ type Address = Readonly&lt;{ street: string; city: string; zip: string }&gt;;
 const moved: Address = { ...address, city: 'Budapest' };</code></pre>
   <p>Collections should be immutable at boundaries: return <code>List.copyOf(...)</code> or unmodifiable views in Java, <code>ReadonlyArray&lt;T&gt;</code> in TypeScript. Angular's OnPush change detection and NgRx/signals rely on immutability: a new object reference signals a change.</p>
 
-  <h3>4.3 Composition and pipelines</h3>
+  <h3 id="ch4.4-3-composition-and-pipelines" data-sec="ch4.4-3-composition-and-pipelines">4.3 Composition and pipelines</h3>
   <p>Small functions combine into pipelines that read like a description of the transformation:</p>
   <pre><code>// Java streams: overdue amount per customer
 Map&lt;CustomerId, Money&gt; overdue = invoices.stream()
@@ -523,7 +524,7 @@ const overdueByCustomer = invoices
   .reduce((acc, i) =&gt; acc.set(i.customerId, (acc.get(i.customerId) ?? 0) + openAmount(i)), new Map&lt;string, number&gt;());</code></pre>
   <p>Pipelines are clearest when each step is a named function; deeply nested lambdas with side effects hidden inside are harder to read than a simple loop. Use whichever is clearer for the case.</p>
 
-  <h3>4.4 Functional core, imperative shell</h3>
+  <h3 id="ch4.4-4-functional-core-imperative-shell" data-sec="ch4.4-4-functional-core-imperative-shell">4.4 Functional core, imperative shell</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 240" role="img" aria-label="Functional core and imperative shell. The outer shell handles HTTP requests, reads from the database, reads the clock and sends emails. It passes plain data into the inner core of pure functions that compute decisions, such as which invoices get reminders and what fee applies, and returns decisions as data. The shell then performs the side effects. Most logic and tests live in the core; the shell is thin and tested with a few integration tests.">
       <rect x="40.0" y="20.0" width="820.0" height="200.0" rx="20" class="b"/><text x="60.0" y="45.0" class="bd">Imperative shell: HTTP, DB, clock, email, queues</text><rect x="250.0" y="70.0" width="400.0" height="110.0" rx="14" class="tf"/><text x="450.0" y="105.0" text-anchor="middle" class="wt bd">Functional core</text><text x="450.0" y="128.0" text-anchor="middle" class="wt">pure decisions: fees, reminders, schedules</text><text x="450.0" y="148.0" text-anchor="middle" class="wt">data in → decisions out; hundreds of fast tests</text><line x1="120.0" y1="125.0" x2="248.0" y2="125.0" class="lt" marker-end="url(#at)"/><text x="70.0" y="110.0" class="s">load inputs</text><line x1="652.0" y1="125.0" x2="780.0" y2="125.0" class="lt" marker-end="url(#at)"/><text x="690.0" y="110.0" class="s">execute effects</text>
@@ -544,10 +545,10 @@ async function runDunning(): Promise&lt;void&gt; {
 }</code></pre>
   <p>Hundreds of fast unit tests cover <code>planReminders</code>; a few integration tests cover <code>runDunning</code>. This structure is the single most effective way to make business code testable.</p>
 
-  <h3>4.5 Optional values and errors as values</h3>
+  <h3 id="ch4.4-5-optional-values-and-errors-as-values" data-sec="ch4.4-5-optional-values-and-errors-as-values">4.5 Optional values and errors as values</h3>
   <p>Instead of returning <code>null</code>, functional style uses types that make absence explicit: <code>Optional&lt;T&gt;</code> in Java (for return values, not fields or parameters), <code>T | undefined</code> with strict null checks in TypeScript. Some codebases also return errors as values (<code>Result&lt;T, E&gt;</code>, Either) for expected failures, so callers must handle them; Chapter 6 compares this with exceptions.</p>
 
-  <h3>4.6 Reactive streams</h3>
+  <h3 id="ch4.4-6-reactive-streams" data-sec="ch4.4-6-reactive-streams">4.6 Reactive streams</h3>
   <p>RxJS in Angular (and Project Reactor in Spring WebFlux) apply functional composition to asynchronous event streams: <code>searchInput$.pipe(debounceTime(250), distinctUntilChanged(), switchMap(q =&gt; api.search(q)))</code>. The same rules apply: keep operators pure, put side effects in <code>tap</code> or subscribers at the edge, and test pipelines with virtual time (marble tests, Chapter 26).</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -576,7 +577,7 @@ async function runDunning(): Promise&lt;void&gt; {
   <p class="pre"><b>Read first:</b> Chapters 3 and 4.</p>
   <p class="lead">A type system is a free, always-running test suite: every compile checks that values are used consistently. The more business meaning is captured in types, the more mistakes become impossible to write. This chapter shows how to replace primitive values with domain types, make illegal states unrepresentable, and model state machines and variants in Java and TypeScript.</p>
 
-  <h3>5.1 Primitive obsession</h3>
+  <h3 id="ch5.5-1-primitive-obsession" data-sec="ch5.5-1-primitive-obsession">5.1 Primitive obsession</h3>
   <p>Using <code>String</code>, <code>int</code> and <code>double</code> for everything means the compiler cannot tell a customer id from an invoice id, cents from forints, or a VAT number from an email:</p>
   <pre><code>void transfer(String fromAccount, String toAccount, double amount)   <span class="c">// easy to swap arguments</span>
 transfer(customer.getId(), invoice.getId(), 12.5);                     <span class="c">// compiles, wrong</span></code></pre>
@@ -594,10 +595,10 @@ const asCustomerId = (s: string): CustomerId =&gt; { if (!/^C\d+$/.test(s)) thro
 declare function loadInvoices(c: CustomerId): Promise&lt;Invoice[]&gt;;
 loadInvoices(someInvoiceId);   <span class="c">// compile error</span></code></pre>
 
-  <h3>5.2 Parse, don't validate</h3>
+  <h3 id="ch5.5-2-parse-don-t-validate" data-sec="ch5.5-2-parse-don-t-validate">5.2 Parse, don't validate</h3>
   <p>Validation that returns <code>true</code>/<code>false</code> leaves the rest of the program holding an unchecked string that it must trust. <b>Parsing</b> turns unstructured input into a typed value once, at the boundary, and fails there if the input is invalid. Inside the system, every <code>EmailAddress</code> is valid by construction, so no function needs to re-check it. Request DTOs are parsed into domain types in the controller or mapper layer (with libraries such as Zod in TypeScript or Bean Validation plus constructors in Java).</p>
 
-  <h3>5.3 Making illegal states unrepresentable</h3>
+  <h3 id="ch5.5-3-making-illegal-states-unrepresentable" data-sec="ch5.5-3-making-illegal-states-unrepresentable">5.3 Making illegal states unrepresentable</h3>
   <p>A shipment modelled with nullable fields allows nonsense combinations:</p>
   <pre><code>class Shipment { status: string; trackingNo?: string; deliveredAt?: Date; failureReason?: string; }
 <span class="c">// status = 'PENDING' with deliveredAt set? status = 'FAILED' without a reason? All compile.</span></code></pre>
@@ -633,7 +634,7 @@ static String label(Shipment s) {
     };
 }</code></pre>
 
-  <h3>5.4 State machines in types</h3>
+  <h3 id="ch5.5-4-state-machines-in-types" data-sec="ch5.5-4-state-machines-in-types">5.4 State machines in types</h3>
   <p>Transitions can be typed too: a function <code>ship(order: PaidOrder): ShippedOrder</code> cannot be called with an unpaid order. For persistence and APIs a single entity with a status field is still common; the typed variants are then produced when loading and used inside the domain logic. Either way, state transitions should be methods that check the current state (Chapter 3), and the allowed transitions should be documented as a table or diagram.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 220" role="img" aria-label="Order state machine: DRAFT to PLACED by place, PLACED to PAID by registerPayment, PAID to SHIPPED by ship, SHIPPED to DELIVERED by confirmDelivery; DRAFT and PLACED can go to CANCELLED by cancel; PAID can go to REFUNDED by refund. Each arrow is one method that checks the current state.">
@@ -642,14 +643,14 @@ static String label(Shipment s) {
     <figcaption><b>Figure 5.1 — An order's state machine.</b> Each arrow is one method; any other transition is rejected.</figcaption>
   </figure>
 
-  <h3>5.5 Units, time and money</h3>
+  <h3 id="ch5.5-5-units-time-and-money" data-sec="ch5.5-5-units-time-and-money">5.5 Units, time and money</h3>
   <ul>
     <li><b>Time</b>: <code>Instant</code> for moments, <code>LocalDate</code> for calendar dates (due dates, birthdays), <code>ZonedDateTime</code> with a <code>ZoneId</code> for local appointments, <code>Duration</code>/<code>Period</code> for spans. In TypeScript, the Temporal API (or date-fns-tz/Luxon) rather than raw <code>Date</code> arithmetic.</li>
     <li><b>Money</b>: <code>BigDecimal</code> or integer minor units with a currency; rounding mode explicit (<code>HALF_EVEN</code> or legal rules); never <code>double</code> or JavaScript <code>number</code> for amounts that must be exact (0.1 + 0.2 = 0.30000000000000004).</li>
     <li><b>Quantities</b>: a <code>Weight</code> or <code>Quantity(value, unit)</code> type prevents adding kilograms to pieces.</li>
   </ul>
 
-  <h3>5.6 Costs of rich types</h3>
+  <h3 id="ch5.5-6-costs-of-rich-types" data-sec="ch5.5-6-costs-of-rich-types">5.6 Costs of rich types</h3>
   <p>Every type is code to maintain and map (to JSON, database columns, forms). Introduce domain types where confusion is likely and costly: identifiers that appear together, money, time, quantities with units, values with validation rules, and states. Plain primitives are fine for local variables and truly free-form values (a comment text).</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -677,7 +678,7 @@ static String label(Shipment s) {
   <p class="pre"><b>Read first:</b> Chapters 4 and 5.</p>
   <p class="lead">Error handling code is often the least designed and least tested part of a system, yet it decides what users see when things go wrong and whether failures are diagnosable. This chapter separates kinds of errors, compares exceptions with result types, and gives rules for where to catch, how to report, and how to reduce the number of error cases in the first place.</p>
 
-  <h3>6.1 Kinds of errors</h3>
+  <h3 id="ch6.6-1-kinds-of-errors" data-sec="ch6.6-1-kinds-of-errors">6.1 Kinds of errors</h3>
   <table class="stack">
     <tr><th>Kind</th><th>Examples</th><th>Handling</th></tr>
     <tr><td><b>Validation / user errors</b></td><td>Invalid email, quantity below zero, slot already taken</td><td>Expected; return a clear message to the user (HTTP 400/409/422); not logged as errors</td></tr>
@@ -687,7 +688,7 @@ static String label(Shipment s) {
     <tr><td><b>Fatal conditions</b></td><td>Out of memory, corrupted configuration at startup</td><td>Crash and let the orchestrator restart; refuse to start with bad configuration</td></tr>
   </table>
 
-  <h3>6.2 Exceptions or result values</h3>
+  <h3 id="ch6.6-2-exceptions-or-result-values" data-sec="ch6.6-2-exceptions-or-result-values">6.2 Exceptions or result values</h3>
   <p><b>Exceptions</b> separate the error path from the normal path and propagate automatically to a handler; they suit bugs, infrastructure failures and errors that most callers cannot handle locally. Their weakness is invisibility: a TypeScript or (unchecked) Java signature does not say what can go wrong. <b>Result types</b> (<code>Result&lt;T, E&gt;</code>, <code>Either</code>, or a discriminated union in TypeScript) make expected failures part of the return type, so callers must handle them:</p>
   <pre><code>type PlaceOrderResult =
   | { ok: true; orderId: OrderId }
@@ -697,7 +698,7 @@ const r = await placeOrder(cmd);
 if (!r.ok) return showError(messages[r.error]);   <span class="c">// the compiler forces this branch</span></code></pre>
   <p>A practical rule: expected business outcomes as values (or as specific checked/domain exception types caught at one boundary), unexpected failures as exceptions. Java's checked exceptions encode expected failures in signatures but are awkward with lambdas and streams; most modern Java code uses unchecked domain exceptions with a central handler, and records or sealed types for expected outcomes.</p>
 
-  <h3>6.3 Where to catch</h3>
+  <h3 id="ch6.6-3-where-to-catch" data-sec="ch6.6-3-where-to-catch">6.3 Where to catch</h3>
   <ul>
     <li><b>Catch where something useful can be done</b>: retry, fallback, translate to a user message, or add context. Catching only to log and rethrow everywhere produces the same stack trace ten times.</li>
     <li><b>Translate at boundaries</b>: a repository turns <code>SQLException</code> with a unique violation into <code>DuplicateEmailException</code>; an HTTP adapter turns a 404 from a partner into <code>SupplierNotFound</code>. Business code never sees driver-specific errors.</li>
@@ -718,7 +719,7 @@ class ApiErrors {
     }
 }</code></pre>
 
-  <h3>6.4 Define errors out of existence</h3>
+  <h3 id="ch6.6-4-define-errors-out-of-existence" data-sec="ch6.6-4-define-errors-out-of-existence">6.4 Define errors out of existence</h3>
   <p>The best error handling is not needing it. Many error cases come from interfaces that are too strict:</p>
   <ul>
     <li><code>removeItem(id)</code> that throws if the item is absent can instead guarantee "afterwards, the item is not in the cart", making it idempotent and removing an error case.</li>
@@ -728,10 +729,10 @@ class ApiErrors {
   </ul>
   <p>This must not hide real problems: a payment amount mismatch must fail loudly; an extra call to "mark notification read" need not.</p>
 
-  <h3>6.5 Error messages and context</h3>
+  <h3 id="ch6.6-5-error-messages-and-context" data-sec="ch6.6-5-error-messages-and-context">6.5 Error messages and context</h3>
   <p>A good error message for developers says what happened, with which identifiers, and what was expected: <code>"Invoice INV-2027-0042 cannot be issued: status PAID, expected DRAFT"</code>. For users, messages say what to do next and avoid internal details. Logs carry structured context (tenant, user, request id, entity ids), never secrets or full personal data. Error codes (<code>SLOT_TAKEN</code>) give clients something stable to switch on and translations something to map.</p>
 
-  <h3>6.6 Resource cleanup and partial failure</h3>
+  <h3 id="ch6.6-6-resource-cleanup-and-partial-failure" data-sec="ch6.6-6-resource-cleanup-and-partial-failure">6.6 Resource cleanup and partial failure</h3>
   <p>Errors in the middle of an operation must not leave resources open or data half-written: <code>try-with-resources</code> in Java, <code>try/finally</code> and <code>using</code>-style disposables in TypeScript, transactions around multi-step database changes, and idempotent retries for multi-system operations (Book 12, Chapter 9).</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -759,7 +760,7 @@ class ApiErrors {
   <p class="pre"><b>Read first:</b> Chapter 3. Design patterns are named solutions to recurring problems; this and the next two chapters cover the ones that matter in business software.</p>
   <p class="lead">How objects are created decides how tightly they are coupled. Code that calls <code>new PostgresOrderRepository()</code> inside a business class is welded to PostgreSQL; code that receives an <code>OrderRepository</code> from outside is not. This chapter covers factories, builders and the most important creational technique in modern frameworks: dependency injection, in Spring and in Angular.</p>
 
-  <h3>7.1 Factory method and simple factories</h3>
+  <h3 id="ch7.7-1-factory-method-and-simple-factories" data-sec="ch7.7-1-factory-method-and-simple-factories">7.1 Factory method and simple factories</h3>
   <p>A factory hides which concrete class is created, choosing by input or configuration:</p>
   <pre><code>// TypeScript: choose an exporter by format
 interface ReportExporter { export(report: Report): Promise&lt;Blob&gt; }
@@ -769,7 +770,7 @@ const exporters: Record&lt;ExportFormat, () =&gt; ReportExporter&gt; = {
 export const exporterFor = (f: ExportFormat): ReportExporter =&gt; exporters[f]();</code></pre>
   <p><b>Static factory methods</b> with names are clearer than overloaded constructors: <code>Money.ofHuf(1500)</code>, <code>Invoice.draftFor(customer)</code>, <code>Duration.ofMinutes(30)</code>. They can validate, return cached instances, or return subtypes.</p>
 
-  <h3>7.2 Builder</h3>
+  <h3 id="ch7.7-2-builder" data-sec="ch7.7-2-builder">7.2 Builder</h3>
   <p>Objects with many optional fields are awkward to construct (constructors with eight parameters, half of them <code>null</code>). A <b>builder</b> collects values step by step and validates once in <code>build()</code>:</p>
   <pre><code>Invoice inv = Invoice.builder()
     .customer(customerId)
@@ -780,10 +781,10 @@ export const exporterFor = (f: ExportFormat): ReportExporter =&gt; exporters[f](
     .build();                                   <span class="c">// validates: at least one line, due after issue</span></code></pre>
   <p>Builders are also the standard tool for test data (Chapter 18's test data builders), where most fields take sensible defaults and each test sets only what matters to it.</p>
 
-  <h3>7.3 Singletons, and why to avoid hand-made ones</h3>
+  <h3 id="ch7.7-3-singletons-and-why-to-avoid-hand-made-ones" data-sec="ch7.7-3-singletons-and-why-to-avoid-hand-made-ones">7.3 Singletons, and why to avoid hand-made ones</h3>
   <p>A singleton ensures one instance per process. Hand-written singletons (<code>static getInstance()</code>) are global state with hidden dependencies: hard to replace in tests, prone to initialisation-order bugs, unsafe if mutable. In frameworks, "singleton" is a <b>scope</b> managed by the container (Spring beans are singletons by default; Angular <code>providedIn: 'root'</code> services are application-wide), which gives one instance without global access.</p>
 
-  <h3>7.4 Dependency injection</h3>
+  <h3 id="ch7.7-4-dependency-injection" data-sec="ch7.7-4-dependency-injection">7.4 Dependency injection</h3>
   <p><b>Dependency injection (DI)</b> means an object receives its collaborators from outside instead of creating or looking them up. The simplest form is constructor injection with plain code:</p>
   <pre><code>// composition root: the one place that knows concrete classes
 const db = new Pool(config.database);
@@ -811,7 +812,7 @@ export class DueDateService {
 }
 // in a test: TestBed.configureTestingModule({ providers: [{ provide: CLOCK, useValue: () =&gt; new Date('2027-01-12') }] })</code></pre>
 
-  <h3>7.5 DI rules that keep code clean</h3>
+  <h3 id="ch7.7-5-di-rules-that-keep-code-clean" data-sec="ch7.7-5-di-rules-that-keep-code-clean">7.5 DI rules that keep code clean</h3>
   <ul>
     <li><b>Constructor injection</b> over field injection (<code>@Autowired</code> on fields): dependencies are visible, objects are complete after construction, fields can be final, and tests can construct objects without the container.</li>
     <li><b>Few dependencies per class</b>: more than four or five constructor parameters usually means the class has several responsibilities.</li>
@@ -851,7 +852,7 @@ export class DueDateService {
   <p class="pre"><b>Read first:</b> Chapter 7.</p>
   <p class="lead">Structural patterns describe how objects are combined: wrapping one to change its interface, adding behaviour around it, or hiding a complicated subsystem behind a simple front. They are everywhere in frameworks (Spring proxies, Angular interceptors, HTTP middleware), so understanding them explains a lot of "magic".</p>
 
-  <h3>8.1 Adapter</h3>
+  <h3 id="ch8.8-1-adapter" data-sec="ch8.8-1-adapter">8.1 Adapter</h3>
   <p>An <b>adapter</b> converts one interface into another that the client expects. Integrations are full of adapters: the domain defines <code>TaxAuthorityGateway</code>; the Hungarian adapter speaks the authority's XML API; the Algerian adapter speaks a different protocol. Adapters also isolate legacy libraries and third-party SDKs so they can be replaced.</p>
   <pre><code>// Domain port
 public interface ShippingRates { Money quote(Parcel parcel, Address to); }
@@ -864,7 +865,7 @@ final class GlsRatesAdapter implements ShippingRates {
     }
 }</code></pre>
 
-  <h3>8.2 Decorator</h3>
+  <h3 id="ch8.8-2-decorator" data-sec="ch8.8-2-decorator">8.2 Decorator</h3>
   <p>A <b>decorator</b> implements the same interface as the object it wraps and adds behaviour before or after delegating: caching, retries, logging, metrics, authorisation. Decorators compose, and each stays small and testable:</p>
   <pre><code>class CachingRates implements ShippingRates {
   constructor(private inner: ShippingRates, private cache: Cache) {}
@@ -876,7 +877,7 @@ final class GlsRatesAdapter implements ShippingRates {
 const rates = new MetricsRates(new RetryingRates(new CachingRates(new GlsRatesAdapter(client), cache)));</code></pre>
   <p>Angular HTTP interceptors, Express/Nest middleware and Java servlet filters are decorators around request handling; Spring's <code>@Transactional</code>, <code>@Cacheable</code> and <code>@Retryable</code> work by generating decorator proxies around beans.</p>
 
-  <h3>8.3 Proxy</h3>
+  <h3 id="ch8.8-3-proxy" data-sec="ch8.8-3-proxy">8.3 Proxy</h3>
   <p>A <b>proxy</b> stands in for another object to control access: lazy loading (a JPA entity's collection loaded on first access), remote calls (a gRPC stub), security checks. Spring's proxies explain a classic surprise: annotations such as <code>@Transactional</code> on a method called from <i>another method of the same class</i> do nothing, because the call does not go through the proxy.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 230" role="img" aria-label="Spring proxy behaviour. A controller calls placeOrder on the OrderService proxy; the proxy starts a transaction and delegates to the real object. Inside, the real object calls its own method recalculate annotated with Transactional REQUIRES_NEW; this self-call bypasses the proxy, so no new transaction starts.">
@@ -885,10 +886,10 @@ const rates = new MetricsRates(new RetryingRates(new CachingRates(new GlsRatesAd
     <figcaption><b>Figure 8.1 — Proxies and self-invocation.</b> Annotations implemented by proxies only apply to calls that enter through the proxy.</figcaption>
   </figure>
 
-  <h3>8.4 Facade</h3>
+  <h3 id="ch8.8-4-facade" data-sec="ch8.8-4-facade">8.4 Facade</h3>
   <p>A <b>facade</b> offers a simple interface to a complex subsystem: <code>DocumentService.generateInvoicePdf(invoiceId)</code> hides template lookup, data loading, rendering, font embedding, storage and signing. Facades are the public API of modules in a modular monolith (Chapter 12): other modules call the facade, never the internals.</p>
 
-  <h3>8.5 Composite</h3>
+  <h3 id="ch8.8-5-composite" data-sec="ch8.8-5-composite">8.5 Composite</h3>
   <p>A <b>composite</b> treats individual objects and groups uniformly: a bill of materials where a product consists of parts and sub-assemblies, each with <code>cost()</code>; an approval rule made of nested AND/OR conditions; a menu tree. The client calls <code>cost()</code> on the top and recursion handles the rest.</p>
   <pre><code>sealed interface Component permits Part, Assembly { Money cost(); }
 record Part(String sku, Money unitCost) implements Component { public Money cost() { return unitCost; } }
@@ -896,7 +897,7 @@ record Assembly(String sku, List&lt;Component&gt; children, Money labour) implem
     public Money cost() { return children.stream().map(Component::cost).reduce(labour, Money::plus); }
 }</code></pre>
 
-  <h3>8.6 Choosing among them</h3>
+  <h3 id="ch8.8-6-choosing-among-them" data-sec="ch8.8-6-choosing-among-them">8.6 Choosing among them</h3>
   <table class="stack">
     <tr><th>Need</th><th>Pattern</th></tr>
     <tr><td>Use a class whose interface does not match</td><td>Adapter</td></tr>
@@ -931,10 +932,10 @@ record Assembly(String sku, List&lt;Component&gt; children, Money labour) implem
   <p class="pre"><b>Read first:</b> Chapters 7 and 8.</p>
   <p class="lead">Behavioural patterns organise how objects decide and communicate: choosing an algorithm at runtime, reacting to events, representing actions as objects, and changing behaviour with state. Together with the patterns of the previous two chapters, they cover most of the structures found in well-designed business code.</p>
 
-  <h3>9.1 Strategy</h3>
+  <h3 id="ch9.9-1-strategy" data-sec="ch9.9-1-strategy">9.1 Strategy</h3>
   <p>A <b>strategy</b> is an interchangeable algorithm behind an interface: pricing rules, shipping cost calculations, rounding rules per country, export formats. It replaces <code>switch</code> statements on a type code that would otherwise be repeated in many places. In TypeScript and modern Java a strategy is often just a function (<code>(order) =&gt; Money</code>); a class is useful when the strategy has configuration or several methods. The Java lab in Chapter 18 tests a pricing engine built from strategies.</p>
 
-  <h3>9.2 Observer and domain events</h3>
+  <h3 id="ch9.9-2-observer-and-domain-events" data-sec="ch9.9-2-observer-and-domain-events">9.2 Observer and domain events</h3>
   <p>The <b>observer</b> pattern lets objects subscribe to changes of another object without the publisher knowing them. In applications it appears as event emitters, RxJS subjects, Angular signals and outputs, and Spring's <code>ApplicationEventPublisher</code>. At the domain level, <b>domain events</b> ("InvoiceIssued", "StockBelowMinimum") decouple the code that makes a change from the code that reacts (send email, update dashboard, create a reorder suggestion):</p>
   <pre><code>// Spring: publish inside the use case, react elsewhere
 public void issue(InvoiceId id) {
@@ -947,10 +948,10 @@ public void issue(InvoiceId id) {
 }</code></pre>
   <p>The catch: observers make flow implicit. Too many listeners reacting to each other produce "event spaghetti" that nobody can trace. Use events for genuinely independent reactions, keep listeners few and documented, and use the transactional outbox (Book 12, Chapter 9) when events cross process boundaries.</p>
 
-  <h3>9.3 Command</h3>
+  <h3 id="ch9.9-3-command" data-sec="ch9.9-3-command">9.3 Command</h3>
   <p>A <b>command</b> turns a request into an object: <code>PlaceOrderCommand { customerId, lines, idempotencyKey }</code>. Commands can be validated, queued, logged, retried, authorised and undone uniformly. Use-case handlers (<code>PlaceOrderHandler.handle(cmd)</code>) are the application layer of Chapter 10; CQRS separates command handlers (changes) from query handlers (reads). In UIs, commands implement undo/redo stacks.</p>
 
-  <h3>9.4 State</h3>
+  <h3 id="ch9.9-4-state" data-sec="ch9.9-4-state">9.4 State</h3>
   <p>When behaviour differs substantially per state, the <b>state</b> pattern gives each state its own class implementing the operations (<code>DraftState.issue()</code> works, <code>PaidState.issue()</code> throws). For most business entities, a status enum plus guarded methods (Chapter 3) or a transition table is simpler; the full pattern pays off when states have rich, different behaviour (a document workflow with many actions per state).</p>
   <pre><code>// transition table: data, easy to review and test
 const transitions: Record&lt;OrderStatus, Partial&lt;Record&lt;OrderAction, OrderStatus&gt;&gt;&gt; = {
@@ -965,16 +966,16 @@ export function next(status: OrderStatus, action: OrderAction): OrderStatus {
   return to;
 }</code></pre>
 
-  <h3>9.5 Template method and its functional replacement</h3>
+  <h3 id="ch9.9-5-template-method-and-its-functional-replaceme" data-sec="ch9.9-5-template-method-and-its-functional-replaceme">9.5 Template method and its functional replacement</h3>
   <p>The <b>template method</b> defines an algorithm's skeleton in a base class with steps overridden by subclasses (an import job: read → validate → transform → save, with per-format reading). It couples subclasses to the base class; the same flexibility is usually achieved more simply by passing the varying steps as strategies or functions (composition, Chapter 3).</p>
 
-  <h3>9.6 Chain of responsibility and pipelines</h3>
+  <h3 id="ch9.9-6-chain-of-responsibility-and-pipelines" data-sec="ch9.9-6-chain-of-responsibility-and-pipelines">9.6 Chain of responsibility and pipelines</h3>
   <p>A request passes through a chain of handlers, each deciding to handle it, modify it or pass it on: HTTP middleware, validation chains, discount rules applied in order, approval escalation (team lead, then department head, then CFO, by amount). Each handler is small and independently testable; the order of the chain is explicit configuration.</p>
 
-  <h3>9.7 Specification</h3>
+  <h3 id="ch9.9-7-specification" data-sec="ch9.9-7-specification">9.7 Specification</h3>
   <p>A <b>specification</b> is a reusable, combinable business predicate: <code>overdue.and(highValue).and(not(disputed))</code>. Specifications can be evaluated in memory and, with care, translated into database queries (Spring Data JPA's <code>Specification</code>, criteria builders), keeping the rule defined once.</p>
 
-  <h3>9.8 Pattern overuse</h3>
+  <h3 id="ch9.9-8-pattern-overuse" data-sec="ch9.9-8-pattern-overuse">9.8 Pattern overuse</h3>
   <p>Patterns are vocabulary, not goals. Code with an <code>AbstractFactoryProviderStrategyManager</code> for one implementation is harder to read than a function. Introduce a pattern when the problem it solves is present: real variation (strategy), real need to decouple reactions (observer), real need to queue or audit requests (command). Removing an unnecessary pattern is a legitimate refactoring.</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -1003,10 +1004,10 @@ export function next(status: OrderStatus, action: OrderAction): OrderStatus {
   <p class="pre"><b>Read first:</b> Chapters 3, 4 and 7.</p>
   <p class="lead">Inside one service, code must be arranged so that business rules are easy to find, change and test, and technical details (web framework, database, message broker, external APIs) can change without rewriting them. Layered, hexagonal (ports and adapters), onion and clean architecture are variations of one idea: dependencies point toward the business core. This chapter explains the idea, shows a concrete package layout for Spring Boot and for a Node/NestJS or Angular-backed service, and discusses when lighter structures are better.</p>
 
-  <h3>10.1 Classic layers</h3>
+  <h3 id="ch10.10-1-classic-layers" data-sec="ch10.10-1-classic-layers">10.1 Classic layers</h3>
   <p>The traditional layered architecture has presentation (controllers), business (services), and data access (repositories), each calling only the layer below. It is simple and familiar. Its weakness is that the business layer depends on the data layer: business code imports JPA entities, SQL types and repository implementations, so it cannot be tested or understood without them, and database structure leaks into business rules.</p>
 
-  <h3>10.2 Hexagonal architecture (ports and adapters)</h3>
+  <h3 id="ch10.10-2-hexagonal-architecture-ports-and-adapters" data-sec="ch10.10-2-hexagonal-architecture-ports-and-adapters">10.2 Hexagonal architecture (ports and adapters)</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 330" role="img" aria-label="Hexagonal architecture. At the centre is the domain model with entities, value objects and domain services. Around it, the application layer contains use cases. The application defines ports: inbound ports such as PlaceOrder, and outbound ports such as OrderRepository, PaymentGateway and EventPublisher. Outside, adapters connect the ports to the world: a REST controller and a message consumer drive inbound ports; a JPA repository, a Stripe client and a Kafka publisher implement outbound ports. All dependencies point inward.">
       <polygon points="700.0,165.0 575.0,299.2 325.0,299.2 200.0,165.0 325.0,30.8 575.0,30.8" class="b"/><polygon points="620.0,165.0 535.0,256.3 365.0,256.3 280.0,165.0 365.0,73.7 535.0,73.7" class="t"/><polygon points="522.0,165.0 486.0,203.7 414.0,203.7 378.0,165.0 414.0,126.3 486.0,126.3" class="tf"/><text x="450.0" y="161.0" text-anchor="middle" class="wt bd">Domain</text><text x="450.0" y="179.0" text-anchor="middle" class="wt">entities, values</text><text x="450.0" y="93.0" text-anchor="middle" class="bd">Application: use cases</text><text x="328.0" y="169.0" text-anchor="middle" class="s">PlaceOrder</text><text x="572.0" y="147.0" text-anchor="middle" class="s">OrderRepository</text><text x="572.0" y="169.0" text-anchor="middle" class="s">PaymentGateway</text><text x="572.0" y="191.0" text-anchor="middle" class="s">EventPublisher</text><text x="572.0" y="125.0" text-anchor="middle" class="bd">outbound ports</text><text x="328.0" y="147.0" text-anchor="middle" class="bd">inbound port</text><rect x="40.0" y="70.0" width="140.0" height="44.0" rx="8" class="w"/><text x="110.0" y="88.0" text-anchor="middle" class="bd">REST controller</text><text x="110.0" y="106.0" text-anchor="middle" class="s">driving adapter</text><line x1="180.0" y1="92.0" x2="245.0" y2="145.0" class="lt" marker-end="url(#at)"/><rect x="40.0" y="200.0" width="140.0" height="44.0" rx="8" class="w"/><text x="110.0" y="218.0" text-anchor="middle" class="bd">Message consumer</text><text x="110.0" y="236.0" text-anchor="middle" class="s">driving adapter</text><line x1="180.0" y1="222.0" x2="245.0" y2="185.0" class="lt" marker-end="url(#at)"/><rect x="720.0" y="40.0" width="150.0" height="44.0" rx="8" class="w"/><text x="795.0" y="58.0" text-anchor="middle" class="bd">JPA repository</text><text x="795.0" y="76.0" text-anchor="middle" class="s">driven adapter</text><line x1="718.0" y1="62.0" x2="665.0" y2="146.0" class="lt" marker-end="url(#at)"/><rect x="720.0" y="135.0" width="150.0" height="44.0" rx="8" class="w"/><text x="795.0" y="153.0" text-anchor="middle" class="bd">Stripe client</text><text x="795.0" y="171.0" text-anchor="middle" class="s">driven adapter</text><line x1="718.0" y1="157.0" x2="665.0" y2="165.0" class="lt" marker-end="url(#at)"/><rect x="720.0" y="230.0" width="150.0" height="44.0" rx="8" class="w"/><text x="795.0" y="248.0" text-anchor="middle" class="bd">Kafka publisher</text><text x="795.0" y="266.0" text-anchor="middle" class="s">driven adapter</text><line x1="718.0" y1="252.0" x2="665.0" y2="184.0" class="lt" marker-end="url(#at)"/>
@@ -1021,7 +1022,7 @@ export function next(status: OrderStatus, action: OrderAction): OrderStatus {
   </ul>
   <p>Onion and clean architecture draw the same rings with different names; the rule that matters is the <b>dependency rule</b>: source code dependencies point inward only.</p>
 
-  <h3>10.3 Package layout</h3>
+  <h3 id="ch10.10-3-package-layout" data-sec="ch10.10-3-package-layout">10.3 Package layout</h3>
   <pre><code>com.example.erp.ordering
 ├── domain/            Order, OrderLine, OrderStatus, Money, OrderPolicy, OrderPlaced (event)
 ├── application/       PlaceOrder, CancelOrder, OrderQueries
@@ -1034,7 +1035,7 @@ export function next(status: OrderStatus, action: OrderAction): OrderStatus {
         └── payment/       StripePaymentGateway</code></pre>
   <p>Organising by business module first (<code>ordering</code>, <code>invoicing</code>, <code>inventory</code>) and by layer inside each module keeps related code together ("package by feature"). Packaging by layer at the top (<code>controllers/</code>, <code>services/</code>, <code>repositories/</code> for the whole application) scatters each feature over the codebase.</p>
 
-  <h3>10.4 A use case end to end</h3>
+  <h3 id="ch10.10-4-a-use-case-end-to-end" data-sec="ch10.10-4-a-use-case-end-to-end">10.4 A use case end to end</h3>
   <pre><code>@Service
 @Transactional
 public class PlaceOrder {                                  <span class="c">// application layer</span>
@@ -1060,13 +1061,13 @@ class OrderController {                                    <span class="c">// dr
 }</code></pre>
   <p>Tests follow the structure: domain unit tests with no mocks at all; use-case tests with in-memory fakes for ports; adapter tests (repository against a real database, controller with a web test slice); a few end-to-end tests through HTTP.</p>
 
-  <h3>10.5 Mapping between layers</h3>
+  <h3 id="ch10.10-5-mapping-between-layers" data-sec="ch10.10-5-mapping-between-layers">10.5 Mapping between layers</h3>
   <p>Separate models per layer (request DTOs, domain objects, persistence entities) cost mapping code but prevent leaks: API changes do not force database changes, JPA annotations and lazy loading do not appear in domain logic, and internal fields are not accidentally exposed in JSON. The cost is justified for core business modules; for simple CRUD modules, a single model shared across layers is a reasonable shortcut (Chapter 12 discusses choosing per module). Mapping libraries (MapStruct in Java) or small hand-written mappers keep it manageable.</p>
 
-  <h3>10.6 The frontend view</h3>
+  <h3 id="ch10.10-6-the-frontend-view" data-sec="ch10.10-6-the-frontend-view">10.6 The frontend view</h3>
   <p>An Angular application benefits from the same rule: components (presentation) should not contain business rules or HTTP details. A common structure: <b>presentational components</b> (inputs/outputs only), <b>container components</b> or route components that connect to state, <b>facades/stores</b> holding state and use cases (signals, NgRx or services), and <b>API services</b> (adapters) wrapping <code>HttpClient</code>. Business calculations (totals, validation rules) live in plain TypeScript functions that are unit-tested without TestBed.</p>
 
-  <h3>10.7 When lighter is better</h3>
+  <h3 id="ch10.10-7-when-lighter-is-better" data-sec="ch10.10-7-when-lighter-is-better">10.7 When lighter is better</h3>
   <p>Full ports and adapters for a CRUD admin screen with no rules is ceremony. Use the structure where business logic is substantial and long-lived; use a simple controller–repository structure for thin modules; keep the dependency rule in both. Architecture tests (ArchUnit, dependency-cruiser) enforce the rules automatically (Chapter 29).</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -1095,10 +1096,10 @@ class OrderController {                                    <span class="c">// dr
   <p class="pre"><b>Read first:</b> Chapters 5 and 10.</p>
   <p class="lead">Domain-driven design (DDD) is a set of practices for software whose main difficulty is the business domain itself: ERP, banking, logistics, healthcare. Its strategic part divides a large domain into bounded contexts with their own language; its tactical part provides building blocks (entities, value objects, aggregates, domain events, repositories) for modelling rules in code. This chapter covers both, with ERP examples.</p>
 
-  <h3>11.1 Ubiquitous language</h3>
+  <h3 id="ch11.11-1-ubiquitous-language" data-sec="ch11.11-1-ubiquitous-language">11.1 Ubiquitous language</h3>
   <p>Developers and domain experts use the same words, and those words appear in the code. If accountants say "posting", "ledger", "period close" and "reversal", the code has <code>Posting</code>, <code>Ledger</code>, <code>closePeriod()</code> and <code>reverse()</code>, not <code>TransactionRecord</code> and <code>updateStatus(3)</code>. Language mismatches are where requirements get lost; discovering them (often in workshops such as event storming) is the cheapest bug prevention there is.</p>
 
-  <h3>11.2 Bounded contexts</h3>
+  <h3 id="ch11.11-2-bounded-contexts" data-sec="ch11.11-2-bounded-contexts">11.2 Bounded contexts</h3>
   <p>The same word means different things in different parts of a business. "Product" in the catalogue has descriptions and images; in inventory it has stock locations and batch numbers; in accounting it has revenue accounts and VAT categories. A single shared <code>Product</code> class serving all three becomes enormous and constantly contested. A <b>bounded context</b> is a boundary within which one model and one language apply consistently; each context has its own <code>Product</code> model, and contexts translate at their boundaries.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 270" role="img" aria-label="Context map of an ERP. Bounded contexts: Sales (customer, order, quote), Inventory (stock item, location, movement), Invoicing (invoice, tax, numbering), Accounting (ledger, posting, period) and Identity. Sales publishes OrderConfirmed events consumed by Inventory and Invoicing; Invoicing publishes InvoiceIssued consumed by Accounting; an anti-corruption layer translates the external tax authority API into Invoicing's model.">
@@ -1108,13 +1109,13 @@ class OrderController {                                    <span class="c">// dr
   </figure>
   <p>Context relationships have names: one context may conform to another's model, they may share a small kernel, a context may publish a stable "published language" (events, an API), and an <b>anti-corruption layer</b> translates a foreign model (a legacy system, a tax authority API) so its concepts do not leak in. Bounded contexts are natural module boundaries in a modular monolith (Chapter 12) and natural service boundaries if services are ever split out.</p>
 
-  <h3>11.3 Entities and value objects</h3>
+  <h3 id="ch11.11-3-entities-and-value-objects" data-sec="ch11.11-3-entities-and-value-objects">11.3 Entities and value objects</h3>
   <ul>
     <li><b>Entities</b> have identity that persists through changes: a customer remains the same customer after changing address. Equality is by id.</li>
     <li><b>Value objects</b> are defined by their values and are immutable: <code>Money</code>, <code>Address</code>, <code>DateRange</code>, <code>TaxNumber</code>. Equality is by value. Most of a good model's richness is in value objects (Chapter 5).</li>
   </ul>
 
-  <h3>11.4 Aggregates</h3>
+  <h3 id="ch11.11-4-aggregates" data-sec="ch11.11-4-aggregates">11.4 Aggregates</h3>
   <p>An <b>aggregate</b> is a cluster of objects treated as one unit for changes, with one <b>root</b> entity through which all modifications pass. The root enforces the invariants that span the cluster. An <code>Order</code> aggregate contains its <code>OrderLine</code>s; the rule "an order's total may not exceed the customer's approved limit for this order type" or "no more than 200 lines" is enforced by <code>Order</code>, because nobody can add a line except through <code>order.addLine()</code>.</p>
   <pre><code>public class Order {                                     <span class="c">// aggregate root</span>
     private final OrderId id; private final CustomerId customer;
@@ -1137,14 +1138,14 @@ class OrderController {                                    <span class="c">// dr
     <li><b>Concurrency</b> is controlled per aggregate with a version field (optimistic locking).</li>
   </ul>
 
-  <h3>11.5 Repositories, domain services and events</h3>
+  <h3 id="ch11.11-5-repositories-domain-services-and-events" data-sec="ch11.11-5-repositories-domain-services-and-events">11.5 Repositories, domain services and events</h3>
   <ul>
     <li><b>Repositories</b> load and save whole aggregates (<code>orders.get(id)</code>, <code>orders.save(order)</code>), one per aggregate root, defined as ports in the domain or application layer.</li>
     <li><b>Domain services</b> hold logic that does not belong to one entity: transferring stock between warehouses, computing a price from several aggregates' data.</li>
     <li><b>Domain events</b> record that something happened (<code>OrderConfirmed</code>), carry the data consumers need, and connect aggregates and contexts.</li>
   </ul>
 
-  <h3>11.6 When DDD is worth it</h3>
+  <h3 id="ch11.11-6-when-ddd-is-worth-it" data-sec="ch11.11-6-when-ddd-is-worth-it">11.6 When DDD is worth it</h3>
   <p>The strategic part (language, bounded contexts) is valuable for any non-trivial business system. The tactical part pays off in modules with real rules and invariants (ordering, invoicing, accounting, scheduling) and is overkill for reference-data CRUD (lists of countries, units of measure). Many teams apply DDD tactically only to their "core domain", the part that differentiates the business.</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -1173,10 +1174,10 @@ class OrderController {                                    <span class="c">// dr
   <p class="pre"><b>Read first:</b> Chapters 10 and 11. Book 12, Chapters 31 and 38, discuss the same topic at system level.</p>
   <p class="lead">A modular monolith is one deployable application divided into modules with strict boundaries: each module owns its data and exposes a small public API. It keeps the simplicity of one process (one deployment, local calls, database transactions) while getting most of the independence that teams seek from microservices. This chapter shows how to define modules, enforce boundaries, share data safely and decide when to extract a service.</p>
 
-  <h3>12.1 Why not a "big ball of mud"</h3>
+  <h3 id="ch12.12-1-why-not-a-big-ball-of-mud" data-sec="ch12.12-1-why-not-a-big-ball-of-mud">12.1 Why not a "big ball of mud"</h3>
   <p>Without boundaries, any class can call any other and any code can query any table. Over time, every change touches unpredictable places and nobody can say what depends on what. Microservices impose boundaries through the network, but bring distributed transactions, network failures, deployment orchestration and observability costs. A modular monolith imposes boundaries through code structure and tooling, at a fraction of the cost.</p>
 
-  <h3>12.2 Defining modules</h3>
+  <h3 id="ch12.12-2-defining-modules" data-sec="ch12.12-2-defining-modules">12.2 Defining modules</h3>
   <ul>
     <li><b>Module = bounded context</b> (Chapter 11) or a cohesive business capability: ordering, invoicing, inventory, accounting, identity, notifications.</li>
     <li><b>Public API</b>: a facade (Chapter 8) with commands and queries, plus published events. Everything else is internal (package-private in Java, not exported from the module's <code>index.ts</code> in TypeScript).</li>
@@ -1190,14 +1191,14 @@ class OrderController {                                    <span class="c">// dr
     <figcaption><b>Figure 12.1 — Modular monolith.</b> Modules talk only through public APIs and events; each owns its schema.</figcaption>
   </figure>
 
-  <h3>12.3 Enforcing boundaries</h3>
+  <h3 id="ch12.12-3-enforcing-boundaries" data-sec="ch12.12-3-enforcing-boundaries">12.3 Enforcing boundaries</h3>
   <ul>
     <li><b>Java</b>: one top-level package per module with internals in package-private classes; Java modules (JPMS) or separate Maven/Gradle modules for compile-time enforcement; <b>Spring Modulith</b> verifies module dependencies in a test and supports module-level event publication and integration tests; ArchUnit rules such as "classes in <code>..invoicing.internal..</code> are only accessed from <code>..invoicing..</code>".</li>
     <li><b>TypeScript</b>: Nx or similar workspace tools with module boundary lint rules and tags; each library exports a public API from its <code>index.ts</code>; ESLint rules forbid deep imports.</li>
     <li><b>Database</b>: separate schemas per module with separate database users or at least lint rules forbidding cross-schema queries in code.</li>
   </ul>
 
-  <h3>12.4 Data that several modules need</h3>
+  <h3 id="ch12.12-4-data-that-several-modules-need" data-sec="ch12.12-4-data-that-several-modules-need">12.4 Data that several modules need</h3>
   <p>Invoicing needs customer names and addresses that Sales owns. Options:</p>
   <ol>
     <li><b>Query the owner's API</b> at the time of need (simple; couples availability and latency within the process, which is fine in a monolith).</li>
@@ -1206,10 +1207,10 @@ class OrderController {                                    <span class="c">// dr
   </ol>
   <p>Shared reference data (currencies, countries, units) can live in a small shared kernel module that everyone may depend on, kept stable and minimal.</p>
 
-  <h3>12.5 Transactions across modules</h3>
+  <h3 id="ch12.12-5-transactions-across-modules" data-sec="ch12.12-5-transactions-across-modules">12.5 Transactions across modules</h3>
   <p>In a monolith with one database, a use case could update several modules' tables in one transaction. This is tempting and convenient, but it couples modules' internals and makes later extraction impossible. A middle path: allow a single transaction only through public APIs (each module's API method joins the surrounding transaction), and prefer events with an outbox for reactions that can be asynchronous. Spring Modulith's event publication registry and <code>@ApplicationModuleListener</code> implement exactly this pattern.</p>
 
-  <h3>12.6 When to extract a service</h3>
+  <h3 id="ch12.12-6-when-to-extract-a-service" data-sec="ch12.12-6-when-to-extract-a-service">12.6 When to extract a service</h3>
   <p>Extract a module into a separately deployed service when there is a concrete reason: very different scaling needs (OCR and PDF rendering), different availability or security requirements (payment integration, public API gateway), a different technology (a Python ML model), or a team that needs an independent release cycle. A module with clean boundaries, its own schema and event-based integration can be extracted in weeks; a tangled one cannot be extracted at all without a rewrite. The modular monolith therefore keeps the option open without paying for it upfront.</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -1237,10 +1238,10 @@ class OrderController {                                    <span class="c">// dr
   <p class="pre"><b>Read first:</b> Chapters 10 and 11. Book 4 explains database internals, indexes and isolation levels.</p>
   <p class="lead">Most performance problems and many correctness bugs in business applications live in the data access layer: N+1 queries, missing transactions, lazy loading surprises, lost updates. This chapter covers repository design, ORMs and their traps, transaction boundaries, optimistic locking and query design, with a lab that measures the N+1 problem.</p>
 
-  <h3>13.1 Repositories</h3>
+  <h3 id="ch13.13-1-repositories" data-sec="ch13.13-1-repositories">13.1 Repositories</h3>
   <p>A repository presents a collection-like interface for aggregates (<code>get</code>, <code>save</code>, a few domain-specific finders) and hides the storage technology. Good repository interfaces speak the domain language (<code>findOverdueInvoices(today)</code>) and return domain objects. Generic repositories exposing every possible query (<code>findAll(Specification, Pageable, Sort)</code> to all callers) leak storage concerns everywhere; read-heavy screens are often better served by dedicated <b>query services</b> returning DTOs directly (the read side of CQRS), while repositories handle writes to aggregates.</p>
 
-  <h3>13.2 ORMs: power and traps</h3>
+  <h3 id="ch13.13-2-orms-power-and-traps" data-sec="ch13.13-2-orms-power-and-traps">13.2 ORMs: power and traps</h3>
   <p>ORMs (JPA/Hibernate, TypeORM, Prisma, MikroORM) map objects to tables and remove boilerplate. Their traps:</p>
   <ul>
     <li><b>N+1 queries</b>: loading 500 customers, then lazily loading each customer's orders: 501 queries.</li>
@@ -1260,7 +1261,7 @@ with a simulated 0.5 ms network round trip per query:
    batched IN (2 queries)             2 queries      3.3 ms  rows 500</code></pre>
   <p>In-process, all three approaches look fast, which is why N+1 problems pass developer testing with a local database. Once each statement costs a network round trip (0.5 ms here, simulated; often 1–2 ms in clouds), N+1 takes about 300 ms against 2–3 ms for a join or a batched <code>IN</code> query: a hundredfold difference that grows with page size. Fixes in practice: fetch joins or entity graphs in JPA (<code>JOIN FETCH</code>, <code>@EntityGraph</code>), batch fetching (<code>hibernate.default_batch_fetch_size</code>), DataLoader-style batching in GraphQL and Node, or dedicated query DTOs. Tests can count statements (Hibernate statistics, a query-counting datasource proxy) and fail when a page exceeds a budget.</p>
 
-  <h3>13.3 Transaction boundaries</h3>
+  <h3 id="ch13.13-3-transaction-boundaries" data-sec="ch13.13-3-transaction-boundaries">13.3 Transaction boundaries</h3>
   <ul>
     <li>A transaction belongs to the <b>use case</b> (application layer), not to repositories or controllers: everything one business operation changes commits or rolls back together.</li>
     <li>Keep transactions short: no remote HTTP calls, email sending or user think time inside; they hold locks and connections.</li>
@@ -1269,10 +1270,10 @@ with a simulated 0.5 ms network round trip per query:
     <li>Know the isolation level (PostgreSQL defaults to Read Committed) and which anomalies it allows; use <code>SELECT … FOR UPDATE</code>, conditional updates or serializable transactions where invariants require them.</li>
   </ul>
 
-  <h3>13.4 Optimistic locking</h3>
+  <h3 id="ch13.13-4-optimistic-locking" data-sec="ch13.13-4-optimistic-locking">13.4 Optimistic locking</h3>
   <p>Two users edit the same order; the second save silently overwrites the first ("lost update"). A version column fixes this: each update includes <code>WHERE version = :read_version</code> and increments it; if no row matches, someone else changed it and the save fails (<code>OptimisticLockException</code> in JPA with <code>@Version</code>). The UI then reloads and shows the conflict. This holds no locks during user editing and is the default for aggregates (Chapter 11).</p>
 
-  <h3>13.5 Query design</h3>
+  <h3 id="ch13.13-5-query-design" data-sec="ch13.13-5-query-design">13.5 Query design</h3>
   <ul>
     <li>Select only needed columns for lists (projections, DTO queries), not whole entities with associations.</li>
     <li>Paginate with keyset pagination for large lists (Book 12, Chapter 3).</li>
@@ -1281,7 +1282,7 @@ with a simulated 0.5 ms network round trip per query:
     <li>Use the SQL the database is good at (window functions, CTEs, upserts) through native queries or query builders when the ORM gets in the way.</li>
   </ul>
 
-  <h3>13.6 Migrations</h3>
+  <h3 id="ch13.13-6-migrations" data-sec="ch13.13-6-migrations">13.6 Migrations</h3>
   <p>Schema changes are code: versioned migration files (Flyway, Liquibase, Prisma Migrate, Knex) applied automatically on deploy, reviewed like code, and backward compatible with the previous application version during rolling deploys (expand and contract, Book 12, Chapter 4). Integration tests run against a database built from the same migrations (Chapter 21).</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -1310,17 +1311,17 @@ with a simulated 0.5 ms network round trip per query:
   <p class="pre"><b>Read first:</b> Chapters 4 and 13. Book 3 explains the JVM thread model and the Node.js event loop.</p>
   <p class="lead">Servers handle many requests at once, so almost all backend code runs concurrently, whether the developer thinks about it or not. Shared mutable state accessed from several threads (in Java) or interleaved asynchronous callbacks (in Node.js) produce bugs that appear rarely, under load, and are hard to reproduce. This chapter shows the main hazards with a measured race condition and the design techniques that avoid them.</p>
 
-  <h3>14.1 Race conditions</h3>
+  <h3 id="ch14.14-1-race-conditions" data-sec="ch14.14-1-race-conditions">14.1 Race conditions</h3>
   <p>A race condition occurs when the result depends on the timing of concurrent operations. <code>count++</code> looks atomic but is three steps (read, add, write); two threads can read the same value and both write value + 1, losing an increment. The lab runs 8 threads each incrementing a shared counter one million times:</p>
   <pre class="lab" data-label="Real output · Java 21, 8 threads incrementing shared counters"><code>plain long, count++            6,727,508 of 8,000,000  lost  1,272,492     36 ms
 synchronized block             8,000,000 of 8,000,000  lost          0    301 ms
 AtomicLong.incrementAndGet     8,000,000 of 8,000,000  lost          0    184 ms</code></pre>
   <p>The plain counter lost 1.27 million of 8 million increments, about 16 %, with no error or exception, just a wrong number. Both a <code>synchronized</code> block and <code>AtomicLong</code> were exact; the atomic version was faster because it uses a single hardware compare-and-swap instruction instead of a lock. The same pattern appears in real code as "check then act" (if the slot is free, book it), "read-modify-write" (load balance, add, save) and lazy initialisation of shared objects. Book 12 showed the database version of the same bug (overselling, Chapter 28).</p>
 
-  <h3>14.2 The Java memory model in one paragraph</h3>
+  <h3 id="ch14.14-2-the-java-memory-model-in-one-paragraph" data-sec="ch14.14-2-the-java-memory-model-in-one-paragraph">14.2 The Java memory model in one paragraph</h3>
   <p>Without synchronisation, one thread's writes are not guaranteed to become visible to other threads, and the compiler and CPU may reorder operations. <code>synchronized</code>, <code>volatile</code>, locks, atomics and concurrent collections create <b>happens-before</b> relationships that guarantee visibility and ordering. A flag set in one thread and read in a loop in another must be <code>volatile</code> (or atomic), or the loop may never see the change.</p>
 
-  <h3>14.3 Design techniques</h3>
+  <h3 id="ch14.14-3-design-techniques" data-sec="ch14.14-3-design-techniques">14.3 Design techniques</h3>
   <ul>
     <li><b>Avoid shared mutable state</b>: Spring singleton beans and Angular root services are shared by all requests or components; they must be stateless or hold only thread-safe state. A field like <code>private Order currentOrder;</code> in a Spring service is a bug waiting for concurrent users.</li>
     <li><b>Immutability</b> (Chapter 4): immutable objects can be shared freely.</li>
@@ -1330,10 +1331,10 @@ AtomicLong.incrementAndGet     8,000,000 of 8,000,000  lost          0    184 ms
     <li><b>Single writer</b>: route all changes for one key to one worker (a partitioned queue, an actor), so no two threads modify the same entity at once.</li>
   </ul>
 
-  <h3>14.4 Virtual threads and structured concurrency</h3>
+  <h3 id="ch14.14-4-virtual-threads-and-structured-concurrency" data-sec="ch14.14-4-virtual-threads-and-structured-concurrency">14.4 Virtual threads and structured concurrency</h3>
   <p>Java 21 virtual threads let blocking code (JDBC, HTTP calls) scale to many thousands of concurrent requests without reactive programming: each request gets a cheap virtual thread that unmounts from the OS thread while it waits. They do not make shared-state races disappear, and code that holds locks while blocking ("pinning" with <code>synchronized</code> in some JDK versions) or exhausts connection pools still limits throughput. Structured concurrency (<code>StructuredTaskScope</code>, preview) runs sub-tasks with clear lifetimes: if one fails, siblings are cancelled.</p>
 
-  <h3>14.5 Concurrency in Node.js and the browser</h3>
+  <h3 id="ch14.14-5-concurrency-in-node-js-and-the-browser" data-sec="ch14.14-5-concurrency-in-node-js-and-the-browser">14.5 Concurrency in Node.js and the browser</h3>
   <p>JavaScript runs on one thread per event loop, so <code>count++</code> is safe, but <b>interleaving at <code>await</code> points</b> creates the same check-then-act races:</p>
   <pre><code>async function reserveSeat(seatId: string, userId: string) {
   const seat = await seats.get(seatId);          <span class="c">// both requests read "free"</span>
@@ -1342,10 +1343,10 @@ AtomicLong.incrementAndGet     8,000,000 of 8,000,000  lost          0    184 ms
 }</code></pre>
   <p>The fix is the same as on the JVM: an atomic conditional update in the store (<code>UPDATE … WHERE status = 'FREE'</code>), or serialising operations per key. In Angular, the analogous problem is racing HTTP responses (a slow response for an old search arriving after a newer one); RxJS <code>switchMap</code> cancels stale requests. CPU-heavy work belongs in worker threads (Node <code>worker_threads</code>, Web Workers) so it does not block the event loop.</p>
 
-  <h3>14.6 Deadlocks and timeouts</h3>
+  <h3 id="ch14.14-6-deadlocks-and-timeouts" data-sec="ch14.14-6-deadlocks-and-timeouts">14.6 Deadlocks and timeouts</h3>
   <p>Two threads (or transactions) each holding a lock the other needs wait forever. Prevention: acquire locks in a consistent global order (by id), keep lock scopes small, use timeouts (<code>tryLock</code>, database lock timeouts) and retry. Databases detect deadlocks and abort one transaction; the application must retry it.</p>
 
-  <h3>14.7 Testing concurrent code</h3>
+  <h3 id="ch14.14-7-testing-concurrent-code" data-sec="ch14.14-7-testing-concurrent-code">14.7 Testing concurrent code</h3>
   <p>Ordinary unit tests rarely expose races. Techniques: stress tests running many threads many times (like the lab), tools such as jcstress for the JVM, deterministic schedulers that explore interleavings, database-level tests with real concurrent transactions, and, above all, designs that leave few places where races are possible.</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -1374,7 +1375,7 @@ AtomicLong.incrementAndGet     8,000,000 of 8,000,000  lost          0    184 ms
   <p class="pre"><b>Read first:</b> Chapters 1–4. Chapter 18 introduces the test runner used in the lab.</p>
   <p class="lead">Refactoring is changing the structure of code without changing its behaviour, in small, safe steps, each verified by tests. It is how design improves continuously instead of in risky rewrites. This chapter lists the code smells that signal a need for refactoring, the most useful refactorings, and a lab that refactors a legacy function under the protection of characterization tests.</p>
 
-  <h3>15.1 Code smells</h3>
+  <h3 id="ch15.15-1-code-smells" data-sec="ch15.15-1-code-smells">15.1 Code smells</h3>
   <table class="stack">
     <tr><th>Smell</th><th>Symptom</th><th>Typical refactoring</th></tr>
     <tr><td>Long function</td><td>Scrolling, comments separating sections</td><td>Extract function</td></tr>
@@ -1390,7 +1391,7 @@ AtomicLong.incrementAndGet     8,000,000 of 8,000,000  lost          0    184 ms
     <tr><td>Speculative generality</td><td>Abstractions with one implementation "for later"</td><td>Inline; remove</td></tr>
   </table>
 
-  <h3>15.2 The refactoring loop</h3>
+  <h3 id="ch15.15-2-the-refactoring-loop" data-sec="ch15.15-2-the-refactoring-loop">15.2 The refactoring loop</h3>
   <ol>
     <li>Make sure behaviour is covered by tests; if not, add characterization tests first.</li>
     <li>Make one small structural change (rename, extract, move, inline), using the IDE's automated refactorings where possible: they are faster and safer than manual edits.</li>
@@ -1399,7 +1400,7 @@ AtomicLong.incrementAndGet     8,000,000 of 8,000,000  lost          0    184 ms
   </ol>
   <p>The "preparatory refactoring" habit is the most valuable: before adding a feature, refactor so the feature becomes easy to add, then add it. "Make the change easy, then make the easy change."</p>
 
-  <h3>15.3 Lab: refactoring a legacy invoice calculation</h3>
+  <h3 id="ch15.15-3-lab-refactoring-a-legacy-invoice-calculatio" data-sec="ch15.15-3-lab-refactoring-a-legacy-invoice-calculatio">15.3 Lab: refactoring a legacy invoice calculation</h3>
   <p>The starting point is a function written years ago: short variable names, magic numbers, a flag parameter selecting VAT, discount rules mixed in:</p>
   <pre><code>function calc(o, t, c) {
   let s = 0;
@@ -1441,7 +1442,7 @@ const calc = (o, t, c) =&gt; invoiceTotal(o, { vatApplies: t == 1, customer: c |
 ℹ duration_ms 54</code></pre>
   <p>The first test compares old and new on 2,000 generated cases; the other two document rules in readable form. One detail deserves attention: the rewritten discount computes <code>p × (1 − d/100)</code> while the original computed <code>p − p × d/100</code>; mathematically equal, but floating-point results can differ in the last bit and change a rounded total. The characterization test is exactly what catches such differences; here, all 2,000 cases matched. The adapter <code>calc</code> lets callers migrate gradually to the clearer <code>invoiceTotal</code> signature. Money stays in JavaScript numbers here only to match the legacy behaviour; the next refactoring step would introduce integer minor units (Chapter 5) as a deliberate, tested behaviour change.</p>
 
-  <h3>15.4 Refactoring at larger scale</h3>
+  <h3 id="ch15.15-4-refactoring-at-larger-scale" data-sec="ch15.15-4-refactoring-at-larger-scale">15.4 Refactoring at larger scale</h3>
   <ul>
     <li><b>Branch by abstraction</b>: introduce an interface in front of the old implementation, build the new one behind it, switch callers gradually (often with a feature flag), then delete the old one, all on the main branch.</li>
     <li><b>Parallel change (expand and contract)</b> for APIs and schemas: add the new form, migrate users, remove the old.</li>
@@ -1474,10 +1475,10 @@ const calc = (o, t, c) =&gt; invoiceTotal(o, { vatApplies: t == 1, customer: c |
   <p class="pre"><b>Read first:</b> Chapter 15.</p>
   <p class="lead">Legacy code is code without tests, or code nobody dares to change. Most developers spend most of their careers in it. The way forward is not a rewrite but a disciplined process: find seams, get the code under test, make changes safely, and replace parts incrementally. This chapter describes that process and the techniques that make untestable code testable.</p>
 
-  <h3>16.1 Why rewrites fail</h3>
+  <h3 id="ch16.16-1-why-rewrites-fail" data-sec="ch16.16-1-why-rewrites-fail">16.1 Why rewrites fail</h3>
   <p>Full rewrites take longer than planned, must chase a moving target (the old system keeps changing), and lose undocumented behaviour that users rely on (rounding quirks, special cases for one customer). During the rewrite, the business gets no improvements. Incremental replacement delivers value continuously and keeps risk small; full rewrites are justified only when the platform itself is dead (unsupported language, impossible hosting).</p>
 
-  <h3>16.2 The change algorithm</h3>
+  <h3 id="ch16.16-2-the-change-algorithm" data-sec="ch16.16-2-the-change-algorithm">16.2 The change algorithm</h3>
   <ol>
     <li>Identify the change point.</li>
     <li>Find test points: where behaviour can be observed.</li>
@@ -1486,7 +1487,7 @@ const calc = (o, t, c) =&gt; invoiceTotal(o, { vatApplies: t == 1, customer: c |
     <li>Make the change, test-first where possible, and refactor.</li>
   </ol>
 
-  <h3>16.3 Seams</h3>
+  <h3 id="ch16.16-3-seams" data-sec="ch16.16-3-seams">16.3 Seams</h3>
   <p>A <b>seam</b> is a place where behaviour can be changed without editing the code there. Typical seams and how to create them:</p>
   <ul>
     <li><b>Object seams</b>: a class that calls <code>new SmtpMailer()</code> internally can be changed to receive a <code>Mailer</code> through its constructor (with the old default kept for existing callers): "parameterise constructor".</li>
@@ -1512,16 +1513,16 @@ public class InvoiceReminderJob {
     InvoiceReminderJob(InvoiceQueries invoices, Mailer mailer, Clock clock) { ... }
 }</code></pre>
 
-  <h3>16.4 Characterization tests at different levels</h3>
+  <h3 id="ch16.16-4-characterization-tests-at-different-levels" data-sec="ch16.16-4-characterization-tests-at-different-levels">16.4 Characterization tests at different levels</h3>
   <p>When units cannot be isolated yet, test at a higher level: run a whole batch job against a database with known data and compare the output tables or files with a saved "golden master"; record HTTP responses of the existing system for a set of requests and compare after changes (approval or snapshot testing). These tests are coarse but give immediate protection; finer unit tests follow as seams appear.</p>
 
-  <h3>16.5 Sprout and wrap</h3>
+  <h3 id="ch16.16-5-sprout-and-wrap" data-sec="ch16.16-5-sprout-and-wrap">16.5 Sprout and wrap</h3>
   <ul>
     <li><b>Sprout method/class</b>: write new functionality as a new, tested method or class and call it from the legacy code with a one-line change, instead of adding more lines to a 500-line method.</li>
     <li><b>Wrap method/class</b>: to add behaviour before or after an existing method (logging, auditing), wrap it with a new method or decorator (Chapter 8) instead of editing it.</li>
   </ul>
 
-  <h3>16.6 The strangler fig</h3>
+  <h3 id="ch16.16-6-the-strangler-fig" data-sec="ch16.16-6-the-strangler-fig">16.6 The strangler fig</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 260" role="img" aria-label="Strangler fig migration in three stages. Stage 1: all requests go through a routing facade to the legacy system. Stage 2: the facade routes the invoices feature to the new module and everything else to the legacy system. Stage 3: most features are routed to new modules and only a small remainder reaches the legacy system, which is finally removed.">
       <text x="150.0" y="20.0" text-anchor="middle" class="bd">Stage 1</text><rect x="80.0" y="35.0" width="140.0" height="40.0" rx="8" class="tf"/><text x="150.0" y="60.0" text-anchor="middle" class="wt bd">Router / facade</text><rect x="20.0" y="110.0" width="260.0" height="60.0" rx="6" class="h"/><text x="150.0" y="145.0" text-anchor="middle" class="s">legacy</text><line x1="150.0" y1="75.0" x2="150.0" y2="108.0" class="lh" marker-end="url(#ah)"/><text x="450.0" y="20.0" text-anchor="middle" class="bd">Stage 2</text><rect x="380.0" y="35.0" width="140.0" height="40.0" rx="8" class="tf"/><text x="450.0" y="60.0" text-anchor="middle" class="wt bd">Router / facade</text><rect x="320.0" y="110.0" width="182.0" height="60.0" rx="6" class="h"/><text x="411.0" y="145.0" text-anchor="middle" class="s">legacy</text><rect x="506.0" y="110.0" width="74.0" height="60.0" rx="6" class="t"/><text x="541.0" y="145.0" text-anchor="middle" class="s">new</text><line x1="450.0" y1="75.0" x2="411.0" y2="108.0" class="lh" marker-end="url(#ah)"/><line x1="470.0" y1="75.0" x2="541.0" y2="108.0" class="lt" marker-end="url(#at)"/><text x="750.0" y="20.0" text-anchor="middle" class="bd">Stage 3</text><rect x="680.0" y="35.0" width="140.0" height="40.0" rx="8" class="tf"/><text x="750.0" y="60.0" text-anchor="middle" class="wt bd">Router / facade</text><rect x="620.0" y="110.0" width="39.0" height="60.0" rx="6" class="h"/><rect x="663.0" y="110.0" width="217.0" height="60.0" rx="6" class="t"/><text x="769.5" y="145.0" text-anchor="middle" class="s">new</text><line x1="750.0" y1="75.0" x2="639.5" y2="108.0" class="lh" marker-end="url(#ah)"/><line x1="770.0" y1="75.0" x2="769.5" y2="108.0" class="lt" marker-end="url(#at)"/><text x="450.0" y="220.0" text-anchor="middle" class="s">features move one at a time; the legacy part shrinks until it can be removed</text>
@@ -1530,7 +1531,7 @@ public class InvoiceReminderJob {
   </figure>
   <p>For replacing whole systems or large modules: put a facade or router in front (an API gateway, a reverse proxy, or a module facade inside the application), implement one feature in the new code, route that feature's traffic to it, verify (shadow traffic, comparing results), and continue until the legacy part handles nothing and can be removed. Data migration follows the same incremental path, often with change data capture keeping old and new stores in sync during the transition.</p>
 
-  <h3>16.7 Working habits</h3>
+  <h3 id="ch16.16-7-working-habits" data-sec="ch16.16-7-working-habits">16.7 Working habits</h3>
   <ul>
     <li>Leave every touched area slightly better (a test, a rename, an extracted function): the "boy scout rule".</li>
     <li>Record discovered rules and surprises as tests, not just as comments.</li>
@@ -1564,7 +1565,7 @@ public class InvoiceReminderJob {
   <p class="pre"><b>Read first:</b> Chapter 0. Part III assumes the design ideas of Parts I and II.</p>
   <p class="lead">Tests exist to let a team change software quickly without breaking it. A test suite is a product with users (developers), costs (writing, running, maintaining) and value (bugs caught, confidence, documentation). This chapter defines the kinds of tests, how many of each to write, what makes a test valuable, and what not to test.</p>
 
-  <h3>17.1 What tests are for</h3>
+  <h3 id="ch17.17-1-what-tests-are-for" data-sec="ch17.17-1-what-tests-are-for">17.1 What tests are for</h3>
   <ul>
     <li><b>Catch regressions</b>: a change that breaks existing behaviour fails a test before users see it.</li>
     <li><b>Enable refactoring</b>: structure can change freely while behaviour is guarded (Chapter 15).</li>
@@ -1573,7 +1574,7 @@ public class InvoiceReminderJob {
     <li><b>Give fast feedback</b>: seconds after a change, not days after a release.</li>
   </ul>
 
-  <h3>17.2 Kinds of tests</h3>
+  <h3 id="ch17.17-2-kinds-of-tests" data-sec="ch17.17-2-kinds-of-tests">17.2 Kinds of tests</h3>
   <table class="stack">
     <tr><th>Kind</th><th>Scope</th><th>Speed</th><th>Catches</th></tr>
     <tr><td><b>Unit</b></td><td>One function, class or small cluster, no I/O</td><td>Milliseconds</td><td>Logic errors in rules and calculations</td></tr>
@@ -1584,7 +1585,7 @@ public class InvoiceReminderJob {
     <tr><td><b>Non-functional</b></td><td>Performance, load, security, accessibility</td><td>Minutes to hours</td><td>Capacity, latency, vulnerabilities</td></tr>
   </table>
 
-  <h3>17.3 How many of each: pyramid, trophy, honeycomb</h3>
+  <h3 id="ch17.17-3-how-many-of-each-pyramid-trophy-honeycomb" data-sec="ch17.17-3-how-many-of-each-pyramid-trophy-honeycomb">17.3 How many of each: pyramid, trophy, honeycomb</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 270" role="img" aria-label="Two shapes for test suites. The test pyramid has many unit tests at the base, fewer integration tests in the middle, and few end-to-end tests at the top. The testing trophy for frontend and integration-heavy code has static analysis at the base, a thick layer of integration tests, fewer unit tests and few end-to-end tests. Both agree on few slow end-to-end tests.">
       <text x="220.0" y="20.0" text-anchor="middle" class="bd">Test pyramid</text><rect x="175.0" y="40.0" width="90.0" height="58.0" rx="4" class="h"/><text x="220.0" y="74.0" text-anchor="middle" class="bd">E2E</text><rect x="120.0" y="105.0" width="200.0" height="58.0" rx="4" class="t"/><text x="220.0" y="139.0" text-anchor="middle" class="bd">Integration</text><rect x="55.0" y="170.0" width="330.0" height="58.0" rx="4" class="tf"/><text x="220.0" y="204.0" text-anchor="middle" class="wt bd">Unit</text><text x="660.0" y="20.0" text-anchor="middle" class="bd">Testing trophy</text><rect x="615.0" y="40.0" width="90.0" height="34.0" rx="4" class="h"/><text x="660.0" y="62.0" text-anchor="middle" class="bd">E2E</text><rect x="510.0" y="78.0" width="300.0" height="80.0" rx="4" class="t"/><text x="660.0" y="123.0" text-anchor="middle" class="bd">Integration</text><rect x="570.0" y="162.0" width="180.0" height="40.0" rx="4" class="tf"/><text x="660.0" y="187.0" text-anchor="middle" class="wt bd">Unit</text><rect x="530.0" y="206.0" width="260.0" height="34.0" rx="4" class="b"/><text x="660.0" y="228.0" text-anchor="middle" class="bd">Static analysis</text><text x="450.0" y="262.0" text-anchor="middle" class="s">both: few slow E2E tests, fast feedback, each bug caught at the lowest level</text>
@@ -1593,7 +1594,7 @@ public class InvoiceReminderJob {
   </figure>
   <p>The <b>test pyramid</b> recommends many fast unit tests, fewer integration tests, few end-to-end tests: cost and slowness grow toward the top. The <b>testing trophy</b> (popular for frontend code) argues that integration tests, which exercise components together the way users do, give more confidence per test, with static typing and linting as the base. Microservice teams describe a <b>honeycomb</b> with most tests at the service level. The disagreement is mostly about what "unit" means; the agreements are what matter: few, focused E2E tests; fast feedback; each test at the lowest level that can catch the bug it targets.</p>
 
-  <h3>17.4 Properties of a valuable test</h3>
+  <h3 id="ch17.17-4-properties-of-a-valuable-test" data-sec="ch17.17-4-properties-of-a-valuable-test">17.4 Properties of a valuable test</h3>
   <ul>
     <li><b>Protects against regressions</b>: exercises meaningful behaviour where bugs are likely.</li>
     <li><b>Resistant to refactoring</b>: fails when behaviour breaks, not when implementation details change. Tests that assert on private methods, call order of internal collaborators, or exact SQL text break on every refactoring and teach the team to ignore failures.</li>
@@ -1604,7 +1605,7 @@ public class InvoiceReminderJob {
   </ul>
   <div class="key"><b>Key idea</b><p>Test behaviour through public interfaces, not implementation. A test should describe what the code promises (outputs, state changes, messages sent to other systems), so it survives any refactoring that keeps the promise.</p></div>
 
-  <h3>17.5 What to test and what not to</h3>
+  <h3 id="ch17.17-5-what-to-test-and-what-not-to" data-sec="ch17.17-5-what-to-test-and-what-not-to">17.5 What to test and what not to</h3>
   <ul>
     <li><b>Test heavily</b>: business rules and calculations, state transitions, edge cases (boundaries, empty, maximum, time-zone and month-end dates), error handling, security rules (who can see what), data mappings to external formats.</li>
     <li><b>Test lightly</b>: simple glue code, configuration (one smoke test that the application starts), trivial getters.</li>
@@ -1612,7 +1613,7 @@ public class InvoiceReminderJob {
   </ul>
   <p>The test effort follows risk: code that handles money, permissions or data integrity deserves exhaustive tests; a static "About" page does not.</p>
 
-  <h3>17.6 Tests as a cost</h3>
+  <h3 id="ch17.17-6-tests-as-a-cost" data-sec="ch17.17-6-tests-as-a-cost">17.6 Tests as a cost</h3>
   <p>Every test must be maintained. Brittle tests (coupled to implementation), slow tests (hours-long suites run rarely) and flaky tests (random failures) have negative value: they slow the team and erode trust. Deleting or rewriting such tests is part of maintaining the suite.</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -1641,7 +1642,7 @@ public class InvoiceReminderJob {
   <p class="pre"><b>Read first:</b> Chapter 17.</p>
   <p class="lead">Unit tests are the foundation of a test suite: fast, precise, and written alongside the code. This chapter covers the structure of a good unit test, naming, assertions, test data, parameterised tests and the tools: JUnit 5 with AssertJ for Java and Spring, Jasmine/Jest/Vitest and Node's built-in runner for TypeScript. Two labs run real tests in both languages.</p>
 
-  <h3>18.1 Arrange, act, assert</h3>
+  <h3 id="ch18.18-1-arrange-act-assert" data-sec="ch18.18-1-arrange-act-assert">18.1 Arrange, act, assert</h3>
   <p>Every unit test has three parts: <b>arrange</b> the inputs and collaborators, <b>act</b> by calling the behaviour under test once, <b>assert</b> on the outcome. Keeping them visually separate makes tests readable; several acts in one test usually mean several tests. The Java lab tests the pricing engine built from strategies in Chapter 9:</p>
   <pre><code>public class PricingEngineTest {
     private final PricingEngine engine =
@@ -1672,10 +1673,10 @@ OK (4 tests)</code></pre>
     <tr><td>-</td><td><code>@DisplayName</code>, <code>@Nested</code>, extensions (<code>@ExtendWith</code>)</td></tr>
   </table>
 
-  <h3>18.2 Names that document</h3>
+  <h3 id="ch18.18-2-names-that-document" data-sec="ch18.18-2-names-that-document">18.2 Names that document</h3>
   <p>A test name states the behaviour and condition: <code>volumeDiscountStartsAt100Units</code>, <code>rejectsBookingWhenSlotAlreadyTaken</code>, or in TypeScript <code>it('rejects a booking when the slot is already taken')</code>. Reading the list of test names should explain the rules of the class. Names like <code>test1</code> or <code>testPrice</code> say nothing when they fail.</p>
 
-  <h3>18.3 Assertions that explain failures</h3>
+  <h3 id="ch18.18-3-assertions-that-explain-failures" data-sec="ch18.18-3-assertions-that-explain-failures">18.3 Assertions that explain failures</h3>
   <p>When a test fails, its message should show what was expected and what happened. The lab runs two failing assertions with Node's test runner:</p>
   <pre class="lab" data-label="Real output · Node.js 22 test runner, two failing assertions (stack traces removed)"><code>✖ bad: boolean assertion hides the difference (3.9 ms)
   AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
@@ -1703,7 +1704,7 @@ OK (4 tests)</code></pre>
     expected: { id: &#x27;o-81&#x27;, status: &#x27;DELIVERED&#x27;, lines: [ [Object], [Object] ] },</code></pre>
   <p>The boolean assertion only says "false is not true"; the deep-equality assertion shows that the status was <code>SHIPPED</code> instead of <code>DELIVERED</code>. Prefer assertions that compare values (<code>assertEquals</code>, AssertJ's <code>assertThat(order.status()).isEqualTo(DELIVERED)</code>, <code>expect(x).toEqual(y)</code>) over <code>assertTrue(a == b)</code>, and assertion libraries with rich messages for collections (<code>containsExactly</code>, <code>extracting</code>). One logical concept per test; several assertions about the same outcome are fine.</p>
 
-  <h3>18.4 Test data</h3>
+  <h3 id="ch18.18-4-test-data" data-sec="ch18.18-4-test-data">18.4 Test data</h3>
   <p>Tests need objects, often many fields of which only one or two matter to the test. <b>Test data builders</b> (Chapter 7) give every field a valid default and let each test state only what is relevant:</p>
   <pre><code>// TypeScript
 const anInvoice = (over: Partial&lt;Invoice&gt; = {}): Invoice =&gt; ({
@@ -1715,7 +1716,7 @@ it('is overdue the day after the due date', () =&gt; {
 });</code></pre>
   <p>Shared fixtures loaded from large JSON files couple many tests to the same data and make each test hard to understand; keep data close to the test that uses it.</p>
 
-  <h3>18.5 Parameterised tests and boundaries</h3>
+  <h3 id="ch18.18-5-parameterised-tests-and-boundaries" data-sec="ch18.18-5-parameterised-tests-and-boundaries">18.5 Parameterised tests and boundaries</h3>
   <p>Rules with thresholds are tested at the boundaries: just below, exactly at, just above (99, 100, 101 units); empty, one and many; zero and negative; month ends, leap days and time-zone changes for dates. Parameterised tests express such tables compactly:</p>
   <pre><code>@ParameterizedTest(name = "{0} days late → dunning level {1}")
 @CsvSource({ "0, 0", "1, 1", "14, 1", "15, 2", "44, 2", "45, 3" })
@@ -1723,7 +1724,7 @@ void dunningLevelByDaysLate(int daysLate, int expectedLevel) {
     assertThat(DunningPolicy.standard().levelFor(daysLate)).isEqualTo(expectedLevel);
 }</code></pre>
 
-  <h3>18.6 Testing Angular code</h3>
+  <h3 id="ch18.18-6-testing-angular-code" data-sec="ch18.18-6-testing-angular-code">18.6 Testing Angular code</h3>
   <ul>
     <li>Pure functions and plain services: test directly without <code>TestBed</code> (fastest).</li>
     <li>Services with <code>HttpClient</code>: <code>provideHttpClientTesting()</code> and <code>HttpTestingController</code> to assert requests and flush responses.</li>
@@ -1731,7 +1732,7 @@ void dunningLevelByDaysLate(int daysLate, int expectedLevel) {
     <li>RxJS: marble tests or fake timers for time-based operators (Chapter 26).</li>
   </ul>
 
-  <h3>18.7 Anti-patterns</h3>
+  <h3 id="ch18.18-7-anti-patterns" data-sec="ch18.18-7-anti-patterns">18.7 Anti-patterns</h3>
   <ul>
     <li>Tests with logic (loops and conditionals computing expected values the same way as the code): they repeat the bug.</li>
     <li>Testing private methods via reflection: test through the public behaviour or extract a class.</li>
@@ -1766,7 +1767,7 @@ void dunningLevelByDaysLate(int daysLate, int expectedLevel) {
   <p class="pre"><b>Read first:</b> Chapters 7 and 18.</p>
   <p class="lead">Unit tests replace slow or uncontrollable collaborators (databases, clocks, payment gateways, email) with test doubles. Used well, doubles make tests fast and deterministic; used badly, they produce tests that pass while the real system is broken, or that break whenever the code is refactored. This chapter defines the kinds of doubles, shows them in a real test, and gives rules for when to use which.</p>
 
-  <h3>19.1 Kinds of doubles</h3>
+  <h3 id="ch19.19-1-kinds-of-doubles" data-sec="ch19.19-1-kinds-of-doubles">19.1 Kinds of doubles</h3>
   <table class="stack">
     <tr><th>Double</th><th>What it does</th><th>Example</th></tr>
     <tr><td><b>Dummy</b></td><td>Fills a parameter, never used</td><td><code>null</code> logger in a constructor</td></tr>
@@ -1777,7 +1778,7 @@ void dunningLevelByDaysLate(int daysLate, int expectedLevel) {
   </table>
   <p>Libraries: Mockito (Java), <code>@MockBean</code>/<code>@MockitoBean</code> in Spring tests, Jest/Vitest <code>vi.fn()</code>, Jasmine spies, Node's <code>t.mock</code>.</p>
 
-  <h3>19.2 A real example</h3>
+  <h3 id="ch19.19-2-a-real-example" data-sec="ch19.19-2-a-real-example">19.2 A real example</h3>
   <p>A reminder service (Node.js) sends an SMS for each appointment starting in about 24 hours and marks it reminded. It depends on a clock, an appointment repository and an SMS gateway. The tests use a fixed clock (fake), an in-memory repository (fake), a recording mock for SMS, and a stub that throws:</p>
   <pre><code>const fakeClock = { now: () =&gt; NOW };
 class InMemoryAppointments {
@@ -1802,7 +1803,7 @@ test('sends one SMS per appointment starting in ~24 h (mock verifies calls)', as
 ℹ duration_ms 47</code></pre>
   <p>Each double has a purpose. The fake clock makes "24 hours from now" deterministic. The fake repository has real filtering logic, so the test checks the time window, not just that some method was called. The mock on <code>sms.send</code> is justified because sending an SMS is the observable outcome of this service: an interaction with the outside world. The second test checks <i>state</i> (the appointment is marked reminded and a second run sends nothing). The third uses a stub to simulate a gateway failure and checks that the appointment is not marked as reminded, a rule that is easy to get wrong and important to the business.</p>
 
-  <h3>19.3 State verification versus interaction verification</h3>
+  <h3 id="ch19.19-3-state-verification-versus-interaction-verif" data-sec="ch19.19-3-state-verification-versus-interaction-verif">19.3 State verification versus interaction verification</h3>
   <p><b>State verification</b> checks results and state after the act (return values, the fake repository's contents). <b>Interaction verification</b> checks that particular calls happened (mocks). State verification survives refactoring better: the code can reorganise its internal calls freely. Interaction verification is right for outgoing commands at system boundaries (an email sent, a message published, a payment requested), where the call itself is the behaviour.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 230" role="img" aria-label="Where to use which double. The class under test sits in the middle. Incoming queries from its collaborators, such as repository reads and clock reads, are replaced by fakes or stubs and are not verified. Outgoing commands that cross the system boundary, such as sending SMS or publishing events, are verified with mocks or spies. Internal collaborators inside the module, such as value objects and pure domain services, are used for real.">
@@ -1811,7 +1812,7 @@ test('sends one SMS per appointment starting in ~24 h (mock verifies calls)', as
     <figcaption><b>Figure 19.1 — Which double where.</b> Stub incoming queries, verify outgoing commands at boundaries, use internal objects for real.</figcaption>
   </figure>
 
-  <h3>19.4 Rules for using doubles</h3>
+  <h3 id="ch19.19-4-rules-for-using-doubles" data-sec="ch19.19-4-rules-for-using-doubles">19.4 Rules for using doubles</h3>
   <ul>
     <li><b>Do not mock what you do not own</b>: mocking a third-party SDK encodes assumptions about it that may be wrong. Wrap the SDK in an adapter (Chapter 8) owned by the application, mock or fake the adapter in unit tests, and test the adapter itself against the real API or a recorded stub server (Chapter 22).</li>
     <li><b>Do not mock value objects or pure functions</b>: use them for real.</li>
@@ -1820,7 +1821,7 @@ test('sends one SMS per appointment starting in ~24 h (mock verifies calls)', as
     <li><b>Keep mock setups small</b>: a test needing ten <code>when(...).thenReturn(...)</code> lines is telling that the class has too many dependencies.</li>
   </ul>
 
-  <h3>19.5 Spring test slices and mocks</h3>
+  <h3 id="ch19.19-5-spring-test-slices-and-mocks" data-sec="ch19.19-5-spring-test-slices-and-mocks">19.5 Spring test slices and mocks</h3>
   <p>Spring Boot test slices load only part of the context: <code>@WebMvcTest</code> (controllers, with services mocked via <code>@MockitoBean</code>), <code>@DataJpaTest</code> (repositories with a database), <code>@JsonTest</code>. They are integration tests of one layer and run in seconds; plain unit tests of domain and use-case classes need no Spring context at all and run in milliseconds. A common mistake is starting the full <code>@SpringBootTest</code> context for every test, making the suite slow.</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -1849,7 +1850,7 @@ test('sends one SMS per appointment starting in ~24 h (mock verifies calls)', as
   <p class="pre"><b>Read first:</b> Chapters 18 and 19.</p>
   <p class="lead">Test-driven development (TDD) writes a failing test before the code that makes it pass, in very short cycles. Its main benefit is not test coverage but design: writing the test first forces a usable interface, small steps and clear behaviour. This chapter explains the cycle, walks through a real example with each step's test results, and discusses where TDD helps and where it does not.</p>
 
-  <h3>20.1 Red, green, refactor</h3>
+  <h3 id="ch20.20-1-red-green-refactor" data-sec="ch20.20-1-red-green-refactor">20.1 Red, green, refactor</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 230" role="img" aria-label="The TDD cycle as a loop of three steps. Red: write a small failing test for the next behaviour. Green: write the simplest code that makes all tests pass. Refactor: improve the design of code and tests while keeping them green. Then the next test. Each loop takes a few minutes.">
       <rect x="80.0" y="70.0" width="190.0" height="70.0" rx="8" class="hf"/><text x="175.0" y="101.0" text-anchor="middle" class="wt bd">Red</text><text x="175.0" y="119.0" text-anchor="middle" class="wt">write a failing test</text><rect x="360.0" y="70.0" width="190.0" height="70.0" rx="8" class="tf"/><text x="455.0" y="101.0" text-anchor="middle" class="wt bd">Green</text><text x="455.0" y="119.0" text-anchor="middle" class="wt">simplest code to pass</text><rect x="640.0" y="70.0" width="190.0" height="70.0" rx="8" class="t"/><text x="735.0" y="101.0" text-anchor="middle" class="bd">Refactor</text><text x="735.0" y="119.0" text-anchor="middle" class="s">improve, stay green</text><line x1="270.0" y1="105.0" x2="358.0" y2="105.0" class="l" marker-end="url(#a)"/><line x1="550.0" y1="105.0" x2="638.0" y2="105.0" class="l" marker-end="url(#a)"/><path d="M735,140 C735,210 175,210 175,142" class="lt" fill="none" marker-end="url(#at)"/><text x="450.0" y="200.0" text-anchor="middle" class="s">next test (minutes per loop)</text>
@@ -1862,7 +1863,7 @@ test('sends one SMS per appointment starting in ~24 h (mock verifies calls)', as
     <li><b>Refactor</b>: remove duplication and improve names and structure with all tests green.</li>
   </ol>
 
-  <h3>20.2 A real cycle: ticket numbers for a queue app</h3>
+  <h3 id="ch20.20-2-a-real-cycle-ticket-numbers-for-a-queue-app" data-sec="ch20.20-2-a-real-cycle-ticket-numbers-for-a-queue-app">20.2 A real cycle: ticket numbers for a queue app</h3>
   <p>Requirement (from Book 12, Chapter 30): each queue issues tickets A-001, A-002 …; numbering is independent per queue and restarts every day. Three tests describe it:</p>
   <pre><code>test('first ticket of a queue is A-001', () =&gt; {
   assert.equal(new TicketDispenser().take('A'), 'A-001');
@@ -1891,14 +1892,14 @@ step 3: ✔✔✔ -&gt; passed 3, failed 0</code></pre>
 }</code></pre>
   <p>This in-memory version is the domain logic only; the production version stores counters in the database with an atomic increment (Book 12, Chapter 30), and its integration test checks concurrency.</p>
 
-  <h3>20.3 Styles: inside-out and outside-in</h3>
+  <h3 id="ch20.20-3-styles-inside-out-and-outside-in" data-sec="ch20.20-3-styles-inside-out-and-outside-in">20.3 Styles: inside-out and outside-in</h3>
   <ul>
     <li><b>Inside-out (classic, "Detroit")</b>: start with domain objects and build outward; uses real collaborators and state verification.</li>
     <li><b>Outside-in (mockist, "London")</b>: start from an acceptance test for the feature, then drive the controller, then the use case, mocking collaborators that do not exist yet; discovers interfaces from the needs of their callers.</li>
   </ul>
   <p>Many developers combine them: an outside-in acceptance test that fails until the feature is complete (a "walking skeleton"), with inside-out TDD for domain logic.</p>
 
-  <h3>20.4 Where TDD helps, and where it does not</h3>
+  <h3 id="ch20.20-4-where-tdd-helps-and-where-it-does-not" data-sec="ch20.20-4-where-tdd-helps-and-where-it-does-not">20.4 Where TDD helps, and where it does not</h3>
   <ul>
     <li><b>Helps most</b>: business rules, calculations, parsers, state machines, bug fixes (first write a test reproducing the bug, then fix), and any code whose interface is not yet clear.</li>
     <li><b>Helps less</b>: exploratory work (spikes to learn an API, then delete and redo with tests), UI layout, glue code dominated by framework configuration, and performance tuning.</li>
@@ -1930,7 +1931,7 @@ step 3: ✔✔✔ -&gt; passed 3, failed 0</code></pre>
   <p class="pre"><b>Read first:</b> Chapters 13 and 19.</p>
   <p class="lead">Unit tests with fakes cannot tell whether the SQL is correct, whether a transaction really rolls back, whether JSON is serialised as the frontend expects, or whether the message broker configuration works. Integration tests run the code against real dependencies. This chapter covers database tests with real engines, Testcontainers, HTTP client tests against stub servers, messaging tests, and how to keep integration tests fast and reliable.</p>
 
-  <h3>21.1 What integration tests catch</h3>
+  <h3 id="ch21.21-1-what-integration-tests-catch" data-sec="ch21.21-1-what-integration-tests-catch">21.1 What integration tests catch</h3>
   <ul>
     <li>SQL syntax and semantics, indexes and constraints (unique, foreign keys, check constraints).</li>
     <li>ORM mappings, lazy loading, N+1 regressions (Chapter 13).</li>
@@ -1940,7 +1941,7 @@ step 3: ✔✔✔ -&gt; passed 3, failed 0</code></pre>
     <li>Migrations: the schema built from migration scripts matches what the code expects.</li>
   </ul>
 
-  <h3>21.2 Real databases, not substitutes</h3>
+  <h3 id="ch21.21-2-real-databases-not-substitutes" data-sec="ch21.21-2-real-databases-not-substitutes">21.2 Real databases, not substitutes</h3>
   <p>Testing PostgreSQL code against H2 or SQLite "in PostgreSQL mode" catches fewer bugs than it seems: SQL dialects, JSONB operators, locking behaviour, constraint error codes and case sensitivity differ. The reliable approach is to run the same engine and version as production in a container. <b>Testcontainers</b> (Java, Node, .NET, Go, Python) starts a disposable PostgreSQL, Kafka, Redis or other container per test class or test run, provides its connection URL, and removes it afterwards:</p>
   <pre><code>@SpringBootTest
 @Testcontainers
@@ -1958,7 +1959,7 @@ class BookingRepositoryIT {
 }</code></pre>
   <p>In Node.js, <code>@testcontainers/postgresql</code> does the same; for quick local feedback, the built-in <code>node:sqlite</code> used in Chapter 13's lab is fine for SQL that is portable, but production-dialect behaviour still needs the real engine.</p>
 
-  <h3>21.3 Test isolation with databases</h3>
+  <h3 id="ch21.21-3-test-isolation-with-databases" data-sec="ch21.21-3-test-isolation-with-databases">21.3 Test isolation with databases</h3>
   <ul>
     <li><b>Transaction rollback per test</b> (Spring's default with <code>@Transactional</code> on tests): fast, but hides commit-time behaviour (deferred constraints, after-commit listeners) and does not work when the code opens its own transactions on other threads.</li>
     <li><b>Truncate tables between tests</b>: realistic, slightly slower; truncate only touched tables.</li>
@@ -1966,17 +1967,17 @@ class BookingRepositoryIT {
     <li><b>Schema from migrations</b> at container start, never from the ORM's auto-DDL, so migrations are tested too.</li>
   </ul>
 
-  <h3>21.4 HTTP clients against stub servers</h3>
+  <h3 id="ch21.21-4-http-clients-against-stub-servers" data-sec="ch21.21-4-http-clients-against-stub-servers">21.4 HTTP clients against stub servers</h3>
   <p>Adapters for external APIs (payment providers, tax authorities, carriers) are tested against a local HTTP stub server (WireMock, MockServer, msw in Node, or a container with the provider's sandbox) that returns recorded responses, including errors, timeouts and malformed bodies. This verifies request construction, authentication headers, parsing, retries and timeout handling without calling the real service. Separately, a small number of tests against the provider's sandbox (run on a schedule) detect when the provider changes.</p>
   <pre><code>// TypeScript with msw (Mock Service Worker) in Node tests
 server.use(http.post('https://api.carrier.example/v2/quotes', () =&gt;
   HttpResponse.json({ error: 'RATE_LIMITED' }, { status: 429, headers: { 'Retry-After': '2' } })));
 await expect(rates.quote(parcel, address)).rejects.toThrow(CarrierRateLimited);</code></pre>
 
-  <h3>21.5 Messaging tests</h3>
+  <h3 id="ch21.21-5-messaging-tests" data-sec="ch21.21-5-messaging-tests">21.5 Messaging tests</h3>
   <p>For producers and consumers, start the broker in a container (Kafka, RabbitMQ), publish through the real producer code, consume with the real consumer, and assert on the consumer's effects; use polling assertions with timeouts (Awaitility in Java) instead of sleeps. Test redelivery: process a message twice and assert the effect happened once (idempotency, Book 12, Chapter 9).</p>
 
-  <h3>21.6 Speed and organisation</h3>
+  <h3 id="ch21.21-6-speed-and-organisation" data-sec="ch21.21-6-speed-and-organisation">21.6 Speed and organisation</h3>
   <ul>
     <li>Share one container across all tests of a run (singleton container pattern) and reuse the Spring context; startup is the main cost.</li>
     <li>Separate fast unit tests (run on every save) from integration tests (run before push and in CI); naming conventions (<code>*IT.java</code>, <code>*.int.test.ts</code>) and build profiles keep them apart.</li>
@@ -2009,7 +2010,7 @@ await expect(rates.quote(parcel, address)).rejects.toThrow(CarrierRateLimited);<
   <p class="pre"><b>Read first:</b> Chapter 21. Book 12, Chapter 3, covers API design.</p>
   <p class="lead">When a frontend and a backend, or two services, are developed by different people, the most expensive bugs happen at the boundary: a renamed field, a changed enum value, a date format, a new required parameter. API tests check one side; contract tests check that both sides agree, without running them together. This chapter covers both, with OpenAPI schemas and consumer-driven contracts.</p>
 
-  <h3>22.1 API tests on the provider side</h3>
+  <h3 id="ch22.22-1-api-tests-on-the-provider-side" data-sec="ch22.22-1-api-tests-on-the-provider-side">22.1 API tests on the provider side</h3>
   <p>API tests call the service's HTTP interface and check status codes, headers, response bodies and error formats. In Spring, <code>@WebMvcTest</code> with <code>MockMvc</code> tests controllers quickly with mocked use cases; full-stack tests with <code>@SpringBootTest(webEnvironment = RANDOM_PORT)</code> and a real database cover the whole request path for important endpoints. In Node, supertest calls an Express/Nest app in-process.</p>
   <pre><code>mockMvc.perform(post("/v1/bookings").contentType(APPLICATION_JSON)
         .content("""{"slotId":"S-1","patientId":"P-9"}"""))
@@ -2017,10 +2018,10 @@ await expect(rates.quote(parcel, address)).rejects.toThrow(CarrierRateLimited);<
     .andExpect(jsonPath("$.error.code").value("SLOT_TAKEN"));</code></pre>
   <p>API tests should cover every documented error response, authentication and authorisation (a user from tenant A receives 404 for tenant B's object), validation messages, pagination, and backward compatibility of response shapes.</p>
 
-  <h3>22.2 Schema-based contracts</h3>
+  <h3 id="ch22.22-2-schema-based-contracts" data-sec="ch22.22-2-schema-based-contracts">22.2 Schema-based contracts</h3>
   <p>An <b>OpenAPI</b> document describes endpoints, parameters, schemas and errors. It can be generated from code (springdoc-openapi, NestJS decorators) or written first and used to generate code (API-first). Either way it becomes testable: provider tests validate real responses against the schema; frontend code generates typed clients from it (openapi-generator, orval for Angular/TypeScript), so a breaking change becomes a compile error in the frontend; CI compares schema versions with a diff tool that flags breaking changes (removed fields, new required parameters, changed types) before merge.</p>
 
-  <h3>22.3 Consumer-driven contract tests</h3>
+  <h3 id="ch22.22-3-consumer-driven-contract-tests" data-sec="ch22.22-3-consumer-driven-contract-tests">22.3 Consumer-driven contract tests</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 260" role="img" aria-label="Consumer-driven contract testing. The consumer team (Angular app) writes tests against a mock provider that record the requests it makes and the responses it needs; this produces a contract file published to a broker. The provider team (Spring service) runs the contract against the real provider in its CI, replaying each request and checking the responses match. Can-I-deploy checks in the broker tell each side whether its version is compatible with the deployed versions of the other.">
       <rect x="20.0" y="40.0" width="180.0" height="56.0" rx="8" class="t"/><text x="110.0" y="64.0" text-anchor="middle" class="bd">Consumer tests</text><text x="110.0" y="82.0" text-anchor="middle" class="s">Angular app</text><rect x="230.0" y="40.0" width="160.0" height="56.0" rx="8" class="b"/><text x="310.0" y="64.0" text-anchor="middle" class="bd">Mock provider</text><text x="310.0" y="82.0" text-anchor="middle" class="s">records interactions</text><rect x="370.0" y="160.0" width="160.0" height="56.0" rx="8" class="h"/><text x="450.0" y="184.0" text-anchor="middle" class="bd">Contract broker</text><text x="450.0" y="202.0" text-anchor="middle" class="s">pacts + versions</text><rect x="700.0" y="40.0" width="180.0" height="56.0" rx="8" class="t"/><text x="790.0" y="64.0" text-anchor="middle" class="bd">Provider verification</text><text x="790.0" y="82.0" text-anchor="middle" class="s">Spring service CI</text><rect x="700.0" y="160.0" width="180.0" height="56.0" rx="8" class="tf"/><text x="790.0" y="184.0" text-anchor="middle" class="wt bd">can-i-deploy?</text><text x="790.0" y="202.0" text-anchor="middle" class="wt">compatibility check</text><line x1="200.0" y1="68.0" x2="228.0" y2="68.0" class="l" marker-end="url(#a)"/><line x1="310.0" y1="96.0" x2="400.0" y2="158.0" class="lh" marker-end="url(#ah)"/><text x="270.0" y="135.0" class="s">publish contract</text><line x1="530.0" y1="175.0" x2="698.0" y2="80.0" class="lh" marker-end="url(#ah)"/><text x="560.0" y="110.0" class="s">replay requests</text><line x1="530.0" y1="195.0" x2="698.0" y2="190.0" class="l" marker-end="url(#a)"/><text x="20.0" y="245.0" class="s">consumers state what they use; providers verify every consumer before deploying</text>
@@ -2030,10 +2031,10 @@ await expect(rates.quote(parcel, address)).rejects.toThrow(CarrierRateLimited);<
   <p>With tools such as Pact, each consumer writes tests against a mock provider describing exactly the interactions it relies on ("GET /v1/orders/81 returns 200 with fields id, status, total"). The recorded contract is published to a broker; the provider's CI replays every consumer's contract against the real provider (with test data set up by "provider states") and fails if any expectation breaks. The provider learns which fields consumers actually use, so it can remove unused ones safely, and each side can check before deploying whether its version is compatible with what is running in production ("can I deploy?").</p>
   <p>Contract tests are most valuable between independently deployed services owned by different teams. Within one team and one repository, a shared typed client generated from OpenAPI often gives the same protection more cheaply.</p>
 
-  <h3>22.4 Event contracts</h3>
+  <h3 id="ch22.22-4-event-contracts" data-sec="ch22.22-4-event-contracts">22.4 Event contracts</h3>
   <p>Messages are APIs too. Event schemas (Avro, Protobuf, JSON Schema) live in a schema registry with compatibility rules (backward, forward, full) enforced when publishing a new version; consumer-driven contracts can also describe expected messages. A producer test asserts that published events validate against the registered schema.</p>
 
-  <h3>22.5 Testing for backward compatibility</h3>
+  <h3 id="ch22.22-5-testing-for-backward-compatibility" data-sec="ch22.22-5-testing-for-backward-compatibility">22.5 Testing for backward compatibility</h3>
   <ul>
     <li>Keep a set of recorded requests from the previous version and replay them against the new version (old clients still work).</li>
     <li>Run the previous frontend version against the new backend in CI for critical flows during gradual rollouts.</li>
@@ -2065,7 +2066,7 @@ await expect(rates.quote(parcel, address)).rejects.toThrow(CarrierRateLimited);<
   <p class="pre"><b>Read first:</b> Chapters 17, 18 and 22.</p>
   <p class="lead">End-to-end (E2E) tests drive the application like a user: open the browser, log in, click, type, and check what appears. They are the only tests that prove the whole system works together, and the most expensive and fragile kind. This chapter shows how to write E2E tests that stay reliable, which flows deserve them, and how component tests and visual and accessibility checks fill the gap below.</p>
 
-  <h3>23.1 Tools</h3>
+  <h3 id="ch23.23-1-tools" data-sec="ch23.23-1-tools">23.1 Tools</h3>
   <p><b>Playwright</b> and <b>Cypress</b> are the common choices for web applications (Protractor, formerly used with Angular, is deprecated). Playwright drives Chromium, Firefox and WebKit, waits automatically for elements to be actionable, runs tests in parallel and records traces (screenshots, DOM snapshots and network for each step) that make failures diagnosable. Selenium/WebDriver remains common in Java-centric organisations; Appium and Detox/Maestro cover mobile apps.</p>
   <pre><code>import { test, expect } from '@playwright/test';
 
@@ -2084,13 +2085,13 @@ test('receptionist books a free slot and sees confirmation', async ({ page }) =&
   await expect(page.getByRole('status')).toHaveText('Appointment booked for 10:30');
 });</code></pre>
 
-  <h3>23.2 Reliable selectors</h3>
+  <h3 id="ch23.23-2-reliable-selectors" data-sec="ch23.23-2-reliable-selectors">23.2 Reliable selectors</h3>
   <p>Selectors coupled to layout (<code>div &gt; div:nth-child(3) &gt; span</code>) or CSS classes break with every redesign. Prefer what users perceive: roles and accessible names (<code>getByRole('button', { name: 'Book' })</code>), labels, visible text; fall back to dedicated test ids (<code>data-testid="slot-1030"</code>) for elements without accessible names. Role-based selectors have a side benefit: if a test cannot find a button by role and name, screen-reader users probably cannot either.</p>
 
-  <h3>23.3 Waiting, not sleeping</h3>
+  <h3 id="ch23.23-3-waiting-not-sleeping" data-sec="ch23.23-3-waiting-not-sleeping">23.3 Waiting, not sleeping</h3>
   <p>The main cause of flaky UI tests is timing: the test acts before the page has updated. Never sleep for a fixed time; use web-first assertions that retry until a condition holds or a timeout expires (<code>await expect(locator).toHaveText(...)</code>), and wait for specific network responses when needed. Disable animations in test builds.</p>
 
-  <h3>23.4 Test data and environment</h3>
+  <h3 id="ch23.23-4-test-data-and-environment" data-sec="ch23.23-4-test-data-and-environment">23.4 Test data and environment</h3>
   <ul>
     <li>Each test creates the data it needs through the API (fast) rather than through the UI, and uses unique names or tenants so tests can run in parallel.</li>
     <li>Log in once per worker and reuse the stored session state, instead of typing credentials in every test.</li>
@@ -2098,13 +2099,13 @@ test('receptionist books a free slot and sees confirmation', async ({ page }) =&
     <li>The environment is created from the same deployment artefacts as production (containers, migrations), ideally per pull request (ephemeral environments) or at least per pipeline.</li>
   </ul>
 
-  <h3>23.5 Which flows deserve E2E tests</h3>
+  <h3 id="ch23.23-5-which-flows-deserve-e2e-tests" data-sec="ch23.23-5-which-flows-deserve-e2e-tests">23.5 Which flows deserve E2E tests</h3>
   <p>Only the critical user journeys whose failure would be a serious incident: sign in, the main business transaction (place an order, book an appointment, issue an invoice), payment, and perhaps one flow per major module. A typical healthy suite has tens of E2E tests, not thousands. Everything else is tested at lower levels: rules in unit tests, endpoints in API tests, components in component tests.</p>
 
-  <h3>23.6 Component tests</h3>
+  <h3 id="ch23.23-6-component-tests" data-sec="ch23.23-6-component-tests">23.6 Component tests</h3>
   <p>Component tests render one UI component (or a small group) in a real browser or DOM with its dependencies mocked at the HTTP level (msw) or service level, and interact with it like a user. Angular's TestBed with Angular Testing Library, and Playwright's or Cypress's component testing modes, provide this. They are much faster and more stable than E2E tests and cover form validation, conditional rendering, error states, empty states and loading states thoroughly.</p>
 
-  <h3>23.7 Visual and accessibility checks</h3>
+  <h3 id="ch23.23-7-visual-and-accessibility-checks" data-sec="ch23.23-7-visual-and-accessibility-checks">23.7 Visual and accessibility checks</h3>
   <ul>
     <li><b>Visual regression tests</b> compare screenshots with approved baselines and flag pixel differences: valuable for design systems and important pages, noisy if fonts, dates or data vary; keep data fixed and thresholds sensible.</li>
     <li><b>Accessibility checks</b> (axe-core integrated into Playwright or component tests) catch missing labels, insufficient contrast and invalid ARIA automatically; they cover a part of WCAG and complement manual checks with keyboard and screen readers.</li>
@@ -2136,7 +2137,7 @@ test('receptionist books a free slot and sees confirmation', async ({ page }) =&
   <p class="pre"><b>Read first:</b> Chapter 18.</p>
   <p class="lead">Example-based tests check the cases a developer thought of. Property-based tests state rules that must hold for <i>all</i> inputs and let the computer generate hundreds of random inputs, searching for a counterexample; when it finds one, it shrinks it to the smallest failing case. They find edge cases humans miss, especially in calculations, parsers, serialisation and state machines. A lab builds a tiny property tester and finds a real rounding bug.</p>
 
-  <h3>24.1 Properties instead of examples</h3>
+  <h3 id="ch24.24-1-properties-instead-of-examples" data-sec="ch24.24-1-properties-instead-of-examples">24.1 Properties instead of examples</h3>
   <p>An example: <code>split(100, 3) = [34, 33, 33]</code>. A property: "for any total and any number of parts, the parts sum to the total, and no two parts differ by more than one". Useful kinds of properties:</p>
   <ul>
     <li><b>Invariants</b>: sums preserved, sorted output is sorted and a permutation of input, balances never negative.</li>
@@ -2147,7 +2148,7 @@ test('receptionist books a free slot and sees confirmation', async ({ page }) =&
     <li><b>State machine models</b>: random sequences of operations on the system agree with a simple model (for example a cart against an in-memory list).</li>
   </ul>
 
-  <h3>24.2 Lab: splitting money into instalments</h3>
+  <h3 id="ch24.24-2-lab-splitting-money-into-instalments" data-sec="ch24.24-2-lab-splitting-money-into-instalments">24.2 Lab: splitting money into instalments</h3>
   <p>A payment plan splits an amount in minor units into n instalments. The first implementation divides and rounds each part; the fixed one distributes the remainder:</p>
   <pre><code>function splitBuggy(total, n) { const part = Math.round(total / n); return Array(n).fill(part); }
 function splitFixed(total, n) {
@@ -2165,7 +2166,7 @@ splitFixed  parts differ by at most 1
    passed 1,000 random cases</code></pre>
   <p>The buggy version failed the sum property on the very first random case (157 split into 15 parts), and shrinking reduced it to the minimal counterexample <code>(1, 2)</code>: splitting 1 into 2 parts gives <code>[1, 1]</code>, which sums to 2. A human reading that output understands the bug immediately: rounding each part independently creates or loses money. Interestingly the buggy version passes the second property; only checking the right property exposes the bug. The fixed version passed both.</p>
 
-  <h3>24.3 Real tools</h3>
+  <h3 id="ch24.24-3-real-tools" data-sec="ch24.24-3-real-tools">24.3 Real tools</h3>
   <p><b>fast-check</b> (JavaScript/TypeScript), <b>jqwik</b> (Java, JUnit 5), Hypothesis (Python) and others provide generators for primitives, strings, dates, objects and recursive structures, integrated shrinking, reproducible seeds, and stateful testing:</p>
   <pre><code>import fc from 'fast-check';
 test('split preserves the total', () =&gt; {
@@ -2179,7 +2180,7 @@ boolean splitPreservesTotal(@ForAll @LongRange(max = 10_000_000) long total, @Fo
     return Instalments.split(total, n).stream().mapToLong(Long::longValue).sum() == total;
 }</code></pre>
 
-  <h3>24.4 Writing good properties</h3>
+  <h3 id="ch24.24-4-writing-good-properties" data-sec="ch24.24-4-writing-good-properties">24.4 Writing good properties</h3>
   <ul>
     <li>Do not reimplement the function in the test; state relations it must satisfy.</li>
     <li>Constrain generators to valid domains (amounts ≥ 0, realistic dates), and test invalid input handling separately.</li>
@@ -2187,7 +2188,7 @@ boolean splitPreservesTotal(@ForAll @LongRange(max = 10_000_000) long total, @Fo
     <li>Combine with examples: examples document typical behaviour; properties guard the space around them.</li>
   </ul>
 
-  <h3>24.5 Fuzzing</h3>
+  <h3 id="ch24.24-5-fuzzing" data-sec="ch24.24-5-fuzzing">24.5 Fuzzing</h3>
   <p>Fuzzing applies the same idea to robustness and security: generate malformed or extreme inputs (random bytes, huge strings, deeply nested JSON) and check that the program never crashes, hangs or leaks. Coverage-guided fuzzers (libFuzzer, Jazzer for Java, Jsfuzz) mutate inputs to reach new code paths and have found thousands of bugs in parsers and file-format code.</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -2215,7 +2216,7 @@ boolean splitPreservesTotal(@ForAll @LongRange(max = 10_000_000) long total, @Fo
   <p class="pre"><b>Read first:</b> Chapter 18.</p>
   <p class="lead">How good is a test suite? Code coverage measures which code the tests execute; it cannot tell whether the tests would notice if that code were wrong. Mutation testing measures exactly that, by introducing small bugs and checking whether tests fail. A lab shows a suite with 100 % line and branch coverage that misses half of the injected bugs.</p>
 
-  <h3>25.1 Code coverage</h3>
+  <h3 id="ch25.25-1-code-coverage" data-sec="ch25.25-1-code-coverage">25.1 Code coverage</h3>
   <ul>
     <li><b>Line (statement) coverage</b>: share of lines executed.</li>
     <li><b>Branch coverage</b>: share of decision outcomes (both sides of each if) executed.</li>
@@ -2224,7 +2225,7 @@ boolean splitPreservesTotal(@ForAll @LongRange(max = 10_000_000) long total, @Fo
   </ul>
   <p>Tools: JaCoCo (Java), Istanbul/nyc and V8 coverage (JavaScript; Node's test runner has it built in), Karma or Jest coverage for Angular. Low coverage is a useful signal: code no test executes is certainly untested. High coverage proves much less.</p>
 
-  <h3>25.2 Lab: 100 % coverage, half the bugs missed</h3>
+  <h3 id="ch25.25-2-lab-100-coverage-half-the-bugs-missed" data-sec="ch25.25-2-lab-100-coverage-half-the-bugs-missed">25.2 Lab: 100 % coverage, half the bugs missed</h3>
   <p>The function under test computes a customer's discount from rules:</p>
   <pre><code>function discountPct(c) {
   if (c.blocked) return 0;
@@ -2249,10 +2250,10 @@ strong suite: passes unmutated code: true, mutants killed 14/14 (100 %)</code></
   <p>The weak suite killed only 7 of 14 mutants: it would not notice if the loyalty threshold became "more than 3 years" instead of "at least 3" (or "at least 2"), if "more than 20 orders" became "at least 20" or "more than 19", if the unpaid-invoices check were inverted, or if either 5 % rule gave 6 %, because no test sits on a boundary or isolates a single rule (the all-rules test is capped at 15 %, which hides each rule's contribution). The strong suite (ten tests: each rule alone, each boundary on both sides, and combinations around the cap) killed all 14, with exactly the same 100 % coverage. Coverage said both suites were perfect; mutation testing showed one of them was half as effective.</p>
   <div class="key"><b>Key idea</b><p>Coverage tells what was executed, not what was checked. Use coverage to find untested code; use mutation testing (or careful boundary tests) to judge whether tested code is really verified.</p></div>
 
-  <h3>25.3 Mutation testing tools</h3>
+  <h3 id="ch25.25-3-mutation-testing-tools" data-sec="ch25.25-3-mutation-testing-tools">25.3 Mutation testing tools</h3>
   <p><b>PIT (pitest)</b> for Java and <b>Stryker</b> for JavaScript/TypeScript (StrykerJS) and .NET generate mutants automatically, run only the tests that cover each mutant, and report a <b>mutation score</b> (killed / total) with the surviving mutants shown in the source. Some mutants are <b>equivalent</b> (the change does not alter behaviour, such as an unreachable branch) and can never be killed; they are reviewed and ignored. Mutation testing is CPU-heavy, so it is usually run on changed code in pull requests (incremental mode) or nightly, and focused on business-critical modules.</p>
 
-  <h3>25.4 Using coverage well</h3>
+  <h3 id="ch25.25-4-using-coverage-well" data-sec="ch25.25-4-using-coverage-well">25.4 Using coverage well</h3>
   <ul>
     <li>Look at <b>uncovered code in diffs</b>: a pull request adding untested branches deserves questions; a global percentage target does not show this.</li>
     <li>Avoid hard global thresholds as goals: teams then write assertion-free tests that execute code to raise the number (Goodhart's law). A modest floor (for example 70–80 % on business modules) to catch neglect is reasonable.</li>
@@ -2285,7 +2286,7 @@ strong suite: passes unmutated code: true, mutants killed 14/14 (100 %)</code></
   <p class="pre"><b>Read first:</b> Chapters 7 and 18.</p>
   <p class="lead">A flaky test passes and fails on the same code. Flakiness is poisonous: developers learn to rerun failures, then to ignore them, and real failures slip through. Most flakiness comes from a few sources (time, asynchrony, shared state, randomness, external services, test order), each with a known fix. A lab measures how a timing-based test behaves on an idle and a busy machine.</p>
 
-  <h3>26.1 Lab: a test that depends on real time</h3>
+  <h3 id="ch26.26-1-lab-a-test-that-depends-on-real-time" data-sec="ch26.26-1-lab-a-test-that-depends-on-real-time">26.1 Lab: a test that depends on real time</h3>
   <p>A cache entry expires after a time-to-live (TTL) of 30 ms. A test sets a value, sleeps 27 ms, does a little work and expects the value to be still cached. A second version injects a fake clock and checks the exact boundary:</p>
   <pre><code>class TtlCache {
   constructor(ttlMs, now = Date.now) { Object.assign(this, { ttlMs, now, m: new Map() }); }
@@ -2304,7 +2305,7 @@ real timers, sleep(27) vs TTL 30 ms, 3 busy processes on 2 cores:
 injected fake clock: passed 200/200 runs, and tests the exact boundary</code></pre>
   <p>On an idle machine the real-time test failed once in 200 runs: rare enough to be ignored and rerun for months. On a loaded machine (three CPU-bound processes competing for two cores, as on a busy CI runner) it failed 20 times in 200. The fake-clock version passed every run on the loaded machine and also tested the exact boundary at 29 and 30 ms, which the real-time version cannot do at all.</p>
 
-  <h3>26.2 Sources of flakiness and fixes</h3>
+  <h3 id="ch26.26-2-sources-of-flakiness-and-fixes" data-sec="ch26.26-2-sources-of-flakiness-and-fixes">26.2 Sources of flakiness and fixes</h3>
   <table class="stack">
     <tr><th>Source</th><th>Example</th><th>Fix</th></tr>
     <tr><td><b>Real time</b></td><td>Sleeps, timeouts, "today" in assertions, month-end runs</td><td>Inject a clock (Java <code>Clock</code>, a TS clock service); fake timers (<code>vi.useFakeTimers()</code>, <code>jasmine.clock()</code>, Angular <code>fakeAsync</code>/<code>tick</code>, Node <code>mock.timers</code>)</td></tr>
@@ -2318,7 +2319,7 @@ injected fake clock: passed 200/200 runs, and tests the exact boundary</code></p
   </table>
   <p>Time zones deserve a special mention: a test that passes in Budapest can fail on a CI runner in UTC, or only between 23:00 and 01:00, or only on the day daylight saving changes. Tests should set the time zone explicitly (and include cases in several zones where the code handles local times).</p>
 
-  <h3>26.3 Testing time-based reactive code</h3>
+  <h3 id="ch26.26-3-testing-time-based-reactive-code" data-sec="ch26.26-3-testing-time-based-reactive-code">26.3 Testing time-based reactive code</h3>
   <p>RxJS operators such as <code>debounceTime</code>, <code>retry</code> with delays, and polling intervals are tested with virtual time: RxJS's <code>TestScheduler</code> with marble diagrams, or Angular's <code>fakeAsync</code> with <code>tick(300)</code>, so a test of a 300 ms debounce runs in microseconds and deterministically.</p>
   <pre><code>it('searches 300 ms after the last keystroke', fakeAsync(() =&gt; {
   const api = jasmine.createSpyObj('Api', { search: of([]) });
@@ -2329,7 +2330,7 @@ injected fake clock: passed 200/200 runs, and tests the exact boundary</code></p
   expect(api.search).toHaveBeenCalledOnceWith('kov');
 }));</code></pre>
 
-  <h3>26.4 Managing flaky tests in a team</h3>
+  <h3 id="ch26.26-4-managing-flaky-tests-in-a-team" data-sec="ch26.26-4-managing-flaky-tests-in-a-team">26.4 Managing flaky tests in a team</h3>
   <ul>
     <li>Detect: CI records per-test pass/fail history; tests that both pass and fail on the same commit are flagged.</li>
     <li>Quarantine: move confirmed flaky tests out of the blocking suite immediately, with an owner and a ticket, so they stop eroding trust but are not forgotten.</li>
@@ -2362,7 +2363,7 @@ injected fake clock: passed 200/200 runs, and tests the exact boundary</code></p
   <p class="pre"><b>Read first:</b> Chapter 13. Book 12, Chapter 15, covers load testing and capacity planning at system level.</p>
   <p class="lead">Performance is a requirement like correctness, and it regresses just as silently: an added query, a larger payload, an accidental O(n²) loop. This chapter covers microbenchmarks (timing small pieces of code correctly, which is harder than it looks on the JVM and V8), performance tests in the build, and how profiling fits in. A lab shows JIT warm-up distorting naive timings.</p>
 
-  <h3>27.1 Why naive timing lies</h3>
+  <h3 id="ch27.27-1-why-naive-timing-lies" data-sec="ch27.27-1-why-naive-timing-lies">27.1 Why naive timing lies</h3>
   <p>Timing a method with two <code>System.nanoTime()</code> calls around one invocation measures many things besides the code: class loading, interpretation before JIT compilation, garbage collection pauses, CPU frequency changes, and other processes. Modern runtimes (HotSpot, V8) start by interpreting code, then compile hot methods with increasingly aggressive optimisations. The lab times the same method twenty times on Java 21:</p>
   <pre class="lab" data-label="Real output · Java 21 HotSpot, timing the same method repeatedly"><code>same call, 20 rounds of 2,000,000 iterations (microseconds per round):
     3503  2369  1860  1539  1467  1470  1477  1477  1473  1470
@@ -2370,7 +2371,7 @@ injected fake clock: passed 200/200 runs, and tests the exact boundary</code></p
 after warm-up: result ignored 1467 us/call, result used 1511 us/call (sink 0)</code></pre>
   <p>The first round took 3.5 ms; after a few rounds the JIT had compiled and optimised the method and it settled at about 1.47 ms, 2.4 times faster. A benchmark that measures only the first call, or averages cold and warm calls, reports the wrong number. The last line tests another classic trap: when a computed result is never used, the optimiser may delete the computation entirely ("dead-code elimination") and report impossibly fast times. In this run HotSpot did not eliminate the ignored calls (both variants took about 1.5 ms per call), but whether it does depends on inlining decisions that change between runs and versions; that uncertainty is exactly why benchmark harnesses consume results explicitly.</p>
 
-  <h3>27.2 Benchmark harnesses</h3>
+  <h3 id="ch27.27-2-benchmark-harnesses" data-sec="ch27.27-2-benchmark-harnesses">27.2 Benchmark harnesses</h3>
   <ul>
     <li><b>JMH</b> (Java Microbenchmark Harness): runs warm-up iterations, forks fresh JVMs, consumes results through a <code>Blackhole</code> to prevent dead-code elimination, reports mean and error intervals, and supports different modes (throughput, average time, sample time).</li>
     <li><b>JavaScript</b>: tinybench, mitata or Benchmark.js run warm-up and many iterations with statistics; Vitest has a <code>bench</code> mode.</li>
@@ -2384,7 +2385,7 @@ public class PricingBench {
 }</code></pre>
   <p>Microbenchmarks answer narrow questions ("is this parser faster than that one for 10 KB inputs?"); they do not predict application performance, where I/O, contention and memory dominate.</p>
 
-  <h3>27.3 Performance tests in the build</h3>
+  <h3 id="ch27.27-3-performance-tests-in-the-build" data-sec="ch27.27-3-performance-tests-in-the-build">27.3 Performance tests in the build</h3>
   <ul>
     <li><b>Query budgets</b>: integration tests assert the number of SQL statements for important endpoints (Chapter 13's N+1 lab showed why).</li>
     <li><b>Complexity checks</b>: tests that run an operation with n and 10n items and assert the time ratio stays near linear catch accidental quadratic behaviour (with generous tolerances to avoid flakiness).</li>
@@ -2392,10 +2393,10 @@ public class PricingBench {
     <li><b>Load tests</b> (k6, Gatling, JMeter) against a production-like environment before major releases and on a schedule, comparing latency percentiles and throughput with previous runs.</li>
   </ul>
 
-  <h3>27.4 Profiling</h3>
+  <h3 id="ch27.27-4-profiling" data-sec="ch27.27-4-profiling">27.4 Profiling</h3>
   <p>When something is slow, measure where time goes before changing code. CPU profilers (async-profiler and Java Flight Recorder for the JVM, Chrome DevTools and <code>node --cpu-prof</code> for JavaScript) show hot methods as flame graphs; allocation profilers show garbage pressure; database query logs and <code>EXPLAIN ANALYZE</code> show slow queries; distributed tracing shows which service or dependency dominates a request (Book 12, Chapter 15). Most backend latency problems turn out to be I/O (queries, remote calls, serialisation), not computation.</p>
 
-  <h3>27.5 Frontend performance</h3>
+  <h3 id="ch27.27-5-frontend-performance" data-sec="ch27.27-5-frontend-performance">27.5 Frontend performance</h3>
   <p>For Angular applications: bundle budgets and lazy-loaded routes; Lighthouse CI on key pages (Core Web Vitals: largest contentful paint, interaction to next paint, cumulative layout shift); change detection profiling (Angular DevTools) to find components re-rendering too often; <code>OnPush</code> and signals to limit work; virtual scrolling for long lists; and measuring on realistic devices and networks, not only on a developer laptop.</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -2423,7 +2424,7 @@ public class PricingBench {
   <p class="pre"><b>Read first:</b> Chapters 17–27. Book 9 covers containers and Kubernetes delivery.</p>
   <p class="lead">Tests deliver value only when they run automatically on every change and block broken code from reaching production. This chapter designs a pipeline that runs the right tests at the right stage, keeps feedback fast, manages test data and environments, and connects testing to safe release practices.</p>
 
-  <h3>28.1 The pipeline</h3>
+  <h3 id="ch28.28-1-the-pipeline" data-sec="ch28.28-1-the-pipeline">28.1 The pipeline</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 250" role="img" aria-label="A delivery pipeline in stages. On every push: compile, lint and static analysis, unit tests, in about 5 minutes. On pull request: integration tests with containers, contract verification, component tests and a build of the deployable image, in about 15 minutes. After merge: deploy to a staging environment, run end-to-end smoke tests and API tests. Nightly: full end-to-end suite, mutation testing on critical modules, load tests and dependency scans. Production: canary release with automatic rollback on error-rate increase.">
       <rect x="20.0" y="60.0" width="151.2" height="90.0" rx="8" class="t"/><text x="95.6" y="93.0" text-anchor="middle" class="bd">Every push</text><text x="95.6" y="111.0" text-anchor="middle" class="s">lint, unit, arch</text><text x="95.6" y="127.0" text-anchor="middle" class="s">~5 min</text><rect x="197.2" y="60.0" width="151.2" height="90.0" rx="8" class="t"/><text x="272.8" y="93.0" text-anchor="middle" class="bd">Pull request</text><text x="272.8" y="111.0" text-anchor="middle" class="s">integration, contracts</text><text x="272.8" y="127.0" text-anchor="middle" class="s">build image once</text><line x1="172.2" y1="105.0" x2="195.2" y2="105.0" class="lt" marker-end="url(#at)"/><rect x="374.4" y="60.0" width="151.2" height="90.0" rx="8" class="b"/><text x="450.0" y="93.0" text-anchor="middle" class="bd">After merge</text><text x="450.0" y="111.0" text-anchor="middle" class="s">staging deploy</text><text x="450.0" y="127.0" text-anchor="middle" class="s">E2E smoke, API</text><line x1="349.4" y1="105.0" x2="372.4" y2="105.0" class="lt" marker-end="url(#at)"/><rect x="551.6" y="60.0" width="151.2" height="90.0" rx="8" class="h"/><text x="627.2" y="93.0" text-anchor="middle" class="bd">Nightly</text><text x="627.2" y="111.0" text-anchor="middle" class="s">full E2E, mutation</text><text x="627.2" y="127.0" text-anchor="middle" class="s">load, scans</text><line x1="526.6" y1="105.0" x2="549.6" y2="105.0" class="lt" marker-end="url(#at)"/><rect x="728.8" y="60.0" width="151.2" height="90.0" rx="8" class="tf"/><text x="804.4" y="93.0" text-anchor="middle" class="wt bd">Production</text><text x="804.4" y="111.0" text-anchor="middle" class="wt">canary + rollback</text><text x="804.4" y="127.0" text-anchor="middle" class="wt">synthetic checks</text><line x1="703.8" y1="105.0" x2="726.8" y2="105.0" class="lt" marker-end="url(#at)"/><text x="20.0" y="200.0" class="s">cheap and likely-to-fail checks first; the same artefact is promoted through every stage</text>
@@ -2438,7 +2439,7 @@ public class PricingBench {
     <li><b>Production</b>: canary or progressive delivery with automated comparison of error rates and latency and automatic rollback (Book 12, Chapter 14); feature flags separate deploy from release.</li>
   </ul>
 
-  <h3>28.2 Keeping feedback fast</h3>
+  <h3 id="ch28.28-2-keeping-feedback-fast" data-sec="ch28.28-2-keeping-feedback-fast">28.2 Keeping feedback fast</h3>
   <ul>
     <li>Parallelise test execution (JUnit parallel execution, Gradle/Maven forks, Jest/Vitest workers, Playwright shards) and split slow suites across CI machines.</li>
     <li>Cache dependencies and build outputs (Gradle build cache, npm caches, Nx affected commands that only test projects affected by a change).</li>
@@ -2446,7 +2447,7 @@ public class PricingBench {
     <li>Watch suite duration as a metric; a suite that grows from 5 to 40 minutes changes developer behaviour (batching changes, skipping local runs).</li>
   </ul>
 
-  <h3>28.3 Test data</h3>
+  <h3 id="ch28.28-3-test-data" data-sec="ch28.28-3-test-data">28.3 Test data</h3>
   <ul>
     <li><b>Builders and factories in code</b> for unit and integration tests (Chapter 18): explicit, local, versioned with the tests.</li>
     <li><b>Seed scripts</b> for environments: a small, realistic, anonymised dataset applied by migrations or a seeding tool; enough to exercise screens and reports.</li>
@@ -2454,13 +2455,13 @@ public class PricingBench {
     <li><b>Per-test isolation</b>: tests create what they need with unique identifiers; shared mutable fixtures across tests cause order dependence (Chapter 26).</li>
   </ul>
 
-  <h3>28.4 Environments</h3>
+  <h3 id="ch28.28-4-environments" data-sec="ch28.28-4-environments">28.4 Environments</h3>
   <p>Environment drift (staging configured differently from production) makes tests pass where production fails. Infrastructure as code, the same container images, the same migration scripts and configuration differing only in values keep environments aligned. <b>Ephemeral environments</b> created per pull request (namespaces in Kubernetes with a seeded database) let E2E tests and manual review happen in isolation and are destroyed afterwards.</p>
 
-  <h3>28.5 Quality gates</h3>
+  <h3 id="ch28.28-5-quality-gates" data-sec="ch28.28-5-quality-gates">28.5 Quality gates</h3>
   <p>A pull request merges when: the build and all blocking tests pass, review is approved, static analysis reports no new critical issues, coverage of changed lines is reviewed, and contract checks pass. Gates should be few, fast and trusted; a gate that is often bypassed is worse than no gate, because it teaches the team that red is acceptable.</p>
 
-  <h3>28.6 Testing in production</h3>
+  <h3 id="ch28.28-6-testing-in-production" data-sec="ch28.28-6-testing-in-production">28.6 Testing in production</h3>
   <p>Some confidence can only be gained in production: synthetic monitoring (scripted user journeys running every few minutes against production), canary analysis, feature flags exposing features to internal users first, shadow traffic (sending copies of real requests to a new version and comparing results without serving them), and chaos experiments (Book 12, Chapter 14). These complement, not replace, pre-production tests.</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -2489,7 +2490,7 @@ public class PricingBench {
   <p class="pre"><b>Read first:</b> Chapters 1–3 and 28.</p>
   <p class="lead">Tests check behaviour; reviews and static analysis check everything else: design, readability, security, conventions and the many bugs that types and linters can find without running the code. This chapter describes what tools should catch automatically, what humans should focus on in reviews, and how to give and receive review feedback effectively.</p>
 
-  <h3>29.1 Static analysis</h3>
+  <h3 id="ch29.29-1-static-analysis" data-sec="ch29.29-1-static-analysis">29.1 Static analysis</h3>
   <table class="stack">
     <tr><th>Category</th><th>Java</th><th>TypeScript / Angular</th></tr>
     <tr><td>Types and compiler checks</td><td>javac with <code>-Xlint:all -Werror</code>, NullAway / JSpecify annotations</td><td><code>strict: true</code> in tsconfig, Angular strict templates</td></tr>
@@ -2509,7 +2510,7 @@ class ArchitectureTest {
     @ArchTest static final ArchRule noCycles = slices().matching("com.example.erp.(*)..").should().beFreeOfCycles();
 }</code></pre>
 
-  <h3>29.2 What humans should review</h3>
+  <h3 id="ch29.29-2-what-humans-should-review" data-sec="ch29.29-2-what-humans-should-review">29.2 What humans should review</h3>
   <p>Anything a tool can check should be checked by a tool, so reviewers spend attention on what tools cannot judge:</p>
   <ul>
     <li><b>Correctness of intent</b>: does the change do what the ticket asked? Are edge cases (empty, concurrent, failure, time zones, permissions) handled?</li>
@@ -2520,7 +2521,7 @@ class ArchitectureTest {
     <li><b>Security</b>: input validation, authorisation on every object, secrets, injection, sensitive data in logs.</li>
   </ul>
 
-  <h3>29.3 Making reviews effective</h3>
+  <h3 id="ch29.29-3-making-reviews-effective" data-sec="ch29.29-3-making-reviews-effective">29.3 Making reviews effective</h3>
   <ul>
     <li><b>Small pull requests</b> (a few hundred lines) get real reviews; large ones get superficial approval. Split refactoring from behaviour changes (Chapter 15).</li>
     <li><b>Descriptions</b> explain why, what changed, how it was tested, and what reviewers should focus on; screenshots for UI changes.</li>
@@ -2530,10 +2531,10 @@ class ArchitectureTest {
     <li><b>Pair or mob programming</b> for complex work replaces part of asynchronous review with continuous review.</li>
   </ul>
 
-  <h3>29.4 Receiving reviews</h3>
+  <h3 id="ch29.29-4-receiving-reviews" data-sec="ch29.29-4-receiving-reviews">29.4 Receiving reviews</h3>
   <p>Treat comments as information about how the code reads to someone else, which is exactly what future maintainers will experience. Respond to every comment (change, explain, or agree to defer with a ticket), avoid defending code by intention ("I meant…") when the code does not show it, and capture repeated feedback as lint rules or checklist items so it stops needing human attention.</p>
 
-  <h3>29.5 Metrics with care</h3>
+  <h3 id="ch29.29-5-metrics-with-care" data-sec="ch29.29-5-metrics-with-care">29.5 Metrics with care</h3>
   <p>Static analysis platforms report duplication, complexity, "code smells" and "technical debt" estimates. They are useful for trends and for finding hotspots, harmful as targets: teams optimise the number, not the code. Gate on <i>new</i> issues in changed code ("clean as you code") rather than forcing immediate fixes of every historical issue.</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -2561,7 +2562,7 @@ class ArchitectureTest {
   <p class="pre"><b>Read first:</b> Parts I–III. Book 12, Chapters 27 and 31, give the system-level context.</p>
   <p class="lead">This chapter applies the whole book to one realistic feature: <b>customer payments and dunning</b> in an ERP. Customers pay invoices by bank transfer; payments are imported from bank statements, matched to invoices, and overdue invoices trigger reminders with fees. The chapter walks from requirements to module design, domain model, use cases, adapters, and the test suite at every level, with the reasoning behind each decision.</p>
 
-  <h3>30.1 Requirements</h3>
+  <h3 id="ch30.30-1-requirements" data-sec="ch30.30-1-requirements">30.1 Requirements</h3>
   <ul>
     <li>Import bank statements (CAMT.053 XML files) daily; each credit line becomes a payment.</li>
     <li>Match payments to open invoices automatically by invoice number in the remittance text, otherwise by exact amount and customer; unmatched payments go to a manual matching screen.</li>
@@ -2570,7 +2571,7 @@ class ArchitectureTest {
     <li>Everything auditable; amounts exact; the same statement imported twice must not create duplicates.</li>
   </ul>
 
-  <h3>30.2 Module and boundaries</h3>
+  <h3 id="ch30.30-2-module-and-boundaries" data-sec="ch30.30-2-module-and-boundaries">30.2 Module and boundaries</h3>
   <p>The feature belongs to a <b>Receivables</b> module (bounded context) in the modular monolith (Chapter 12). It consumes <code>InvoiceIssued</code> events from Invoicing to know open items, publishes <code>PaymentAllocated</code> (consumed by Invoicing to update invoice status and by Accounting to post entries) and <code>CustomerBlocked</code> (consumed by Sales). It owns its tables: open items, payments, allocations, dunning records.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 300" role="img" aria-label="Receivables module in hexagonal form. Driving adapters: a statement upload controller, a nightly dunning job and a manual matching UI API. Application use cases: ImportStatement, AutoMatchPayments, AllocateManually, RunDunning. Domain: OpenItem, Payment, Allocation, MatchingPolicy, DunningPolicy. Driven ports: StatementParser, ReceivablesRepository, Notifier, EventPublisher, Clock. Adapters: CAMT.053 XML parser, PostgreSQL repository, email notifier, outbox publisher. Events flow to Invoicing, Accounting and Sales.">
@@ -2579,7 +2580,7 @@ class ArchitectureTest {
     <figcaption><b>Figure 30.1 — The Receivables module.</b> Pure policies in the domain; use cases orchestrate; adapters parse files, store data and publish events.</figcaption>
   </figure>
 
-  <h3>30.3 Domain model</h3>
+  <h3 id="ch30.30-3-domain-model" data-sec="ch30.30-3-domain-model">30.3 Domain model</h3>
   <pre><code>record Money(long minor, Currency currency) { ... }                  <span class="c">// Chapter 5</span>
 record InvoiceNumber(String value) { ... }                               <span class="c">// parsed, validated</span>
 
@@ -2601,14 +2602,14 @@ interface MatchingPolicy { List&lt;ProposedAllocation&gt; match(Payment p, List&
 interface DunningPolicy  { Optional&lt;DunningStep&gt; nextStep(OpenItem item, LocalDate today); }</code></pre>
   <p>Decisions recorded as data: <code>DunningPolicy</code> returns a <code>DunningStep</code> (level, fee, whether to block) instead of sending emails itself, so the policy is a pure function with exhaustive unit tests.</p>
 
-  <h3>30.4 Use cases and idempotency</h3>
+  <h3 id="ch30.30-4-use-cases-and-idempotency" data-sec="ch30.30-4-use-cases-and-idempotency">30.4 Use cases and idempotency</h3>
   <ul>
     <li><b>ImportStatement</b>: parse the file through the <code>StatementParser</code> port; for each credit line create a <code>Payment</code> keyed by the bank's unique entry reference; a unique constraint on that reference makes re-imports harmless (duplicates are skipped and reported). One transaction per statement.</li>
     <li><b>AutoMatchPayments</b>: for each unallocated payment, load candidate open items of the customer (identified from the payer's account), ask <code>MatchingPolicy</code> for proposals, apply them through <code>allocate</code> with optimistic locking, publish <code>PaymentAllocated</code> via the outbox.</li>
     <li><b>RunDunning</b>: nightly; for open items past due, compute steps with <code>DunningPolicy</code>, record dunning records (unique on item + level, so a rerun does nothing), send notices through <code>Notifier</code> after commit, publish <code>CustomerBlocked</code> for level 3.</li>
   </ul>
 
-  <h3>30.5 The test suite</h3>
+  <h3 id="ch30.30-5-the-test-suite" data-sec="ch30.30-5-the-test-suite">30.5 The test suite</h3>
   <table class="stack">
     <tr><th>Level</th><th>What</th><th>How</th></tr>
     <tr><td>Unit (domain)</td><td><code>DunningPolicy</code> at every boundary (2/3, 14/15, 44/45 days; disputed; already at level), <code>MatchingPolicy</code> (number in remittance in various formats, partial payments, ambiguous amounts), <code>OpenItem.allocate</code> overpayment</td><td>JUnit 5 parameterised tests; no mocks; hundreds of tests in under a second</td></tr>
@@ -2634,7 +2635,7 @@ void dunningSteps(int daysOverdue, int currentLevel, Expected expected) {
     assertThat(policy.nextStep(anOpenItem().dueOn(TODAY.minusDays(60)).disputed().build(), TODAY)).isEmpty();
 }</code></pre>
 
-  <h3>30.6 Design decisions and alternatives</h3>
+  <h3 id="ch30.30-6-design-decisions-and-alternatives" data-sec="ch30.30-6-design-decisions-and-alternatives">30.6 Design decisions and alternatives</h3>
   <ul>
     <li><b>Why separate Payment and OpenItem aggregates?</b> Payments and invoices change independently and allocations are many-to-many; one big aggregate would be contended (Chapter 11).</li>
     <li><b>Why pure policies?</b> The rules change with business decisions (fee amounts, thresholds, per-customer contracts); as pure functions with tests, they can change safely and quickly; thresholds become configuration with validation.</li>
@@ -2663,7 +2664,7 @@ void dunningSteps(int daysOverdue, int currentLevel, Expected expected) {
 <!-- ================= APPENDICES ================= -->
 <section class="chapter" id="appx"><div class="wrap">
   <span class="chno">Appendix A</span>
-  <h2 class="ch">Pattern catalogue</h2>
+  <h2 class="ch" data-sec="appx.all">Pattern catalogue</h2>
   <table class="stack">
     <tr><th>Pattern</th><th>Problem it solves</th><th>Typical use in business software</th><th>Chapter</th></tr>
     <tr><td>Value object</td><td>Primitive values confused or unvalidated</td><td>Money, TaxNumber, DateRange, ids</td><td>5</td></tr>
@@ -2711,7 +2712,7 @@ void dunningSteps(int daysOverdue, int currentLevel, Expected expected) {
     <tr><td>Benchmarks</td><td>JMH</td><td>tinybench, mitata, Vitest bench</td></tr>
     <tr><td>E2E</td><td>Selenium, Playwright for Java</td><td>Playwright, Cypress</td></tr>
   </table>
-  <h3>B.1 Checklist for a new feature's tests</h3>
+  <h3 id="appxb.b-1-checklist-for-a-new-feature-s-tests" data-sec="appxb.b-1-checklist-for-a-new-feature-s-tests">B.1 Checklist for a new feature's tests</h3>
   <ol>
     <li>Business rules: unit tests at every boundary, including invalid input and error outcomes.</li>
     <li>State transitions: allowed and forbidden transitions.</li>
@@ -2726,7 +2727,7 @@ void dunningSteps(int daysOverdue, int currentLevel, Expected expected) {
 
 <section class="chapter" id="appxc"><div class="wrap">
   <span class="chno">Appendix C</span>
-  <h2 class="ch">Glossary</h2>
+  <h2 class="ch" data-sec="appxc.all">Glossary</h2>
   <table class="stack">
     <tr><th>Term</th><th>Definition</th></tr>
     <tr><td>Aggregate</td><td>Cluster of domain objects changed as a unit through a root entity that enforces invariants.</td></tr>

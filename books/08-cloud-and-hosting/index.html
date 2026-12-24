@@ -130,6 +130,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
 }
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<!-- reader:start --><link rel="stylesheet" href="../../assets/reader.css"><script src="../../assets/sync.js" defer></script><script src="../../assets/reader.js" defer></script><!-- reader:end -->
 </head>
 <body>
 
@@ -180,7 +181,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   <h2 class="ch">The hosting ladder</h2>
   <p class="lead">Running software on the internet always needs the same physical things: a building with power and cooling, a network connection, servers, an operating system, a runtime and the application. Hosting products differ only in how many of those layers the customer operates and how many are rented as a service.</p>
 
-  <h3>1.1 The nine layers</h3>
+  <h3 id="ch1.1-1-the-nine-layers" data-sec="ch1.1-1-the-nine-layers">1.1 The nine layers</h3>
   <ol>
     <li><b>Facility</b>: land, building, power feed, generators, cooling, physical security.</li>
     <li><b>Network</b>: upstream internet transit, routers, switches, public IP addresses, DDoS protection.</li>
@@ -194,7 +195,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   </ol>
   <p>Figure 0 maps the main hosting models onto these layers. The further right a model sits, the less there is to operate and the less there is to control: a shared-hosting customer cannot install a different PHP extension; a Lambda customer cannot choose the kernel; an own-data-centre operator can choose everything and must also do everything.</p>
 
-  <h3>1.2 The models in one table</h3>
+  <h3 id="ch1.1-2-the-models-in-one-table" data-sec="ch1.1-2-the-models-in-one-table">1.2 The models in one table</h3>
   <table class="stack">
     <thead><tr><th>Model</th><th>What is rented</th><th>Typical bill</th><th>Typical user</th></tr></thead>
     <tbody>
@@ -209,7 +210,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
     </tbody>
   </table>
 
-  <h3>1.3 Fixed price versus usage price</h3>
+  <h3 id="ch1.1-3-fixed-price-versus-usage-price" data-sec="ch1.1-3-fixed-price-versus-usage-price">1.3 Fixed price versus usage price</h3>
   <p>The most important economic difference is not the technology but the pricing model. Shared hosting, VPS and dedicated servers are sold at a <b>fixed monthly price</b> for a fixed capacity: the bill is predictable and idle capacity is wasted. Clouds sell <b>usage</b>: per second of VM, per GB stored, per GB transferred, per request. The cloud bill follows the traffic. That is cheaper for spiky or small workloads and more expensive for steady large ones, and it means a misconfiguration can produce an unexpected bill. Chapter 12 is about controlling that.</p>
   <div class="key"><b>Key idea</b><p>No model is "better". The choice is a trade between control, operational effort, elasticity and the shape of the bill. A steady, predictable workload on a team with operations skills often runs cheaper on dedicated servers; a team of three developers shipping a product with unknown traffic usually moves faster on a managed cloud platform.</p></div>
 
@@ -226,7 +227,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   <h2 class="ch">Shared hosting and VPS under the hood</h2>
   <p class="lead">Shared hosting and virtual private servers are the oldest and cheapest rungs of the ladder. Both put many customers on one physical machine; they differ in the boundary between customers. Shared hosting separates customers with Linux user accounts; a VPS separates them with a hypervisor.</p>
 
-  <h3>2.1 Inside a shared-hosting server</h3>
+  <h3 id="ch2.2-1-inside-a-shared-hosting-server" data-sec="ch2.2-1-inside-a-shared-hosting-server">2.1 Inside a shared-hosting server</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 400" role="img" aria-label="A shared-hosting server: one web server process (Apache or LiteSpeed) receives requests for hundreds of domains and routes each to that customer's PHP process pool, which runs as the customer's own Linux user inside a lightweight container that limits CPU, memory, I/O and process count. All customers share one MySQL server, one mail server and one kernel. A control panel such as cPanel or Plesk creates the users, databases, domains and certificates.">
       <rect x="20.0" y="20.0" width="680.0" height="360.0" rx="10" class="w"/><text x="36.0" y="40.0" class="bd">One physical server</text><rect x="40.0" y="52.0" width="640.0" height="44.0" rx="8" class="t"/><text x="360.0" y="70.0" text-anchor="middle" class="bd">Web server: Apache / LiteSpeed / Nginx</text><text x="360.0" y="88.0" text-anchor="middle" class="s">500 domains as virtual hosts, chosen by Host header or TLS SNI</text><rect x="40.0" y="108.0" width="200.0" height="180.0" rx="8" class="b"/><text x="140.0" y="128.0" text-anchor="middle" class="bd">tenant: alice</text><rect x="50.0" y="138.0" width="180.0" height="40.0" rx="8" class="w"/><text x="140.0" y="154.0" text-anchor="middle" class="bd">PHP-FPM pool</text><text x="140.0" y="172.0" text-anchor="middle" class="s">runs as user alice</text><rect x="50.0" y="186.0" width="180.0" height="40.0" rx="8" class="w"/><text x="140.0" y="202.0" text-anchor="middle" class="bd">/home/alice</text><text x="140.0" y="220.0" text-anchor="middle" class="s">mode 0750, own view of FS</text><rect x="50.0" y="234.0" width="180.0" height="44.0" rx="8" class="h"/><text x="140.0" y="252.0" text-anchor="middle" class="bd">Per-user limits (LVE)</text><text x="140.0" y="270.0" text-anchor="middle" class="s">CPU 1 core · 1 GB · 20 procs</text><line x1="140.0" y1="97.0" x2="140.0" y2="106.0" class="l" marker-end="url(#a)"/><rect x="255.0" y="108.0" width="200.0" height="180.0" rx="8" class="b"/><text x="355.0" y="128.0" text-anchor="middle" class="bd">tenant: bob</text><rect x="265.0" y="138.0" width="180.0" height="40.0" rx="8" class="w"/><text x="355.0" y="154.0" text-anchor="middle" class="bd">PHP-FPM pool</text><text x="355.0" y="172.0" text-anchor="middle" class="s">runs as user bob</text><rect x="265.0" y="186.0" width="180.0" height="40.0" rx="8" class="w"/><text x="355.0" y="202.0" text-anchor="middle" class="bd">/home/bob</text><text x="355.0" y="220.0" text-anchor="middle" class="s">mode 0750, own view of FS</text><rect x="265.0" y="234.0" width="180.0" height="44.0" rx="8" class="h"/><text x="355.0" y="252.0" text-anchor="middle" class="bd">Per-user limits (LVE)</text><text x="355.0" y="270.0" text-anchor="middle" class="s">CPU 1 core · 1 GB · 20 procs</text><line x1="355.0" y1="97.0" x2="355.0" y2="106.0" class="l" marker-end="url(#a)"/><rect x="470.0" y="108.0" width="200.0" height="180.0" rx="8" class="b"/><text x="570.0" y="128.0" text-anchor="middle" class="bd">tenant: carol</text><rect x="480.0" y="138.0" width="180.0" height="40.0" rx="8" class="w"/><text x="570.0" y="154.0" text-anchor="middle" class="bd">PHP-FPM pool</text><text x="570.0" y="172.0" text-anchor="middle" class="s">runs as user carol</text><rect x="480.0" y="186.0" width="180.0" height="40.0" rx="8" class="w"/><text x="570.0" y="202.0" text-anchor="middle" class="bd">/home/carol</text><text x="570.0" y="220.0" text-anchor="middle" class="s">mode 0750, own view of FS</text><rect x="480.0" y="234.0" width="180.0" height="44.0" rx="8" class="h"/><text x="570.0" y="252.0" text-anchor="middle" class="bd">Per-user limits (LVE)</text><text x="570.0" y="270.0" text-anchor="middle" class="s">CPU 2 cores · 2 GB · 40 procs</text><line x1="570.0" y1="97.0" x2="570.0" y2="106.0" class="l" marker-end="url(#a)"/><rect x="40.0" y="300.0" width="205.0" height="34.0" rx="8" class="w"/><text x="142.5" y="321.0" text-anchor="middle" class="bd">MySQL / MariaDB (shared)</text><rect x="255.0" y="300.0" width="205.0" height="34.0" rx="8" class="w"/><text x="357.5" y="321.0" text-anchor="middle" class="bd">Mail: Exim + Dovecot</text><rect x="470.0" y="300.0" width="210.0" height="34.0" rx="8" class="w"/><text x="575.0" y="321.0" text-anchor="middle" class="bd">Cron, FTP/SFTP, backups</text><rect x="40.0" y="342.0" width="640.0" height="30.0" rx="8" class="tf"/><text x="360.0" y="361.0" text-anchor="middle" class="wt bd">One Linux kernel shared by every tenant</text><rect x="720.0" y="20.0" width="160.0" height="80.0" rx="8" class="w"/><text x="800.0" y="48.0" text-anchor="middle" class="bd">Internet</text><text x="800.0" y="66.0" text-anchor="middle" class="s">HTTP/HTTPS for</text><text x="800.0" y="82.0" text-anchor="middle" class="s">hundreds of domains</text><path d="M720,70 C705,72 700,74 682,74" class="l" fill="none" marker-end="url(#a)"/><rect x="720.0" y="140.0" width="160.0" height="150.0" rx="8" class="b"/><text x="800.0" y="179.0" text-anchor="middle" class="bd">Control panel</text><text x="800.0" y="197.0" text-anchor="middle" class="s">cPanel · Plesk</text><text x="800.0" y="213.0" text-anchor="middle" class="s">creates users,</text><text x="800.0" y="229.0" text-anchor="middle" class="s">databases, domains,</text><text x="800.0" y="245.0" text-anchor="middle" class="s">mailboxes, TLS</text><text x="800.0" y="261.0" text-anchor="middle" class="s">certificates</text><path d="M720,215 C705,215 705,215 702,215" class="ld" fill="none" marker-end="url(#a)"/>
@@ -245,7 +246,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   </table>
   <p>Shared hosting is the right answer for a brochure site or a WordPress blog. It is the wrong answer for an API, a Node.js application, a queue worker or anything that needs custom system packages: these need a process that stays alive, which is what a VPS provides.</p>
 
-  <h3>2.2 Inside a VPS</h3>
+  <h3 id="ch2.2-2-inside-a-vps" data-sec="ch2.2-2-inside-a-vps">2.2 Inside a VPS</h3>
   <p>A VPS is a virtual machine on a hypervisor, almost always KVM on Linux, sold with a fixed number of virtual CPUs, memory and disk. The customer receives root access to a complete operating system and is responsible for everything inside it. Book 3, Chapter 21 explains how a hypervisor turns one server into many machines; the operational consequences are:</p>
   <ul>
     <li><b>vCPUs are usually shared.</b> Cheap plans overcommit: the host has fewer physical cores than the sum of sold vCPUs. "Dedicated vCPU" plans pin real cores and cost more. The <code>steal</code> column in <code>top</code> shows the time a VM wanted the CPU but the hypervisor gave it to someone else.</li>
@@ -255,7 +256,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   </ul>
   <p>The European VPS market (Hetzner, OVHcloud, Scaleway, netcup, Contabo) and global developer clouds (DigitalOcean, Linode/Akamai, Vultr) sell VMs at a fraction of the price of an equivalent hyperscaler VM, with a generous bandwidth allowance included. The price difference is real, and it buys fewer managed services, fewer regions, a simpler network and less tooling for identity and governance.</p>
 
-  <h3>2.3 A production checklist for one VPS</h3>
+  <h3 id="ch2.2-3-a-production-checklist-for-one-vps" data-sec="ch2.2-3-a-production-checklist-for-one-vps">2.3 A production checklist for one VPS</h3>
   <ol>
     <li>Create a non-root user with SSH keys; disable password and root login (<code>PasswordAuthentication no</code>, <code>PermitRootLogin no</code>).</li>
     <li>Enable automatic security updates (<code>unattended-upgrades</code> on Debian/Ubuntu).</li>
@@ -280,7 +281,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   <h2 class="ch">Physical servers, colocation and data centres</h2>
   <p class="lead">Every cloud is, at the bottom, a building full of servers. Understanding what it takes to run one explains why clouds cost what they cost, why availability zones exist, and when owning hardware still wins.</p>
 
-  <h3>3.1 Anatomy of a data centre</h3>
+  <h3 id="ch3.3-1-anatomy-of-a-data-centre" data-sec="ch3.3-1-anatomy-of-a-data-centre">3.1 Anatomy of a data centre</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 420" role="img" aria-label="A data centre: two independent utility feeds go through transformers and switchgear to uninterruptible power supplies backed by batteries and diesel generators, then to power distribution units in each rack (A and B feeds). Cooling removes the heat through hot and cold aisles and chillers. Each rack has servers and a top-of-rack switch connected to spine switches, then to border routers that connect to several internet transit providers and internet exchanges using BGP. A separate management network reaches each server's baseboard management controller.">
       <text x="150.0" y="16.0" text-anchor="middle" class="bd">Power and cooling</text><rect x="20.0" y="26.0" width="125.0" height="40.0" rx="8" class="w"/><text x="82.5" y="50.0" text-anchor="middle" class="bd">Utility feed A</text><rect x="155.0" y="26.0" width="125.0" height="40.0" rx="8" class="w"/><text x="217.5" y="50.0" text-anchor="middle" class="bd">Utility feed B</text><rect x="20.0" y="86.0" width="260.0" height="40.0" rx="8" class="b"/><text x="150.0" y="110.0" text-anchor="middle" class="bd">Transformers + switchgear</text><rect x="20.0" y="146.0" width="125.0" height="56.0" rx="8" class="b"/><text x="82.5" y="170.0" text-anchor="middle" class="bd">UPS + batteries</text><text x="82.5" y="188.0" text-anchor="middle" class="s">bridges seconds</text><rect x="155.0" y="146.0" width="125.0" height="56.0" rx="8" class="h"/><text x="217.5" y="170.0" text-anchor="middle" class="bd">Diesel generators</text><text x="217.5" y="188.0" text-anchor="middle" class="s">run for hours</text><rect x="20.0" y="222.0" width="260.0" height="44.0" rx="8" class="t"/><text x="150.0" y="240.0" text-anchor="middle" class="bd">PDU A + PDU B in each rack</text><text x="150.0" y="258.0" text-anchor="middle" class="s">every server has two PSUs</text><rect x="20.0" y="296.0" width="260.0" height="104.0" rx="8" class="w"/><text x="150.0" y="320.0" text-anchor="middle" class="bd">Cooling</text><text x="150.0" y="338.0" text-anchor="middle" class="s">hot and cold aisles, CRAH units,</text><text x="150.0" y="354.0" text-anchor="middle" class="s">chillers; liquid for GPU racks</text><text x="150.0" y="370.0" text-anchor="middle" class="s">PUE = facility ÷ IT power</text><text x="150.0" y="386.0" text-anchor="middle" class="s">≈ 1.5 average · ≈ 1.1 hyperscale</text><line x1="150.0" y1="66.0" x2="150.0" y2="84.0" class="l" marker-end="url(#a)"/><line x1="150.0" y1="126.0" x2="150.0" y2="144.0" class="l" marker-end="url(#a)"/><line x1="150.0" y1="202.0" x2="150.0" y2="220.0" class="l" marker-end="url(#a)"/><rect x="310.0" y="26.0" width="250.0" height="374.0" rx="8" class="w"/><text x="435.0" y="46.0" text-anchor="middle" class="bd">Rack: 5–15 kW (AI: 40–130 kW)</text><rect x="325.0" y="58.0" width="220.0" height="30.0" rx="8" class="tf"/><text x="435.0" y="77.0" text-anchor="middle" class="wt bd">Top-of-rack switches ×2</text><rect x="325.0" y="100.0" width="220.0" height="27.0" rx="3" class="b"/><text x="335.0" y="118.0" class="s">server 1</text><text x="535.0" y="118.0" text-anchor="end" class="s">BMC · PSU A/B</text><rect x="325.0" y="133.0" width="220.0" height="27.0" rx="3" class="b"/><text x="335.0" y="151.0" class="s">server 2</text><text x="535.0" y="151.0" text-anchor="end" class="s">BMC · PSU A/B</text><rect x="325.0" y="166.0" width="220.0" height="27.0" rx="3" class="b"/><text x="335.0" y="184.0" class="s">server 3</text><text x="535.0" y="184.0" text-anchor="end" class="s">BMC · PSU A/B</text><rect x="325.0" y="199.0" width="220.0" height="27.0" rx="3" class="b"/><text x="335.0" y="217.0" class="s">server 4</text><text x="535.0" y="217.0" text-anchor="end" class="s">BMC · PSU A/B</text><rect x="325.0" y="232.0" width="220.0" height="27.0" rx="3" class="b"/><text x="335.0" y="250.0" class="s">server 5</text><text x="535.0" y="250.0" text-anchor="end" class="s">BMC · PSU A/B</text><rect x="325.0" y="265.0" width="220.0" height="27.0" rx="3" class="b"/><text x="335.0" y="283.0" class="s">server 6</text><text x="535.0" y="283.0" text-anchor="end" class="s">BMC · PSU A/B</text><rect x="325.0" y="298.0" width="220.0" height="27.0" rx="3" class="b"/><text x="335.0" y="316.0" class="s">server 7</text><text x="535.0" y="316.0" text-anchor="end" class="s">BMC · PSU A/B</text><rect x="325.0" y="331.0" width="220.0" height="27.0" rx="3" class="b"/><text x="335.0" y="349.0" class="s">server 8</text><text x="535.0" y="349.0" text-anchor="end" class="s">BMC · PSU A/B</text><text x="435.0" y="385.0" text-anchor="middle" class="s">A and B power feeds on both sides</text><line x1="281.0" y1="244.0" x2="323.0" y2="244.0" class="l" marker-end="url(#a)"/><text x="735.0" y="16.0" text-anchor="middle" class="bd">Network</text><rect x="590.0" y="40.0" width="290.0" height="48.0" rx="8" class="b"/><text x="735.0" y="60.0" text-anchor="middle" class="bd">Spine switches</text><text x="735.0" y="78.0" text-anchor="middle" class="s">every rack has uplinks to every spine</text><rect x="590.0" y="112.0" width="290.0" height="48.0" rx="8" class="tf"/><text x="735.0" y="132.0" text-anchor="middle" class="wt bd">Border routers</text><text x="735.0" y="150.0" text-anchor="middle" class="wt">BGP sessions with the outside world</text><rect x="590.0" y="186.0" width="92.0" height="44.0" rx="8" class="w"/><text x="636.0" y="212.0" text-anchor="middle" class="bd">Transit A</text><line x1="735.0" y1="161.0" x2="636.0" y2="184.0" class="l" marker-end="url(#a)"/><rect x="688.0" y="186.0" width="92.0" height="44.0" rx="8" class="w"/><text x="734.0" y="212.0" text-anchor="middle" class="bd">Transit B</text><line x1="735.0" y1="161.0" x2="734.0" y2="184.0" class="l" marker-end="url(#a)"/><rect x="786.0" y="186.0" width="92.0" height="44.0" rx="8" class="w"/><text x="832.0" y="212.0" text-anchor="middle" class="bd">Internet exchange</text><line x1="735.0" y1="161.0" x2="832.0" y2="184.0" class="l" marker-end="url(#a)"/><line x1="546.0" y1="73.0" x2="588.0" y2="64.0" class="l" marker-end="url(#a)"/><line x1="735.0" y1="89.0" x2="735.0" y2="110.0" class="l" marker-end="url(#a)"/><rect x="590.0" y="268.0" width="290.0" height="72.0" rx="8" class="h"/><text x="735.0" y="292.0" text-anchor="middle" class="bd">Management network</text><text x="735.0" y="310.0" text-anchor="middle" class="s">separate switches to every BMC:</text><text x="735.0" y="326.0" text-anchor="middle" class="s">power cycle, console, reinstall</text><path d="M590,304 C570,304 570,250 547,250" class="lh" fill="none" marker-end="url(#ah)"/><text x="735.0" y="372.0" text-anchor="middle" class="s">Everything critical exists twice</text>
@@ -294,7 +295,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
     <li><b>Out-of-band management</b>: each server has a baseboard management controller (BMC: iDRAC, iLO, IPMI, Redfish) on a separate network, giving remote power control, a virtual console and OS reinstall without anyone on site.</li>
   </ul>
 
-  <h3>3.2 Dedicated servers and colocation</h3>
+  <h3 id="ch3.3-2-dedicated-servers-and-colocation" data-sec="ch3.3-2-dedicated-servers-and-colocation">3.2 Dedicated servers and colocation</h3>
   <p>A <b>dedicated server</b> is a physical machine rented by the month from a provider that owns the building and the hardware. The customer gets the BMC console or a rescue system and installs any operating system. Disk failures are reported by the customer and fixed by the provider's staff. A <b>colocation</b> contract rents space (rack units or whole racks), power (per kW or per amp) and network ports; the customer buys the servers, ships them, installs them and pays "remote hands" for physical work.</p>
   <table class="stack">
     <thead><tr><th></th><th>Dedicated server</th><th>Colocation</th><th>Cloud VM</th></tr></thead>
@@ -308,7 +309,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
     </tbody>
   </table>
 
-  <h3>3.3 When owning hardware wins</h3>
+  <h3 id="ch3.3-3-when-owning-hardware-wins" data-sec="ch3.3-3-when-owning-hardware-wins">3.3 When owning hardware wins</h3>
   <p>Hardware bought outright and used for four to five years at high utilisation is far cheaper per CPU-hour than any rented VM, and bandwidth bought as transit is far cheaper per GB than cloud egress. Several well-known software companies have moved steady workloads out of public clouds and published multi-million-dollar savings. The conditions that make this work are specific:</p>
   <ul>
     <li>the workload is large and steady (high utilisation all year);</li>
@@ -331,7 +332,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   <h2 class="ch">What a cloud actually is</h2>
   <p class="lead">A public cloud is a data centre fleet with an API in front of it. Every action, whether clicking in a console, running a CLI command or applying Terraform, becomes an authenticated HTTPS request to a control plane, which records the desired state and drives thousands of machines to match it.</p>
 
-  <h3>4.1 Control plane and data plane</h3>
+  <h3 id="ch4.4-1-control-plane-and-data-plane" data-sec="ch4.4-1-control-plane-and-data-plane">4.1 Control plane and data plane</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 380" role="img" aria-label="Control plane and data plane: the console, CLI, SDK and Terraform all send signed HTTPS API requests to a regional endpoint. The request is authenticated and authorised by IAM, written to the control plane's database, and placement services pick a physical host. Agents on the host configure the hypervisor, the virtual network and the attached storage. Afterwards application traffic flows directly in the data plane between users, load balancers, virtual machines and storage, without passing through the control plane.">
       <rect x="20.0" y="30.0" width="150.0" height="44.0" rx="8" class="w"/><text x="95.0" y="56.0" text-anchor="middle" class="bd">Console</text><line x1="171.0" y1="52.0" x2="228.0" y2="95.0" class="l" marker-end="url(#a)"/><rect x="20.0" y="90.0" width="150.0" height="44.0" rx="8" class="w"/><text x="95.0" y="116.0" text-anchor="middle" class="bd">CLI</text><line x1="171.0" y1="112.0" x2="228.0" y2="95.0" class="l" marker-end="url(#a)"/><rect x="20.0" y="150.0" width="150.0" height="44.0" rx="8" class="w"/><text x="95.0" y="176.0" text-anchor="middle" class="bd">SDK in code</text><line x1="171.0" y1="172.0" x2="228.0" y2="95.0" class="l" marker-end="url(#a)"/><rect x="20.0" y="210.0" width="150.0" height="44.0" rx="8" class="w"/><text x="95.0" y="236.0" text-anchor="middle" class="bd">Terraform / Bicep</text><line x1="171.0" y1="232.0" x2="228.0" y2="95.0" class="l" marker-end="url(#a)"/><rect x="210.0" y="22.0" width="450.0" height="270.0" rx="10" class="dash"/><text x="650.0" y="40.0" text-anchor="end" class="s">control plane</text><rect x="230.0" y="70.0" width="180.0" height="50.0" rx="8" class="w"/><text x="320.0" y="91.0" text-anchor="middle" class="bd">Regional API endpoint</text><text x="320.0" y="109.0" text-anchor="middle" class="s">signed HTTPS request</text><rect x="230.0" y="140.0" width="180.0" height="56.0" rx="8" class="h"/><text x="320.0" y="156.0" text-anchor="middle" class="bd">Identity check</text><text x="320.0" y="174.0" text-anchor="middle" class="s">authenticate + authorise,</text><text x="320.0" y="190.0" text-anchor="middle" class="s">quotas, audit log entry</text><rect x="230.0" y="216.0" width="180.0" height="56.0" rx="8" class="b"/><text x="320.0" y="232.0" text-anchor="middle" class="bd">Resource database</text><text x="320.0" y="250.0" text-anchor="middle" class="s">desired state of every</text><text x="320.0" y="266.0" text-anchor="middle" class="s">resource in the region</text><line x1="320.0" y1="121.0" x2="320.0" y2="138.0" class="l" marker-end="url(#a)"/><line x1="320.0" y1="197.0" x2="320.0" y2="214.0" class="l" marker-end="url(#a)"/><rect x="450.0" y="140.0" width="190.0" height="56.0" rx="8" class="t"/><text x="545.0" y="156.0" text-anchor="middle" class="bd">Placement + orchestration</text><text x="545.0" y="174.0" text-anchor="middle" class="s">choose a host, network,</text><text x="545.0" y="190.0" text-anchor="middle" class="s">storage; drive to state</text><line x1="411.0" y1="244.0" x2="450.0" y2="196.0" class="l" marker-end="url(#a)"/><line x1="411.0" y1="168.0" x2="448.0" y2="168.0" class="l" marker-end="url(#a)"/><rect x="690.0" y="40.0" width="190.0" height="120.0" rx="8" class="tf"/><text x="785.0" y="72.0" text-anchor="middle" class="wt bd">Physical host</text><text x="785.0" y="90.0" text-anchor="middle" class="wt">hypervisor (e.g. Nitro)</text><text x="785.0" y="106.0" text-anchor="middle" class="wt">virtual NIC + security</text><text x="785.0" y="122.0" text-anchor="middle" class="wt">groups enforced here</text><text x="785.0" y="138.0" text-anchor="middle" class="wt">volumes attached</text><path d="M641,160 C665,160 670,120 688,110" class="lt" fill="none" marker-end="url(#at)"/><rect x="20.0" y="306.0" width="860.0" height="64.0" rx="10" class="w"/><text x="36.0" y="326.0" class="s">data plane</text><rect x="150.0" y="318.0" width="150.0" height="40.0" rx="6" class="b"/><text x="225.0" y="343.0" text-anchor="middle" class="bd">Users</text><rect x="335.0" y="318.0" width="150.0" height="40.0" rx="6" class="t"/><text x="410.0" y="343.0" text-anchor="middle" class="bd">Load balancer</text><line x1="301.0" y1="338.0" x2="333.0" y2="338.0" class="lt" marker-end="url(#at)"/><rect x="520.0" y="318.0" width="150.0" height="40.0" rx="6" class="t"/><text x="595.0" y="343.0" text-anchor="middle" class="bd">Virtual machines</text><line x1="486.0" y1="338.0" x2="518.0" y2="338.0" class="lt" marker-end="url(#at)"/><rect x="705.0" y="318.0" width="150.0" height="40.0" rx="6" class="t"/><text x="780.0" y="343.0" text-anchor="middle" class="bd">Block + object storage</text><line x1="671.0" y1="338.0" x2="703.0" y2="338.0" class="lt" marker-end="url(#at)"/><path d="M785,161 C785,250 760,290 760,316" class="ld" fill="none" marker-end="url(#a)"/>
@@ -340,7 +341,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   </figure>
   <p>The <b>control plane</b> is the provider's management software: APIs, identity checks, quotas, a database of every resource, placement and orchestration services. The <b>data plane</b> is what the resources do once they exist: forward packets, store bytes, run code. The distinction matters operationally. During a regional incident it is common for the control plane to be degraded (new instances cannot be launched, configuration cannot be changed) while running resources keep serving traffic. Designs that depend on launching new capacity during a failure (for example, autoscaling as the only recovery mechanism) fail exactly when they are needed; designs with capacity already running in several zones survive.</p>
 
-  <h3>4.2 What every cloud request contains</h3>
+  <h3 id="ch4.4-2-what-every-cloud-request-contains" data-sec="ch4.4-2-what-every-cloud-request-contains">4.2 What every cloud request contains</h3>
   <pre><code>POST https://ec2.eu-central-1.amazonaws.com/        <span class="c"># regional endpoint</span>
 Authorization: AWS4-HMAC-SHA256 Credential=ASIA…/20261222/eu-central-1/ec2/aws4_request,
                SignedHeaders=host;x-amz-date, Signature=4f1c…   <span class="c"># signed with a secret key</span>
@@ -348,7 +349,7 @@ X-Amz-Security-Token: IQoJb3Jp…                              <span class="c">#
 Action=RunInstances&amp;ImageId=ami-…&amp;InstanceType=t4g.small&amp;…</code></pre>
   <p>Every API call names a <b>region</b>, carries a cryptographic <b>signature</b> made with a secret key (AWS Signature Version 4; Azure uses OAuth 2.0 bearer tokens from Entra ID), and identifies a <b>principal</b> (a user, role or service identity). The provider authorises the action against the principal's policies (Chapter 6), checks quotas, records the call in an audit log (CloudTrail, Azure Activity Log) and then acts. Nothing in a cloud happens without such a request, which is why the audit log can answer "who deleted this?" months later.</p>
 
-  <h3>4.3 The shared responsibility model</h3>
+  <h3 id="ch4.4-3-the-shared-responsibility-model" data-sec="ch4.4-3-the-shared-responsibility-model">4.3 The shared responsibility model</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 330" role="img" aria-label="Shared responsibility by service type. For a virtual machine the customer manages the operating system, network configuration, runtime, application, identity and data. For a managed database the provider manages the OS and engine patching; the customer manages network access, parameters, users, backups policy and data. For serverless functions the provider manages everything up to the runtime; the customer manages code, permissions and data. For object storage the provider manages everything except bucket policies, encryption choices and the data.">
       <text x="316.0" y="16.0" text-anchor="middle" class="bd">Virtual machine</text><text x="488.0" y="16.0" text-anchor="middle" class="bd">Managed database</text><text x="660.0" y="16.0" text-anchor="middle" class="bd">Functions</text><text x="832.0" y="16.0" text-anchor="middle" class="bd">Object storage</text><text x="20.0" y="62.0" class="s">Identity, access, data</text><rect x="233.0" y="43.0" width="166.0" height="30.0" rx="4" class="tf"/><text x="316.0" y="62.0" text-anchor="middle" class="wt">customer</text><rect x="405.0" y="43.0" width="166.0" height="30.0" rx="4" class="tf"/><text x="488.0" y="62.0" text-anchor="middle" class="wt">customer</text><rect x="577.0" y="43.0" width="166.0" height="30.0" rx="4" class="tf"/><text x="660.0" y="62.0" text-anchor="middle" class="wt">customer</text><rect x="749.0" y="43.0" width="166.0" height="30.0" rx="4" class="tf"/><text x="832.0" y="62.0" text-anchor="middle" class="wt">customer</text><text x="20.0" y="98.0" class="s">Code, schema, object layout</text><rect x="233.0" y="79.0" width="166.0" height="30.0" rx="4" class="tf"/><text x="316.0" y="98.0" text-anchor="middle" class="wt">customer</text><rect x="405.0" y="79.0" width="166.0" height="30.0" rx="4" class="tf"/><text x="488.0" y="98.0" text-anchor="middle" class="wt">customer</text><rect x="577.0" y="79.0" width="166.0" height="30.0" rx="4" class="tf"/><text x="660.0" y="98.0" text-anchor="middle" class="wt">customer</text><rect x="749.0" y="79.0" width="166.0" height="30.0" rx="4" class="tf"/><text x="832.0" y="98.0" text-anchor="middle" class="wt">customer</text><text x="20.0" y="134.0" class="s">Network exposure, firewall</text><rect x="233.0" y="115.0" width="166.0" height="30.0" rx="4" class="tf"/><text x="316.0" y="134.0" text-anchor="middle" class="wt">customer</text><rect x="405.0" y="115.0" width="166.0" height="30.0" rx="4" class="tf"/><text x="488.0" y="134.0" text-anchor="middle" class="wt">customer</text><rect x="577.0" y="115.0" width="166.0" height="30.0" rx="4" class="t"/><text x="660.0" y="134.0" text-anchor="middle" class="s">shared</text><rect x="749.0" y="115.0" width="166.0" height="30.0" rx="4" class="t"/><text x="832.0" y="134.0" text-anchor="middle" class="s">shared</text><text x="20.0" y="170.0" class="s">Backups, replication</text><rect x="233.0" y="151.0" width="166.0" height="30.0" rx="4" class="tf"/><text x="316.0" y="170.0" text-anchor="middle" class="wt">customer</text><rect x="405.0" y="151.0" width="166.0" height="30.0" rx="4" class="t"/><text x="488.0" y="170.0" text-anchor="middle" class="s">shared</text><rect x="577.0" y="151.0" width="166.0" height="30.0" rx="4" class="b"/><text x="660.0" y="170.0" text-anchor="middle" class="s">provider</text><rect x="749.0" y="151.0" width="166.0" height="30.0" rx="4" class="t"/><text x="832.0" y="170.0" text-anchor="middle" class="s">shared</text><text x="20.0" y="206.0" class="s">Runtime / engine patching</text><rect x="233.0" y="187.0" width="166.0" height="30.0" rx="4" class="tf"/><text x="316.0" y="206.0" text-anchor="middle" class="wt">customer</text><rect x="405.0" y="187.0" width="166.0" height="30.0" rx="4" class="b"/><text x="488.0" y="206.0" text-anchor="middle" class="s">provider</text><rect x="577.0" y="187.0" width="166.0" height="30.0" rx="4" class="b"/><text x="660.0" y="206.0" text-anchor="middle" class="s">provider</text><rect x="749.0" y="187.0" width="166.0" height="30.0" rx="4" class="b"/><text x="832.0" y="206.0" text-anchor="middle" class="s">provider</text><text x="20.0" y="242.0" class="s">Operating system</text><rect x="233.0" y="223.0" width="166.0" height="30.0" rx="4" class="tf"/><text x="316.0" y="242.0" text-anchor="middle" class="wt">customer</text><rect x="405.0" y="223.0" width="166.0" height="30.0" rx="4" class="b"/><text x="488.0" y="242.0" text-anchor="middle" class="s">provider</text><rect x="577.0" y="223.0" width="166.0" height="30.0" rx="4" class="b"/><text x="660.0" y="242.0" text-anchor="middle" class="s">provider</text><rect x="749.0" y="223.0" width="166.0" height="30.0" rx="4" class="b"/><text x="832.0" y="242.0" text-anchor="middle" class="s">provider</text><text x="20.0" y="278.0" class="s">Hypervisor, hardware, facility</text><rect x="233.0" y="259.0" width="166.0" height="30.0" rx="4" class="b"/><text x="316.0" y="278.0" text-anchor="middle" class="s">provider</text><rect x="405.0" y="259.0" width="166.0" height="30.0" rx="4" class="b"/><text x="488.0" y="278.0" text-anchor="middle" class="s">provider</text><rect x="577.0" y="259.0" width="166.0" height="30.0" rx="4" class="b"/><text x="660.0" y="278.0" text-anchor="middle" class="s">provider</text><rect x="749.0" y="259.0" width="166.0" height="30.0" rx="4" class="b"/><text x="832.0" y="278.0" text-anchor="middle" class="s">provider</text><rect x="200.0" y="309.0" width="16.0" height="14.0" rx="3" class="tf"/><text x="222.0" y="320.0" class="s">customer operates</text><rect x="430.0" y="309.0" width="16.0" height="14.0" rx="3" class="t"/><text x="452.0" y="320.0" class="s">shared / configured by customer</text><rect x="660.0" y="309.0" width="16.0" height="14.0" rx="3" class="b"/><text x="682.0" y="320.0" class="s">provider operates</text>
@@ -356,7 +357,7 @@ Action=RunInstances&amp;ImageId=ami-…&amp;InstanceType=t4g.small&amp;…</code
     <figcaption><b>Figure 4.2 — Responsibility moves with the service type.</b> The provider is always responsible for the facility, hardware and hypervisor ("security of the cloud"). The customer is always responsible for identities, permissions, network exposure and data ("security in the cloud"). Most cloud breaches are on the customer's side of the line: a public bucket, a leaked key, an open database port.</figcaption>
   </figure>
 
-  <h3>4.4 Five properties that define a cloud</h3>
+  <h3 id="ch4.4-4-five-properties-that-define-a-cloud" data-sec="ch4.4-4-five-properties-that-define-a-cloud">4.4 Five properties that define a cloud</h3>
   <table class="stack">
     <thead><tr><th>Property</th><th>Meaning in practice</th></tr></thead>
     <tbody>
@@ -369,7 +370,7 @@ Action=RunInstances&amp;ImageId=ami-…&amp;InstanceType=t4g.small&amp;…</code
   </table>
   <p>The last property is the one that creates both value and lock-in. A virtual machine is portable between any provider; a DynamoDB table, an Azure Service Bus topic or a Lambda function triggered by S3 events is not. Chapter 26 discusses how to make that trade consciously.</p>
 
-  <h3>4.5 The market</h3>
+  <h3 id="ch4.4-5-the-market" data-sec="ch4.4-5-the-market">4.5 The market</h3>
   <p>Three hyperscalers dominate. In the third quarter of 2026, Synergy Research estimated enterprise cloud infrastructure spending at about $168 billion for the quarter, with Amazon at about 26 %, Microsoft about 19 % and Google about 16 % of the market; Google and Microsoft were growing faster than Amazon, and about a third of the market was AI-specific services. Behind them sit Oracle, Alibaba and IBM, and a group of GPU-focused "neoclouds" (CoreWeave, Nebius, Crusoe and others). For plain VMs and storage in Europe, Hetzner, OVHcloud and Scaleway are significant alternatives. This book goes deep on AWS and Azure, the two platforms most often found together in companies, and maps Google Cloud onto them in Chapter 25.</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -385,7 +386,7 @@ Action=RunInstances&amp;ImageId=ami-…&amp;InstanceType=t4g.small&amp;…</code
   <h2 class="ch">Accounts, organisations and landing zones</h2>
   <p class="lead">Before any server exists, a cloud needs a container for resources, bills and permissions. Each provider has a hierarchy of such containers, and the first architecture decision is how to arrange it. Getting the hierarchy right makes security, cost reporting and cleanup easy; getting it wrong makes all three permanently hard.</p>
 
-  <h3>5.1 Three hierarchies</h3>
+  <h3 id="ch5.5-1-three-hierarchies" data-sec="ch5.5-1-three-hierarchies">5.1 Three hierarchies</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 400" role="img" aria-label="Resource hierarchies. AWS: an Organization with a management account, organisational units such as Security, Workloads-Prod and Sandbox, member accounts inside them, and resources inside accounts and regions; service control policies attach at the root, OUs or accounts. Azure: an Entra ID tenant, a root management group, nested management groups, subscriptions, resource groups and resources; Azure RBAC and Azure Policy inherit downwards. Google Cloud: an Organization node, folders, projects and resources; IAM policies inherit downwards.">
       <text x="155.0" y="14.0" text-anchor="middle" class="t1">AWS</text><rect x="20.0" y="26.0" width="270.0" height="38.0" rx="6" class="tf"/><text x="155.0" y="50.0" text-anchor="middle" class="wt bd">Organization (management acct)</text><rect x="20.0" y="82.0" width="131.0" height="38.0" rx="6" class="b"/><text x="85.5" y="106.0" text-anchor="middle" class="s">OU: Security</text><rect x="159.0" y="82.0" width="131.0" height="38.0" rx="6" class="b"/><text x="224.5" y="106.0" text-anchor="middle" class="s">OU: Workloads</text><line x1="155.0" y1="64.0" x2="85.5" y2="80.0" class="l"/><line x1="155.0" y1="64.0" x2="224.5" y2="80.0" class="l"/><rect x="20.0" y="138.0" width="84.7" height="38.0" rx="6" class="w"/><text x="62.3" y="162.0" text-anchor="middle" class="s">log-archive</text><rect x="112.7" y="138.0" width="84.7" height="38.0" rx="6" class="t"/><text x="155.0" y="162.0" text-anchor="middle" class="s">prod</text><rect x="205.3" y="138.0" width="84.7" height="38.0" rx="6" class="t"/><text x="247.7" y="162.0" text-anchor="middle" class="s">dev</text><line x1="224.5" y1="120.0" x2="62.3" y2="136.0" class="l"/><line x1="224.5" y1="120.0" x2="155.0" y2="136.0" class="l"/><line x1="224.5" y1="120.0" x2="247.7" y2="136.0" class="l"/><rect x="20.0" y="194.0" width="270.0" height="38.0" rx="6" class="w"/><text x="155.0" y="218.0" text-anchor="middle" class="s">Regions → VPCs, EC2, S3 …</text><line x1="247.7" y1="176.0" x2="155.0" y2="192.0" class="l"/><text x="24.0" y="258.0" class="s">SCPs and RCPs attach to root,</text><text x="24.0" y="275.0" class="s">OUs or accounts</text><text x="24.0" y="292.0" class="s">People: IAM Identity Center</text><text x="24.0" y="309.0" class="s">Boundary: the account</text><text x="450.0" y="14.0" text-anchor="middle" class="t1">Azure</text><rect x="315.0" y="26.0" width="270.0" height="38.0" rx="6" class="tf"/><text x="450.0" y="50.0" text-anchor="middle" class="wt bd">Entra ID tenant</text><rect x="315.0" y="82.0" width="270.0" height="38.0" rx="6" class="b"/><text x="450.0" y="106.0" text-anchor="middle" class="s">Tenant root management group</text><line x1="450.0" y1="64.0" x2="450.0" y2="80.0" class="l"/><rect x="315.0" y="138.0" width="131.0" height="38.0" rx="6" class="b"/><text x="380.5" y="162.0" text-anchor="middle" class="s">MG: Platform</text><rect x="454.0" y="138.0" width="131.0" height="38.0" rx="6" class="b"/><text x="519.5" y="162.0" text-anchor="middle" class="s">MG: Landing zones</text><line x1="450.0" y1="120.0" x2="380.5" y2="136.0" class="l"/><line x1="450.0" y1="120.0" x2="519.5" y2="136.0" class="l"/><rect x="315.0" y="194.0" width="84.7" height="38.0" rx="6" class="w"/><text x="357.3" y="218.0" text-anchor="middle" class="s">connectivity</text><rect x="407.7" y="194.0" width="84.7" height="38.0" rx="6" class="t"/><text x="450.0" y="218.0" text-anchor="middle" class="s">prod</text><rect x="500.3" y="194.0" width="84.7" height="38.0" rx="6" class="t"/><text x="542.7" y="218.0" text-anchor="middle" class="s">dev</text><line x1="519.5" y1="176.0" x2="357.3" y2="192.0" class="l"/><line x1="519.5" y1="176.0" x2="450.0" y2="192.0" class="l"/><line x1="519.5" y1="176.0" x2="542.7" y2="192.0" class="l"/><rect x="315.0" y="250.0" width="270.0" height="38.0" rx="6" class="w"/><text x="450.0" y="274.0" text-anchor="middle" class="s">Resource group: rg-api-prod</text><line x1="542.7" y1="232.0" x2="450.0" y2="248.0" class="l"/><rect x="315.0" y="306.0" width="270.0" height="38.0" rx="6" class="w"/><text x="450.0" y="330.0" text-anchor="middle" class="s">Resources</text><line x1="450.0" y1="288.0" x2="450.0" y2="304.0" class="l"/><text x="319.0" y="370.0" class="s">RBAC and Policy inherit downwards</text><text x="745.0" y="14.0" text-anchor="middle" class="t1">Google Cloud</text><rect x="610.0" y="26.0" width="270.0" height="38.0" rx="6" class="tf"/><text x="745.0" y="50.0" text-anchor="middle" class="wt bd">Organization (domain)</text><rect x="610.0" y="82.0" width="131.0" height="38.0" rx="6" class="b"/><text x="675.5" y="106.0" text-anchor="middle" class="s">Folder: Shared</text><rect x="749.0" y="82.0" width="131.0" height="38.0" rx="6" class="b"/><text x="814.5" y="106.0" text-anchor="middle" class="s">Folder: Prod</text><line x1="745.0" y1="64.0" x2="675.5" y2="80.0" class="l"/><line x1="745.0" y1="64.0" x2="814.5" y2="80.0" class="l"/><rect x="610.0" y="138.0" width="84.7" height="38.0" rx="6" class="w"/><text x="652.3" y="162.0" text-anchor="middle" class="s">net-host</text><rect x="702.7" y="138.0" width="84.7" height="38.0" rx="6" class="t"/><text x="745.0" y="162.0" text-anchor="middle" class="s">app-prod</text><rect x="795.3" y="138.0" width="84.7" height="38.0" rx="6" class="t"/><text x="837.7" y="162.0" text-anchor="middle" class="s">app-dev</text><line x1="814.5" y1="120.0" x2="652.3" y2="136.0" class="l"/><line x1="814.5" y1="120.0" x2="745.0" y2="136.0" class="l"/><line x1="814.5" y1="120.0" x2="837.7" y2="136.0" class="l"/><rect x="610.0" y="194.0" width="270.0" height="38.0" rx="6" class="w"/><text x="745.0" y="218.0" text-anchor="middle" class="s">Resources (global VPC)</text><line x1="837.7" y1="176.0" x2="745.0" y2="192.0" class="l"/><text x="614.0" y="258.0" class="s">IAM bindings and organization</text><text x="614.0" y="275.0" class="s">policies inherit downwards</text><text x="614.0" y="292.0" class="s">People: Cloud Identity</text><text x="614.0" y="309.0" class="s">Boundary: the project</text>
@@ -404,10 +405,10 @@ Action=RunInstances&amp;ImageId=ami-…&amp;InstanceType=t4g.small&amp;…</code
     </tbody>
   </table>
 
-  <h3>5.2 Why many accounts, not one</h3>
+  <h3 id="ch5.5-2-why-many-accounts-not-one" data-sec="ch5.5-2-why-many-accounts-not-one">5.2 Why many accounts, not one</h3>
   <p>A single account holding development, testing and production is the most common early mistake. Every IAM permission must then be scoped resource by resource; one leaked developer key can touch production; one runaway test can exhaust a production quota; the bill cannot be split by environment. Separate accounts (or subscriptions) give each environment and each team its own blast radius, quotas and bill, and the organisation layer applies common rules to all of them.</p>
 
-  <h3>5.3 A landing zone</h3>
+  <h3 id="ch5.5-3-a-landing-zone" data-sec="ch5.5-3-a-landing-zone">5.3 A landing zone</h3>
   <p>A <b>landing zone</b> is the pre-built, governed multi-account environment into which workloads are deployed. Both AWS (Control Tower, the Landing Zone Accelerator) and Azure (Azure landing zones in the Cloud Adoption Framework) publish reference designs. A minimal version for a small company:</p>
   <table class="stack">
     <thead><tr><th>Account / subscription</th><th>Purpose</th></tr></thead>
@@ -435,7 +436,7 @@ Action=RunInstances&amp;ImageId=ami-…&amp;InstanceType=t4g.small&amp;…</code
   <h2 class="ch">Identity and access</h2>
   <p class="lead">In a cloud, identity is the perimeter. There is no data-centre door to lock; anyone holding valid credentials with the right permissions can delete a database from a café. Every provider answers the same question for every API call: may this principal perform this action on this resource under these conditions?</p>
 
-  <h3>6.1 The four nouns</h3>
+  <h3 id="ch6.6-1-the-four-nouns" data-sec="ch6.6-1-the-four-nouns">6.1 The four nouns</h3>
   <ul>
     <li><b>Principal</b>: who is asking. A human user (federated from a corporate directory), a workload identity (an EC2 instance role, an Azure managed identity, a Kubernetes service account), or a service acting on the customer's behalf.</li>
     <li><b>Action</b>: what is being done, named by service and verb: <code>s3:GetObject</code>, <code>Microsoft.Compute/virtualMachines/start/action</code>.</li>
@@ -443,10 +444,10 @@ Action=RunInstances&amp;ImageId=ami-…&amp;InstanceType=t4g.small&amp;…</code
     <li><b>Condition</b>: the context: source IP, time, whether MFA was used, whether the request used TLS, the requested region, tags on the principal or resource.</li>
   </ul>
 
-  <h3>6.2 Two styles of authorisation</h3>
+  <h3 id="ch6.6-2-two-styles-of-authorisation" data-sec="ch6.6-2-two-styles-of-authorisation">6.2 Two styles of authorisation</h3>
   <p>AWS attaches <b>policy documents</b> (JSON lists of Allow and Deny statements) to principals and to resources. Azure and Google Cloud use <b>role assignments</b>: a role (a named set of allowed actions, such as <i>Storage Blob Data Reader</i>) is assigned to a principal at a scope (management group, subscription, resource group or single resource), and inherits downwards. Both models reach the same goal; AWS's is more expressive per statement, the role-assignment model is easier to read at scale.</p>
 
-  <h3>6.3 How AWS decides</h3>
+  <h3 id="ch6.6-3-how-aws-decides" data-sec="ch6.6-3-how-aws-decides">6.3 How AWS decides</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 430" role="img" aria-label="AWS policy evaluation flow for a request inside one account: first, any explicit Deny in any applicable policy ends with Deny. Then the service control policies of the organisation must allow the action, then the resource control policies. Then the permissions boundary and the session policy, if present, must allow it. Then if a resource-based policy grants the principal access, or the identity-based policy allows it, the result is Allow. Otherwise the default implicit deny applies.">
       <rect x="250.0" y="14.0" width="380.0" height="44.0" rx="8" class="w"/><text x="440.0" y="40.0" text-anchor="middle" class="bd">Any explicit Deny in any applicable policy?</text><line x1="440.0" y1="59.0" x2="440.0" y2="80.0" class="l" marker-end="url(#a)"/><text x="448.0" y="74.0" class="s">no</text><line x1="631.0" y1="36.0" x2="678.0" y2="36.0" class="lh" marker-end="url(#ah)"/><text x="654.0" y="30.0" text-anchor="middle" class="s">yes</text><rect x="680.0" y="16.0" width="200.0" height="40.0" rx="8" class="h"/><text x="780.0" y="40.0" text-anchor="middle" class="bd">DENY · explicit</text><rect x="250.0" y="82.0" width="380.0" height="44.0" rx="8" class="w"/><text x="440.0" y="108.0" text-anchor="middle" class="bd">Do the organisation SCPs allow it?</text><line x1="440.0" y1="127.0" x2="440.0" y2="148.0" class="l" marker-end="url(#a)"/><text x="448.0" y="142.0" class="s">yes</text><line x1="631.0" y1="104.0" x2="678.0" y2="104.0" class="lh" marker-end="url(#ah)"/><text x="654.0" y="98.0" text-anchor="middle" class="s">no</text><rect x="680.0" y="84.0" width="200.0" height="40.0" rx="8" class="h"/><text x="780.0" y="108.0" text-anchor="middle" class="bd">DENY · SCP ceiling</text><rect x="250.0" y="150.0" width="380.0" height="44.0" rx="8" class="w"/><text x="440.0" y="176.0" text-anchor="middle" class="bd">Do the organisation RCPs allow it?</text><line x1="440.0" y1="195.0" x2="440.0" y2="216.0" class="l" marker-end="url(#a)"/><text x="448.0" y="210.0" class="s">yes</text><line x1="631.0" y1="172.0" x2="678.0" y2="172.0" class="lh" marker-end="url(#ah)"/><text x="654.0" y="166.0" text-anchor="middle" class="s">no</text><rect x="680.0" y="152.0" width="200.0" height="40.0" rx="8" class="h"/><text x="780.0" y="176.0" text-anchor="middle" class="bd">DENY · RCP ceiling</text><rect x="250.0" y="218.0" width="380.0" height="44.0" rx="8" class="w"/><text x="440.0" y="244.0" text-anchor="middle" class="bd">Boundary and session policy (if any) allow it?</text><line x1="440.0" y1="263.0" x2="440.0" y2="284.0" class="l" marker-end="url(#a)"/><text x="448.0" y="278.0" class="s">yes</text><line x1="631.0" y1="240.0" x2="678.0" y2="240.0" class="lh" marker-end="url(#ah)"/><text x="654.0" y="234.0" text-anchor="middle" class="s">no</text><rect x="680.0" y="220.0" width="200.0" height="40.0" rx="8" class="h"/><text x="780.0" y="244.0" text-anchor="middle" class="bd">DENY · role ceiling</text><rect x="250.0" y="286.0" width="380.0" height="44.0" rx="8" class="w"/><text x="440.0" y="312.0" text-anchor="middle" class="bd">Does a resource policy grant this principal?</text><line x1="440.0" y1="331.0" x2="440.0" y2="352.0" class="l" marker-end="url(#a)"/><text x="448.0" y="346.0" class="s">no</text><line x1="249.0" y1="308.0" x2="202.0" y2="308.0" class="lt" marker-end="url(#at)"/><text x="226.0" y="302.0" text-anchor="middle" class="s">yes</text><rect x="20.0" y="288.0" width="180.0" height="40.0" rx="8" class="tf"/><text x="110.0" y="312.0" text-anchor="middle" class="wt bd">ALLOW</text><rect x="250.0" y="354.0" width="380.0" height="44.0" rx="8" class="w"/><text x="440.0" y="380.0" text-anchor="middle" class="bd">Does an identity policy allow it?</text><line x1="249.0" y1="376.0" x2="202.0" y2="376.0" class="lt" marker-end="url(#at)"/><text x="226.0" y="370.0" text-anchor="middle" class="s">yes</text><rect x="20.0" y="356.0" width="180.0" height="40.0" rx="8" class="tf"/><text x="110.0" y="380.0" text-anchor="middle" class="wt bd">ALLOW</text><line x1="631.0" y1="376.0" x2="678.0" y2="376.0" class="lh" marker-end="url(#ah)"/><text x="654.0" y="370.0" text-anchor="middle" class="s">no</text><rect x="680.0" y="356.0" width="200.0" height="40.0" rx="8" class="h"/><text x="780.0" y="380.0" text-anchor="middle" class="bd">DENY · implicit default</text>
@@ -465,7 +466,7 @@ principal from another org reads          DENY     explicit Deny in RCP
 launch an EC2 instance                    DENY     no Allow in permissions boundary</code></pre>
   <p>Each line shows a different layer making the decision. The bucket delete fails even though the identity policy says <code>s3:*</code>, because the boundary is a ceiling. The secret read fails on identity alone but succeeds when the secret's own resource policy names the role. The model is deliberately small; the real evaluator has dozens of condition operators and special cases for cross-account access, so production policies are tested with the IAM policy simulator and IAM Access Analyzer (Chapter 15).</p>
 
-  <h3>6.4 Workload identity: no keys in code</h3>
+  <h3 id="ch6.6-4-workload-identity-no-keys-in-code" data-sec="ch6.6-4-workload-identity-no-keys-in-code">6.4 Workload identity: no keys in code</h3>
   <p>The worst cloud credential is a long-lived access key stored in a config file, a container image or a Git repository. Every provider offers identities that a workload receives automatically and that issue short-lived tokens:</p>
   <table class="stack">
     <thead><tr><th>Where the code runs</th><th>AWS</th><th>Azure</th></tr></thead>
@@ -479,7 +480,7 @@ launch an EC2 instance                    DENY     no Allow in permissions bound
   </table>
   <p>The SDKs find these credentials automatically through their default credential chain, so the same code runs on a laptop and in production without a single secret in it.</p>
 
-  <h3>6.5 Least privilege in practice</h3>
+  <h3 id="ch6.6-5-least-privilege-in-practice" data-sec="ch6.6-5-least-privilege-in-practice">6.5 Least privilege in practice</h3>
   <ol>
     <li>Start from managed roles for people (read-only, developer, administrator) assigned through groups, never to individuals directly.</li>
     <li>Give each workload its own role with only the actions and resources it uses.</li>
@@ -501,7 +502,7 @@ launch an EC2 instance                    DENY     no Allow in permissions bound
   <h2 class="ch">Cloud networking</h2>
   <p class="lead">A cloud network is a software-defined copy of a data-centre network: address ranges, subnets, routers, firewalls and gateways, created by API calls and enforced by the hypervisor on every packet. Book 3, Chapter 24 explains how a VPC encapsulates packets between hosts; this chapter is about designing one.</p>
 
-  <h3>7.1 Address planning</h3>
+  <h3 id="ch7.7-1-address-planning" data-sec="ch7.7-1-address-planning">7.1 Address planning</h3>
   <p>A virtual network (AWS VPC, Azure VNet) owns a private IPv4 range (RFC 1918: <code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, <code>192.168.0.0/16</code>) divided into subnets. Each subnet lives in one availability zone on AWS; on Azure a subnet spans the region and zone placement is chosen per resource. Two rules matter more than any other: <b>never overlap ranges</b> that may one day be connected (other VPCs, offices, partners), and <b>leave room</b>, because a subnet cannot be resized once it is full. The lab machine planned a three-zone layout with three tiers:</p>
   <pre class="lab" data-label="Real output · Python 3 ipaddress module, lab machine"><code>VPC 10.20.0.0/16  (65,536 addresses)
 
@@ -521,7 +522,7 @@ overlap check: no two subnets overlap
 a peer network 10.20.128.0/17 would overlap this VPC: True</code></pre>
   <p>The application tier gets /20 subnets (4 091 usable addresses each) because containers and Lambda functions in a VPC each consume an IP address; the public and data tiers need few. Both AWS and Azure reserve five addresses in every subnet: the network address, the router, DNS, one reserved for future use, and the last address. About 79 % of the /16 remains free for new tiers. The final line shows why planning across the company matters: a team that picks <code>10.20.128.0/17</code> for another network has made peering impossible.</p>
 
-  <h3>7.2 Public, private and isolated subnets</h3>
+  <h3 id="ch7.7-2-public-private-and-isolated-subnets" data-sec="ch7.7-2-public-private-and-isolated-subnets">7.2 Public, private and isolated subnets</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 470" role="img" aria-label="A three-availability-zone VPC. Public subnets in each zone hold the load balancer nodes and NAT gateways and route 0.0.0.0/0 to the internet gateway. Private application subnets hold containers or instances and route 0.0.0.0/0 to the NAT gateway, so they can reach the internet but cannot be reached from it. Isolated data subnets hold the database primary and replicas and have no route to the internet. A gateway endpoint gives private access to S3 without the NAT gateway, and interface endpoints give private access to other services.">
       <rect x="20.0" y="44.0" width="860.0" height="414.0" rx="10" class="w"/><text x="36.0" y="66.0" class="bd">VPC 10.20.0.0/16 · eu-central-1</text><rect x="380.0" y="8.0" width="140.0" height="34.0" rx="8" class="tf"/><text x="450.0" y="29.0" text-anchor="middle" class="wt bd">Internet gateway</text><rect x="40.0" y="76.0" width="260.0" height="320.0" rx="8" class="dash"/><text x="50.0" y="92.0" class="s">zone eu-central-1a</text><rect x="50.0" y="100.0" width="240.0" height="76.0" rx="6" class="w"/><text x="58.0" y="116.0" class="bd">public 10.20.0.0/24</text><text x="58.0" y="131.0" class="s">0.0.0.0/0 → internet gateway</text><rect x="58.0" y="138.0" width="105.0" height="32.0" rx="8" class="b"/><text x="110.5" y="158.0" text-anchor="middle" class="bd">ALB node</text><rect x="177.0" y="138.0" width="105.0" height="32.0" rx="8" class="h"/><text x="229.5" y="158.0" text-anchor="middle" class="bd">NAT gateway</text><rect x="50.0" y="188.0" width="240.0" height="110.0" rx="6" class="t"/><text x="58.0" y="204.0" class="bd">app 10.20.16.0/20</text><text x="58.0" y="219.0" class="s">0.0.0.0/0 → NAT in same zone</text><rect x="58.0" y="230.0" width="105.0" height="56.0" rx="8" class="w"/><text x="110.5" y="254.0" text-anchor="middle" class="bd">API task</text><text x="110.5" y="272.0" text-anchor="middle" class="s">Fargate</text><rect x="177.0" y="230.0" width="105.0" height="56.0" rx="8" class="w"/><text x="229.5" y="254.0" text-anchor="middle" class="bd">Worker task</text><text x="229.5" y="272.0" text-anchor="middle" class="s">Fargate</text><rect x="50.0" y="310.0" width="240.0" height="78.0" rx="6" class="b"/><text x="58.0" y="326.0" class="bd">data 10.20.64.0/24</text><text x="58.0" y="341.0" class="s">local routes only</text><rect x="58.0" y="348.0" width="224.0" height="32.0" rx="8" class="w"/><text x="170.0" y="368.0" text-anchor="middle" class="bd">DB primary</text><line x1="230.0" y1="228.0" x2="230.0" y2="172.0" class="lh" marker-end="url(#ah)"/><line x1="450.0" y1="43.0" x2="255.0" y2="99.0" class="l" marker-end="url(#a)"/><rect x="320.0" y="76.0" width="260.0" height="320.0" rx="8" class="dash"/><text x="330.0" y="92.0" class="s">zone eu-central-1b</text><rect x="330.0" y="100.0" width="240.0" height="76.0" rx="6" class="w"/><text x="338.0" y="116.0" class="bd">public 10.20.1.0/24</text><text x="338.0" y="131.0" class="s">0.0.0.0/0 → internet gateway</text><rect x="338.0" y="138.0" width="105.0" height="32.0" rx="8" class="b"/><text x="390.5" y="158.0" text-anchor="middle" class="bd">ALB node</text><rect x="457.0" y="138.0" width="105.0" height="32.0" rx="8" class="h"/><text x="509.5" y="158.0" text-anchor="middle" class="bd">NAT gateway</text><rect x="330.0" y="188.0" width="240.0" height="110.0" rx="6" class="t"/><text x="338.0" y="204.0" class="bd">app 10.20.32.0/20</text><text x="338.0" y="219.0" class="s">0.0.0.0/0 → NAT in same zone</text><rect x="338.0" y="230.0" width="105.0" height="56.0" rx="8" class="w"/><text x="390.5" y="254.0" text-anchor="middle" class="bd">API task</text><text x="390.5" y="272.0" text-anchor="middle" class="s">Fargate</text><rect x="457.0" y="230.0" width="105.0" height="56.0" rx="8" class="w"/><text x="509.5" y="254.0" text-anchor="middle" class="bd">Worker task</text><text x="509.5" y="272.0" text-anchor="middle" class="s">Fargate</text><rect x="330.0" y="310.0" width="240.0" height="78.0" rx="6" class="b"/><text x="338.0" y="326.0" class="bd">data 10.20.65.0/24</text><text x="338.0" y="341.0" class="s">local routes only</text><rect x="338.0" y="348.0" width="224.0" height="32.0" rx="8" class="w"/><text x="450.0" y="368.0" text-anchor="middle" class="bd">DB standby</text><line x1="510.0" y1="228.0" x2="510.0" y2="172.0" class="lh" marker-end="url(#ah)"/><line x1="450.0" y1="43.0" x2="535.0" y2="99.0" class="l" marker-end="url(#a)"/><rect x="600.0" y="76.0" width="260.0" height="320.0" rx="8" class="dash"/><text x="610.0" y="92.0" class="s">zone eu-central-1c</text><rect x="610.0" y="100.0" width="240.0" height="76.0" rx="6" class="w"/><text x="618.0" y="116.0" class="bd">public 10.20.2.0/24</text><text x="618.0" y="131.0" class="s">0.0.0.0/0 → internet gateway</text><rect x="618.0" y="138.0" width="105.0" height="32.0" rx="8" class="b"/><text x="670.5" y="158.0" text-anchor="middle" class="bd">ALB node</text><rect x="737.0" y="138.0" width="105.0" height="32.0" rx="8" class="h"/><text x="789.5" y="158.0" text-anchor="middle" class="bd">NAT gateway</text><rect x="610.0" y="188.0" width="240.0" height="110.0" rx="6" class="t"/><text x="618.0" y="204.0" class="bd">app 10.20.48.0/20</text><text x="618.0" y="219.0" class="s">0.0.0.0/0 → NAT in same zone</text><rect x="618.0" y="230.0" width="105.0" height="56.0" rx="8" class="w"/><text x="670.5" y="254.0" text-anchor="middle" class="bd">API task</text><text x="670.5" y="272.0" text-anchor="middle" class="s">Fargate</text><rect x="737.0" y="230.0" width="105.0" height="56.0" rx="8" class="w"/><text x="789.5" y="254.0" text-anchor="middle" class="bd">Worker task</text><text x="789.5" y="272.0" text-anchor="middle" class="s">Fargate</text><rect x="610.0" y="310.0" width="240.0" height="78.0" rx="6" class="b"/><text x="618.0" y="326.0" class="bd">data 10.20.66.0/24</text><text x="618.0" y="341.0" class="s">local routes only</text><rect x="618.0" y="348.0" width="224.0" height="32.0" rx="8" class="w"/><text x="730.0" y="368.0" text-anchor="middle" class="bd">read replica</text><line x1="790.0" y1="228.0" x2="790.0" y2="172.0" class="lh" marker-end="url(#ah)"/><line x1="450.0" y1="43.0" x2="815.0" y2="99.0" class="l" marker-end="url(#a)"/><rect x="40.0" y="408.0" width="400.0" height="40.0" rx="8" class="w"/><text x="240.0" y="424.0" text-anchor="middle" class="bd">S3 gateway endpoint</text><text x="240.0" y="442.0" text-anchor="middle" class="s">a route in the app and data route tables; free</text><rect x="460.0" y="408.0" width="400.0" height="40.0" rx="8" class="w"/><text x="660.0" y="424.0" text-anchor="middle" class="bd">Interface endpoints</text><text x="660.0" y="442.0" text-anchor="middle" class="s">ECR, Secrets Manager, CloudWatch Logs as private IPs</text>
@@ -530,7 +531,7 @@ a peer network 10.20.128.0/17 would overlap this VPC: True</code></pre>
   </figure>
   <p>Routing decides everything. A route table attached to a subnet lists destination ranges and targets: the local network, an internet gateway, a NAT gateway, a peering connection, a transit gateway, a VPN. Packets leave a subnet according to the most specific matching route. The internet gateway performs one-to-one translation between a resource's private address and its public address; a NAT gateway lets many private resources share one public address for outbound connections only.</p>
 
-  <h3>7.3 Firewalls: stateful and stateless</h3>
+  <h3 id="ch7.7-3-firewalls-stateful-and-stateless" data-sec="ch7.7-3-firewalls-stateful-and-stateless">7.3 Firewalls: stateful and stateless</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 300" role="img" aria-label="Security group versus network ACL. A security group is attached to each network interface, contains only allow rules, and is stateful: when an inbound request is allowed, the response is automatically allowed out. A network ACL is attached to a subnet, contains numbered allow and deny rules evaluated in order, and is stateless: return traffic on ephemeral ports 1024 to 65535 must be allowed explicitly in the other direction.">
       <rect x="20.0" y="10.0" width="420.0" height="280.0" rx="10" class="w"/><text x="36.0" y="32.0" class="bd">Security group: per interface, stateful, allow only</text><rect x="40.0" y="110.0" width="100.0" height="44.0" rx="8" class="b"/><text x="90.0" y="136.0" text-anchor="middle" class="bd">Client</text><rect x="185.0" y="70.0" width="70.0" height="130.0" rx="6" class="tf"/><text x="220.0" y="140.0" text-anchor="middle" class="wt bd">SG</text><rect x="300.0" y="110.0" width="120.0" height="44.0" rx="8" class="t"/><text x="360.0" y="136.0" text-anchor="middle" class="bd">Instance :443</text><line x1="141.0" y1="120.0" x2="298.0" y2="120.0" class="lt" marker-end="url(#at)"/><text x="220.0" y="64.0" text-anchor="middle" class="s">request allowed by rule</text><line x1="298.0" y1="145.0" x2="143.0" y2="145.0" class="lt" marker-end="url(#at)"/><text x="220.0" y="218.0" text-anchor="middle" class="s">reply tracked: allowed automatically</text><text x="40.0" y="250.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">inbound  tcp 443  from sg-alb</text><text x="40.0" y="270.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">outbound all      to 0.0.0.0/0 (default)</text><rect x="460.0" y="10.0" width="420.0" height="280.0" rx="10" class="w"/><text x="476.0" y="32.0" class="bd">Network ACL: per subnet, stateless, ordered</text><text x="480.0" y="64.0" class="bd" font-family="BookMono, DejaVu Sans Mono, monospace">#</text><text x="515.0" y="64.0" class="bd" font-family="BookMono, DejaVu Sans Mono, monospace">dir</text><text x="555.0" y="64.0" class="bd" font-family="BookMono, DejaVu Sans Mono, monospace">proto</text><text x="605.0" y="64.0" class="bd" font-family="BookMono, DejaVu Sans Mono, monospace">ports</text><text x="700.0" y="64.0" class="bd" font-family="BookMono, DejaVu Sans Mono, monospace">peer</text><text x="800.0" y="64.0" class="bd" font-family="BookMono, DejaVu Sans Mono, monospace">action</text><rect x="472.0" y="74.0" width="396.0" height="24.0" rx="3" class="b"/><text x="480.0" y="92.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">100</text><text x="515.0" y="92.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">in</text><text x="555.0" y="92.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">tcp</text><text x="605.0" y="92.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">443</text><text x="700.0" y="92.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">0.0.0.0/0</text><text x="800.0" y="92.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">ALLOW</text><rect x="472.0" y="102.0" width="396.0" height="24.0" rx="3" class="b"/><text x="480.0" y="120.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">110</text><text x="515.0" y="120.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">out</text><text x="555.0" y="120.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">tcp</text><text x="605.0" y="120.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">1024-65535</text><text x="700.0" y="120.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">0.0.0.0/0</text><text x="800.0" y="120.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">ALLOW</text><rect x="472.0" y="130.0" width="396.0" height="24.0" rx="3" class="h"/><text x="480.0" y="148.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">120</text><text x="515.0" y="148.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">in</text><text x="555.0" y="148.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">tcp</text><text x="605.0" y="148.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">22</text><text x="700.0" y="148.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">0.0.0.0/0</text><text x="800.0" y="148.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">DENY</text><rect x="472.0" y="158.0" width="396.0" height="24.0" rx="3" class="h"/><text x="480.0" y="176.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">*</text><text x="515.0" y="176.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">in</text><text x="555.0" y="176.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">all</text><text x="605.0" y="176.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">all</text><text x="700.0" y="176.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">0.0.0.0/0</text><text x="800.0" y="176.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">DENY</text><rect x="472.0" y="186.0" width="396.0" height="24.0" rx="3" class="h"/><text x="480.0" y="204.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">*</text><text x="515.0" y="204.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">out</text><text x="555.0" y="204.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">all</text><text x="605.0" y="204.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">all</text><text x="700.0" y="204.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">0.0.0.0/0</text><text x="800.0" y="204.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">DENY</text><text x="476.0" y="246.0" class="s">Rules are checked in number order; first match wins.</text><text x="476.0" y="266.0" class="s">Replies leave on ephemeral ports, so rule 110 is required.</text>
@@ -539,7 +540,7 @@ a peer network 10.20.128.0/17 would overlap this VPC: True</code></pre>
   </figure>
   <p>The most useful security-group feature is <b>referencing another group</b> instead of an address range: "the database group allows port 27017 from the app group". Instances can come and go, change IP addresses and scale to hundreds; the rule stays correct. Azure achieves the same with application security groups.</p>
 
-  <h3>7.4 Reaching provider services privately</h3>
+  <h3 id="ch7.7-4-reaching-provider-services-privately" data-sec="ch7.7-4-reaching-provider-services-privately">7.4 Reaching provider services privately</h3>
   <table class="stack">
     <thead><tr><th>Mechanism</th><th>AWS</th><th>Azure</th><th>Effect</th></tr></thead>
     <tbody>
@@ -549,7 +550,7 @@ a peer network 10.20.128.0/17 would overlap this VPC: True</code></pre>
     </tbody>
   </table>
 
-  <h3>7.5 Connecting networks</h3>
+  <h3 id="ch7.7-5-connecting-networks" data-sec="ch7.7-5-connecting-networks">7.5 Connecting networks</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 360" role="img" aria-label="Connecting many networks: peering connects two networks directly and is not transitive. A hub-and-spoke design connects every workload network (spoke) to a central hub, which holds shared services such as the firewall, DNS resolvers and the VPN or Direct Connect / ExpressRoute link to the office or on-premises data centre. On AWS the hub is a Transit Gateway or Cloud WAN; on Azure a hub VNet or Virtual WAN.">
       <text x="210.0" y="18.0" text-anchor="middle" class="bd">Peering: point to point, not transitive</text><rect x="30.0" y="84.0" width="120.0" height="52.0" rx="8" class="t"/><text x="90.0" y="106.0" text-anchor="middle" class="bd">VPC A</text><text x="90.0" y="124.0" text-anchor="middle" class="s">10.11.0.0/16</text><rect x="270.0" y="84.0" width="120.0" height="52.0" rx="8" class="t"/><text x="330.0" y="106.0" text-anchor="middle" class="bd">VPC B</text><text x="330.0" y="124.0" text-anchor="middle" class="s">10.12.0.0/16</text><rect x="150.0" y="234.0" width="120.0" height="52.0" rx="8" class="t"/><text x="210.0" y="256.0" text-anchor="middle" class="bd">VPC C</text><text x="210.0" y="274.0" text-anchor="middle" class="s">10.13.0.0/16</text><line x1="151.0" y1="110.0" x2="268.0" y2="110.0" class="lt"/><text x="210.0" y="102.0" text-anchor="middle" class="s">peered</text><line x1="310.0" y1="137.0" x2="245.0" y2="233.0" class="lt"/><text x="300.0" y="190.0" class="s">peered</text><line x1="110.0" y1="137.0" x2="175.0" y2="233.0" class="lh"/><text x="60.0" y="190.0" class="s">no path A↔C</text><text x="210.0" y="320.0" text-anchor="middle" class="s">n networks need n(n−1)/2 peerings</text><text x="660.0" y="18.0" text-anchor="middle" class="bd">Hub and spoke</text><rect x="560.0" y="140.0" width="200.0" height="80.0" rx="8" class="tf"/><text x="660.0" y="160.0" text-anchor="middle" class="wt bd">Hub</text><text x="660.0" y="178.0" text-anchor="middle" class="wt">Transit Gateway / hub VNet</text><text x="660.0" y="194.0" text-anchor="middle" class="wt">firewall · DNS resolvers</text><text x="660.0" y="210.0" text-anchor="middle" class="wt">shared egress</text><rect x="470.0" y="50.0" width="150.0" height="46.0" rx="8" class="w"/><text x="545.0" y="69.0" text-anchor="middle" class="bd">prod</text><text x="545.0" y="87.0" text-anchor="middle" class="s">spoke</text><line x1="545.0" y1="97.0" x2="660.0" y2="139.0" class="l"/><rect x="680.0" y="50.0" width="150.0" height="46.0" rx="8" class="w"/><text x="755.0" y="69.0" text-anchor="middle" class="bd">staging</text><text x="755.0" y="87.0" text-anchor="middle" class="s">spoke</text><line x1="755.0" y1="97.0" x2="660.0" y2="139.0" class="l"/><rect x="470.0" y="260.0" width="150.0" height="46.0" rx="8" class="w"/><text x="545.0" y="279.0" text-anchor="middle" class="bd">dev</text><text x="545.0" y="297.0" text-anchor="middle" class="s">spoke</text><line x1="545.0" y1="259.0" x2="660.0" y2="221.0" class="l"/><rect x="680.0" y="260.0" width="150.0" height="46.0" rx="8" class="w"/><text x="755.0" y="279.0" text-anchor="middle" class="bd">shared services</text><text x="755.0" y="297.0" text-anchor="middle" class="s">spoke</text><line x1="755.0" y1="259.0" x2="660.0" y2="221.0" class="l"/><rect x="790.0" y="150.0" width="100.0" height="60.0" rx="8" class="h"/><text x="840.0" y="176.0" text-anchor="middle" class="bd">On-premises</text><text x="840.0" y="194.0" text-anchor="middle" class="s">VPN · DX · ER</text><line x1="761.0" y1="180.0" x2="788.0" y2="180.0" class="lh" marker-end="url(#ah)"/>
@@ -595,7 +596,7 @@ a peer network 10.20.128.0/17 would overlap this VPC: True</code></pre>
     </tbody>
   </table>
 
-  <h3>8.1 Virtual machine choices that matter</h3>
+  <h3 id="ch8.8-1-virtual-machine-choices-that-matter" data-sec="ch8.8-1-virtual-machine-choices-that-matter">8.1 Virtual machine choices that matter</h3>
   <ul>
     <li><b>Family</b>: general purpose, compute-optimised, memory-optimised, storage-optimised, accelerated (GPU). On AWS the letter says it: <code>m</code>, <code>c</code>, <code>r</code>, <code>i</code>, <code>g</code>/<code>p</code>.</li>
     <li><b>CPU architecture</b>: x86 (Intel, AMD) or Arm (AWS Graviton, Azure Cobalt, Google Axion). Arm instances are typically cheaper per unit of work for Node.js, Java, Python and Go services that have no x86-only dependencies; container images must be built for <code>arm64</code> (Book 9).</li>
@@ -603,7 +604,7 @@ a peer network 10.20.128.0/17 would overlap this VPC: True</code></pre>
     <li><b>Purchase model</b>: on-demand; one- or three-year commitments (Savings Plans, reservations) for 30–70 % less; spot capacity for up to about 90 % less, reclaimable with two minutes' notice (AWS) or 30 seconds (Azure).</li>
   </ul>
 
-  <h3>8.2 Immutable instances</h3>
+  <h3 id="ch8.8-2-immutable-instances" data-sec="ch8.8-2-immutable-instances">8.2 Immutable instances</h3>
   <p>In the cloud, servers are not repaired; they are replaced. An image (AMI, Azure managed image, or a container image) is built once by a pipeline; instances launch from it, configure themselves at boot with user data or cloud-init, and are terminated rather than patched in place. Autoscaling groups (Azure: virtual machine scale sets) keep a target number of healthy instances across zones, replace failed ones, and roll out new images gradually. Logging in to a production instance by SSH to change something is a sign that this discipline is missing; Session Manager (AWS) and Bastion (Azure) exist for emergency access without opening port 22.</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -635,7 +636,7 @@ a peer network 10.20.128.0/17 would overlap this VPC: True</code></pre>
       <tr><td>Typical use</td><td>Boot disks, self-managed databases</td><td>Shared assets, legacy apps, home directories</td><td>Uploads, backups, logs, static web, data lakes</td></tr>
     </tbody>
   </table>
-  <h3>9.1 Object storage is the centre of gravity</h3>
+  <h3 id="ch9.9-1-object-storage-is-the-centre-of-gravity" data-sec="ch9.9-1-object-storage-is-the-centre-of-gravity">9.1 Object storage is the centre of gravity</h3>
   <p>Object storage became the default place for anything that is not a database row. It is cheap per GB, practically unlimited, durable (designed for 99.999999999 % annual durability on AWS and Azure for the standard classes), and reachable from everywhere with signed URLs (Book 3, Chapter 14 describes presigned and multipart uploads). Lifecycle rules move objects automatically to colder, cheaper classes as they age, at the cost of retrieval fees and, for archive tiers, hours of delay. Versioning and object lock protect against deletion and ransomware.</p>
   <div class="warn"><b>The classic breach</b><p>Publicly readable buckets have leaked more cloud data than any other misconfiguration. AWS now blocks public access and disables ACLs on new buckets by default; Azure storage accounts can disable anonymous access account-wide. Keep those defaults, serve public files through a CDN with an origin identity, and share private files with short-lived signed URLs.</p></div>
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -664,7 +665,7 @@ a peer network 10.20.128.0/17 would overlap this VPC: True</code></pre>
       <tr><td>Streaming log</td><td>Kinesis, MSK (Kafka)</td><td>Event Hubs (Kafka API)</td><td>Pub/Sub, Managed Kafka</td></tr>
     </tbody>
   </table>
-  <h3>10.1 What "managed" includes</h3>
+  <h3 id="ch10.10-1-what-managed-includes" data-sec="ch10.10-1-what-managed-includes">10.1 What "managed" includes</h3>
   <ul>
     <li><b>Included</b>: installation, OS and minor-version patching in a maintenance window, automated backups with point-in-time restore, a standby replica in another zone with automatic failover, storage growth, metrics.</li>
     <li><b>Not included</b>: schema and index design, slow queries, connection management, major-version upgrades (scheduled by the customer), network exposure, user permissions, cost control, and testing restores.</li>
@@ -699,7 +700,7 @@ a peer network 10.20.128.0/17 would overlap this VPC: True</code></pre>
     </tbody>
   </table>
   <p>Terraform changed its licence to the Business Source License in 2023; OpenTofu is the open-source fork under the Linux Foundation and is compatible with the same configuration language. Either is the usual choice when more than one provider is involved. CDK is popular with TypeScript teams on AWS-only stacks; Bicep is the native, state-free choice on Azure.</p>
-  <h3>11.1 Rules that prevent disasters</h3>
+  <h3 id="ch11.11-1-rules-that-prevent-disasters" data-sec="ch11.11-1-rules-that-prevent-disasters">11.1 Rules that prevent disasters</h3>
   <ol>
     <li>Store state remotely with locking and versioning; never on a laptop; never commit it (it contains secrets).</li>
     <li>Apply only from CI/CD with a reviewed plan, using a deployment role obtained by OIDC, not personal credentials.</li>
@@ -719,7 +720,7 @@ a peer network 10.20.128.0/17 would overlap this VPC: True</code></pre>
   <span class="chno">Part II · Chapter 12</span>
   <h2 class="ch">Observability, cost and FinOps</h2>
   <p class="lead">A cloud bill is a usage log priced line by line. Most surprises come from four places: compute left running, storage nobody deletes, managed network components billed per hour and per GB, and data leaving the cloud. Book 3, Chapter 10 covers metrics, logs and traces; this chapter covers the money.</p>
-  <h3>12.1 Where the money goes</h3>
+  <h3 id="ch12.12-1-where-the-money-goes" data-sec="ch12.12-1-where-the-money-goes">12.1 Where the money goes</h3>
   <table class="stack">
     <thead><tr><th>Line item</th><th>Billed by</th><th>Common waste</th></tr></thead>
     <tbody>
@@ -732,7 +733,7 @@ a peer network 10.20.128.0/17 would overlap this VPC: True</code></pre>
       <tr><td>Logs and metrics</td><td>GB ingested and retained</td><td>Debug logging in production; infinite retention</td></tr>
     </tbody>
   </table>
-  <h3>12.2 Lab: the NAT gateway bill</h3>
+  <h3 id="ch12.12-2-lab-the-nat-gateway-bill" data-sec="ch12.12-2-lab-the-nat-gateway-bill">12.2 Lab: the NAT gateway bill</h3>
   <p>A workload in three zones exchanges 2 000 GB a month with S3 and sends 300 GB a month to the internet from private subnets. The lab computed three designs with AWS list prices for US East (NAT gateway $0.045 per hour and $0.045 per GB processed, public IPv4 $0.005 per hour, internet egress $0.09 per GB after 100 GB free):</p>
   <pre class="lab" data-label="Real output · AWS US East list prices, December 2026 (Python), lab machine"><code>Workload: 3 AZs; 2 000 GB/month to and from S3; 300 GB/month sent to the internet
 
@@ -744,7 +745,7 @@ single NAT gateway (one AZ) + S3 endpoint       36.50    13.50    18.00     68.0
 An idle NAT gateway with its address costs $36.50/month before any traffic.
 One public IPv4 address left attached all year: $43.80</code></pre>
   <p>Adding a free S3 gateway endpoint removes 2 000 GB from the NAT gateway and saves $90 a month without changing any code. Using one NAT gateway instead of three saves another $73, at the price of an availability dependency on one zone and about $0.01 per GB in each direction for traffic crossing zones to reach it. That trade is acceptable for development, rarely for production. AWS's regional NAT gateway mode (November 2025) spans zones automatically but is still billed per hour per zone in use.</p>
-  <h3>12.3 Controls that work</h3>
+  <h3 id="ch12.12-3-controls-that-work" data-sec="ch12.12-3-controls-that-work">12.3 Controls that work</h3>
   <ol>
     <li><b>Budgets and anomaly alerts</b> on every account from day one (AWS Budgets and Cost Anomaly Detection; Azure Cost Management budgets).</li>
     <li><b>Mandatory tags</b> (<code>owner</code>, <code>env</code>, <code>service</code>, <code>cost-center</code>) enforced by policy, so every cost line has an owner.</li>
@@ -763,7 +764,7 @@ One public IPv4 address left attached all year: $43.80</code></pre>
 <!-- ================= CHAPTER 13 ================= -->
 <section class="chapter" id="ch13"><div class="wrap">
   <span class="chno">Part II · Chapter 13</span>
-  <h2 class="ch">Reliability and disaster recovery</h2>
+  <h2 class="ch" data-sec="ch13.all">Reliability and disaster recovery</h2>
   <p class="lead">Clouds fail in known shapes: a single instance dies, a zone loses power or network, a region's control plane or a core service degrades, a human deletes the wrong thing. Each shape has a matching defence, and each defence has a price. The design starts from two numbers agreed with the business.</p>
   <ul>
     <li><b>RTO</b> (recovery time objective): how long the service may be down.</li>
@@ -799,7 +800,7 @@ One public IPv4 address left attached all year: $43.80</code></pre>
   <h2 class="ch">Setting up AWS properly</h2>
   <p class="lead">An AWS account is created with one all-powerful identity, the root user, and nothing else. The first hour of a new AWS estate decides whether it stays governable. This chapter gives that hour step by step, and then shows how to explore an existing company account without risk.</p>
 
-  <h3>14.1 The first hour of a new organisation</h3>
+  <h3 id="ch14.14-1-the-first-hour-of-a-new-organisation" data-sec="ch14.14-1-the-first-hour-of-a-new-organisation">14.1 The first hour of a new organisation</h3>
   <ol>
     <li><b>Secure the root user</b>: long random password in a password manager, hardware or passkey MFA, no access keys, a shared mailbox as the email address. Then stop using it.</li>
     <li><b>Create the organisation</b> from this account, which becomes the management account. Enable all features.</li>
@@ -820,7 +821,7 @@ aws sts get-caller-identity --profile acme-dev
 }</code></pre>
   <p>The ARN shows the essential mechanism: a human never acts as a permanent IAM user. They <b>assume a role</b> through Identity Center and receive temporary credentials that expire after the session length (one to twelve hours).</p>
 
-  <h3>14.2 Exploring an existing company account safely</h3>
+  <h3 id="ch14.14-2-exploring-an-existing-company-account-safel" data-sec="ch14.14-2-exploring-an-existing-company-account-safel">14.2 Exploring an existing company account safely</h3>
   <p>Broad access to a production account is the most valuable and the most dangerous learning resource. The safe pattern is to request, or switch to, a read-only permission set and to use only <i>Describe</i>, <i>List</i> and <i>Get</i> calls. AWS's <code>ReadOnlyAccess</code> managed policy can read data (for example, download S3 objects and read DynamoDB items); <code>ViewOnlyAccess</code> sees configuration without data and is the better choice for learning.</p>
   <pre><code><span class="c"># Who am I, and where?</span>
 aws sts get-caller-identity
@@ -861,7 +862,7 @@ aws ce get-cost-and-usage --time-period Start=2026-12-01,End=2026-12-22 --granul
   <h2 class="ch">IAM on AWS</h2>
   <p class="lead">AWS Identity and Access Management is the most important AWS service to understand, because every other service is reached through it. This chapter reads real policy documents line by line: an identity policy, a role trust policy for CI/CD, a resource policy, a permissions boundary and an SCP.</p>
 
-  <h3>15.1 Anatomy of a policy</h3>
+  <h3 id="ch15.15-1-anatomy-of-a-policy" data-sec="ch15.15-1-anatomy-of-a-policy">15.1 Anatomy of a policy</h3>
   <pre><code>{
   "Version": "2012-10-17",                       <span class="c">// policy language version; always this value</span>
   "Statement": [
@@ -885,7 +886,7 @@ aws ce get-cost-and-usage --time-period Start=2026-12-01,End=2026-12-22 --granul
 }</code></pre>
   <p>Three details catch everyone. First, some actions apply to the bucket (<code>s3:ListBucket</code>) and others to objects (<code>s3:GetObject</code>), so they need different resource ARNs. Second, <code>${aws:PrincipalTag/tenant}</code> is a policy variable: one policy serves every tenant by reading a tag on the caller's session (attribute-based access control, ABAC). Third, the comments above are for reading only: JSON policies cannot contain comments.</p>
 
-  <h3>15.2 Roles and trust policies</h3>
+  <h3 id="ch15.15-2-roles-and-trust-policies" data-sec="ch15.15-2-roles-and-trust-policies">15.2 Roles and trust policies</h3>
   <p>A role has two policies. The <b>permissions policy</b> says what the role may do; the <b>trust policy</b> says who may assume it. This trust policy lets one GitHub repository's <code>main</code> branch assume a deployment role through OpenID Connect, with no stored AWS keys anywhere:</p>
   <pre><code>{
   "Version": "2012-10-17",
@@ -903,7 +904,7 @@ aws ce get-cost-and-usage --time-period Start=2026-12-01,End=2026-12-22 --granul
 }</code></pre>
   <p>GitHub signs a short-lived token stating which repository and branch the workflow runs for; AWS STS verifies the signature against GitHub's published keys and the conditions above, then issues credentials valid for an hour. Omitting the <code>sub</code> condition would let any repository on GitHub assume the role, a real and repeatedly exploited mistake.</p>
 
-  <h3>15.3 Resource policies, boundaries and SCPs</h3>
+  <h3 id="ch15.15-3-resource-policies-boundaries-and-scps" data-sec="ch15.15-3-resource-policies-boundaries-and-scps">15.3 Resource policies, boundaries and SCPs</h3>
   <table class="stack">
     <thead><tr><th>Policy type</th><th>Attached to</th><th>Grants?</th><th>Typical use</th></tr></thead>
     <tbody>
@@ -934,7 +935,7 @@ aws ce get-cost-and-usage --time-period Start=2026-12-01,End=2026-12-22 --granul
 }</code></pre>
   <p>SCPs and RCPs do not affect the management account, which is one more reason to run no workloads there.</p>
 
-  <h3>15.4 Tools that find mistakes</h3>
+  <h3 id="ch15.15-4-tools-that-find-mistakes" data-sec="ch15.15-4-tools-that-find-mistakes">15.4 Tools that find mistakes</h3>
   <ul>
     <li><b>IAM Access Analyzer</b>: external-access findings (what is shared outside the account or organisation), unused-access findings (roles, keys and permissions not used), and policy validation and checks in CI.</li>
     <li><b>IAM policy simulator</b>: evaluates a principal's policies against chosen actions and resources.</li>
@@ -954,7 +955,7 @@ aws ce get-cost-and-usage --time-period Start=2026-12-01,End=2026-12-22 --granul
   <h2 class="ch">VPC on AWS</h2>
   <p class="lead">This chapter turns the provider-neutral design of Chapter 7 into AWS resources, in Terraform, and lists the AWS-specific behaviours that matter in production.</p>
 
-  <h3>16.1 The resources</h3>
+  <h3 id="ch16.16-1-the-resources" data-sec="ch16.16-1-the-resources">16.1 The resources</h3>
   <table class="stack">
     <thead><tr><th>Resource</th><th>Role</th></tr></thead>
     <tbody>
@@ -969,7 +970,7 @@ aws ce get-cost-and-usage --time-period Start=2026-12-01,End=2026-12-22 --granul
     </tbody>
   </table>
 
-  <h3>16.2 The network in Terraform</h3>
+  <h3 id="ch16.16-2-the-network-in-terraform" data-sec="ch16.16-2-the-network-in-terraform">16.2 The network in Terraform</h3>
   <pre><code>locals {
   azs  = ["eu-central-1a", "eu-central-1b", "eu-central-1c"]
   cidr = "10.20.0.0/16"
@@ -1110,7 +1111,7 @@ resource "aws_vpc_security_group_ingress_rule" "db_from_app" {
 }</code></pre>
   <p>The <code>cidrsubnet</code> calls produce exactly the addresses computed by the lab in Chapter 7: <code>cidrsubnet("10.20.0.0/16", 4, 1)</code> is <code>10.20.16.0/20</code> and <code>cidrsubnet("10.20.0.0/16", 8, 64)</code> is <code>10.20.64.0/24</code>. Security-group rules are separate resources (<code>aws_vpc_security_group_ingress_rule</code>), which avoids the conflicts of inline rules, and every rule between tiers references a group rather than an address range.</p>
 
-  <h3>16.3 AWS-specific behaviours</h3>
+  <h3 id="ch16.16-3-aws-specific-behaviours" data-sec="ch16.16-3-aws-specific-behaviours">16.3 AWS-specific behaviours</h3>
   <ul>
     <li><b>Default VPC</b>: every region of a new account has a default VPC whose subnets are all public. Delete it in production accounts or never use it.</li>
     <li><b>Public IPv4 costs money</b>: $0.005 per hour per address since February 2024, whether attached or idle. IPv6 addresses are free; dual-stack load balancers and egress-only internet gateways reduce IPv4 use.</li>
@@ -1132,10 +1133,10 @@ resource "aws_vpc_security_group_ingress_rule" "db_from_app" {
   <h2 class="ch">Compute on AWS</h2>
   <p class="lead">AWS offers every point of the compute spectrum of Chapter 8, often in several variants. Book 3, Chapter 25 maps the services to layers; this chapter covers how to choose and configure them.</p>
 
-  <h3>17.1 EC2</h3>
+  <h3 id="ch17.17-1-ec2" data-sec="ch17.17-1-ec2">17.1 EC2</h3>
   <p>An instance type name encodes its shape: <code>m7g.large</code> is family <i>m</i> (general purpose), generation 7, <i>g</i> = Graviton (Arm), size <i>large</i> (2 vCPUs, 8 GiB). Other suffixes: <i>i</i> Intel, <i>a</i> AMD, <i>d</i> local NVMe, <i>n</i> enhanced networking. Every size step doubles vCPUs, memory and price. Instances launch from an AMI, with an IAM instance profile, into a subnet and security groups, with user data that runs at first boot. Production instances belong to an <b>Auto Scaling group</b> built from a launch template, spread across zones, registered with a load balancer target group, and replaced by instance refresh when the AMI changes. Require IMDSv2 (session-token metadata) on every instance; it blocks the server-side request forgery attacks that stole role credentials through IMDSv1 (Book 6).</p>
 
-  <h3>17.2 Containers: ECS, Fargate and EKS</h3>
+  <h3 id="ch17.17-2-containers-ecs-fargate-and-eks" data-sec="ch17.17-2-containers-ecs-fargate-and-eks">17.2 Containers: ECS, Fargate and EKS</h3>
   <table class="stack">
     <thead><tr><th>Option</th><th>Who runs the servers</th><th>When to use</th></tr></thead>
     <tbody>
@@ -1147,7 +1148,7 @@ resource "aws_vpc_security_group_ingress_rule" "db_from_app" {
   </table>
   <p>An ECS service runs a <b>task definition</b>: the container image, CPU and memory, ports, environment, secrets, logging and two IAM roles. The <b>execution role</b> lets the ECS agent pull the image and read secrets; the <b>task role</b> is what the application code uses to call AWS. Confusing the two is the most common ECS permission error.</p>
 
-  <h3>17.3 Lambda</h3>
+  <h3 id="ch17.17-3-lambda" data-sec="ch17.17-3-lambda">17.3 Lambda</h3>
   <table class="stack">
     <thead><tr><th>Property</th><th>Value</th></tr></thead>
     <tbody>
@@ -1174,7 +1175,7 @@ resource "aws_vpc_security_group_ingress_rule" "db_from_app" {
   <h2 class="ch">Data and messaging on AWS</h2>
   <p class="lead">Most AWS architectures rest on S3 for files, a relational or document database for records, a cache, and queues and events between components. This chapter covers the configuration choices that matter for each.</p>
 
-  <h3>18.1 S3 in production</h3>
+  <h3 id="ch18.18-1-s3-in-production" data-sec="ch18.18-1-s3-in-production">18.1 S3 in production</h3>
   <ul>
     <li><b>Consistency</b>: strong read-after-write for all operations since December 2020; a successful PUT is immediately visible to GET and LIST.</li>
     <li><b>Limits</b>: objects up to 50 TB (since December 2025; previously 5 TB); single PUT up to 5 GB; multipart uploads of up to 10 000 parts (Book 3, Chapter 14).</li>
@@ -1206,7 +1207,7 @@ resource "aws_vpc_security_group_ingress_rule" "db_from_app" {
 }
 aws s3api put-bucket-lifecycle-configuration --bucket acme-app-logs --lifecycle-configuration file://lifecycle.json</code></pre>
 
-  <h3>18.2 Databases</h3>
+  <h3 id="ch18.18-2-databases" data-sec="ch18.18-2-databases">18.2 Databases</h3>
   <table class="stack">
     <thead><tr><th>Service</th><th>What it is</th><th>Choose it when</th></tr></thead>
     <tbody>
@@ -1219,7 +1220,7 @@ aws s3api put-bucket-lifecycle-configuration --bucket acme-app-logs --lifecycle-
     </tbody>
   </table>
 
-  <h3>18.3 Messaging and workflows</h3>
+  <h3 id="ch18.18-3-messaging-and-workflows" data-sec="ch18.18-3-messaging-and-workflows">18.3 Messaging and workflows</h3>
   <table class="stack">
     <thead><tr><th>Service</th><th>Pattern</th><th>Key settings</th></tr></thead>
     <tbody>
@@ -1262,7 +1263,7 @@ fields @timestamp, level, route, duration_ms
 | filter level = "error" or duration_ms > 1000
 | stats count(*) as events, avg(duration_ms) as avg_ms, pct(duration_ms, 99) as p99_ms by bin(5m), route
 | sort events desc</code></pre>
-  <h3>19.1 The Well-Architected Framework</h3>
+  <h3 id="ch19.19-1-the-well-architected-framework" data-sec="ch19.19-1-the-well-architected-framework">19.1 The Well-Architected Framework</h3>
   <p>AWS's review framework organises design questions into six pillars: operational excellence, security, reliability, performance efficiency, cost optimisation and sustainability. Its value is the question list: going through it for a real workload reveals the missing backup test, the single-zone NAT, the unencrypted queue, the absent budget. Azure publishes a framework of the same name and structure.</p>
   <div class="sum"><h4>Chapter summary</h4><ul>
     <li>CloudWatch for metrics, logs and alarms (set log retention); CloudTrail and Config for who changed what.</li>
@@ -1282,7 +1283,7 @@ fields @timestamp, level, route, duration_ms
     </svg>
     <figcaption><b>Figure 20.1 — One application on AWS.</b> Nothing in the private and data tiers has a public IP. The only public entry points are CloudFront and the load balancer; the database is reached privately; deployments use short-lived credentials from OIDC.</figcaption>
   </figure>
-  <h3>20.1 Decisions and why</h3>
+  <h3 id="ch20.20-1-decisions-and-why" data-sec="ch20.20-1-decisions-and-why">20.1 Decisions and why</h3>
   <table class="stack">
     <thead><tr><th>Decision</th><th>Reason</th></tr></thead>
     <tbody>
@@ -1296,7 +1297,7 @@ fields @timestamp, level, route, duration_ms
       <tr><td>GitHub Actions with OIDC</td><td>No AWS keys in the CI system (Chapter 15).</td></tr>
     </tbody>
   </table>
-  <h3>20.2 The API service in Terraform</h3>
+  <h3 id="ch20.20-2-the-api-service-in-terraform" data-sec="ch20.20-2-the-api-service-in-terraform">20.2 The API service in Terraform</h3>
   <pre><code>resource "aws_ecs_cluster" "main" {
   name = "prod"
   setting {
@@ -1359,7 +1360,7 @@ resource "aws_cloudwatch_log_group" "api" {
   name              = "/ecs/api"
   retention_in_days = 30
 }</code></pre>
-  <h3>20.3 The deployment pipeline</h3>
+  <h3 id="ch20.20-3-the-deployment-pipeline" data-sec="ch20.20-3-the-deployment-pipeline">20.3 The deployment pipeline</h3>
   <pre><code><span class="c"># .github/workflows/deploy.yml</span>
 name: deploy-api
 on:
@@ -1414,7 +1415,7 @@ jobs:
   <h2 class="ch">Azure's resource and identity model</h2>
   <p class="lead">Azure feels different from AWS mainly because of three design choices: every person and workload lives in one Entra ID directory shared with Microsoft 365; every resource belongs to a resource group; and every request passes through one front door, Azure Resource Manager, which applies role-based access control and policy uniformly to every service.</p>
 
-  <h3>21.1 Azure Resource Manager</h3>
+  <h3 id="ch21.21-1-azure-resource-manager" data-sec="ch21.21-1-azure-resource-manager">21.1 Azure Resource Manager</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 380" role="img" aria-label="Azure Resource Manager: the portal, Azure CLI, PowerShell, SDKs, Bicep and Terraform obtain an OAuth token from Entra ID and call the Resource Manager endpoint management.azure.com. Resource Manager checks Azure RBAC role assignments inherited from management group, subscription, resource group and resource scopes, evaluates Azure Policy assignments (deny, audit, modify, deploy-if-not-exists), records the operation in the Activity Log, and forwards the request to the resource provider such as Microsoft.Compute, Microsoft.Network or Microsoft.Storage.">
       <rect x="20.0" y="40.0" width="210.0" height="46.0" rx="8" class="w"/><text x="125.0" y="67.0" text-anchor="middle" class="bd">Portal</text><line x1="231.0" y1="63.0" x2="298.0" y2="190.0" class="l" marker-end="url(#a)"/><rect x="20.0" y="104.0" width="210.0" height="46.0" rx="8" class="w"/><text x="125.0" y="131.0" text-anchor="middle" class="bd">Azure CLI / PowerShell</text><line x1="231.0" y1="127.0" x2="298.0" y2="190.0" class="l" marker-end="url(#a)"/><rect x="20.0" y="168.0" width="210.0" height="46.0" rx="8" class="w"/><text x="125.0" y="195.0" text-anchor="middle" class="bd">SDKs (DefaultAzureCredential)</text><line x1="231.0" y1="191.0" x2="298.0" y2="190.0" class="l" marker-end="url(#a)"/><rect x="20.0" y="232.0" width="210.0" height="46.0" rx="8" class="w"/><text x="125.0" y="259.0" text-anchor="middle" class="bd">Bicep / Terraform</text><line x1="231.0" y1="255.0" x2="298.0" y2="190.0" class="l" marker-end="url(#a)"/><rect x="300.0" y="30.0" width="250.0" height="64.0" rx="8" class="tf"/><text x="425.0" y="50.0" text-anchor="middle" class="wt bd">Microsoft Entra ID</text><text x="425.0" y="68.0" text-anchor="middle" class="wt">issues OAuth 2.0 token</text><text x="425.0" y="84.0" text-anchor="middle" class="wt">users, groups, identities</text><path d="M231,60 C260,60 270,62 298,62" class="ld" fill="none" marker-end="url(#a)"/><rect x="300.0" y="150.0" width="250.0" height="80.0" rx="8" class="tf"/><text x="425.0" y="170.0" text-anchor="middle" class="wt bd">Azure Resource Manager</text><text x="425.0" y="188.0" text-anchor="middle" class="wt">management.azure.com</text><text x="425.0" y="204.0" text-anchor="middle" class="wt">one front door for every</text><text x="425.0" y="220.0" text-anchor="middle" class="wt">service</text><line x1="425.0" y1="95.0" x2="425.0" y2="148.0" class="lt" marker-end="url(#at)"/><text x="433.0" y="125.0" class="s">token</text><rect x="240.0" y="280.0" width="170.0" height="56.0" rx="8" class="h"/><text x="325.0" y="296.0" text-anchor="middle" class="bd">Azure RBAC</text><text x="325.0" y="314.0" text-anchor="middle" class="s">role assignments</text><text x="325.0" y="330.0" text-anchor="middle" class="s">inherited by scope</text><rect x="430.0" y="280.0" width="170.0" height="56.0" rx="8" class="h"/><text x="515.0" y="296.0" text-anchor="middle" class="bd">Azure Policy</text><text x="515.0" y="314.0" text-anchor="middle" class="s">deny · audit · modify</text><text x="515.0" y="330.0" text-anchor="middle" class="s">deploy-if-not-exists</text><line x1="380.0" y1="231.0" x2="330.0" y2="278.0" class="l" marker-end="url(#a)"/><line x1="470.0" y1="231.0" x2="510.0" y2="278.0" class="l" marker-end="url(#a)"/><rect x="650.0" y="30.0" width="230.0" height="44.0" rx="8" class="b"/><text x="765.0" y="56.0" text-anchor="middle" class="bd">Microsoft.Compute</text><line x1="551.0" y1="190.0" x2="648.0" y2="52.0" class="lt" marker-end="url(#at)"/><rect x="650.0" y="86.0" width="230.0" height="44.0" rx="8" class="b"/><text x="765.0" y="112.0" text-anchor="middle" class="bd">Microsoft.Network</text><line x1="551.0" y1="190.0" x2="648.0" y2="108.0" class="lt" marker-end="url(#at)"/><rect x="650.0" y="142.0" width="230.0" height="44.0" rx="8" class="b"/><text x="765.0" y="168.0" text-anchor="middle" class="bd">Microsoft.Storage</text><line x1="551.0" y1="190.0" x2="648.0" y2="164.0" class="lt" marker-end="url(#at)"/><rect x="650.0" y="198.0" width="230.0" height="44.0" rx="8" class="b"/><text x="765.0" y="224.0" text-anchor="middle" class="bd">Microsoft.App</text><line x1="551.0" y1="190.0" x2="648.0" y2="220.0" class="lt" marker-end="url(#at)"/><rect x="650.0" y="270.0" width="230.0" height="50.0" rx="8" class="w"/><text x="765.0" y="291.0" text-anchor="middle" class="bd">Activity Log</text><text x="765.0" y="309.0" text-anchor="middle" class="s">every operation, who and when</text><line x1="551.0" y1="215.0" x2="648.0" y2="290.0" class="ld" marker-end="url(#a)"/><text x="20.0" y="370.0" class="s">Scopes: management group → subscription → resource group → resource</text>
@@ -1423,7 +1424,7 @@ jobs:
   </figure>
   <p>Every Azure resource has an ID that spells out its place in the hierarchy: <code>/subscriptions/{id}/resourceGroups/rg-api-prod/providers/Microsoft.App/containerApps/ca-api-prod</code>. A <b>resource group</b> is a lifecycle container: resources that are deployed, secured and deleted together go into one group (one application environment, for example), and deleting the group deletes everything in it. Resource groups have a location for their metadata, but may hold resources in any region.</p>
 
-  <h3>21.2 Entra ID and Azure RBAC</h3>
+  <h3 id="ch21.21-2-entra-id-and-azure-rbac" data-sec="ch21.21-2-entra-id-and-azure-rbac">21.2 Entra ID and Azure RBAC</h3>
   <p>Microsoft Entra ID (formerly Azure Active Directory) is the identity provider: users, groups, applications (app registrations and their service principals) and managed identities. <b>Azure RBAC</b> grants access by assigning a role to a principal at a scope; assignments inherit down the hierarchy.</p>
   <table class="stack">
     <thead><tr><th>Role</th><th>Allows</th></tr></thead>
@@ -1438,7 +1439,7 @@ jobs:
   <p>The distinction between <b>control-plane</b> and <b>data-plane</b> roles is the first Azure concept to master. A Contributor on a storage account can change its configuration but, with RBAC-only data access, cannot read the blobs; reading them needs a data role such as Storage Blob Data Reader. This separation lets platform teams administer resources without seeing their contents.</p>
   <p><b>Managed identities</b> are Azure's workload identities. A <i>system-assigned</i> identity lives and dies with one resource; a <i>user-assigned</i> identity is a separate resource that can be attached to several, and survives redeployments. Code obtains tokens through <code>DefaultAzureCredential</code> in the Azure SDKs, which tries environment variables, workload identity, managed identity and finally the developer's <code>az login</code>, so the same code runs locally and in Azure without secrets.</p>
 
-  <h3>21.3 Azure Policy</h3>
+  <h3 id="ch21.21-3-azure-policy" data-sec="ch21.21-3-azure-policy">21.3 Azure Policy</h3>
   <p>Azure Policy evaluates every create and update request, and periodically every existing resource, against rules assigned at a scope. Effects include <code>Deny</code>, <code>Audit</code>, <code>Modify</code> (for example, add a missing tag), <code>DeployIfNotExists</code> (for example, attach diagnostic settings) and <code>DenyAction</code> (block deletes). Built-in initiatives such as the Microsoft cloud security benchmark bundle hundreds of rules.</p>
   <pre><code>{
   "properties": {
@@ -1455,7 +1456,7 @@ jobs:
   }
 }</code></pre>
 
-  <h3>21.4 Exploring a company tenant safely</h3>
+  <h3 id="ch21.21-4-exploring-a-company-tenant-safely" data-sec="ch21.21-4-exploring-a-company-tenant-safely">21.4 Exploring a company tenant safely</h3>
   <pre><code>az login                                       <span class="c"># Entra ID sign-in, MFA, tokens cached locally</span>
 az account list --query "[].{name:name, id:id, tenant:tenantId}" -o table
 az account set --subscription "acme-prod"
@@ -1482,7 +1483,7 @@ az monitor activity-log list --offset 7d --query "[].{time:eventTimestamp, op:op
   <h2 class="ch">Networking and compute on Azure</h2>
   <p class="lead">Azure's networking concepts match those of Chapter 7 with different names and a few different defaults. Its compute range is broad, with two platforms that have no exact AWS twin: App Service and Container Apps.</p>
 
-  <h3>22.1 Virtual networks</h3>
+  <h3 id="ch22.22-1-virtual-networks" data-sec="ch22.22-1-virtual-networks">22.1 Virtual networks</h3>
   <table class="stack">
     <thead><tr><th>Azure</th><th>AWS equivalent</th><th>Differences that matter</th></tr></thead>
     <tbody>
@@ -1499,7 +1500,7 @@ az monitor activity-log list --offset 7d --query "[].{time:eventTimestamp, op:op
   </table>
   <div class="warn"><b>Outbound access changed in 2026</b><p>Historically, a VM without any outbound configuration silently received a shared outbound public IP ("default outbound access"). For virtual networks created with API versions released after 31 March 2026, subnets are private by default: VMs have no internet access until an explicit method is configured (NAT Gateway, load-balancer outbound rules, or a public IP). Existing VNets are unchanged. Templates written for older behaviour fail in new environments with timeouts on package downloads.</p></div>
 
-  <h3>22.2 Load balancing and edge</h3>
+  <h3 id="ch22.22-2-load-balancing-and-edge" data-sec="ch22.22-2-load-balancing-and-edge">22.2 Load balancing and edge</h3>
   <table class="stack">
     <thead><tr><th>Service</th><th>Layer and scope</th><th>AWS counterpart</th></tr></thead>
     <tbody>
@@ -1510,7 +1511,7 @@ az monitor activity-log list --offset 7d --query "[].{time:eventTimestamp, op:op
     </tbody>
   </table>
 
-  <h3>22.3 Compute</h3>
+  <h3 id="ch22.22-3-compute" data-sec="ch22.22-3-compute">22.3 Compute</h3>
   <table class="stack">
     <thead><tr><th>Service</th><th>What it is</th><th>Use it for</th></tr></thead>
     <tbody>
@@ -1536,7 +1537,7 @@ az monitor activity-log list --offset 7d --query "[].{time:eventTimestamp, op:op
   <h2 class="ch">Data, security and operations on Azure</h2>
   <p class="lead">Azure groups several storage services into one resource, the storage account, offers a family of databases around Azure SQL and Cosmos DB, and concentrates observability in Azure Monitor with one query language, KQL.</p>
 
-  <h3>23.1 Storage accounts</h3>
+  <h3 id="ch23.23-1-storage-accounts" data-sec="ch23.23-1-storage-accounts">23.1 Storage accounts</h3>
   <p>A storage account is a namespace (<code>acmeuploads.blob.core.windows.net</code>) holding Blob containers, file shares, queues and tables, with one redundancy setting and one network configuration.</p>
   <table class="stack">
     <thead><tr><th>Redundancy</th><th>Copies</th><th>Survives</th></tr></thead>
@@ -1549,7 +1550,7 @@ az monitor activity-log list --offset 7d --query "[].{time:eventTimestamp, op:op
   </table>
   <p>Blob access tiers are Hot, Cool, Cold and Archive, with lifecycle management rules equivalent to S3's. Disable shared-key and anonymous access where possible and grant data-plane roles to managed identities instead; user-delegation SAS tokens (signed with Entra ID credentials) replace account-key SAS for temporary sharing.</p>
 
-  <h3>23.2 Databases and messaging</h3>
+  <h3 id="ch23.23-2-databases-and-messaging" data-sec="ch23.23-2-databases-and-messaging">23.2 Databases and messaging</h3>
   <table class="stack">
     <thead><tr><th>Service</th><th>Notes</th></tr></thead>
     <tbody>
@@ -1563,7 +1564,7 @@ az monitor activity-log list --offset 7d --query "[].{time:eventTimestamp, op:op
     </tbody>
   </table>
 
-  <h3>23.3 Security services</h3>
+  <h3 id="ch23.23-3-security-services" data-sec="ch23.23-3-security-services">23.3 Security services</h3>
   <ul>
     <li><b>Key Vault</b>: secrets, keys and certificates. Use the RBAC permission model (not legacy access policies), purge protection and soft delete, and private endpoints.</li>
     <li><b>Microsoft Defender for Cloud</b>: posture management (secure score, recommendations) and workload protection plans for servers, containers, databases and storage.</li>
@@ -1571,7 +1572,7 @@ az monitor activity-log list --offset 7d --query "[].{time:eventTimestamp, op:op
     <li><b>Entra ID Conditional Access and Privileged Identity Management</b>: MFA and device requirements per sign-in; just-in-time elevation to privileged roles instead of standing Owner assignments.</li>
   </ul>
 
-  <h3>23.4 Azure Monitor and KQL</h3>
+  <h3 id="ch23.23-4-azure-monitor-and-kql" data-sec="ch23.23-4-azure-monitor-and-kql">23.4 Azure Monitor and KQL</h3>
   <p>Metrics, logs and traces land in <b>Azure Monitor</b>. Logs live in Log Analytics workspaces and are queried with the Kusto Query Language (KQL); Application Insights is the application-performance layer and stores its telemetry in the same workspace. Diagnostic settings on each resource decide which logs are sent where (Azure Policy can enforce them with <code>DeployIfNotExists</code>).</p>
   <pre><code><span class="c">// failures and p95 latency per route, last hour, 5-minute buckets</span>
 AppRequests
@@ -1617,7 +1618,7 @@ AppRequests
       <tr><td>IaC</td><td>Terraform</td><td>Bicep (or Terraform with the azurerm provider)</td></tr>
     </tbody>
   </table>
-  <h3>24.1 The API in Bicep</h3>
+  <h3 id="ch24.24-1-the-api-in-bicep" data-sec="ch24.24-1-the-api-in-bicep">24.1 The API in Bicep</h3>
   <pre><code>param location string = resourceGroup().location
 param image string                       <span class="c">// e.g. acmeprod.azurecr.io/api:3f9c2e1</span>
 param infrastructureSubnetId string      <span class="c">// subnet delegated to Microsoft.App/environments</span>
@@ -1790,7 +1791,7 @@ az deployment group create  --resource-group rg-api-prod --template-file api.bic
       <tr><td>Managed AI models</td><td>Bedrock</td><td>Microsoft Foundry (Azure OpenAI)</td><td>Vertex AI</td></tr>
     </tbody>
   </table>
-  <h3>25.1 Differences that matter</h3>
+  <h3 id="ch25.25-1-differences-that-matter" data-sec="ch25.25-1-differences-that-matter">25.1 Differences that matter</h3>
   <ul>
     <li><b>Identity model</b>: AWS evaluates policy documents; Azure and Google assign roles at scopes. AWS's explicit deny and conditions are more granular per statement; Azure's control-plane/data-plane split is stricter.</li>
     <li><b>Network scope</b>: an AWS subnet is pinned to one zone; an Azure subnet spans zones; a Google VPC is global with regional subnets, so one network can span continents without peering.</li>
@@ -1808,7 +1809,7 @@ az deployment group create  --resource-group rg-api-prod --template-file api.bic
   <span class="chno">Part V · Chapter 26</span>
   <h2 class="ch">Multi-cloud, migration and leaving the cloud</h2>
   <p class="lead">"Multi-cloud" describes three different situations: different applications on different clouds (common and sensible), one application spread across clouds (rare and expensive), and the ability to move (a property to buy deliberately, not by default).</p>
-  <h3>26.1 Reasons and costs</h3>
+  <h3 id="ch26.26-1-reasons-and-costs" data-sec="ch26.26-1-reasons-and-costs">26.1 Reasons and costs</h3>
   <table class="stack">
     <thead><tr><th>Good reasons</th><th>Real costs</th></tr></thead>
     <tbody>
@@ -1818,14 +1819,14 @@ az deployment group create  --resource-group rg-api-prod --template-file api.bic
       <tr><td>Negotiating leverage at large scale</td><td>Doubled operational surface</td></tr>
     </tbody>
   </table>
-  <h3>26.2 Buying portability where it is cheap</h3>
+  <h3 id="ch26.26-2-buying-portability-where-it-is-cheap" data-sec="ch26.26-2-buying-portability-where-it-is-cheap">26.2 Buying portability where it is cheap</h3>
   <ul>
     <li><b>Containers</b> and a portable runtime (Book 9): the same image runs on Fargate, Container Apps, Cloud Run or Kubernetes.</li>
     <li><b>Open data engines</b>: PostgreSQL, MongoDB (Atlas runs on all three), Redis/Valkey, Kafka.</li>
     <li><b>Terraform/OpenTofu</b> for infrastructure, <b>OpenTelemetry</b> for telemetry, <b>OIDC</b> for identity federation.</li>
     <li><b>Thin adapters</b> around provider SDKs (a storage interface, a queue interface) so that business code does not call S3 or Service Bus directly.</li>
   </ul>
-  <h3>26.3 Migration strategies</h3>
+  <h3 id="ch26.26-3-migration-strategies" data-sec="ch26.26-3-migration-strategies">26.3 Migration strategies</h3>
   <table class="stack">
     <thead><tr><th>Strategy</th><th>Meaning</th></tr></thead>
     <tbody>
@@ -1838,7 +1839,7 @@ az deployment group create  --resource-group rg-api-prod --template-file api.bic
       <tr><td>Refactor</td><td>Re-architect for cloud-native services</td></tr>
     </tbody>
   </table>
-  <h3>26.4 Leaving</h3>
+  <h3 id="ch26.26-4-leaving" data-sec="ch26.26-4-leaving">26.4 Leaving</h3>
   <p>Moving out of a cloud, to another provider or back to owned hardware (Chapter 3), is now cheaper in Europe: the EU Data Act requires cloud providers to support switching and phases out switching charges, including data-egress fees for leaving, with full removal from 12 January 2027. The large providers have also announced egress waivers for customers who leave. The hard part is not the data transfer but the dependence on proprietary managed services, which is why the portability choices of 26.2 are made at design time.</p>
   <div class="sum"><h4>Chapter summary</h4><ul>
     <li>Different workloads on different clouds is normal; one workload across clouds is expensive.</li>
@@ -1858,7 +1859,7 @@ az deployment group create  --resource-group rg-api-prod --template-file api.bic
     </svg>
     <figcaption><b>Figure 27.1 — Eight months, two clouds.</b> Each phase ends with something deployed and torn down again from code. Certifications are checkpoints, not the goal; the reference deployments of Chapters 20 and 24 are.</figcaption>
   </figure>
-  <h3>27.1 Certifications worth taking</h3>
+  <h3 id="ch27.27-1-certifications-worth-taking" data-sec="ch27.27-1-certifications-worth-taking">27.1 Certifications worth taking</h3>
   <table class="stack">
     <thead><tr><th>Exam</th><th>Level</th><th>Facts (December 2026)</th></tr></thead>
     <tbody>
@@ -1870,7 +1871,7 @@ az deployment group create  --resource-group rg-api-prod --template-file api.bic
       <tr><td>Azure Developer Associate (AZ-204)</td><td>Retired 31 July 2026</td><td>Replaced by AI-200 (Azure AI Cloud Developer Associate); avoid outdated AZ-204 material.</td></tr>
     </tbody>
   </table>
-  <h3>27.2 Hands-on projects, in order</h3>
+  <h3 id="ch27.27-2-hands-on-projects-in-order" data-sec="ch27.27-2-hands-on-projects-in-order">27.2 Hands-on projects, in order</h3>
   <ol>
     <li>Secure a new AWS sandbox: root MFA, Identity Center user, budget alert at a few dollars, CloudTrail. Then the same on Azure: a sandbox subscription, budget, Reader and Contributor assignments.</li>
     <li>Build the VPC of Chapter 16 with Terraform; prove each tier's reachability with Reachability Analyzer; destroy it.</li>
@@ -1893,7 +1894,7 @@ az deployment group create  --resource-group rg-api-prod --template-file api.bic
   <span class="chno">Appendix</span>
   <h2 class="ch">Reference tables</h2>
 
-  <h3>A.1 Numbers worth remembering</h3>
+  <h3 id="appx.a-1-numbers-worth-remembering" data-sec="appx.a-1-numbers-worth-remembering">A.1 Numbers worth remembering</h3>
   <table class="stack">
     <thead><tr><th>Quantity</th><th>Value (December 2026)</th></tr></thead>
     <tbody>
@@ -1911,7 +1912,7 @@ az deployment group create  --resource-group rg-api-prod --template-file api.bic
     </tbody>
   </table>
 
-  <h3>A.2 CLI equivalents</h3>
+  <h3 id="appx.a-2-cli-equivalents" data-sec="appx.a-2-cli-equivalents">A.2 CLI equivalents</h3>
   <table class="stack">
     <thead><tr><th>Task</th><th>AWS CLI</th><th>Azure CLI</th></tr></thead>
     <tbody>
@@ -1927,14 +1928,14 @@ az deployment group create  --resource-group rg-api-prod --template-file api.bic
     </tbody>
   </table>
 
-  <h3>A.3 Where to check current facts</h3>
+  <h3 id="appx.a-3-where-to-check-current-facts" data-sec="appx.a-3-where-to-check-current-facts">A.3 Where to check current facts</h3>
   <ul>
     <li>AWS: the service's pricing page and the AWS Pricing Calculator; Service Quotas in the console; "What's New with AWS".</li>
     <li>Azure: the Azure pricing calculator; "Azure subscription and service limits" on Microsoft Learn; Azure Updates.</li>
     <li>Certifications: the official exam guides (AWS Certification, Microsoft Learn credentials pages).</li>
   </ul>
 
-  <h3>A.4 Glossary</h3>
+  <h3 id="appx.a-4-glossary" data-sec="appx.a-4-glossary">A.4 Glossary</h3>
   <table class="stack">
     <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
     <tbody>

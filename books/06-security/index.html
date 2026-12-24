@@ -130,6 +130,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
 }
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<!-- reader:start --><link rel="stylesheet" href="../../assets/reader.css"><script src="../../assets/sync.js" defer></script><script src="../../assets/reader.js" defer></script><!-- reader:end -->
 </head>
 <body>
 
@@ -171,7 +172,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   <h2 class="ch">Thinking like an attacker</h2>
   <p class="lead">Developers think about what software should do. Attackers think about everything else it can be made to do. Security engineering starts by adopting the second view systematically: list what is valuable, who might want it, which paths lead to it, and which of those paths are open.</p>
 
-  <h3>1.1 What security protects</h3>
+  <h3 id="ch1.1-1-what-security-protects" data-sec="ch1.1-1-what-security-protects">1.1 What security protects</h3>
   <ul>
     <li><strong>Confidentiality</strong>: only authorised parties can read data (customer records, invoices, salaries, medical results).</li>
     <li><strong>Integrity</strong>: data and code are changed only by authorised parties, in authorised ways (an invoice total, a price, a deployed binary).</li>
@@ -179,7 +180,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   </ul>
   <p>Two more properties come up constantly: <strong>authenticity</strong> (who is this, really?) and <strong>non-repudiation / accountability</strong> (who did it, provably, which is why audit logs matter).</p>
 
-  <h3>1.2 Threat modelling</h3>
+  <h3 id="ch1.1-2-threat-modelling" data-sec="ch1.1-2-threat-modelling">1.2 Threat modelling</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 360" role="img" aria-label="A data-flow diagram for threat modelling: a browser user sends requests across the internet trust boundary to an API gateway, which calls an order service inside the private network; the order service reads and writes a database and calls a third-party payment provider across another trust boundary; an administrator uses a separate admin console. Each trust boundary crossing is a place to ask the STRIDE questions: spoofing, tampering, repudiation, information disclosure, denial of service and elevation of privilege.">
       <rect x="20.0" y="140.0" width="130.0" height="60.0" rx="8" class="w"/><text x="85.0" y="174.0" text-anchor="middle" class="bd">Browser user</text><rect x="20.0" y="260.0" width="130.0" height="60.0" rx="8" class="w"/><text x="85.0" y="286.0" text-anchor="middle" class="bd">Administrator</text><text x="85.0" y="304.0" text-anchor="middle" class="s">admin console</text><line x1="190" y1="20" x2="190" y2="340" stroke="var(--hot)" stroke-width="2" stroke-dasharray="7 5"/><text x="196.0" y="36.0" class="s">trust boundary: internet</text><rect x="230.0" y="140.0" width="150.0" height="60.0" rx="8" class="h"/><text x="305.0" y="166.0" text-anchor="middle" class="bd">API gateway</text><text x="305.0" y="184.0" text-anchor="middle" class="s">TLS, auth</text><line x1="420" y1="20" x2="420" y2="340" stroke="var(--hot)" stroke-width="2" stroke-dasharray="7 5"/><text x="426.0" y="36.0" class="s">boundary: private network</text><rect x="460.0" y="140.0" width="150.0" height="60.0" rx="8" class="b"/><text x="535.0" y="174.0" text-anchor="middle" class="bd">Order service</text><rect x="460.0" y="260.0" width="150.0" height="60.0" rx="8" class="t"/><text x="535.0" y="294.0" text-anchor="middle" class="bd">Database</text><line x1="680" y1="20" x2="680" y2="340" stroke="var(--hot)" stroke-width="2" stroke-dasharray="7 5"/><text x="686.0" y="36.0" class="s">boundary: third party</text><rect x="720.0" y="140.0" width="160.0" height="60.0" rx="8" class="w"/><text x="800.0" y="174.0" text-anchor="middle" class="bd">Payment provider</text><line x1="151.0" y1="170.0" x2="228.0" y2="170.0" class="l" marker-end="url(#a)"/><line x1="381.0" y1="170.0" x2="458.0" y2="170.0" class="l" marker-end="url(#a)"/><line x1="535.0" y1="201.0" x2="535.0" y2="258.0" class="l" marker-end="url(#a)" marker-start="url(#a)"/><line x1="611.0" y1="170.0" x2="718.0" y2="170.0" class="l" marker-end="url(#a)" marker-start="url(#a)"/><path d="M150,290 C300,300 380,220 458,190" class="l" fill="none" marker-end="url(#a)"/><circle cx="190" cy="170" r="11" class="hf"/><text x="190.0" y="174.0" text-anchor="middle" class="wt bd">!</text><circle cx="420" cy="170" r="11" class="hf"/><text x="420.0" y="174.0" text-anchor="middle" class="wt bd">!</text><circle cx="680" cy="170" r="11" class="hf"/><text x="680.0" y="174.0" text-anchor="middle" class="wt bd">!</text><circle cx="420" cy="232" r="11" class="hf"/><text x="420.0" y="236.0" text-anchor="middle" class="wt bd">!</text><text x="450.0" y="352.0" text-anchor="middle" class="bd">! = boundary crossing: ask S·T·R·I·D·E here</text>
@@ -198,7 +199,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
     </tbody>
   </table>
 
-  <h3>1.3 Principles that recur in every chapter</h3>
+  <h3 id="ch1.1-3-principles-that-recur-in-every-chapter" data-sec="ch1.1-3-principles-that-recur-in-every-chapter">1.3 Principles that recur in every chapter</h3>
   <ul>
     <li><strong>Least privilege</strong>: every user, service and key gets only the permissions it needs, for only as long as it needs them.</li>
     <li><strong>Deny by default</strong>: access is refused unless a rule explicitly allows it; a forgotten rule then fails safe.</li>
@@ -222,7 +223,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   <h2 class="ch">Cryptography under the hood</h2>
   <p class="lead">Nearly every security mechanism in this book (passwords, sessions, tokens, TLS, passkeys, signed packages, encrypted backups) is built from five cryptographic primitives. Understanding what each one guarantees, and what it does not, prevents the most common and most expensive mistakes.</p>
 
-  <h3>2.1 The five primitives</h3>
+  <h3 id="ch2.2-1-the-five-primitives" data-sec="ch2.2-1-the-five-primitives">2.1 The five primitives</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 420" role="img" aria-label="Five cryptographic primitives: a hash function turns any input into a fixed-size fingerprint that cannot be reversed; a message authentication code combines a secret key with a message to produce a tag that proves integrity and origin to anyone holding the same key; symmetric encryption uses one shared key to encrypt and decrypt; asymmetric encryption and key exchange use a public key that anyone may know and a private key kept secret; digital signatures are created with a private key and verified with the matching public key.">
       <rect x="20.0" y="18.0" width="200.0" height="64.0" rx="8" class="b"/><text x="120.0" y="56.0" text-anchor="middle" class="bd">Hash</text><rect x="240.0" y="18.0" width="440.0" height="64.0" rx="8" class="w"/><text x="460.0" y="56.0" text-anchor="middle" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">data → SHA-256 → 32-byte fingerprint</text><rect x="700.0" y="18.0" width="180.0" height="64.0" rx="8" class="w"/><text x="790.0" y="56.0" text-anchor="middle" class="s">integrity, IDs; one-way</text><rect x="20.0" y="98.0" width="200.0" height="64.0" rx="8" class="t"/><text x="120.0" y="136.0" text-anchor="middle" class="bd">MAC</text><rect x="240.0" y="98.0" width="440.0" height="64.0" rx="8" class="w"/><text x="460.0" y="136.0" text-anchor="middle" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">key + data → HMAC → tag</text><rect x="700.0" y="98.0" width="180.0" height="64.0" rx="8" class="w"/><text x="790.0" y="136.0" text-anchor="middle" class="s">integrity + origin (shared key)</text><rect x="20.0" y="178.0" width="200.0" height="64.0" rx="8" class="h"/><text x="120.0" y="216.0" text-anchor="middle" class="bd">Symmetric cipher</text><rect x="240.0" y="178.0" width="440.0" height="64.0" rx="8" class="w"/><text x="460.0" y="216.0" text-anchor="middle" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">key + nonce + data → AES-GCM → ciphertext + tag</text><rect x="700.0" y="178.0" width="180.0" height="64.0" rx="8" class="w"/><text x="790.0" y="216.0" text-anchor="middle" class="s">confidentiality (+ integrity)</text><rect x="20.0" y="258.0" width="200.0" height="64.0" rx="8" class="b"/><text x="120.0" y="296.0" text-anchor="middle" class="bd">Key exchange</text><rect x="240.0" y="258.0" width="440.0" height="64.0" rx="8" class="w"/><text x="460.0" y="296.0" text-anchor="middle" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">my private + your public → same shared secret</text><rect x="700.0" y="258.0" width="180.0" height="64.0" rx="8" class="w"/><text x="790.0" y="296.0" text-anchor="middle" class="s">agree keys over open network</text><rect x="20.0" y="338.0" width="200.0" height="64.0" rx="8" class="hf"/><text x="120.0" y="376.0" text-anchor="middle" class="wt bd">Signature</text><rect x="240.0" y="338.0" width="440.0" height="64.0" rx="8" class="w"/><text x="460.0" y="376.0" text-anchor="middle" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">private key signs · public key verifies</text><rect x="700.0" y="338.0" width="180.0" height="64.0" rx="8" class="w"/><text x="790.0" y="376.0" text-anchor="middle" class="s">authenticity, non-repudiation</text>
@@ -230,7 +231,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
     <figcaption><b>Figure 2.1 — What each primitive gives.</b> Hashes give fingerprints, MACs give integrity between parties sharing a key, symmetric ciphers give fast confidentiality, key exchange lets strangers agree on a shared key over an open network, and signatures let anyone verify who produced data. Real protocols combine them: TLS uses key exchange to agree a key, a symmetric cipher to encrypt, and signatures to authenticate the server.</figcaption>
   </figure>
 
-  <h3>2.2 Hashing</h3>
+  <h3 id="ch2.2-2-hashing" data-sec="ch2.2-2-hashing">2.2 Hashing</h3>
   <p>A cryptographic hash (SHA-256, SHA-3, BLAKE3) maps any input to a fixed-size output with three properties: it cannot be reversed (pre-image resistance), it is infeasible to find two inputs with the same output (collision resistance), and changing one bit of input changes about half the output bits (avalanche). These make hashes ideal for integrity checks, content addressing (Git object IDs, container image digests) and as building blocks for everything else.</p>
   <pre><code># SHA-256 computed while building this book (Python hashlib)
 sha256("invoice 2026-0042 total: 1000 EUR")
@@ -240,7 +241,7 @@ sha256("invoice 2026-0042 total: 1001 EUR")
 # one character changed in the input → 143 of 256 output bits differ</code></pre>
   <div class="warn"><b>Fast hashes are wrong for passwords</b><p>SHA-256 is designed to be fast: a modern GPU computes billions per second, so a stolen table of SHA-256 password hashes is cracked in hours. Passwords need deliberately slow, memory-hard functions (Argon2id, scrypt, bcrypt; Chapter 4). MD5 and SHA-1 are broken for collision resistance and must not be used for security at all.</p></div>
 
-  <h3>2.3 Symmetric encryption and authenticated encryption</h3>
+  <h3 id="ch2.2-3-symmetric-encryption-and-authenticated-encry" data-sec="ch2.2-3-symmetric-encryption-and-authenticated-encry">2.3 Symmetric encryption and authenticated encryption</h3>
   <p>AES (with 128- or 256-bit keys) and ChaCha20 are the symmetric ciphers in use today. They are only safe in an <strong>authenticated encryption</strong> mode such as AES-GCM or ChaCha20-Poly1305, which produces ciphertext <em>and</em> an authentication tag: decryption fails if a single bit was altered. Unauthenticated modes (CBC without a MAC, ECB) allow attackers to modify or decrypt data through error side channels.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 260" role="img" aria-label="AES-GCM encryption: a 256-bit key, a fresh 96-bit random nonce, the plaintext and optional associated data such as a record identifier go into AES-GCM, which outputs ciphertext of the same length and a 128-bit authentication tag; the stored blob is nonce, tag and ciphertext; reusing a nonce with the same key destroys confidentiality and integrity.">
@@ -274,7 +275,7 @@ export function decrypt(key: Buffer, blob: Buffer, aad: Buffer): Buffer {
   return Buffer.concat([decipher.update(ciphertext), decipher.final()]);
 }</code></pre>
 
-  <h3>2.4 Public-key cryptography</h3>
+  <h3 id="ch2.2-4-public-key-cryptography" data-sec="ch2.2-4-public-key-cryptography">2.4 Public-key cryptography</h3>
   <ul>
     <li><strong>Key exchange (ECDH, X25519)</strong>: two parties exchange public values over an open network and each computes the same shared secret; an eavesdropper who sees both public values cannot. With fresh keys per connection (<em>ephemeral</em> Diffie–Hellman), recording traffic today and stealing a server key later does not decrypt the past: <strong>forward secrecy</strong>.</li>
     <li><strong>Signatures (Ed25519, ECDSA P-256, RSA-PSS)</strong>: the private key signs; anyone with the public key verifies. TLS certificates, JWTs signed with RS256/ES256, package signatures and passkeys all use them.</li>
@@ -283,7 +284,7 @@ export function decrypt(key: Buffer, blob: Buffer, aad: Buffer): Buffer {
   <h4>Post-quantum cryptography</h4>
   <p>A large quantum computer would break RSA and elliptic-curve cryptography. NIST standardised replacements in 2024: <strong>ML-KEM</strong> (key encapsulation) and <strong>ML-DSA</strong> and SLH-DSA (signatures). Because encrypted traffic recorded today could be decrypted in the future ("harvest now, decrypt later"), key exchange is migrating first: TLS 1.3 now commonly uses the hybrid group <strong>X25519MLKEM768</strong>, which combines classical X25519 with ML-KEM-768 so the connection stays secure if either holds. OpenSSL 3.5 and later offer it by default, and major browsers enable it.</p>
 
-  <h3>2.5 Randomness and keys</h3>
+  <h3 id="ch2.2-5-randomness-and-keys" data-sec="ch2.2-5-randomness-and-keys">2.5 Randomness and keys</h3>
   <ul>
     <li>Security-relevant random values (keys, nonces, session IDs, reset tokens) must come from a cryptographically secure generator: <code>crypto.randomBytes</code> / <code>crypto.randomUUID</code> in Node.js, <code>SecureRandom</code> in Java, <code>secrets</code> in Python. <code>Math.random()</code> and <code>java.util.Random</code> are predictable.</li>
     <li>Keys derived from passwords use a password KDF (Argon2id, scrypt, PBKDF2); keys derived from other keys use HKDF.</li>
@@ -304,7 +305,7 @@ export function decrypt(key: Buffer, blob: Buffer, aad: Buffer): Buffer {
   <h2 class="ch">TLS and certificates</h2>
   <p class="lead">Encryption alone does not secure a connection: a client must also know it is talking to the real server and not to an attacker in the middle. TLS solves the key-agreement problem with ephemeral key exchange and the identity problem with certificates signed by authorities the client already trusts.</p>
 
-  <h3>3.1 The handshake, with security in focus</h3>
+  <h3 id="ch3.3-1-the-handshake-with-security-in-focus" data-sec="ch3.3-1-the-handshake-with-security-in-focus">3.1 The handshake, with security in focus</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 380" role="img" aria-label="TLS 1.3 handshake from a security perspective: the client sends supported cipher suites, a key share and the server name; the server replies with its key share, from which both derive handshake keys, then sends its certificate chain encrypted, a CertificateVerify signature over the handshake transcript made with the certificate's private key, and Finished; the client validates the chain to a trusted root, checks the name and dates, verifies the signature and sends Finished; application data flows encrypted with keys that are discarded after the session, giving forward secrecy.">
       <rect x="80.0" y="12.0" width="140.0" height="32.0" rx="6" class="w"/><text x="150.0" y="33.0" text-anchor="middle" class="bd">Client</text><line x1="150" y1="44" x2="150" y2="372" stroke="#c9d1d4" stroke-dasharray="4 4"/><rect x="680.0" y="12.0" width="140.0" height="32.0" rx="6" class="b"/><text x="750.0" y="33.0" text-anchor="middle" class="bd">Server erp.example.com</text><line x1="750" y1="44" x2="750" y2="372" stroke="#c9d1d4" stroke-dasharray="4 4"/><line x1="154.0" y1="70.0" x2="746.0" y2="70.0" class="l" marker-end="url(#a)"/><text x="450.0" y="65.0" text-anchor="middle" class="s">ClientHello: ciphers, key share (X25519MLKEM768), SNI, ALPN</text><line x1="746.0" y1="108.0" x2="154.0" y2="108.0" class="lt" marker-end="url(#at)"/><text x="450.0" y="103.0" text-anchor="middle" class="s">ServerHello: key share → both derive handshake keys</text><line x1="746.0" y1="146.0" x2="154.0" y2="146.0" class="lt" marker-end="url(#at)"/><text x="450.0" y="141.0" text-anchor="middle" class="s">{Certificate chain}  — binds public key to the name</text><line x1="746.0" y1="184.0" x2="154.0" y2="184.0" class="lt" marker-end="url(#at)"/><text x="450.0" y="179.0" text-anchor="middle" class="s">{CertificateVerify} — signature over transcript with private key</text><line x1="746.0" y1="222.0" x2="154.0" y2="222.0" class="lt" marker-end="url(#at)"/><text x="450.0" y="217.0" text-anchor="middle" class="s">{Finished} — MAC over the whole handshake</text><rect x="20.4" y="247.0" width="259.2" height="22.0" rx="4" class="w"/><text x="150.0" y="262.0" text-anchor="middle" class="s">validate chain, name, dates, signature</text><line x1="154.0" y1="298.0" x2="746.0" y2="298.0" class="l" marker-end="url(#a)"/><text x="450.0" y="293.0" text-anchor="middle" class="s">{Finished}</text><line x1="154.0" y1="336.0" x2="746.0" y2="336.0" class="lh" marker-end="url(#ah)"/><text x="450.0" y="331.0" text-anchor="middle" class="s">[application data] encrypted with ephemeral session keys</text>
@@ -312,7 +313,7 @@ export function decrypt(key: Buffer, blob: Buffer, aad: Buffer): Buffer {
     <figcaption><b>Figure 3.1 — What each step proves.</b> The key shares produce a fresh shared secret (confidentiality, forward secrecy). The certificate binds a public key to a domain name. The <em>CertificateVerify</em> signature proves the server holds the matching private key <em>right now</em> for <em>this</em> handshake, so a copied certificate is useless to an attacker. The Finished messages detect any tampering with the handshake itself.</figcaption>
   </figure>
 
-  <h3>3.2 Certificates and the chain of trust</h3>
+  <h3 id="ch3.3-2-certificates-and-the-chain-of-trust" data-sec="ch3.3-2-certificates-and-the-chain-of-trust">3.2 Certificates and the chain of trust</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 330" role="img" aria-label="Certificate chain: the browser or operating system trust store contains a few hundred root certificate authority certificates; a root signs an intermediate certificate; the intermediate signs the leaf certificate for erp.example.com, which contains the subject alternative names, validity dates, the public key and the issuer's signature; the server sends leaf and intermediate; the client builds the chain up to a root it trusts and checks every signature, the name, the dates, key usage and the certificate transparency proofs.">
       <rect x="20.0" y="120.0" width="180.0" height="90.0" rx="8" class="w"/><text x="110.0" y="153.0" text-anchor="middle" class="bd">Trust store</text><text x="110.0" y="171.0" text-anchor="middle" class="s">~150 root CAs</text><text x="110.0" y="187.0" text-anchor="middle" class="s">in OS / browser</text><rect x="260.0" y="110.0" width="170.0" height="110.0" rx="8" class="hf"/><text x="345.0" y="153.0" text-anchor="middle" class="wt bd">Root CA</text><text x="345.0" y="171.0" text-anchor="middle" class="wt">self-signed</text><text x="345.0" y="187.0" text-anchor="middle" class="wt">key kept offline</text><rect x="490.0" y="110.0" width="170.0" height="110.0" rx="8" class="h"/><text x="575.0" y="153.0" text-anchor="middle" class="bd">Intermediate CA</text><text x="575.0" y="171.0" text-anchor="middle" class="s">signed by root</text><text x="575.0" y="187.0" text-anchor="middle" class="s">issues daily</text><rect x="720.0" y="40.0" width="160.0" height="250.0" rx="10" class="t"/><text x="800.0" y="64.0" text-anchor="middle" class="bd">Leaf certificate</text><text x="800.0" y="92.0" text-anchor="middle" class="s">SAN: erp.example.com</text><text x="800.0" y="118.0" text-anchor="middle" class="s">valid: 2026-10-01 →</text><text x="800.0" y="144.0" text-anchor="middle" class="s">2027-04-19 (200 d)</text><text x="800.0" y="170.0" text-anchor="middle" class="s">public key (P-256)</text><text x="800.0" y="196.0" text-anchor="middle" class="s">key usage: server auth</text><text x="800.0" y="222.0" text-anchor="middle" class="s">SCTs (CT logs)</text><text x="800.0" y="248.0" text-anchor="middle" class="s">issuer signature</text><line x1="201.0" y1="165.0" x2="258.0" y2="165.0" class="ld" marker-end="url(#a)"/><line x1="431.0" y1="165.0" x2="488.0" y2="165.0" class="l" marker-end="url(#a)"/><line x1="661.0" y1="165.0" x2="718.0" y2="165.0" class="l" marker-end="url(#a)"/><text x="345.0" y="100.0" text-anchor="middle" class="s">signs</text><text x="575.0" y="100.0" text-anchor="middle" class="s">signs</text><text x="20.0" y="300.0" class="s">Server sends leaf + intermediate; client builds the chain to a root it already trusts and checks every link.</text><text x="20.0" y="320.0" class="s">Certificate Transparency: every public certificate is logged; monitor the logs for your domains.</text>
@@ -325,7 +326,7 @@ export function decrypt(key: Buffer, blob: Buffer, aad: Buffer): Buffer {
     <li><strong>Revocation is weak in practice.</strong> CRLs and OCSP are often not checked strictly by clients; short lifetimes are the real remedy for a leaked key.</li>
   </ul>
 
-  <h3>3.3 TLS configuration that matters</h3>
+  <h3 id="ch3.3-3-tls-configuration-that-matters" data-sec="ch3.3-3-tls-configuration-that-matters">3.3 TLS configuration that matters</h3>
   <table class="stack">
     <thead><tr><th>Control</th><th>Why</th></tr></thead>
     <tbody>
@@ -354,7 +355,7 @@ export function decrypt(key: Buffer, blob: Buffer, aad: Buffer): Buffer {
   <h2 class="ch">Passwords and multi-factor authentication</h2>
   <p class="lead">Passwords remain the most common way users prove who they are, and stolen or guessed passwords remain the most common way attackers get in. Storing them correctly limits the damage of a database breach; rate limiting, breach checks and a second factor limit the damage of a stolen password.</p>
 
-  <h3>4.1 Storing passwords</h3>
+  <h3 id="ch4.4-1-storing-passwords" data-sec="ch4.4-1-storing-passwords">4.1 Storing passwords</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 340" role="img" aria-label="Password storage evolution: plaintext storage leaks every password directly; unsalted fast hashes such as SHA-256 let attackers use precomputed tables and crack billions of guesses per second on GPUs, and identical passwords share hashes; salted fast hashes defeat precomputation but not GPU speed; salted memory-hard hashes such as Argon2id with 19 mebibytes of memory per guess make each guess expensive in both time and memory, reducing a GPU to thousands of guesses per second.">
       <rect x="20.0" y="20.0" width="250.0" height="60.0" rx="8" class="hf"/><text x="145.0" y="56.0" text-anchor="middle" class="wt bd">Plaintext</text><text x="290.0" y="44.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">hunter2</text><text x="290.0" y="66.0" class="bd">instant: no cracking needed</text><rect x="20.0" y="96.0" width="250.0" height="60.0" rx="8" class="hf"/><text x="145.0" y="132.0" text-anchor="middle" class="wt bd">SHA-256, no salt</text><text x="290.0" y="120.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">9f86d0… (same for every user with that password)</text><text x="290.0" y="142.0" class="bd">~10⁹–10¹⁰ guesses/s per GPU + lookup tables</text><rect x="20.0" y="172.0" width="250.0" height="60.0" rx="8" class="h"/><text x="145.0" y="208.0" text-anchor="middle" class="bd">SHA-256 + salt</text><text x="290.0" y="196.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">salt ‖ hash, unique per user</text><text x="290.0" y="218.0" class="bd">~10⁹–10¹⁰ guesses/s per GPU, no tables</text><rect x="20.0" y="248.0" width="250.0" height="60.0" rx="8" class="t"/><text x="145.0" y="284.0" text-anchor="middle" class="bd">Argon2id + salt (19 MiB, t=2)</text><text x="290.0" y="272.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">$argon2id$v=19$m=19456,t=2,p=1$…</text><text x="290.0" y="294.0" class="bd">~10²–10⁴ guesses/s per GPU</text><text x="20.0" y="330.0" class="s">Guess rates are rough orders of magnitude for a single modern GPU; real figures vary with hardware and parameters.</text>
@@ -394,7 +395,7 @@ PasswordEncoder passwordEncoder() {
 }</code></pre>
   <p>When users log in successfully with an old-format hash, the application re-hashes the password with the current algorithm and stores it; Spring Security supports this through <code>UserDetailsPasswordService</code>. Parameters should be raised over time while keeping login latency acceptable (a few hundred milliseconds at most on the server).</p>
 
-  <h3>4.2 Policies that help, and policies that do not</h3>
+  <h3 id="ch4.4-2-policies-that-help-and-policies-that-do-not" data-sec="ch4.4-2-policies-that-help-and-policies-that-do-not">4.2 Policies that help, and policies that do not</h3>
   <ul>
     <li><strong>Length beats complexity.</strong> NIST SP 800-63B (revision 4, 2025) requires at least 15 characters for passwords used as the only factor (8 when combined with another factor), allows all characters including spaces, and drops composition rules ("one symbol, one digit") and periodic forced changes, which push users toward predictable patterns.</li>
     <li><strong>Block known-breached passwords</strong> at registration and change, for example with the Have I Been Pwned range API: the client sends only the first 5 hex characters of the SHA-1 hash and compares the returned suffixes locally (k-anonymity), so the password never leaves the server.</li>
@@ -402,7 +403,7 @@ PasswordEncoder passwordEncoder() {
     <li><strong>Uniform responses.</strong> "Invalid email or password" for both cases, and similar timing, so login and password-reset pages do not reveal which accounts exist.</li>
   </ul>
 
-  <h3>4.3 Multi-factor authentication</h3>
+  <h3 id="ch4.4-3-multi-factor-authentication" data-sec="ch4.4-3-multi-factor-authentication">4.3 Multi-factor authentication</h3>
   <table class="stack">
     <thead><tr><th>Factor</th><th>How it works</th><th>Resists phishing?</th><th>Weaknesses</th></tr></thead>
     <tbody>
@@ -427,7 +428,7 @@ PasswordEncoder passwordEncoder() {
   <h2 class="ch">Sessions, cookies and tokens</h2>
   <p class="lead">HTTP is stateless, so after login every request must carry proof of who sent it. There are two main designs: a random session ID that refers to state on the server, and a self-contained signed token such as a JWT. Each has a different failure mode, and both depend on how the browser stores and sends them.</p>
 
-  <h3>5.1 Server-side sessions versus self-contained tokens</h3>
+  <h3 id="ch5.5-1-server-side-sessions-versus-self-contained-t" data-sec="ch5.5-1-server-side-sessions-versus-self-contained-t">5.1 Server-side sessions versus self-contained tokens</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 360" role="img" aria-label="Two designs: with server-side sessions, the browser holds only a random session identifier in an HttpOnly cookie and the server looks it up in a session store such as Redis to find the user, roles and expiry, so logout deletes the record and takes effect immediately; with self-contained tokens, the client holds a signed JWT containing the user identifier, roles and expiry, the server verifies the signature without any lookup, and the token stays valid until it expires even after logout unless a deny list is checked.">
       <text x="225.0" y="22.0" text-anchor="middle" class="t1">Server-side session</text><text x="675.0" y="22.0" text-anchor="middle" class="t1">Self-contained token (JWT)</text><rect x="20.0" y="50.0" width="160.0" height="70.0" rx="8" class="w"/><text x="100.0" y="73.0" text-anchor="middle" class="bd">Browser</text><text x="100.0" y="91.0" text-anchor="middle" class="s">cookie: sid=8f3a…</text><text x="100.0" y="107.0" text-anchor="middle" class="s">(random, opaque)</text><rect x="250.0" y="50.0" width="180.0" height="70.0" rx="8" class="b"/><text x="340.0" y="81.0" text-anchor="middle" class="bd">API</text><text x="340.0" y="99.0" text-anchor="middle" class="s">look up sid</text><rect x="250.0" y="170.0" width="180.0" height="90.0" rx="8" class="t"/><text x="340.0" y="203.0" text-anchor="middle" class="bd">Session store</text><text x="340.0" y="221.0" text-anchor="middle" class="s">user 42, tenant 7,</text><text x="340.0" y="237.0" text-anchor="middle" class="s">roles, expires 18:00</text><line x1="181.0" y1="85.0" x2="248.0" y2="85.0" class="l" marker-end="url(#a)"/><line x1="340.0" y1="121.0" x2="340.0" y2="168.0" class="l" marker-end="url(#a)" marker-start="url(#a)"/><text x="225.0" y="290.0" text-anchor="middle" class="s">+ logout / revoke = delete record</text><text x="225.0" y="310.0" text-anchor="middle" class="s">− lookup on every request; shared store</text><rect x="470.0" y="50.0" width="180.0" height="70.0" rx="8" class="w"/><text x="560.0" y="73.0" text-anchor="middle" class="bd">Client</text><text x="560.0" y="91.0" text-anchor="middle" class="s">Authorization: Bearer</text><text x="560.0" y="107.0" text-anchor="middle" class="s">eyJhbGciOi…</text><rect x="700.0" y="50.0" width="180.0" height="70.0" rx="8" class="b"/><text x="790.0" y="73.0" text-anchor="middle" class="bd">API</text><text x="790.0" y="91.0" text-anchor="middle" class="s">verify signature</text><text x="790.0" y="107.0" text-anchor="middle" class="s">with public key</text><rect x="470.0" y="160.0" width="410.0" height="100.0" rx="10" class="h"/><text x="675.0" y="184.0" text-anchor="middle" class="bd">token payload (signed, readable by anyone)</text><text x="675.0" y="212.0" text-anchor="middle" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">{"sub":"42","tenant":"7","scope":"erp.read",</text><text x="675.0" y="232.0" text-anchor="middle" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">"exp":1765371600,"aud":"erp-api"}</text><line x1="651.0" y1="85.0" x2="698.0" y2="85.0" class="l" marker-end="url(#a)"/><text x="675.0" y="290.0" text-anchor="middle" class="s">+ no lookup; works across services</text><text x="675.0" y="310.0" text-anchor="middle" class="s">− valid until exp even after logout</text><text x="450.0" y="345.0" text-anchor="middle" class="bd">Common compromise: 5–15 min access tokens + rotated refresh tokens (revocable on the server).</text>
@@ -435,7 +436,7 @@ PasswordEncoder passwordEncoder() {
     <figcaption><b>Figure 5.1 — Reference versus value.</b> A session ID is a <em>reference</em>: meaningless by itself, instantly revocable, but every request needs a lookup. A JWT is a <em>value</em>: verifiable anywhere without a lookup, which suits APIs and microservices, but it cannot be revoked before it expires without reintroducing state. Short access-token lifetimes (5–15 minutes) plus refresh tokens are the usual compromise.</figcaption>
   </figure>
 
-  <h3>5.2 Cookies done right</h3>
+  <h3 id="ch5.5-2-cookies-done-right" data-sec="ch5.5-2-cookies-done-right">5.2 Cookies done right</h3>
   <table class="stack">
     <thead><tr><th>Attribute</th><th>Effect</th><th>Stops</th></tr></thead>
     <tbody>
@@ -470,7 +471,7 @@ app.post('/login', async (req, res, next) =&gt; {
   });
 });</code></pre>
 
-  <h3>5.3 JSON Web Tokens under the hood</h3>
+  <h3 id="ch5.5-3-json-web-tokens-under-the-hood" data-sec="ch5.5-3-json-web-tokens-under-the-hood">5.3 JSON Web Tokens under the hood</h3>
   <pre><code># A real HS256 JWT produced while building this book (demo key, illustration only)
 eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI0MiIsInRlbmFudCI6IjciLCJ
 zY29wZSI6ImVycC5yZWFkIiwiaXNzIjoiaHR0cHM6Ly9sb2dpbi5leGFtcGxlLmNvbSIsImF
@@ -509,7 +510,7 @@ export async function verifyAccessToken(token: string) {
   return payload;                // sub, scope, tenant claims, exp …
 }</code></pre>
 
-  <h3>5.4 Where a browser application should keep tokens</h3>
+  <h3 id="ch5.5-4-where-a-browser-application-should-keep-toke" data-sec="ch5.5-4-where-a-browser-application-should-keep-toke">5.4 Where a browser application should keep tokens</h3>
   <ul>
     <li><strong><code>localStorage</code></strong>: readable by any script on the page, so one XSS bug exfiltrates every token. Convenient and common, and the weakest option.</li>
     <li><strong>In memory</strong> (a JavaScript variable): lost on reload, still reachable by XSS while the page runs, but not persisted.</li>
@@ -530,7 +531,7 @@ export async function verifyAccessToken(token: string) {
   <h2 class="ch">OAuth 2 and OpenID Connect</h2>
   <p class="lead">OAuth 2 is a framework for <em>delegated authorization</em>: an application obtains a limited token to call an API on a user's behalf without ever seeing the user's password. OpenID Connect adds <em>authentication</em> on top: a standard ID token that tells the application who logged in. Together they power "Sign in with Google/Microsoft", corporate single sign-on and most API security.</p>
 
-  <h3>6.1 Roles and tokens</h3>
+  <h3 id="ch6.6-1-roles-and-tokens" data-sec="ch6.6-1-roles-and-tokens">6.1 Roles and tokens</h3>
   <ul>
     <li><strong>Resource owner</strong>: the user. <strong>Client</strong>: the application. <strong>Authorization server</strong> (identity provider): Keycloak, Microsoft Entra ID, Auth0, Okta, Cognito. <strong>Resource server</strong>: the API.</li>
     <li><strong>Access token</strong>: presented to APIs; short-lived; carries scopes (what the client may do).</li>
@@ -538,7 +539,7 @@ export async function verifyAccessToken(token: string) {
     <li><strong>ID token</strong> (OpenID Connect): a JWT for the <em>client</em> describing the authenticated user (<code>sub</code>, <code>email</code>, <code>auth_time</code>, <code>nonce</code>). It is not meant to be sent to APIs.</li>
   </ul>
 
-  <h3>6.2 Authorization code flow with PKCE</h3>
+  <h3 id="ch6.6-2-authorization-code-flow-with-pkce" data-sec="ch6.6-2-authorization-code-flow-with-pkce">6.2 Authorization code flow with PKCE</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 470" role="img" aria-label="Authorization code flow with PKCE: the client creates a random code verifier and its SHA-256 code challenge, plus state and nonce; it redirects the browser to the authorization server with client id, redirect URI, scope, state, nonce and the code challenge; the user logs in and consents; the authorization server redirects back to the registered redirect URI with a one-time authorization code and the state; the client checks the state and posts the code together with the code verifier to the token endpoint over a back channel; the server checks that the verifier hashes to the challenge and returns access, refresh and ID tokens; the client validates the ID token including the nonce and calls the API with the access token.">
       <rect x="20.0" y="12.0" width="140.0" height="32.0" rx="6" class="w"/><text x="90.0" y="33.0" text-anchor="middle" class="bd">User / browser</text><line x1="90" y1="44" x2="90" y2="464" stroke="#c9d1d4" stroke-dasharray="4 4"/><rect x="260.0" y="12.0" width="140.0" height="32.0" rx="6" class="b"/><text x="330.0" y="33.0" text-anchor="middle" class="bd">Client (BFF)</text><line x1="330" y1="44" x2="330" y2="464" stroke="#c9d1d4" stroke-dasharray="4 4"/><rect x="520.0" y="12.0" width="140.0" height="32.0" rx="6" class="h"/><text x="590.0" y="33.0" text-anchor="middle" class="bd">Authorization server</text><line x1="590" y1="44" x2="590" y2="464" stroke="#c9d1d4" stroke-dasharray="4 4"/><rect x="750.0" y="12.0" width="140.0" height="32.0" rx="6" class="t"/><text x="820.0" y="33.0" text-anchor="middle" class="bd">API</text><line x1="820" y1="44" x2="820" y2="464" stroke="#c9d1d4" stroke-dasharray="4 4"/><rect x="126.8" y="57.0" width="406.4" height="22.0" rx="4" class="w"/><text x="330.0" y="72.0" text-anchor="middle" class="s">verifier = random; challenge = SHA256(verifier); state; nonce</text><line x1="326.0" y1="107.0" x2="94.0" y2="107.0" class="l" marker-end="url(#a)"/><text x="210.0" y="102.0" text-anchor="middle" class="s">302 → /authorize?client_id&amp;redirect_uri&amp;scope&amp;state&amp;nonce&amp;code_challenge</text><line x1="94.0" y1="144.0" x2="586.0" y2="144.0" class="l" marker-end="url(#a)"/><text x="340.0" y="139.0" text-anchor="middle" class="s">GET /authorize …</text><line x1="586.0" y1="181.0" x2="94.0" y2="181.0" class="lt" marker-end="url(#at)"/><text x="340.0" y="176.0" text-anchor="middle" class="s">login + MFA/passkey, consent</text><line x1="586.0" y1="218.0" x2="94.0" y2="218.0" class="lt" marker-end="url(#at)"/><text x="340.0" y="213.0" text-anchor="middle" class="s">302 → redirect_uri?code=…&amp;state=…</text><line x1="94.0" y1="255.0" x2="326.0" y2="255.0" class="l" marker-end="url(#a)"/><text x="210.0" y="250.0" text-anchor="middle" class="s">GET /callback?code&amp;state</text><line x1="334.0" y1="292.0" x2="586.0" y2="292.0" class="l" marker-end="url(#a)"/><text x="460.0" y="287.0" text-anchor="middle" class="s">POST /token: code + code_verifier (+ client auth)</text><line x1="586.0" y1="329.0" x2="334.0" y2="329.0" class="lt" marker-end="url(#at)"/><text x="460.0" y="324.0" text-anchor="middle" class="s">access token, refresh token, ID token</text><rect x="184.4" y="353.0" width="291.2" height="22.0" rx="4" class="w"/><text x="330.0" y="368.0" text-anchor="middle" class="s">check state, ID token signature, nonce, aud</text><line x1="326.0" y1="403.0" x2="94.0" y2="403.0" class="lt" marker-end="url(#at)"/><text x="210.0" y="398.0" text-anchor="middle" class="s">Set-Cookie: __Host-sid (HttpOnly) — tokens stay server-side</text><line x1="334.0" y1="440.0" x2="816.0" y2="440.0" class="lh" marker-end="url(#ah)"/><text x="575.0" y="435.0" text-anchor="middle" class="s">GET /api/orders  Authorization: Bearer access-token</text>
@@ -546,7 +547,7 @@ export async function verifyAccessToken(token: string) {
     <figcaption><b>Figure 6.1 — The flow every modern client should use.</b> The authorization code travels through the browser and could be intercepted, so it is useless on its own: redeeming it requires the <em>code verifier</em>, which never left the client (PKCE, Proof Key for Code Exchange). <code>state</code> ties the response to the request (anti-CSRF); <code>nonce</code> ties the ID token to the login. Confidential clients (server-side apps) also authenticate to the token endpoint with a secret, a private-key JWT or mutual TLS.</figcaption>
   </figure>
 
-  <h3>6.3 Other grant types</h3>
+  <h3 id="ch6.6-3-other-grant-types" data-sec="ch6.6-3-other-grant-types">6.3 Other grant types</h3>
   <table class="stack">
     <thead><tr><th>Grant</th><th>Use</th><th>Status</th></tr></thead>
     <tbody>
@@ -560,7 +561,7 @@ export async function verifyAccessToken(token: string) {
   </table>
   <p><strong>OAuth 2.1</strong> consolidates a decade of security guidance (PKCE for every client, exact redirect-URI matching, no implicit or password grants, refresh-token protection). It is still an IETF Internet-Draft, not yet an RFC, but its rules are already current best practice (RFC 9700, the OAuth 2.0 Security Best Current Practice).</p>
 
-  <h3>6.4 Mistakes that lead to account takeover</h3>
+  <h3 id="ch6.6-4-mistakes-that-lead-to-account-takeover" data-sec="ch6.6-4-mistakes-that-lead-to-account-takeover">6.4 Mistakes that lead to account takeover</h3>
   <ul>
     <li><strong>Loose redirect-URI matching</strong> (prefixes, wildcards): attackers register a redirect to their own page and receive codes. Match exact, pre-registered URIs.</li>
     <li><strong>Missing or unchecked <code>state</code>/<code>nonce</code></strong>: login CSRF and token injection.</li>
@@ -607,7 +608,7 @@ class SecurityConfig {
 <!-- ================= CHAPTER 7 ================= -->
 <section class="chapter" id="ch7"><div class="wrap">
   <span class="chno">Part II · Chapter 7</span>
-  <h2 class="ch">Passkeys and WebAuthn</h2>
+  <h2 class="ch" data-sec="ch7.all">Passkeys and WebAuthn</h2>
   <p class="lead">Passkeys replace passwords with a key pair per account per website. The private key never leaves the user's device (or their password manager's encrypted sync); the server stores only the public key. Because the browser binds every signature to the real website's origin, a phishing site cannot obtain a usable login.</p>
 
   <figure>
@@ -636,7 +637,7 @@ class SecurityConfig {
   <h2 class="ch">Authorization and multi-tenancy</h2>
   <p class="lead">Authentication answers "who is this?"; authorization answers "may they do this, to this record, now?". Broken access control has been the most common serious web vulnerability in the OWASP Top 10 since 2021 and remains first in 2025, because it cannot be solved once by a framework: every endpoint and every query must enforce it.</p>
 
-  <h3>8.1 Models</h3>
+  <h3 id="ch8.8-1-models" data-sec="ch8.8-1-models">8.1 Models</h3>
   <table class="stack">
     <thead><tr><th>Model</th><th>Decision based on</th><th>Example rule</th><th>Fits</th></tr></thead>
     <tbody>
@@ -647,7 +648,7 @@ class SecurityConfig {
   </table>
   <p>Policy engines (Open Policy Agent, AWS Cedar, OpenFGA) move rules out of application code into a declarative, testable form; for most applications, well-structured checks in a service layer are sufficient if they are applied consistently.</p>
 
-  <h3>8.2 The most common bug: IDOR / BOLA</h3>
+  <h3 id="ch8.8-2-the-most-common-bug-idor-bola" data-sec="ch8.8-2-the-most-common-bug-idor-bola">8.2 The most common bug: IDOR / BOLA</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 300" role="img" aria-label="Insecure direct object reference: a user of tenant A is authenticated and requests invoice 1041, which belongs to tenant A, and receives it; the user then changes the identifier in the URL to 1042, which belongs to tenant B; the vulnerable API only checks that the user is logged in and returns tenant B's invoice; the fixed API loads the invoice with a query that includes the caller's tenant and returns 404 because no such invoice exists for tenant A.">
       <rect x="20.0" y="110.0" width="150.0" height="70.0" rx="8" class="w"/><text x="95.0" y="141.0" text-anchor="middle" class="bd">User of tenant A</text><text x="95.0" y="159.0" text-anchor="middle" class="s">logged in</text><line x1="171.0" y1="130.0" x2="300.0" y2="60.0" class="l" marker-end="url(#a)"/><text x="235.0" y="82.0" text-anchor="middle" class="s">GET /invoices/1041</text><line x1="171.0" y1="160.0" x2="300.0" y2="230.0" class="lh" marker-end="url(#ah)"/><text x="235.0" y="214.0" text-anchor="middle" class="bd">GET /invoices/1042</text><rect x="300.0" y="30.0" width="250.0" height="60.0" rx="8" class="t"/><text x="425.0" y="56.0" text-anchor="middle" class="bd">Invoice 1041</text><text x="425.0" y="74.0" text-anchor="middle" class="s">tenant A ✓</text><rect x="300.0" y="200.0" width="250.0" height="60.0" rx="8" class="h"/><text x="425.0" y="226.0" text-anchor="middle" class="bd">Invoice 1042</text><text x="425.0" y="244.0" text-anchor="middle" class="s">tenant B</text><rect x="600.0" y="20.0" width="280.0" height="120.0" rx="10" class="hf"/><text x="740.0" y="46.0" text-anchor="middle" class="wt bd">Vulnerable</text><text x="740.0" y="72.0" text-anchor="middle" class="wt" font-family="BookMono, DejaVu Sans Mono, monospace">findById(id)</text><text x="740.0" y="96.0" text-anchor="middle" class="wt">checks: logged in ✓</text><text x="740.0" y="118.0" text-anchor="middle" class="wt bd">→ returns tenant B data</text><rect x="600.0" y="160.0" width="280.0" height="120.0" rx="10" class="t"/><text x="740.0" y="186.0" text-anchor="middle" class="bd">Fixed</text><text x="740.0" y="212.0" text-anchor="middle" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">findOne({_id, tenantId: A})</text><text x="740.0" y="236.0" text-anchor="middle" class="s">checks: this object is theirs</text><text x="740.0" y="258.0" text-anchor="middle" class="bd">→ 404 Not Found</text>
@@ -668,7 +669,7 @@ app.get('/api/invoices/:id', requireLogin, async (req, res) =&gt; {
   res.json(invoice);
 });</code></pre>
 
-  <h3>8.3 Multi-tenant isolation in depth</h3>
+  <h3 id="ch8.8-3-multi-tenant-isolation-in-depth" data-sec="ch8.8-3-multi-tenant-isolation-in-depth">8.3 Multi-tenant isolation in depth</h3>
   <ul>
     <li><strong>Tenant from the token, never from the request.</strong> A <code>tenantId</code> in the URL or body is attacker-controlled; the tenant comes from the verified session or token.</li>
     <li><strong>Central enforcement.</strong> A repository layer or ORM filter that always adds the tenant condition (Mongoose middleware, Hibernate filters, Spring Data specifications) is safer than remembering it in every query.</li>
@@ -702,7 +703,7 @@ SELECT set_config('app.tenant_id', $1, true);      -- true = local to this trans
   <h2 class="ch">Injection</h2>
   <p class="lead">Injection happens whenever data is mixed into code: a string pasted into an SQL statement, a JSON object passed straight into a MongoDB filter, user input concatenated into a shell command or a template. The interpreter cannot tell where the developer's code ends and the attacker's data begins. The cure is always the same: keep code and data in separate channels.</p>
 
-  <h3>9.1 SQL injection</h3>
+  <h3 id="ch9.9-1-sql-injection" data-sec="ch9.9-1-sql-injection">9.1 SQL injection</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 300" role="img" aria-label="SQL injection: the code builds a query string by concatenating the email typed by the user; the attacker types a quote followed by OR 1 equals 1 and a comment marker, so the database parses a condition that is always true and returns every row; with a parameterised query the statement is sent once with a placeholder and the value is sent separately, so the database treats the whole input as one literal string and finds no match.">
       <text x="20.0" y="24.0" class="bd">input typed into the email field:</text><text x="290.0" y="24.0" class="bd" font-family="BookMono, DejaVu Sans Mono, monospace">x' OR '1'='1' --</text><rect x="20.0" y="40.0" width="860.0" height="100.0" rx="10" class="hf"/><text x="40.0" y="64.0" class="wt bd">Concatenated</text><text x="40.0" y="92.0" class="wt" font-family="BookMono, DejaVu Sans Mono, monospace">"SELECT * FROM users WHERE email = '" + input + "'"</text><text x="40.0" y="120.0" class="wt" font-family="BookMono, DejaVu Sans Mono, monospace">→ SELECT * FROM users WHERE email = 'x' OR '1'='1' --'      (always true: every row)</text><rect x="20.0" y="160.0" width="860.0" height="110.0" rx="10" class="t"/><text x="40.0" y="184.0" class="bd">Parameterised</text><text x="40.0" y="212.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">statement:  SELECT * FROM users WHERE email = $1        (parsed and planned first)</text><text x="40.0" y="236.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">parameter:  $1 = "x' OR '1'='1' --"                       (sent separately, always data)</text><text x="40.0" y="260.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">→ looks for a user whose email is literally that string: 0 rows</text>
@@ -723,7 +724,7 @@ Optional&lt;User&gt; findByEmail(@Param("email") String email);
 private static final Map&lt;String, String&gt; SORT = Map.of("date", "created_at", "total", "total_cents");
 String column = SORT.getOrDefault(requestedSort, "created_at");</code></pre>
 
-  <h3>9.2 NoSQL injection (MongoDB)</h3>
+  <h3 id="ch9.9-2-nosql-injection-mongodb" data-sec="ch9.9-2-nosql-injection-mongodb">9.2 NoSQL injection (MongoDB)</h3>
   <p>MongoDB queries are objects, not strings, so classic quote-breaking does not apply. The equivalent attack sends <em>operators</em> where the code expects values: Express parses JSON bodies (and query strings like <code>?password[$ne]=x</code>) into nested objects that flow straight into filters.</p>
   <pre><code>// Vulnerable: body {"email": "admin@corp.com", "password": {"$ne": null}} logs in as admin
 const user = await User.findOne({ email: req.body.email, password: req.body.password });
@@ -744,7 +745,7 @@ app.post('/login', async (req, res) =&gt; {
 });</code></pre>
   <p>Never pass user input to <code>$where</code>, <code>$function</code> or <code>$accumulator</code>, which execute JavaScript on the database server, and restrict aggregation stages built from user input to an allow-list.</p>
 
-  <h3>9.3 Other interpreters</h3>
+  <h3 id="ch9.9-3-other-interpreters" data-sec="ch9.9-3-other-interpreters">9.3 Other interpreters</h3>
   <table class="stack">
     <thead><tr><th>Interpreter</th><th>Vulnerable pattern</th><th>Safe pattern</th></tr></thead>
     <tbody>
@@ -771,10 +772,10 @@ app.post('/login', async (req, res) =&gt; {
   <h2 class="ch">The browser: XSS, CSRF, CORS and CSP</h2>
   <p class="lead">The browser runs code from many origins side by side and holds the user's cookies for all of them. Its security model, built around the same-origin policy, decides what a script from one site may do to another. Most client-side attacks either inject script into a trusted origin (XSS) or make the browser send authenticated requests the user never intended (CSRF).</p>
 
-  <h3>10.1 The same-origin policy</h3>
+  <h3 id="ch10.10-1-the-same-origin-policy" data-sec="ch10.10-1-the-same-origin-policy">10.1 The same-origin policy</h3>
   <p>An <strong>origin</strong> is scheme + host + port: <code>https://erp.example.com:443</code>. Scripts may freely read data only from their own origin. They may still <em>send</em> many kinds of requests to other origins (forms, images, simple <code>fetch</code> calls) and the browser attaches that origin's cookies according to SameSite rules; what they cannot do is read the responses. That asymmetry explains both CSRF (sending is enough to cause harm) and CORS (a way for servers to relax the reading rule).</p>
 
-  <h3>10.2 Cross-site scripting</h3>
+  <h3 id="ch10.10-2-cross-site-scripting" data-sec="ch10.10-2-cross-site-scripting">10.2 Cross-site scripting</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 340" role="img" aria-label="Stored cross-site scripting: an attacker saves a customer name containing a script tag through a normal form; the server stores it; when an administrator opens the customer list, the page inserts the name into the HTML without encoding, so the browser executes the attacker's script with the administrator's session in the ERP's origin; the script calls internal APIs as the administrator or reads page data and sends it to the attacker's server. Output encoding renders the same text harmlessly as characters.">
       <rect x="20.0" y="30.0" width="150.0" height="70.0" rx="8" class="hf"/><text x="95.0" y="61.0" text-anchor="middle" class="wt bd">Attacker</text><text x="95.0" y="79.0" text-anchor="middle" class="wt">customer form</text><rect x="250.0" y="30.0" width="180.0" height="70.0" rx="8" class="b"/><text x="340.0" y="61.0" text-anchor="middle" class="bd">ERP API</text><text x="340.0" y="79.0" text-anchor="middle" class="s">saves name</text><rect x="510.0" y="30.0" width="180.0" height="70.0" rx="8" class="t"/><text x="600.0" y="61.0" text-anchor="middle" class="bd">Database</text><text x="600.0" y="79.0" text-anchor="middle" class="s">stores payload</text><line x1="171.0" y1="65.0" x2="248.0" y2="65.0" class="l" marker-end="url(#a)"/><line x1="431.0" y1="65.0" x2="508.0" y2="65.0" class="l" marker-end="url(#a)"/><text x="210.0" y="120.0" text-anchor="middle" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">name = &lt;img src=x onerror="fetch('/api/admin/users')…"&gt;</text><rect x="510.0" y="160.0" width="180.0" height="70.0" rx="8" class="w"/><text x="600.0" y="191.0" text-anchor="middle" class="bd">Admin opens list</text><text x="600.0" y="209.0" text-anchor="middle" class="s">same origin</text><line x1="600.0" y1="101.0" x2="600.0" y2="158.0" class="l" marker-end="url(#a)"/><rect x="20.0" y="160.0" width="440.0" height="80.0" rx="10" class="hf"/><text x="240.0" y="186.0" text-anchor="middle" class="wt" font-family="BookMono, DejaVu Sans Mono, monospace">[innerHTML]="bypassSecurityTrustHtml(name)"</text><text x="240.0" y="212.0" text-anchor="middle" class="wt bd">script runs as the admin → calls APIs, exfiltrates data</text><rect x="20.0" y="256.0" width="440.0" height="70.0" rx="10" class="t"/><text x="240.0" y="282.0" text-anchor="middle" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">{{ name }}  (default interpolation)</text><text x="240.0" y="306.0" text-anchor="middle" class="bd">shows the text &lt;img src=x …&gt; harmlessly</text><line x1="509.0" y1="200.0" x2="462.0" y2="200.0" class="lh" marker-end="url(#ah)"/><line x1="509.0" y1="215.0" x2="462.0" y2="290.0" class="lt" marker-end="url(#at)"/><rect x="720.0" y="160.0" width="160.0" height="70.0" rx="8" class="hf"/><text x="800.0" y="191.0" text-anchor="middle" class="wt bd">attacker.example</text><text x="800.0" y="209.0" text-anchor="middle" class="wt">receives data</text><path d="M240,160 C300,130 700,120 780,158" class="lh" fill="none" marker-end="url(#ah)"/>
@@ -787,7 +788,7 @@ app.post('/login', async (req, res) =&gt; {
     <li>User-supplied URLs need scheme checks (<code>javascript:</code> URLs execute code); rich text needs a proper HTML sanitiser such as DOMPurify.</li>
   </ul>
 
-  <h3>10.3 Content Security Policy</h3>
+  <h3 id="ch10.10-3-content-security-policy" data-sec="ch10.10-3-content-security-policy">10.3 Content Security Policy</h3>
   <pre><code>Content-Security-Policy:
   default-src 'self';
   script-src 'self' 'nonce-3f9a1c7e5b' 'strict-dynamic';
@@ -800,7 +801,7 @@ app.post('/login', async (req, res) =&gt; {
   form-action 'self'</code></pre>
   <p>CSP tells the browser which sources may provide scripts, styles, frames and connections. A strict policy with per-response nonces means an injected <code>&lt;script&gt;</code> without the nonce simply does not run, turning many XSS bugs into harmless text. <code>frame-ancestors 'none'</code> stops clickjacking (the site being framed invisibly under a decoy page). Policies should be rolled out first with <code>Content-Security-Policy-Report-Only</code> to find violations. Angular can generate nonce-compatible output (the <code>ngCspNonce</code> attribute or <code>CSP_NONCE</code> token) and supports Trusted Types.</p>
 
-  <h3>10.4 Cross-site request forgery</h3>
+  <h3 id="ch10.10-4-cross-site-request-forgery" data-sec="ch10.10-4-cross-site-request-forgery">10.4 Cross-site request forgery</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 300" role="img" aria-label="Cross-site request forgery: a logged-in user visits a malicious page, which contains a hidden form that automatically posts to the ERP's endpoint for changing the bank account; if the session cookie has SameSite None, the browser attaches it and the ERP performs the change; with SameSite Lax the cookie is not sent on this cross-site POST, and a CSRF token that the attacker cannot read provides a second, independent check.">
       <rect x="20.0" y="110.0" width="150.0" height="70.0" rx="8" class="w"/><text x="95.0" y="141.0" text-anchor="middle" class="bd">Victim browser</text><text x="95.0" y="159.0" text-anchor="middle" class="s">logged in to ERP</text><rect x="260.0" y="20.0" width="200.0" height="70.0" rx="8" class="hf"/><text x="360.0" y="51.0" text-anchor="middle" class="wt bd">evil.example page</text><text x="360.0" y="69.0" text-anchor="middle" class="wt">hidden auto-submit form</text><line x1="95.0" y1="108.0" x2="300.0" y2="92.0" class="ld" marker-end="url(#a)"/><rect x="560.0" y="110.0" width="320.0" height="70.0" rx="8" class="b"/><text x="720.0" y="141.0" text-anchor="middle" class="bd">POST erp.example.com/bank-account</text><text x="720.0" y="159.0" text-anchor="middle" class="s">iban=attacker</text><line x1="171.0" y1="145.0" x2="558.0" y2="145.0" class="lh" marker-end="url(#ah)"/><text x="365.0" y="136.0" text-anchor="middle" class="bd">cookie attached?</text><rect x="20.0" y="210.0" width="420.0" height="74.0" rx="8" class="hf"/><text x="230.0" y="236.0" text-anchor="middle" class="wt bd">SameSite=None, no token</text><text x="230.0" y="260.0" text-anchor="middle" class="wt">→ change succeeds</text><rect x="460.0" y="210.0" width="420.0" height="74.0" rx="8" class="t"/><text x="670.0" y="236.0" text-anchor="middle" class="bd">SameSite=Lax + CSRF token + Origin check</text><text x="670.0" y="260.0" text-anchor="middle" class="s">→ cookie not sent / token missing → 403</text>
@@ -809,10 +810,10 @@ app.post('/login', async (req, res) =&gt; {
   </figure>
   <p>Angular's <code>HttpClient</code> implements the double-submit pattern automatically: it reads a cookie named <code>XSRF-TOKEN</code> and sends its value in an <code>X-XSRF-TOKEN</code> header on mutating requests; the server sets the cookie and compares the two. Spring Security's <code>CookieCsrfTokenRepository</code> produces exactly that cookie.</p>
 
-  <h3>10.5 CORS is not a security feature for the server</h3>
+  <h3 id="ch10.10-5-cors-is-not-a-security-feature-for-the-serv" data-sec="ch10.10-5-cors-is-not-a-security-feature-for-the-serv">10.5 CORS is not a security feature for the server</h3>
   <p>Cross-Origin Resource Sharing lets a server <em>relax</em> the same-origin policy, telling browsers that scripts from listed origins may read its responses. It does not stop requests from reaching the server, and non-browser clients ignore it entirely. Two misconfigurations are common and dangerous: reflecting any <code>Origin</code> header back in <code>Access-Control-Allow-Origin</code> together with <code>Access-Control-Allow-Credentials: true</code> (any website can then read authenticated responses), and allowing the <code>null</code> origin. Allow-list exact origins instead.</p>
 
-  <h3>10.6 Security headers</h3>
+  <h3 id="ch10.10-6-security-headers" data-sec="ch10.10-6-security-headers">10.6 Security headers</h3>
   <table class="stack">
     <thead><tr><th>Header</th><th>Purpose</th></tr></thead>
     <tbody>
@@ -839,7 +840,7 @@ app.post('/login', async (req, res) =&gt; {
   <h2 class="ch">Server-side attacks</h2>
   <p class="lead">Some attacks target what the server does on the attacker's behalf: fetching URLs, reading files, parsing uploads, deserialising objects, or performing multi-step business operations. Each turns the server's own privileges against it.</p>
 
-  <h3>11.1 Server-side request forgery</h3>
+  <h3 id="ch11.11-1-server-side-request-forgery" data-sec="ch11.11-1-server-side-request-forgery">11.1 Server-side request forgery</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 320" role="img" aria-label="Server-side request forgery: a feature fetches an image from a URL supplied by the user; the attacker supplies the address of the cloud instance metadata service or an internal admin service; the server, inside the private network, makes the request and returns or uses the response, exposing temporary cloud credentials or internal data. Defences: allow-list destinations, resolve and block private and link-local address ranges, require IMDSv2 session tokens, and egress firewall rules.">
       <rect x="20.0" y="120.0" width="150.0" height="70.0" rx="8" class="hf"/><text x="95.0" y="151.0" text-anchor="middle" class="wt bd">Attacker</text><text x="95.0" y="169.0" text-anchor="middle" class="wt">"import image"</text><text x="95.0" y="220.0" text-anchor="middle" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">url = http://169.254.169.254/</text><text x="95.0" y="238.0" text-anchor="middle" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">latest/meta-data/iam/…</text><rect x="230.0" y="20.0" width="650.0" height="280.0" rx="12" class="w"/><text x="250.0" y="42.0" class="bd">private network (VPC)</text><rect x="260.0" y="120.0" width="170.0" height="70.0" rx="8" class="b"/><text x="345.0" y="151.0" text-anchor="middle" class="bd">Image fetcher</text><text x="345.0" y="169.0" text-anchor="middle" class="s">server-side fetch</text><line x1="171.0" y1="155.0" x2="258.0" y2="155.0" class="lh" marker-end="url(#ah)"/><rect x="520.0" y="60.0" width="340.0" height="60.0" rx="8" class="h"/><text x="690.0" y="86.0" text-anchor="middle" class="bd">Instance metadata 169.254.169.254</text><text x="690.0" y="104.0" text-anchor="middle" class="s">temporary IAM credentials</text><rect x="520.0" y="140.0" width="340.0" height="60.0" rx="8" class="h"/><text x="690.0" y="166.0" text-anchor="middle" class="bd">Internal admin service</text><text x="690.0" y="184.0" text-anchor="middle" class="s">no auth "because internal"</text><rect x="520.0" y="220.0" width="340.0" height="60.0" rx="8" class="t"/><text x="690.0" y="246.0" text-anchor="middle" class="bd">Defences</text><text x="690.0" y="264.0" text-anchor="middle" class="s">allow-list · block private ranges · IMDSv2 · egress rules</text><line x1="431.0" y1="140.0" x2="518.0" y2="95.0" class="lh" marker-end="url(#ah)"/><line x1="431.0" y1="160.0" x2="518.0" y2="170.0" class="lh" marker-end="url(#ah)"/>
@@ -852,14 +853,14 @@ app.post('/login', async (req, res) =&gt; {
     <li>Run fetchers in a network segment with egress rules that cannot reach internal services.</li>
   </ul>
 
-  <h3>11.2 Files and uploads</h3>
+  <h3 id="ch11.11-2-files-and-uploads" data-sec="ch11.11-2-files-and-uploads">11.2 Files and uploads</h3>
   <ul>
     <li><strong>Path traversal</strong>: <code>GET /download?file=../../etc/passwd</code>. Never build paths from input; map IDs to stored paths, or resolve and verify the result stays inside the base directory.</li>
     <li><strong>Uploads</strong>: verify type by content (magic bytes) not extension; limit size; store outside the web root or in object storage with random names; serve with <code>Content-Disposition: attachment</code> and <code>nosniff</code>; scan for malware where documents are shared; strip metadata from images. SVG and HTML uploads are XSS vectors if served from the application origin.</li>
     <li><strong>Archive and parser bombs</strong>: a small ZIP or XML that expands to gigabytes; cap decompressed size and entity expansion. Disable external entities in XML parsers (XXE).</li>
   </ul>
 
-  <h3>11.3 Deserialisation, logic and races</h3>
+  <h3 id="ch11.11-3-deserialisation-logic-and-races" data-sec="ch11.11-3-deserialisation-logic-and-races">11.3 Deserialisation, logic and races</h3>
   <ul>
     <li><strong>Insecure deserialisation</strong>: native object serialisation (Java <code>ObjectInputStream</code>, .NET BinaryFormatter, Python pickle, YAML loaders that construct arbitrary types) can execute code while reading attacker data. Exchange data as JSON/Protobuf into explicit DTOs; never deserialise native objects from untrusted sources.</li>
     <li><strong>Business-logic flaws</strong>: negative quantities, applying a discount code twice, skipping a workflow step by calling the final endpoint directly, changing currency after price calculation. Scanners do not find these; threat-modelling each workflow does.</li>
@@ -867,7 +868,7 @@ app.post('/login', async (req, res) =&gt; {
     <li><strong>Mishandled exceptions</strong> (new in OWASP 2025 as A10): error paths that fail open (an exception in an authorization check treated as "allowed"), leak stack traces and SQL to users, or leave transactions half-applied. Fail closed, log details server-side, return generic messages.</li>
   </ul>
 
-  <h3>11.4 Denial of service and abuse</h3>
+  <h3 id="ch11.11-4-denial-of-service-and-abuse" data-sec="ch11.11-4-denial-of-service-and-abuse">11.4 Denial of service and abuse</h3>
   <p>Rate limits per user, per IP and per expensive endpoint; pagination caps; timeouts on every outbound call; request-size limits; regular-expression review (catastrophic backtracking, "ReDoS", can pin a Node.js event loop with one request); and edge protection (CDN, WAF, AWS Shield) for volumetric attacks.</p>
   <pre><code>// Express: baseline hardening
 import helmet from 'helmet';
@@ -903,7 +904,7 @@ app.use((err: unknown, req: Request, res: Response, _next: NextFunction) =&gt; {
   <h2 class="ch">Secrets management</h2>
   <p class="lead">A secret is anything that grants access: database passwords and connection strings, API keys, OAuth client secrets, signing keys, cloud credentials, SSH keys. Most breaches that do not begin with phishing begin with a secret found where it should not be: a Git repository, a log file, a screenshot, a CI job, a container image, a developer laptop.</p>
 
-  <h3>12.1 Where secrets leak</h3>
+  <h3 id="ch12.12-1-where-secrets-leak" data-sec="ch12.12-1-where-secrets-leak">12.1 Where secrets leak</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 340" role="img" aria-label="Common places where secrets leak: committed to Git history including old commits and forks; hard-coded in front-end or mobile bundles; printed in application logs and error messages; visible in screenshots, screen shares and chat messages; baked into container image layers; exposed in CI job output or environment dumps; stored on developer laptops in dot env files and shell history; and shared in tickets or wikis. Each path leads to an attacker with the same access as the application.">
       <rect x="360.0" y="130.0" width="180.0" height="80.0" rx="8" class="hf"/><text x="450.0" y="158.0" text-anchor="middle" class="wt bd">A secret</text><text x="450.0" y="176.0" text-anchor="middle" class="wt">DB URI, API key,</text><text x="450.0" y="192.0" text-anchor="middle" class="wt">signing key</text><rect x="20.0" y="20.0" width="240.0" height="70.0" rx="8" class="h"/><text x="140.0" y="51.0" text-anchor="middle" class="bd">Git history</text><text x="140.0" y="69.0" text-anchor="middle" class="s">old commits, forks</text><line x1="260.0" y1="55.0" x2="358.0" y2="170.0" class="ld"/><rect x="20.0" y="130.0" width="240.0" height="70.0" rx="8" class="h"/><text x="140.0" y="161.0" text-anchor="middle" class="bd">Front-end / mobile bundle</text><text x="140.0" y="179.0" text-anchor="middle" class="s">anyone can unpack</text><line x1="260.0" y1="165.0" x2="358.0" y2="170.0" class="ld"/><rect x="20.0" y="240.0" width="240.0" height="70.0" rx="8" class="h"/><text x="140.0" y="271.0" text-anchor="middle" class="bd">Logs & error pages</text><text x="140.0" y="289.0" text-anchor="middle" class="s">printed connection strings</text><line x1="260.0" y1="275.0" x2="358.0" y2="170.0" class="ld"/><rect x="640.0" y="20.0" width="240.0" height="70.0" rx="8" class="h"/><text x="760.0" y="51.0" text-anchor="middle" class="bd">Screenshots & chat</text><text x="760.0" y="69.0" text-anchor="middle" class="s">screen shares, tickets</text><line x1="640.0" y1="55.0" x2="542.0" y2="170.0" class="ld"/><rect x="640.0" y="130.0" width="240.0" height="70.0" rx="8" class="h"/><text x="760.0" y="161.0" text-anchor="middle" class="bd">Container image layers</text><text x="760.0" y="179.0" text-anchor="middle" class="s">ENV, copied files</text><line x1="640.0" y1="165.0" x2="542.0" y2="170.0" class="ld"/><rect x="640.0" y="240.0" width="240.0" height="70.0" rx="8" class="h"/><text x="760.0" y="271.0" text-anchor="middle" class="bd">CI output, laptops</text><text x="760.0" y="289.0" text-anchor="middle" class="s">.env, shell history</text><line x1="640.0" y1="275.0" x2="542.0" y2="170.0" class="ld"/><text x="450.0" y="330.0" text-anchor="middle" class="bd">each copy grants the same access as the application itself</text>
@@ -911,7 +912,7 @@ app.use((err: unknown, req: Request, res: Response, _next: NextFunction) =&gt; {
     <figcaption><b>Figure 12.1 — Every copy of a secret is an attack surface.</b> Deleting a committed secret in a later commit does not remove it: it stays in history, in clones and forks, and automated scanners harvest public repositories within minutes. A connection string shown in a log, a terminal screenshot or a chat message is just as exposed.</figcaption>
   </figure>
 
-  <h3>12.2 How secrets should flow</h3>
+  <h3 id="ch12.12-2-how-secrets-should-flow" data-sec="ch12.12-2-how-secrets-should-flow">12.2 How secrets should flow</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 340" role="img" aria-label="Secrets flow: an administrator or automation stores the secret once in a secrets manager such as AWS Secrets Manager, HashiCorp Vault or Azure Key Vault, encrypted with keys in a key management service; at startup or on demand the application authenticates with its workload identity, an IAM role, not a static key, and reads only the secrets its policy allows; every access is audited; the secrets manager rotates database passwords automatically; developers use separate, low-privilege development credentials.">
       <rect x="20.0" y="30.0" width="170.0" height="70.0" rx="8" class="w"/><text x="105.0" y="61.0" text-anchor="middle" class="bd">Admin / automation</text><text x="105.0" y="79.0" text-anchor="middle" class="s">writes once</text><rect x="260.0" y="110.0" width="220.0" height="110.0" rx="8" class="h"/><text x="370.0" y="145.0" text-anchor="middle" class="bd">Secrets manager</text><text x="370.0" y="163.0" text-anchor="middle" class="s">Secrets Manager / Vault</text><text x="370.0" y="179.0" text-anchor="middle" class="s">encrypted with KMS key</text><text x="370.0" y="195.0" text-anchor="middle" class="s">audited · rotated</text><rect x="560.0" y="30.0" width="150.0" height="70.0" rx="8" class="b"/><text x="635.0" y="61.0" text-anchor="middle" class="bd">KMS</text><text x="635.0" y="79.0" text-anchor="middle" class="s">key never leaves</text><rect x="560.0" y="140.0" width="160.0" height="80.0" rx="8" class="t"/><text x="640.0" y="168.0" text-anchor="middle" class="bd">Service</text><text x="640.0" y="186.0" text-anchor="middle" class="s">IAM role (no key)</text><text x="640.0" y="202.0" text-anchor="middle" class="s">reads at startup</text><rect x="760.0" y="140.0" width="120.0" height="80.0" rx="8" class="b"/><text x="820.0" y="176.0" text-anchor="middle" class="bd">Database</text><text x="820.0" y="194.0" text-anchor="middle" class="s">rotated user</text><line x1="191.0" y1="65.0" x2="300.0" y2="108.0" class="l" marker-end="url(#a)"/><line x1="481.0" y1="125.0" x2="558.0" y2="70.0" class="l" marker-end="url(#a)" marker-start="url(#a)"/><line x1="558.0" y1="180.0" x2="481.0" y2="170.0" class="lt" marker-end="url(#at)"/><line x1="721.0" y1="180.0" x2="758.0" y2="180.0" class="l" marker-end="url(#a)"/><path d="M370,222 C370,300 800,300 820,222" class="ld" fill="none" marker-end="url(#a)"/><text x="600.0" y="300.0" text-anchor="middle" class="s">automatic rotation of the DB password</text><text x="20.0" y="330.0" class="s">Developers get separate, low-privilege development credentials; production secrets are never on laptops.</text>
@@ -938,7 +939,7 @@ export function redactUri(uri: string): string {
 }
 logger.info({ db: redactUri(process.env.DATABASE_URL!) }, 'Connecting to database');</code></pre>
 
-  <h3>12.3 When a secret has leaked</h3>
+  <h3 id="ch12.12-3-when-a-secret-has-leaked" data-sec="ch12.12-3-when-a-secret-has-leaked">12.3 When a secret has leaked</h3>
   <ol>
     <li><strong>Revoke or rotate first</strong>, immediately: create a new credential, deploy it, disable the old one. Rewriting Git history does not un-leak a secret.</li>
     <li><strong>Report</strong> to the security owner or team lead; a leak is an incident, not an embarrassment to hide.</li>
@@ -967,7 +968,7 @@ logger.info({ db: redactUri(process.env.DATABASE_URL!) }, 'Connecting to databas
     <figcaption><b>Figure 13.1 — Every link is an attack point.</b> The 2025 "Shai-Hulud" campaign showed how fast this spreads: a self-replicating worm in npm packages ran at install time, harvested npm, GitHub and cloud tokens from developer machines and CI, published the stolen secrets to public repositories and used stolen npm tokens to publish infected versions of the victims' other packages.</figcaption>
   </figure>
 
-  <h3>13.1 Dependencies</h3>
+  <h3 id="ch13.13-1-dependencies" data-sec="ch13.13-1-dependencies">13.1 Dependencies</h3>
   <ul>
     <li><strong>Lock and reproduce.</strong> Commit lockfiles; install with <code>npm ci</code> / <code>pnpm install --frozen-lockfile</code> so builds use exactly the reviewed versions.</li>
     <li><strong>Limit install-time code.</strong> Most malicious npm packages act in <code>preinstall</code>/<code>postinstall</code> scripts. Disable scripts by default (<code>npm config set ignore-scripts true</code>) and allow them only for packages that need them; recent pnpm versions no longer run dependencies' install scripts unless they are explicitly allowed.</li>
@@ -976,7 +977,7 @@ logger.info({ db: redactUri(process.env.DATABASE_URL!) }, 'Connecting to databas
     <li><strong>Know what is inside.</strong> Generate an SBOM (CycloneDX, SPDX) per build and scan it for known vulnerabilities (Dependabot, <code>npm audit</code>, OWASP Dependency-Check, Trivy, Grype), prioritising vulnerabilities that are actually reachable and exploitable.</li>
   </ul>
 
-  <h3>13.2 The pipeline</h3>
+  <h3 id="ch13.13-2-the-pipeline" data-sec="ch13.13-2-the-pipeline">13.2 The pipeline</h3>
   <ul>
     <li><strong>Pin actions and images by digest</strong> (a commit SHA for GitHub Actions, <code>image@sha256:…</code> for base images), not by mutable tags.</li>
     <li><strong>Least-privilege tokens</strong>: default <code>GITHUB_TOKEN</code> permissions to read-only; grant write per job. Avoid running untrusted pull-request code with secrets (the <code>pull_request_target</code> trap).</li>
@@ -998,7 +999,7 @@ logger.info({ db: redactUri(process.env.DATABASE_URL!) }, 'Connecting to databas
   <h2 class="ch">Infrastructure and cloud security</h2>
   <p class="lead">Below the application sit networks, machines, containers and cloud accounts. In the cloud, the most powerful attack path is rarely a network exploit; it is a credential with too many permissions, a storage bucket made public by mistake, or a management API exposed to the internet.</p>
 
-  <h3>14.1 From perimeter to zero trust</h3>
+  <h3 id="ch14.14-1-from-perimeter-to-zero-trust" data-sec="ch14.14-1-from-perimeter-to-zero-trust">14.1 From perimeter to zero trust</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 320" role="img" aria-label="Perimeter security versus zero trust: in the perimeter model a firewall separates the internet from a trusted internal network where every service can reach every other, so one compromised workload reaches the database freely; in zero trust every request is authenticated and authorised regardless of network location, services have identities and mutual TLS, network policies allow only required paths, and access is granted per request with least privilege.">
       <text x="225.0" y="22.0" text-anchor="middle" class="t1">Perimeter model</text><text x="675.0" y="22.0" text-anchor="middle" class="t1">Zero trust</text><rect x="20.0" y="40.0" width="410.0" height="230.0" rx="12" class="w"/><text x="225.0" y="62.0" text-anchor="middle" class="s">firewall: inside = trusted</text><circle cx="80" cy="110" r="22" class="hf"/><circle cx="220" cy="100" r="22" class="b"/><circle cx="360" cy="120" r="22" class="b"/><circle cx="120" cy="210" r="22" class="b"/><circle cx="300" cy="210" r="22" class="t"/><line x1="80.0" y1="110.0" x2="220.0" y2="100.0" class="ld"/><line x1="80.0" y1="110.0" x2="360.0" y2="120.0" class="ld"/><line x1="80.0" y1="110.0" x2="120.0" y2="210.0" class="ld"/><line x1="80.0" y1="110.0" x2="300.0" y2="210.0" class="ld"/><line x1="220.0" y1="100.0" x2="360.0" y2="120.0" class="ld"/><line x1="220.0" y1="100.0" x2="120.0" y2="210.0" class="ld"/><line x1="220.0" y1="100.0" x2="300.0" y2="210.0" class="ld"/><line x1="360.0" y1="120.0" x2="120.0" y2="210.0" class="ld"/><line x1="360.0" y1="120.0" x2="300.0" y2="210.0" class="ld"/><line x1="120.0" y1="210.0" x2="300.0" y2="210.0" class="ld"/><text x="80.0" y="150.0" text-anchor="middle" class="s">compromised</text><text x="300.0" y="250.0" text-anchor="middle" class="s">database</text><rect x="470.0" y="40.0" width="410.0" height="230.0" rx="12" class="w"/><circle cx="530" cy="110" r="22" class="hf"/><circle cx="670" cy="100" r="22" class="b"/><circle cx="810" cy="120" r="22" class="b"/><circle cx="570" cy="210" r="22" class="b"/><circle cx="750" cy="210" r="22" class="t"/><line x1="552.0" y1="110.0" x2="648.0" y2="102.0" class="lt" marker-end="url(#at)"/><line x1="692.0" y1="102.0" x2="788.0" y2="118.0" class="lt" marker-end="url(#at)"/><line x1="690.0" y1="116.0" x2="735.0" y2="192.0" class="lt" marker-end="url(#at)"/><text x="530.0" y="150.0" text-anchor="middle" class="s">compromised</text><text x="750.0" y="250.0" text-anchor="middle" class="s">database</text><text x="675.0" y="70.0" text-anchor="middle" class="s">only allowed paths, each authenticated (mTLS) + authorised</text><text x="225.0" y="300.0" text-anchor="middle" class="bd">one foothold reaches everything</text><text x="675.0" y="300.0" text-anchor="middle" class="bd">one foothold reaches only its permitted peers</text>
@@ -1006,7 +1007,7 @@ logger.info({ db: redactUri(process.env.DATABASE_URL!) }, 'Connecting to databas
     <figcaption><b>Figure 14.1 — Location is not identity.</b> Zero trust does not remove firewalls; it stops treating "inside" as trusted. Every service authenticates every call, networks are segmented so a compromised component reaches only what it needs, and administrative access goes through identity-aware proxies or short-lived sessions instead of VPN-wide trust.</figcaption>
   </figure>
 
-  <h3>14.2 AWS identity and access management</h3>
+  <h3 id="ch14.14-2-aws-identity-and-access-management" data-sec="ch14.14-2-aws-identity-and-access-management">14.2 AWS identity and access management</h3>
   <pre><code>{
   "Version": "2012-10-17",
   "Statement": [{
@@ -1024,7 +1025,7 @@ logger.info({ db: redactUri(process.env.DATABASE_URL!) }, 'Connecting to databas
     <li><strong>Detection.</strong> CloudTrail in every region to a protected log account; GuardDuty for anomalous API use; Config rules for drift; Security Hub to aggregate findings.</li>
   </ul>
 
-  <h3>14.3 Containers and Kubernetes</h3>
+  <h3 id="ch14.14-3-containers-and-kubernetes" data-sec="ch14.14-3-containers-and-kubernetes">14.3 Containers and Kubernetes</h3>
   <table class="stack">
     <thead><tr><th>Control</th><th>Why</th></tr></thead>
     <tbody>
@@ -1051,7 +1052,7 @@ logger.info({ db: redactUri(process.env.DATABASE_URL!) }, 'Connecting to databas
   <h2 class="ch">Logging, detection and incident response</h2>
   <p class="lead">Prevention eventually fails somewhere. What then decides the damage is how quickly the failure is noticed, how well its extent can be reconstructed, and how calmly and completely the response is carried out. Attackers often remain undetected for weeks because nothing was logged or nobody looked.</p>
 
-  <h3>15.1 What to log, and what never to log</h3>
+  <h3 id="ch15.15-1-what-to-log-and-what-never-to-log" data-sec="ch15.15-1-what-to-log-and-what-never-to-log">15.1 What to log, and what never to log</h3>
   <table class="stack">
     <thead><tr><th>Log</th><th>Never log</th></tr></thead>
     <tbody>
@@ -1064,14 +1065,14 @@ logger.info({ db: redactUri(process.env.DATABASE_URL!) }, 'Connecting to databas
   </table>
   <p>Security-relevant events belong in an <strong>audit log</strong> that applications can append to but not modify, shipped off the host quickly (to a SIEM, CloudWatch, OpenSearch or a dedicated log account) and retained according to legal requirements. OWASP 2025 names this category "Security Logging &amp; Alerting Failures": logs nobody alerts on do not detect anything.</p>
 
-  <h3>15.2 Detection</h3>
+  <h3 id="ch15.15-2-detection" data-sec="ch15.15-2-detection">15.2 Detection</h3>
   <ul>
     <li>Alert on patterns, not single events: many failed logins across accounts from one network (credential stuffing), one user reading thousands of records, access from new countries followed by MFA changes, cloud API calls that disable logging.</li>
     <li>Use canary tokens: fake credentials or records that are never used legitimately and raise an alert when touched.</li>
     <li>Watch dependencies and the outside world: vulnerability advisories for components in the SBOM, Certificate Transparency for unexpected certificates, leak monitoring for company domains.</li>
   </ul>
 
-  <h3>15.3 Incident response</h3>
+  <h3 id="ch15.15-3-incident-response" data-sec="ch15.15-3-incident-response">15.3 Incident response</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 280" role="img" aria-label="Incident response lifecycle: preparation with runbooks, contacts, access and backups; detection and analysis to confirm and scope the incident; containment to stop the spread by revoking credentials and isolating systems; eradication to remove the cause; recovery to restore service from clean sources and monitor; and post-incident lessons learned feeding back into preparation. Legal and communication duties run alongside, such as notifying the data protection authority within 72 hours of becoming aware of a personal data breach under the GDPR.">
       <rect x="20.0" y="60.0" width="134.0" height="70.0" rx="8" class="w"/><text x="87.0" y="91.0" text-anchor="middle" class="bd">Prepare</text><text x="87.0" y="109.0" text-anchor="middle" class="s">runbooks, contacts</text><line x1="155.0" y1="95.0" x2="165.0" y2="95.0" class="l" marker-end="url(#a)"/><rect x="166.0" y="60.0" width="134.0" height="70.0" rx="8" class="b"/><text x="233.0" y="91.0" text-anchor="middle" class="bd">Detect & analyse</text><text x="233.0" y="109.0" text-anchor="middle" class="s">confirm, scope</text><line x1="301.0" y1="95.0" x2="311.0" y2="95.0" class="l" marker-end="url(#a)"/><rect x="312.0" y="60.0" width="134.0" height="70.0" rx="8" class="h"/><text x="379.0" y="91.0" text-anchor="middle" class="bd">Contain</text><text x="379.0" y="109.0" text-anchor="middle" class="s">revoke, isolate</text><line x1="447.0" y1="95.0" x2="457.0" y2="95.0" class="l" marker-end="url(#a)"/><rect x="458.0" y="60.0" width="134.0" height="70.0" rx="8" class="h"/><text x="525.0" y="91.0" text-anchor="middle" class="bd">Eradicate</text><text x="525.0" y="109.0" text-anchor="middle" class="s">remove cause</text><line x1="593.0" y1="95.0" x2="603.0" y2="95.0" class="l" marker-end="url(#a)"/><rect x="604.0" y="60.0" width="134.0" height="70.0" rx="8" class="t"/><text x="671.0" y="91.0" text-anchor="middle" class="bd">Recover</text><text x="671.0" y="109.0" text-anchor="middle" class="s">restore, monitor</text><line x1="739.0" y1="95.0" x2="749.0" y2="95.0" class="l" marker-end="url(#a)"/><rect x="750.0" y="60.0" width="134.0" height="70.0" rx="8" class="b"/><text x="817.0" y="91.0" text-anchor="middle" class="bd">Learn</text><text x="817.0" y="109.0" text-anchor="middle" class="s">blameless review</text><path d="M800,132 C800,200 90,200 87,134" class="lt" fill="none" marker-end="url(#at)"/><rect x="160.0" y="216.0" width="580.0" height="50.0" rx="8" class="hf"/><text x="450.0" y="238.0" text-anchor="middle" class="wt bd">In parallel: evidence preservation, communication, legal duties</text><text x="450.0" y="256.0" text-anchor="middle" class="wt">(GDPR: notify the supervisory authority within 72 h of awareness)</text>
@@ -1093,7 +1094,7 @@ logger.info({ db: redactUri(process.env.DATABASE_URL!) }, 'Connecting to databas
   <h2 class="ch">Securing an ERP end to end</h2>
   <p class="lead">This chapter applies the book to one system: a multi-tenant ERP with an Angular front end, Node.js and Spring Boot services, MongoDB and PostgreSQL, deployed on AWS. It starts from a threat model, then places every control on the diagram, then lists the work in priority order.</p>
 
-  <h3>16.1 The system and its trust boundaries</h3>
+  <h3 id="ch16.16-1-the-system-and-its-trust-boundaries" data-sec="ch16.16-1-the-system-and-its-trust-boundaries">16.1 The system and its trust boundaries</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 520" role="img" aria-label="Secured ERP architecture: users' browsers load the Angular application from a CDN with HSTS and a strict content security policy; they sign in through an OpenID Connect identity provider with MFA and passkeys; a backend-for-frontend holds tokens server-side and gives the browser an HttpOnly SameSite cookie; requests pass a web application firewall and rate limits into private subnets; Node.js and Spring Boot services validate tokens, enforce tenant-scoped authorization and validate input; MongoDB and PostgreSQL with row-level security sit in data subnets with encryption at rest; services read secrets from Secrets Manager through IAM roles; CI/CD uses OIDC to deploy signed images; CloudTrail, GuardDuty and application audit logs feed alerting. Trust boundaries are marked between internet and edge, edge and services, services and data, and the company and third parties.">
       <rect x="20.0" y="30.0" width="150.0" height="70.0" rx="8" class="w"/><text x="95.0" y="61.0" text-anchor="middle" class="bd">Browser</text><text x="95.0" y="79.0" text-anchor="middle" class="s">Angular SPA</text><rect x="20.0" y="140.0" width="150.0" height="70.0" rx="8" class="h"/><text x="95.0" y="171.0" text-anchor="middle" class="bd">Identity provider</text><text x="95.0" y="189.0" text-anchor="middle" class="s">OIDC · MFA · passkeys</text><line x1="200" y1="10" x2="200" y2="470" stroke="var(--hot)" stroke-width="2" stroke-dasharray="7 5"/><rect x="230.0" y="20.0" width="170.0" height="60.0" rx="8" class="b"/><text x="315.0" y="46.0" text-anchor="middle" class="bd">CDN + WAF</text><text x="315.0" y="64.0" text-anchor="middle" class="s">HSTS · CSP · rate limit</text><rect x="230.0" y="110.0" width="170.0" height="70.0" rx="8" class="t"/><text x="315.0" y="133.0" text-anchor="middle" class="bd">BFF</text><text x="315.0" y="151.0" text-anchor="middle" class="s">tokens server-side</text><text x="315.0" y="167.0" text-anchor="middle" class="s">__Host- cookie</text><line x1="171.0" y1="55.0" x2="228.0" y2="50.0" class="l" marker-end="url(#a)"/><line x1="171.0" y1="80.0" x2="228.0" y2="130.0" class="l" marker-end="url(#a)"/><line x1="171.0" y1="170.0" x2="228.0" y2="160.0" class="l" marker-end="url(#a)" marker-start="url(#a)"/><line x1="430" y1="10" x2="430" y2="470" stroke="var(--hot)" stroke-width="2" stroke-dasharray="7 5"/><rect x="450.0" y="20.0" width="230.0" height="230.0" rx="12" class="w"/><text x="565.0" y="42.0" text-anchor="middle" class="bd">Services (private subnets)</text><rect x="466.0" y="58.0" width="198.0" height="54.0" rx="8" class="b"/><text x="565.0" y="81.0" text-anchor="middle" class="bd">Node.js API</text><text x="565.0" y="99.0" text-anchor="middle" class="s">verify JWT · zod · tenant scope</text><rect x="466.0" y="124.0" width="198.0" height="54.0" rx="8" class="b"/><text x="565.0" y="147.0" text-anchor="middle" class="bd">Spring Boot API</text><text x="565.0" y="165.0" text-anchor="middle" class="s">resource server · DTOs</text><rect x="466.0" y="190.0" width="198.0" height="50.0" rx="8" class="t"/><text x="565.0" y="219.0" text-anchor="middle" class="bd">IAM role per service</text><line x1="401.0" y1="145.0" x2="448.0" y2="100.0" class="l" marker-end="url(#a)"/><line x1="401.0" y1="150.0" x2="448.0" y2="150.0" class="l" marker-end="url(#a)"/><line x1="700" y1="10" x2="700" y2="470" stroke="var(--hot)" stroke-width="2" stroke-dasharray="7 5"/><rect x="720.0" y="30.0" width="160.0" height="60.0" rx="8" class="h"/><text x="800.0" y="56.0" text-anchor="middle" class="bd">MongoDB</text><text x="800.0" y="74.0" text-anchor="middle" class="s">TLS · encrypted · per-svc user</text><rect x="720.0" y="110.0" width="160.0" height="60.0" rx="8" class="h"/><text x="800.0" y="136.0" text-anchor="middle" class="bd">PostgreSQL</text><text x="800.0" y="154.0" text-anchor="middle" class="s">RLS · encrypted</text><rect x="720.0" y="190.0" width="160.0" height="60.0" rx="8" class="h"/><text x="800.0" y="216.0" text-anchor="middle" class="bd">S3 (private)</text><text x="800.0" y="234.0" text-anchor="middle" class="s">pre-signed, tenant-scoped</text><line x1="681.0" y1="85.0" x2="718.0" y2="60.0" class="l" marker-end="url(#a)"/><line x1="681.0" y1="150.0" x2="718.0" y2="140.0" class="l" marker-end="url(#a)"/><line x1="681.0" y1="210.0" x2="718.0" y2="220.0" class="l" marker-end="url(#a)"/><rect x="450.0" y="280.0" width="230.0" height="60.0" rx="8" class="w"/><text x="565.0" y="306.0" text-anchor="middle" class="bd">Secrets Manager + KMS</text><text x="565.0" y="324.0" text-anchor="middle" class="s">read via IAM role</text><line x1="565.0" y1="251.0" x2="565.0" y2="278.0" class="l" marker-end="url(#a)" marker-start="url(#a)"/><rect x="230.0" y="280.0" width="170.0" height="60.0" rx="8" class="w"/><text x="315.0" y="306.0" text-anchor="middle" class="bd">CI/CD</text><text x="315.0" y="324.0" text-anchor="middle" class="s">OIDC · signed images</text><line x1="401.0" y1="310.0" x2="448.0" y2="230.0" class="ld" marker-end="url(#a)"/><rect x="20.0" y="370.0" width="860.0" height="90.0" rx="10" class="w"/><text x="450.0" y="394.0" text-anchor="middle" class="bd">Detection across everything</text><rect x="40.0" y="408.0" width="150.0" height="38.0" rx="6" class="t"/><text x="115.0" y="432.0" text-anchor="middle" class="s">App audit log</text><rect x="208.0" y="408.0" width="150.0" height="38.0" rx="6" class="b"/><text x="283.0" y="432.0" text-anchor="middle" class="s">CloudTrail</text><rect x="376.0" y="408.0" width="150.0" height="38.0" rx="6" class="t"/><text x="451.0" y="432.0" text-anchor="middle" class="s">GuardDuty</text><rect x="544.0" y="408.0" width="150.0" height="38.0" rx="6" class="b"/><text x="619.0" y="432.0" text-anchor="middle" class="s">Alerting · on-call</text><rect x="712.0" y="408.0" width="150.0" height="38.0" rx="6" class="t"/><text x="787.0" y="432.0" text-anchor="middle" class="s">IR runbook</text><text x="215.0" y="490.0" text-anchor="middle" class="s">boundary: internet</text><text x="565.0" y="490.0" text-anchor="middle" class="s">boundary: services</text><text x="790.0" y="490.0" text-anchor="middle" class="s">boundary: data</text>
@@ -1101,7 +1102,7 @@ logger.info({ db: redactUri(process.env.DATABASE_URL!) }, 'Connecting to databas
     <figcaption><b>Figure 16.1 — Controls placed on the architecture.</b> Each dashed line is a trust boundary; each label in orange is the control that guards the crossing. The browser never holds a token, services never hold a static cloud key, and the database refuses cross-tenant rows even if a query forgets its filter.</figcaption>
   </figure>
 
-  <h3>16.2 Threat model (abridged)</h3>
+  <h3 id="ch16.16-2-threat-model-abridged" data-sec="ch16.16-2-threat-model-abridged">16.2 Threat model (abridged)</h3>
   <table class="stack">
     <thead><tr><th>Asset</th><th>Threat (STRIDE)</th><th>Attack path</th><th>Controls</th><th>Chapter</th></tr></thead>
     <tbody>
@@ -1116,7 +1117,7 @@ logger.info({ db: redactUri(process.env.DATABASE_URL!) }, 'Connecting to databas
     </tbody>
   </table>
 
-  <h3>16.3 Tenant scoping as a library, not a habit</h3>
+  <h3 id="ch16.16-3-tenant-scoping-as-a-library-not-a-habit" data-sec="ch16.16-3-tenant-scoping-as-a-library-not-a-habit">16.3 Tenant scoping as a library, not a habit</h3>
   <pre><code>// Mongoose: every query on tenant-owned collections is scoped automatically.
 // The tenant is taken from AsyncLocalStorage, populated by auth middleware from the verified token.
 import { AsyncLocalStorage } from 'node:async_hooks';
@@ -1153,7 +1154,7 @@ app.use((req, res, next) =&gt;
   requestContext.run({ tenantId: req.auth.tenantId, userId: req.auth.sub }, next));</code></pre>
   <p>This does not replace object-level checks (a user may belong to the tenant yet lack rights to a document), but it makes the most damaging failure, cross-tenant disclosure, fail closed. <code>insertMany</code>, <code>bulkWrite</code> and direct driver calls bypass these hooks and need the same rule enforced explicitly, ideally by forbidding them outside a reviewed data-access module.</p>
 
-  <h3>16.4 Priorities</h3>
+  <h3 id="ch16.16-4-priorities" data-sec="ch16.16-4-priorities">16.4 Priorities</h3>
   <ol>
     <li><strong>This week</strong>: rotate any credential that has ever appeared in a repository, screenshot or chat; enable secret scanning with push protection; require MFA on source control, cloud, registry and identity-provider accounts.</li>
     <li><strong>This month</strong>: tenant scoping enforced centrally; authorization tests that try cross-tenant IDs on every endpoint; schema validation on every request body; rate limits on authentication endpoints; security headers and a report-only CSP.</li>
@@ -1187,7 +1188,7 @@ app.use((req, res, next) =&gt;
       <tr><td>Logging</td><td>Are security events logged without sensitive data?</td><td>No audit trail for admin actions; tokens or passwords in logs</td><td>15</td></tr>
     </tbody>
   </table>
-  <h3>17.1 Asking an AI assistant for secure code</h3>
+  <h3 id="ch17.17-1-asking-an-ai-assistant-for-secure-code" data-sec="ch17.17-1-asking-an-ai-assistant-for-secure-code">17.1 Asking an AI assistant for secure code</h3>
   <ul>
     <li>State the constraints explicitly: "multi-tenant; tenant comes from the verified token; validate with zod; parameterised queries; no secrets in code; fail closed".</li>
     <li>Ask it to list the threats its code defends against and which ones it does not, then check the answer against the table above.</li>
@@ -1201,7 +1202,7 @@ app.use((req, res, next) =&gt;
 <section class="chapter" id="appx"><div class="wrap">
   <span class="chno">Appendix</span>
   <h2 class="ch">Reference tables</h2>
-  <h3>A.1 OWASP Top 10:2025 mapped to this book</h3>
+  <h3 id="appx.a-1-owasp-top-10-2025-mapped-to-this-book" data-sec="appx.a-1-owasp-top-10-2025-mapped-to-this-book">A.1 OWASP Top 10:2025 mapped to this book</h3>
   <table class="stack">
     <thead><tr><th>Rank</th><th>Category</th><th>Chapters</th></tr></thead>
     <tbody>
@@ -1219,7 +1220,7 @@ app.use((req, res, next) =&gt;
   </table>
 
   
-  <h3>A.2 Cryptography choices</h3>
+  <h3 id="appx.a-2-cryptography-choices" data-sec="appx.a-2-cryptography-choices">A.2 Cryptography choices</h3>
   <table class="stack">
     <thead><tr><th>Need</th><th>Use</th><th>Avoid</th></tr></thead>
     <tbody>
@@ -1235,7 +1236,7 @@ app.use((req, res, next) =&gt;
   </table>
 
   
-  <h3>A.3 Glossary</h3>
+  <h3 id="appx.a-3-glossary" data-sec="appx.a-3-glossary">A.3 Glossary</h3>
   <table class="stack">
     <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
     <tbody>

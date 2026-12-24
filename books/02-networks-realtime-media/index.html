@@ -130,6 +130,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
 }
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<!-- reader:start --><link rel="stylesheet" href="../../assets/reader.css"><script src="../../assets/sync.js" defer></script><script src="../../assets/reader.js" defer></script><!-- reader:end -->
 </head>
 <body>
 
@@ -170,7 +171,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   <h2 class="ch">Why layers</h2>
   <p class="lead">No engineer understands every transistor, cable, kernel function and library involved in loading a web page. Systems are buildable only because they are layered: each layer solves one problem, offers a small interface upwards, and relies on a small interface downwards. Knowing the layers, and exactly where one ends and the next begins, is what lets an engineer reason about performance, failures and scale.</p>
 
-  <h3>1.1 Abstraction and encapsulation</h3>
+  <h3 id="ch1.1-1-abstraction-and-encapsulation" data-sec="ch1.1-1-abstraction-and-encapsulation">1.1 Abstraction and encapsulation</h3>
   <p>Two ideas make layering work. <strong>Abstraction</strong>: a layer exposes operations ("send these bytes to that address") and hides how they are done. <strong>Encapsulation</strong>: when data travels down the stack, each layer wraps what it receives from above in its own header, without looking inside; on the receiving side each layer removes its own header and hands the rest upwards.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 330" role="img" aria-label="Encapsulation of an HTTPS request: the HTTP request becomes TLS record payload, the TLS record becomes TCP segment payload, the segment becomes IP packet payload, and the packet becomes an Ethernet frame payload with a header and a checksum trailer; header sizes are shown to scale relative to a 1500-byte MTU.">
@@ -179,7 +180,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
     <figcaption><b>Figure 1.1 — Encapsulation.</b> Each layer adds its own header (and Ethernet a trailer). Routers look only at the IP header, switches only at the Ethernet header, load balancers at TCP or HTTP, depending on their layer. The <em>MTU</em> (maximum transmission unit, 1 500 bytes on most Ethernet) caps a whole frame's payload, which caps a TCP segment's data at about 1 460 bytes (the <em>MSS</em>).</figcaption>
   </figure>
 
-  <h3>1.2 Two models: OSI and TCP/IP</h3>
+  <h3 id="ch1.1-2-two-models-osi-and-tcp-ip" data-sec="ch1.1-2-two-models-osi-and-tcp-ip">1.2 Two models: OSI and TCP/IP</h3>
   <table class="stack">
     <thead><tr><th>OSI layer</th><th>TCP/IP layer</th><th>Unit</th><th>Examples</th><th>Devices and software that work here</th></tr></thead>
     <tbody>
@@ -194,7 +195,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   </table>
   <p>The OSI model has seven layers and is the shared vocabulary ("a layer-7 load balancer"); the TCP/IP model has four and matches how the internet is actually built. QUIC blurs the line by putting transport and TLS together on top of UDP. That kind of blurring is normal: models are maps, not laws.</p>
 
-  <h3>1.3 The layers beyond the network</h3>
+  <h3 id="ch1.1-3-the-layers-beyond-the-network" data-sec="ch1.1-3-the-layers-beyond-the-network">1.3 The layers beyond the network</h3>
   <p>Networking courses stop at layer 7. Real systems continue upwards and sideways: the operating system turns packets into sockets; a language runtime turns sockets into callbacks or threads; frameworks turn callbacks into handlers; databases turn queries into disk reads; orchestration turns many machines into one service; clouds turn data centres into APIs. This series treats all of these as layers with the same discipline: what each one promises, what it costs, and how it fails. This book follows the network layers; the kernel and language runtimes are covered in Book 1, servers and the cloud in Book 3, and data engines in Book 4.</p>
   <div class="key"><b>Key idea: every performance problem lives on one layer</b><p>"The API is slow" is never an answer. It is slow because DNS is uncached (layer 7 infrastructure), because a new TLS connection is opened per request (layer 5–6), because TCP is retransmitting on a lossy link (layer 4), because the event loop is blocked (runtime), because the query does a sequential scan (data engine), or because the instance's CPU credits ran out (virtualisation). Book 3, Chapter 10 turns this into a debugging method.</p></div>
 
@@ -211,7 +212,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   <h2 class="ch">Physical and link layers</h2>
   <p class="lead">At the bottom, bits become physical signals: voltage changes on copper, pulses of light in fibre, radio waves in the air. The link layer turns that raw signal into frames addressed to a specific device on the same local network.</p>
 
-  <h3>2.1 Bits on a medium</h3>
+  <h3 id="ch2.2-1-bits-on-a-medium" data-sec="ch2.2-1-bits-on-a-medium">2.1 Bits on a medium</h3>
   <ul>
     <li><strong>Copper (Ethernet cables)</strong> carries electrical signals up to about 100 m per run; 1, 2.5 and 10 Gbit/s are common in offices.</li>
     <li><strong>Fibre</strong> carries light over kilometres to thousands of kilometres with amplifiers; it forms the backbone of the internet, including the submarine cables between continents.</li>
@@ -219,7 +220,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   </ul>
   <p>Light in fibre travels at roughly 200 000 km/s, two thirds of its speed in vacuum. That sets a hard floor on latency: Budapest to Frankfurt (about 1 000 km by cable route, longer in practice) cannot take less than about 5 ms one way, and Europe to the US east coast cannot take less than roughly 30–40 ms one way. No software layer can beat physics; it can only avoid round trips.</p>
 
-  <h3>2.2 Ethernet frames and MAC addresses</h3>
+  <h3 id="ch2.2-2-ethernet-frames-and-mac-addresses" data-sec="ch2.2-2-ethernet-frames-and-mac-addresses">2.2 Ethernet frames and MAC addresses</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 200" role="img" aria-label="An Ethernet frame: destination MAC address 6 bytes, source MAC 6 bytes, EtherType 2 bytes indicating IPv4 or IPv6, payload of 46 to 1500 bytes, and a 4-byte frame check sequence.">
       <rect x="20" y="50" width="130" height="60" class="h"/><text x="85" y="76" text-anchor="middle" class="bd">Dest MAC</text><text x="85" y="96" text-anchor="middle" class="s">6 bytes</text>
@@ -248,10 +249,10 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   <h2 class="ch">IP, routing and NAT</h2>
   <p class="lead">The network layer gives every interface an address and moves packets hop by hop towards a destination anywhere in the world. It promises nothing: packets may be lost, duplicated, delayed or reordered. That weakness is deliberate; it keeps the core of the internet simple and fast.</p>
 
-  <h3>3.1 Addresses and subnets</h3>
+  <h3 id="ch3.3-1-addresses-and-subnets" data-sec="ch3.3-1-addresses-and-subnets">3.1 Addresses and subnets</h3>
   <p>An IPv4 address is 32 bits, written as four bytes: <code>10.0.12.37</code>. A <strong>CIDR</strong> block such as <code>10.0.0.0/16</code> names a range: the first 16 bits are fixed (the network), the remaining 16 vary (65 536 addresses). A <code>/24</code> has 256 addresses, a <code>/28</code> 16. Three ranges are <strong>private</strong> and never routed on the public internet: <code>10.0.0.0/8</code>, <code>172.16.0.0/12</code> and <code>192.168.0.0/16</code>. IPv6 addresses are 128 bits (<code>2001:db8::1</code>), large enough that every device can have a public address and NAT becomes unnecessary, although firewalls remain.</p>
 
-  <h3>3.2 Routing across the internet</h3>
+  <h3 id="ch3.3-2-routing-across-the-internet" data-sec="ch3.3-2-routing-across-the-internet">3.2 Routing across the internet</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 300" role="img" aria-label="A packet from a laptop in Budapest travels through the home router, the internet service provider's network, an internet exchange where autonomous systems meet, a transit network, and the cloud provider's network to a server in Frankfurt; each router looks up the destination in its routing table and forwards to the next hop, decrementing the time-to-live.">
       <rect x="20" y="120" width="100" height="60" rx="8" class="w"/><text x="70" y="146" text-anchor="middle" class="bd">Laptop</text><text x="70" y="164" text-anchor="middle" class="s">192.168.1.23</text>
@@ -271,7 +272,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   </figure>
   <p><strong>Anycast</strong> uses BGP to announce the same IP address from many locations; packets reach the nearest one. Public DNS resolvers (<code>1.1.1.1</code>, <code>8.8.8.8</code>), CDNs and AWS Global Accelerator rely on it to make one address fast everywhere.</p>
 
-  <h3>3.3 NAT</h3>
+  <h3 id="ch3.3-3-nat" data-sec="ch3.3-3-nat">3.3 NAT</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 260" role="img" aria-label="Network address translation: a laptop at 192.168.1.23 port 51000 sends to 52.28.10.5 port 443; the home router rewrites the source to its public address 84.2.17.9 port 40001 and records the mapping; replies to that public port are translated back to the laptop; unsolicited inbound packets have no mapping and are dropped.">
       <rect x="20" y="90" width="170" height="70" rx="8" class="w"/><text x="105" y="118" text-anchor="middle" class="bd">Laptop</text><text x="105" y="138" text-anchor="middle" class="s">192.168.1.23:51000</text>
@@ -305,10 +306,10 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   <h2 class="ch">TCP, UDP and QUIC</h2>
   <p class="lead">The transport layer turns host-to-host packet delivery into process-to-process communication, identified by ports. TCP adds reliability, ordering and congestion control; UDP adds almost nothing, which is exactly what real-time media wants; QUIC rebuilds TCP's guarantees on top of UDP with modern design.</p>
 
-  <h3>4.1 Ports and the four-tuple</h3>
+  <h3 id="ch4.4-1-ports-and-the-four-tuple" data-sec="ch4.4-1-ports-and-the-four-tuple">4.1 Ports and the four-tuple</h3>
   <p>A connection is identified by four numbers: source IP, source port, destination IP, destination port. A server listens on one well-known port (443 for HTTPS); every client connection gets a temporary <em>ephemeral</em> source port. The four-tuple is why one server port can carry millions of connections, and why a proxy talking to a single backend address runs out of ephemeral ports at around 28 000 concurrent connections on default Linux settings.</p>
 
-  <h3>4.2 How TCP delivers reliably</h3>
+  <h3 id="ch4.4-2-how-tcp-delivers-reliably" data-sec="ch4.4-2-how-tcp-delivers-reliably">4.2 How TCP delivers reliably</h3>
   <ul>
     <li><strong>Handshake.</strong> SYN, SYN-ACK, ACK exchange initial sequence numbers and options (window scaling, selective acknowledgements, timestamps).</li>
     <li><strong>Sequence numbers and ACKs.</strong> Every byte is numbered. The receiver acknowledges the next byte it expects; missing data is retransmitted after a timeout or after three duplicate ACKs (fast retransmit). Selective ACKs (SACK) tell the sender exactly which ranges arrived.</li>
@@ -328,10 +329,10 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
     <li><strong>Nagle and delayed ACK.</strong> Nagle's algorithm batches small writes; combined with the receiver's delayed ACKs it can add tens of milliseconds to request–response protocols. Latency-sensitive servers set <code>TCP_NODELAY</code>, which Node.js does by default for HTTP.</li>
   </ul>
 
-  <h3>4.3 UDP</h3>
+  <h3 id="ch4.4-3-udp" data-sec="ch4.4-3-udp">4.3 UDP</h3>
   <p>UDP adds ports and a checksum to IP and nothing else: no connection, no ordering, no retransmission, no congestion control. Each datagram arrives whole or not at all. That is ideal for DNS queries (one packet each way), voice and video (a retransmitted audio frame arrives too late to play), games and QUIC, which builds its own reliability selectively.</p>
 
-  <h3>4.4 QUIC</h3>
+  <h3 id="ch4.4-4-quic" data-sec="ch4.4-4-quic">4.4 QUIC</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 260" role="img" aria-label="Comparison of stacks: HTTP/2 runs over TLS over TCP over IP, so one lost packet blocks all streams; HTTP/3 runs over QUIC over UDP over IP, where QUIC provides streams, reliability, congestion control and TLS 1.3 in one layer, and a lost packet only blocks its own stream; connection IDs let a connection survive a change of network.">
       <text x="220" y="26" text-anchor="middle" class="t1">HTTP/2 stack</text>
@@ -372,7 +373,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   <h2 class="ch">TLS, DNS and the application layer</h2>
   <p class="lead">Above transport, three things happen before any application data moves: a name is resolved to an address (DNS), a secure channel is negotiated (TLS), and an application protocol is agreed (ALPN chooses HTTP/1.1, HTTP/2 or HTTP/3). Each costs time and each fails in its own way.</p>
 
-  <h3>5.1 DNS</h3>
+  <h3 id="ch5.5-1-dns" data-sec="ch5.5-1-dns">5.1 DNS</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 300" role="img" aria-label="DNS resolution: the application asks the operating system's stub resolver, which asks a recursive resolver; on a cache miss the resolver asks a root server for the .io servers, the .io servers for the domain's authoritative servers, and the authoritative server for the address record; the answer is cached at every level for its time-to-live.">
       <rect x="20" y="120" width="130" height="60" rx="8" class="w"/><text x="85" y="146" text-anchor="middle" class="bd">App</text><text x="85" y="164" text-anchor="middle" class="s">getaddrinfo()</text>
@@ -388,7 +389,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
     <figcaption><b>Figure 5.1 — Recursive resolution.</b> DNS is a globally cached, hierarchical database. TTLs trade agility for speed: a 60-second TTL lets traffic move quickly during a failover; a one-day TTL makes lookups cheap but changes slow to propagate. Inside containers and VPCs, a local or VPC resolver handles lookups, and resolver limits and missing caches are a surprisingly common source of latency spikes.</figcaption>
   </figure>
 
-  <h3>5.2 TLS 1.3 in detail</h3>
+  <h3 id="ch5.5-2-tls-1-3-in-detail" data-sec="ch5.5-2-tls-1-3-in-detail">5.2 TLS 1.3 in detail</h3>
   <ul>
     <li><strong>ClientHello</strong> carries supported ciphers, a key share, the <strong>SNI</strong> (the host name, so one IP can serve many certificates) and <strong>ALPN</strong> (the application protocols the client speaks: <code>h2</code>, <code>http/1.1</code>).</li>
     <li><strong>ServerHello</strong> picks parameters, completes the key exchange (ECDHE), and sends the certificate chain: the site's certificate, signed by an intermediate CA, signed by a root CA the client already trusts. The client checks names, dates, signatures and revocation.</li>
@@ -396,7 +397,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
     <li><strong>Termination point.</strong> TLS ends wherever the certificate's private key lives: at a CDN, a load balancer, a sidecar proxy, or the application. Traffic behind that point is plaintext unless it is re-encrypted, which is a deliberate security decision ("encrypt in transit everywhere" versus "inside the VPC is trusted").</li>
   </ul>
 
-  <h3>5.3 Application protocols</h3>
+  <h3 id="ch5.5-3-application-protocols" data-sec="ch5.5-3-application-protocols">5.3 Application protocols</h3>
   <table class="stack">
     <thead><tr><th>Protocol</th><th>Runs on</th><th>Model</th><th>Typical use</th></tr></thead>
     <tbody>
@@ -425,7 +426,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
 
   <div class="note"><b>TCP and TLS</b><p>TCP reliability, flow control and head-of-line blocking are covered in Chapter 4; the TLS 1.3 handshake and its round trips in Chapter 5.</p></div>
 
-  <h3>6.1 HTTP/1.1, HTTP/2 and HTTP/3</h3>
+  <h3 id="ch6.6-1-http-1-1-http-2-and-http-3" data-sec="ch6.6-1-http-1-1-http-2-and-http-3">6.1 HTTP/1.1, HTTP/2 and HTTP/3</h3>
   <p><strong>HTTP/1.1</strong> is text: a request line, headers, a blank line, then an optional body. A connection carries one request at a time; keep-alive reuses it for the next one. A body of unknown length is sent with <code>Transfer-Encoding: chunked</code>, a sequence of length-prefixed chunks, which is how servers stream generated content. Browsers open up to six connections per origin to work around one-at-a-time processing.</p>
   <p><strong>HTTP/2</strong> keeps the same semantics (methods, headers, status codes) but encodes them as binary frames and <em>multiplexes</em> many independent streams over one TCP connection, with header compression (HPACK). It removes HTTP-level head-of-line blocking but not TCP's: one lost packet still stalls all streams. <strong>HTTP/3</strong> moves to QUIC over UDP, where each stream is recovered independently, so loss on one stream does not stall the others.</p>
   <figure>
@@ -447,7 +448,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
     <figcaption><b>Figure 6.1 — Multiplexing.</b> HTTP/2 lets a page fetch hundreds of resources over a single connection without waiting for each to finish.</figcaption>
   </figure>
 
-  <h3>6.2 The HTTP features later chapters depend on</h3>
+  <h3 id="ch6.6-2-the-http-features-later-chapters-depend-on" data-sec="ch6.6-2-the-http-features-later-chapters-depend-on">6.2 The HTTP features later chapters depend on</h3>
   <table class="stack">
     <thead><tr><th>Feature</th><th>Headers</th><th>Used for</th></tr></thead>
     <tbody>
@@ -461,7 +462,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
     </tbody>
   </table>
 
-  <h3>6.3 Proxies, load balancers and timeouts</h3>
+  <h3 id="ch6.6-3-proxies-load-balancers-and-timeouts" data-sec="ch6.6-3-proxies-load-balancers-and-timeouts">6.3 Proxies, load balancers and timeouts</h3>
   <p>Production traffic passes through intermediaries: a CDN, a load balancer, often a reverse proxy such as nginx, then the application. <strong>Layer-4</strong> balancers forward TCP connections without reading them; <strong>layer-7</strong> balancers (AWS ALB, nginx, Envoy) parse HTTP, route by path or host, and terminate TLS. Every intermediary has <strong>timeouts and size limits</strong>, and most failures with long-lived connections and large bodies come from them, not from the application:</p>
   <ul>
     <li><strong>Idle timeouts</strong> close connections that carry no data: the AWS ALB default is 60 s; nginx's <code>proxy_read_timeout</code> default is 60 s. A WebSocket or a slow streamed response must send data (heartbeats) more often than that.</li>
@@ -482,7 +483,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   <h2 class="ch">From the network card to a handler</h2>
   <p class="lead">Part I ended when a TCP segment reached the server's network card. Between that moment and the first line of a request handler, the bytes cross the hardware, the kernel, the kernel–user boundary, a language runtime and a framework. Each crossing has a cost and a limit.</p>
 
-  <h3>7.1 The receive path</h3>
+  <h3 id="ch7.7-1-the-receive-path" data-sec="ch7.7-1-the-receive-path">7.1 The receive path</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 560" role="img" aria-label="Receive path on Linux: the network card spreads flows across queues, writes packets into memory ring buffers by DMA and raises an interrupt; the kernel's NAPI polling drains the ring, merges segments, passes them through IP, netfilter and TCP into the socket's receive buffer; epoll marks the socket ready; the runtime's event loop or a thread calls read, the HTTP parser builds a request, the framework routes it and the handler runs.">
       <text x="20" y="22" class="bd">HARDWARE</text>
@@ -513,7 +514,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
     <figcaption><b>Figure 7.1 — Twenty steps before a handler runs.</b> The hardware and kernel do most of the work without involving the application at all, including ACKs, reordering and flow control. The application sees only "this socket is readable", then copies bytes across the system-call boundary. The send path mirrors it: <code>write()</code> copies into the socket send buffer, TCP segments it, the NIC transmits by DMA and often computes checksums and segmentation itself (offloads).</figcaption>
   </figure>
 
-  <h3>7.2 Where the limits are</h3>
+  <h3 id="ch7.7-2-where-the-limits-are" data-sec="ch7.7-2-where-the-limits-are">7.2 Where the limits are</h3>
   <table class="stack">
     <thead><tr><th>Limit</th><th>Linux setting</th><th>Symptom when too low</th></tr></thead>
     <tbody>
@@ -526,7 +527,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
     </tbody>
   </table>
 
-  <h3>7.3 Making the path cheaper</h3>
+  <h3 id="ch7.7-3-making-the-path-cheaper" data-sec="ch7.7-3-making-the-path-cheaper">7.3 Making the path cheaper</h3>
   <ul>
     <li><strong>Fewer system calls.</strong> <code>epoll</code> reports many ready sockets per call; <code>io_uring</code> submits and completes batches of I/O through shared ring buffers, avoiding a system call per operation.</li>
     <li><strong>Fewer copies.</strong> <code>sendfile()</code> sends a file from the page cache to a socket without copying through user space, which is how nginx serves static files so cheaply. Kernel TLS (kTLS) lets encryption happen inside that zero-copy path.</li>
@@ -553,7 +554,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
     <figcaption><b>Figure 8.1 — Four ways to push.</b> Each lane shows the client (bottom line) and the server (top line); upward arrows are client→server, downward arrows are server→client, red marks are server events. Polling discovers events late and wastes requests; the other three deliver events as they happen.</figcaption>
   </figure>
 
-  <h3>8.1 The options</h3>
+  <h3 id="ch8.8-1-the-options" data-sec="ch8.8-1-the-options">8.1 The options</h3>
   <h4>Short polling</h4>
   <p>The client asks "anything new?" every few seconds. Trivial to build and to cache, but latency equals the polling interval and most requests return nothing. Acceptable for dashboards that refresh every 30–60 seconds.</p>
   <h4>Long polling</h4>
@@ -578,7 +579,7 @@ data: {"jobId":"j-9","percent":45}
   <h4>WebRTC and WebTransport</h4>
   <p><strong>WebRTC</strong> carries audio, video and data between peers or through media servers over UDP, with sub-second latency; it is used for calls and ultra-low-latency live video (Chapter 15). <strong>WebTransport</strong> is a newer API over HTTP/3 offering multiple streams and unreliable datagrams; it suits games and media, but browser and infrastructure support is still narrower than WebSocket's.</p>
 
-  <h3>8.2 Choosing</h3>
+  <h3 id="ch8.8-2-choosing" data-sec="ch8.8-2-choosing">8.2 Choosing</h3>
   <table class="stack">
     <thead><tr><th>Need</th><th>Best fit</th><th>Why</th></tr></thead>
     <tbody>
@@ -604,7 +605,7 @@ data: {"jobId":"j-9","percent":45}
   <h2 class="ch">The WebSocket protocol, byte by byte</h2>
   <p class="lead">WebSocket (RFC 6455) has two phases. An HTTP/1.1 request asks the server to switch protocols; once the server agrees, the same TCP connection carries a lightweight binary framing protocol in both directions until either side closes it.</p>
 
-  <h3>9.1 The opening handshake</h3>
+  <h3 id="ch9.9-1-the-opening-handshake" data-sec="ch9.9-1-the-opening-handshake">9.1 The opening handshake</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 330" role="img" aria-label="The client sends an HTTP GET with Upgrade: websocket and a random Sec-WebSocket-Key; the server answers 101 Switching Protocols with Sec-WebSocket-Accept, after which both sides speak WebSocket frames.">
       <rect x="20" y="20" width="420" height="230" rx="10" class="b"/>
@@ -641,7 +642,7 @@ data: {"jobId":"j-9","percent":45}
   </figure>
   <p>The <code>Sec-WebSocket-Protocol</code> header negotiates an application <em>subprotocol</em> (the server picks one of the offered values and echoes it back); STOMP over WebSocket uses this, and so can a versioned private protocol such as <code>chat.v1</code>. <code>Sec-WebSocket-Extensions</code> negotiates extensions, in practice only <code>permessage-deflate</code> compression. The browser API <code>new WebSocket(url, protocols)</code> cannot set any other request header: no <code>Authorization</code> header. That single limitation shapes WebSocket authentication (Section 9.6).</p>
 
-  <h3>9.2 Frames</h3>
+  <h3 id="ch9.9-2-frames" data-sec="ch9.9-2-frames">9.2 Frames</h3>
   <p>After the handshake, everything is a <strong>frame</strong>. The header is between 2 and 14 bytes, so a short chat message costs a handful of bytes of overhead, against hundreds of bytes of headers for an HTTP request.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 330" role="img" aria-label="Frame layout: FIN bit, three reserved bits, 4-bit opcode, MASK bit, 7-bit payload length, optional 16 or 64-bit extended length, optional 32-bit masking key, then payload.">
@@ -676,7 +677,7 @@ data: {"jobId":"j-9","percent":45}
     </tbody>
   </table>
 
-  <h3>9.3 Messages, fragmentation and control frames</h3>
+  <h3 id="ch9.9-3-messages-fragmentation-and-control-frames" data-sec="ch9.9-3-messages-fragmentation-and-control-frames">9.3 Messages, fragmentation and control frames</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 190" role="img" aria-label="A large message is sent as a text frame with FIN 0, continuation frames, and a final continuation with FIN 1; a ping control frame may be interleaved between fragments.">
       <rect x="30" y="50" width="190" height="56" rx="6" class="t"/><text x="125" y="74" text-anchor="middle" class="bd">opcode 1 (text)</text><text x="125" y="94" text-anchor="middle" class="s">FIN 0 · first 64 KB</text>
@@ -691,7 +692,7 @@ data: {"jobId":"j-9","percent":45}
     <figcaption><b>Figure 9.3 — Fragmentation.</b> Applications see whole messages; libraries reassemble fragments. A server must cap the total message size (for example 64 KB for chat), or one client can make it buffer gigabytes.</figcaption>
   </figure>
 
-  <h3>9.4 Closing a connection</h3>
+  <h3 id="ch9.9-4-closing-a-connection" data-sec="ch9.9-4-closing-a-connection">9.4 Closing a connection</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 230" role="img" aria-label="Connection states move from CONNECTING to OPEN, where ping and pong keep it alive, then CLOSING after one side sends a Close frame and the other echoes it, then CLOSED when TCP is closed.">
       <rect x="20" y="70" width="150" height="56" rx="28" class="b"/><text x="95" y="103" text-anchor="middle" class="bd">CONNECTING</text>
@@ -721,11 +722,11 @@ data: {"jobId":"j-9","percent":45}
     </tbody>
   </table>
 
-  <h3>9.5 Heartbeats and compression</h3>
+  <h3 id="ch9.9-5-heartbeats-and-compression" data-sec="ch9.9-5-heartbeats-and-compression">9.5 Heartbeats and compression</h3>
   <p>Heartbeats serve two purposes: they keep intermediaries from closing an idle connection (the ALB and nginx defaults are 60 s), and they detect dead peers. The common pattern is a server Ping every 20–30 s, terminating any connection that has not answered the previous Ping. Browsers answer Pings automatically but JavaScript cannot send them, so a client that must detect a dead server sends an application-level heartbeat message instead.</p>
   <p><code>permessage-deflate</code> (RFC 7692) compresses messages and helps for large, repetitive JSON. It is expensive at scale: with context takeover, each connection holds compression windows of hundreds of kilobytes, and compression costs CPU per message per connection. High-connection-count servers usually disable it, or enable it with <code>server_no_context_takeover</code>, and prefer compact formats instead.</p>
 
-  <h3>9.6 Security</h3>
+  <h3 id="ch9.9-6-security" data-sec="ch9.9-6-security">9.6 Security</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 260" role="img" aria-label="Cross-site WebSocket hijacking: a malicious page in the victim's browser opens a WebSocket to the real API; the browser attaches the victim's cookies, so the server must reject handshakes whose Origin is not on its allow-list.">
       <rect x="20" y="30" width="250" height="180" rx="10" class="w"/>
@@ -771,7 +772,7 @@ data: {"jobId":"j-9","percent":45}
   <h2 class="ch">WebSockets in Node.js</h2>
   <p class="lead">Node.js fits WebSockets naturally: each connection is an entry in the kernel's epoll set plus a small JavaScript object, so one process holds tens of thousands of idle connections cheaply. Node.js 22 ships a stable built-in WebSocket <em>client</em>, but a server still needs a library: <code>ws</code> for the raw protocol, or Socket.IO for a higher-level framework.</p>
 
-  <h3>10.1 The upgrade path inside Node.js</h3>
+  <h3 id="ch10.10-1-the-upgrade-path-inside-node-js" data-sec="ch10.10-1-the-upgrade-path-inside-node-js">10.1 The upgrade path inside Node.js</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 250" role="img" aria-label="The HTTP server emits an upgrade event; the application checks Origin and authenticates; on failure it writes 401 or 403 and destroys the socket; on success ws.handleUpgrade completes the handshake and the connection handler registers per-connection state.">
       <rect x="20" y="90" width="140" height="60" rx="8" class="b"/><text x="90" y="116" text-anchor="middle" class="bd">http.Server</text><text x="90" y="134" text-anchor="middle" class="s">'upgrade' event</text>
@@ -787,7 +788,7 @@ data: {"jobId":"j-9","percent":45}
     <figcaption><b>Figure 10.1 — <code>noServer</code> mode.</b> Running <code>ws</code> with <code>noServer: true</code> on the existing HTTP server lets the API and WebSockets share one port, one TLS certificate and one authentication function.</figcaption>
   </figure>
 
-  <h3>10.2 A production <code>ws</code> server</h3>
+  <h3 id="ch10.10-2-a-production-ws-server" data-sec="ch10.10-2-a-production-ws-server">10.2 A production <code>ws</code> server</h3>
 <pre><code><span class="c">// ws-server.ts — WebSocket endpoint on an existing HTTP server (ws 8.x, Node.js 22+)</span>
 import { STATUS_CODES, type IncomingMessage, type Server } from 'node:http';
 import type { Duplex } from 'node:stream';
@@ -901,7 +902,7 @@ function reject(socket: Duplex, status: 401 | 403 | 404 | 500): void {
   socket.end(`HTTP/1.1 ${status} ${STATUS_CODES[status]}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`);
 }</code></pre>
 
-  <h3>10.3 Backpressure: the slow consumer</h3>
+  <h3 id="ch10.10-3-backpressure-the-slow-consumer" data-sec="ch10.10-3-backpressure-the-slow-consumer">10.3 Backpressure: the slow consumer</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 230" role="img" aria-label="Messages flow from the application into the ws send buffer, then the kernel socket buffer, then the network to the client; a slow client makes bufferedAmount grow in server memory until the guard terminates the connection.">
       <rect x="20" y="70" width="150" height="70" rx="8" class="t"/><text x="95" y="100" text-anchor="middle" class="bd">Application</text><text x="95" y="120" text-anchor="middle" class="s">100 msg/s</text>
@@ -917,7 +918,7 @@ function reject(socket: Duplex, status: 401 | 403 | 404 | 500): void {
   </figure>
   <p>For streams of state (prices, positions, cursors) the best policy is <strong>coalescing</strong>: keep only the latest value per key and send on a fixed tick (every 100 ms), so a slow client simply receives fewer, fresher updates. For streams of events (chat messages) the policy is to bound the buffer and disconnect; the client then reconnects and resumes from its last sequence number (Section 12.5).</p>
 
-  <h3>10.4 Rooms and fan-out across instances</h3>
+  <h3 id="ch10.10-4-rooms-and-fan-out-across-instances" data-sec="ch10.10-4-rooms-and-fan-out-across-instances">10.4 Rooms and fan-out across instances</h3>
   <p>A single process can broadcast to a room by iterating its local connections. As soon as there are two instances behind a load balancer, users in the same room are connected to different processes, and a message received by one instance must reach connections held by the others.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 300" role="img" aria-label="Three Node.js instances each hold some users of room 42; an instance that receives a message publishes it to Redis channel room:42, and every instance subscribed to that channel delivers it to its local members.">
@@ -982,7 +983,7 @@ export async function createRoomHub(redisUrl: string) {
 }</code></pre>
   <div class="warn"><b>Authorise every join</b><p>The <code>handle</code> function behind <code>join</code> must check that the authenticated user may enter the room (for example, is a member of that tenant's project) before calling <code>hub.join</code>. Room names supplied by a client are untrusted input.</p></div>
 
-  <h3>10.5 Socket.IO</h3>
+  <h3 id="ch10.10-5-socket-io" data-sec="ch10.10-5-socket-io">10.5 Socket.IO</h3>
   <p>Socket.IO is a framework on top of its own protocol (Engine.IO), not plain WebSocket: browser clients must use <code>socket.io-client</code>. In exchange it provides named events, acknowledgements (request/response over the socket), rooms, automatic reconnection, a long-polling fallback, connection-state recovery, and adapters for multi-instance fan-out.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 200" role="img" aria-label="Socket.IO layers: application events and acknowledgements on top of namespaces and rooms, on top of the Engine.IO transport (WebSocket or HTTP long polling), with an adapter such as Redis connecting instances.">
@@ -1043,7 +1044,7 @@ export async function attachSocketIo(httpServer: HttpServer, deps: SocketDeps): 
   return io;
 }</code></pre>
 
-  <h3>10.6 A resilient browser client</h3>
+  <h3 id="ch10.10-6-a-resilient-browser-client" data-sec="ch10.10-6-a-resilient-browser-client">10.6 A resilient browser client</h3>
 <pre><code><span class="c">// realtime-client.ts — reconnect with full-jitter back-off and resume by sequence</span>
 export interface ServerEvent { seq: number; type: string; payload: unknown }
 
@@ -1107,7 +1108,7 @@ export function connectRealtime(
   <h2 class="ch">WebSockets in Spring Boot</h2>
   <p class="lead">Spring offers three levels: a raw <code>WebSocketHandler</code> on the Servlet stack, a message-broker model using STOMP over WebSocket, and reactive WebSockets on WebFlux. The STOMP model is the most common in Spring applications because it adds destinations, subscriptions and user-targeted messages on top of raw frames.</p>
 
-  <h3>11.1 Raw WebSocket handlers</h3>
+  <h3 id="ch11.11-1-raw-websocket-handlers" data-sec="ch11.11-1-raw-websocket-handlers">11.1 Raw WebSocket handlers</h3>
 <pre><code>@Configuration
 @EnableWebSocket
 class RawWebSocketConfig implements WebSocketConfigurer {
@@ -1160,7 +1161,7 @@ class ChatSocketHandler extends TextWebSocketHandler {
 }</code></pre>
   <p>Concurrency differs fundamentally from Node.js. Messages for one session arrive on container threads, and different sessions are handled in parallel on many threads, so shared structures must be thread-safe (<code>ConcurrentHashMap</code>), and two threads must never write to the same session at once, which the decorator guarantees.</p>
 
-  <h3>11.2 STOMP over WebSocket</h3>
+  <h3 id="ch11.11-2-stomp-over-websocket" data-sec="ch11.11-2-stomp-over-websocket">11.2 STOMP over WebSocket</h3>
   <p>STOMP is a simple text protocol of frames such as <code>CONNECT</code>, <code>SUBSCRIBE</code>, <code>SEND</code> and <code>MESSAGE</code>, each with a destination. Spring routes these frames through message channels to annotated controllers and to a broker.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 320" role="img" aria-label="STOMP flow in Spring: client SEND frames to /app destinations enter the clientInboundChannel and reach @MessageMapping methods; their results go via the brokerChannel to the broker, which pushes MESSAGE frames through the clientOutboundChannel to every subscriber of the topic.">
@@ -1250,7 +1251,7 @@ class WebSocketSecurityConfig {
 }</code></pre>
   <p>Matching <code>/topic/rooms.*</code> only proves the user is logged in. Whether this user may read room 42 is a business rule: enforce it in a <code>ChannelInterceptor</code> on <code>SUBSCRIBE</code> frames, or with a custom <code>AuthorizationManager</code> that inspects the destination.</p>
 
-  <h3>11.3 Scaling STOMP: the broker relay</h3>
+  <h3 id="ch11.11-3-scaling-stomp-the-broker-relay" data-sec="ch11.11-3-scaling-stomp-the-broker-relay">11.3 Scaling STOMP: the broker relay</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 250" role="img" aria-label="With the simple broker each Spring instance only knows its own subscribers; with the broker relay every instance forwards subscriptions and messages to RabbitMQ, which delivers to subscribers on all instances.">
       <text x="200" y="24" text-anchor="middle" class="t1">Simple broker</text>
@@ -1267,7 +1268,7 @@ class WebSocketSecurityConfig {
     <figcaption><b>Figure 11.2 — The relay makes instances stateless.</b> The external broker owns subscriptions and fan-out, so any number of Spring instances can run behind the load balancer.</figcaption>
   </figure>
 
-  <h3>11.4 Reactive WebSockets on WebFlux</h3>
+  <h3 id="ch11.11-4-reactive-websockets-on-webflux" data-sec="ch11.11-4-reactive-websockets-on-webflux">11.4 Reactive WebSockets on WebFlux</h3>
 <pre><code>@Configuration
 class ReactiveWsConfig {
     @Bean
@@ -1309,7 +1310,7 @@ class PriceStreamHandler implements WebSocketHandler {
   <h2 class="ch">Running WebSockets under high load</h2>
   <p class="lead">HTTP servers are sized by requests per second. WebSocket servers must also be sized by concurrent connections, connection churn, and fan-out messages per second, and each of those hits a different limit.</p>
 
-  <h3>12.1 What one connection costs</h3>
+  <h3 id="ch12.12-1-what-one-connection-costs" data-sec="ch12.12-1-what-one-connection-costs">12.1 What one connection costs</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 250" role="img" aria-label="Per-connection cost: a file descriptor, kernel socket buffers, TLS state, library objects and application state; multiplied by 100,000 connections it becomes gigabytes of memory, and fan-out turns one message into thousands of writes.">
       <text x="20" y="26" class="t1">Resident cost per idle connection (order of magnitude)</text>
@@ -1329,7 +1330,7 @@ class PriceStreamHandler implements WebSocketHandler {
     <figcaption><b>Figure 12.1 — Sizing a connection server.</b> Idle connections are cheap; churn (handshakes, TLS negotiation, authentication) and fan-out are expensive. The ephemeral-port limit appears when a proxy opens one upstream connection per client to the same backend address: Linux's default range 32768–60999 gives about 28 000 ports per destination address and port.</figcaption>
   </figure>
 
-  <h3>12.2 Fan-out is the real load</h3>
+  <h3 id="ch12.12-2-fan-out-is-the-real-load" data-sec="ch12.12-2-fan-out-is-the-real-load">12.2 Fan-out is the real load</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 230" role="img" aria-label="One chat message to a room of 10,000 members becomes 10,000 socket writes, each separately TLS-encrypted; five messages a second becomes 50,000 writes a second.">
       <rect x="20" y="80" width="140" height="60" rx="8" class="t"/><text x="90" y="106" text-anchor="middle" class="bd">1 message</text><text x="90" y="124" text-anchor="middle" class="s">serialise once</text>
@@ -1344,7 +1345,7 @@ class PriceStreamHandler implements WebSocketHandler {
     <figcaption><b>Figure 12.2 — Fan-out amplification.</b> The serialisation can be shared across recipients; the encryption cannot, because every TLS connection has its own keys. Large broadcast rooms are CPU-bound on the gateway, not on the database.</figcaption>
   </figure>
 
-  <h3>12.3 Separate the connection tier</h3>
+  <h3 id="ch12.12-3-separate-the-connection-tier" data-sec="ch12.12-3-separate-the-connection-tier">12.3 Separate the connection tier</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 290" role="img" aria-label="Clients connect through the load balancer to a dedicated WebSocket gateway tier that only holds connections; gateways exchange messages with business services through a message bus, and services persist events to a database and a durable stream.">
       <rect x="20" y="110" width="110" height="70" rx="8" class="w"/><text x="75" y="142" text-anchor="middle" class="bd">500k</text><text x="75" y="160" text-anchor="middle" class="s">clients</text>
@@ -1365,7 +1366,7 @@ class PriceStreamHandler implements WebSocketHandler {
     <figcaption><b>Figure 12.3 — A dedicated gateway tier.</b> Gateways change rarely and restart rarely, so connections survive business-logic deploys. Business services stay ordinary stateless HTTP services that publish events to the bus. Each tier scales on its own metric: gateways on connections and fan-out CPU, services on request rate.</figcaption>
   </figure>
 
-  <h3>12.4 Deploys and reconnect storms</h3>
+  <h3 id="ch12.12-4-deploys-and-reconnect-storms" data-sec="ch12.12-4-deploys-and-reconnect-storms">12.4 Deploys and reconnect storms</h3>
   <p>When a gateway restarts, all of its connections drop at once. If every client reconnects immediately, or after the same fixed delay, the surviving nodes receive a synchronised wave of TLS handshakes, authentications and resubscriptions, which can overload them and cause a cascading failure. Full-jitter back-off spreads the wave out:</p>
   <figure>
     <svg class="d" viewBox="0 0 900 260" role="img" aria-label="Chart of reconnection attempts per second after 50,000 clients disconnect: with fixed retry delays the attempts arrive in tall synchronised spikes; with exponential back-off and full jitter they are spread into a low, even band.">
@@ -1375,7 +1376,7 @@ class PriceStreamHandler implements WebSocketHandler {
   </figure>
   <p>A graceful deploy therefore: (1) removes the node from the load balancer so it receives no new connections; (2) sends Close <code>1012</code> (service restart) to its clients gradually, for example 5% every few seconds, rather than all at once; (3) waits for clients to leave, then terminates the rest; (4) relies on the client's jittered back-off. Admission control on the gateway (a cap on new handshakes per second, answering excess with HTTP 503 before the upgrade) protects nodes from whatever storm still arrives.</p>
 
-  <h3>12.5 Delivery guarantees</h3>
+  <h3 id="ch12.12-5-delivery-guarantees" data-sec="ch12.12-5-delivery-guarantees">12.5 Delivery guarantees</h3>
   <p>A WebSocket delivers messages in order while the connection lives, but a message written just before a disconnect may never arrive, and pub/sub drops messages for subscribers that are briefly offline. Plain WebSocket delivery is therefore <strong>at most once</strong>. For events that matter, combine a durable log with sequence numbers:</p>
   <figure>
     <svg class="d" viewBox="0 0 900 250" role="img" aria-label="Events are appended to a durable stream with increasing sequence numbers and also pushed live; after a disconnect the client reconnects with since=105, the gateway replays events 106 to 108 from the stream, then continues live, and the client discards duplicates by sequence.">
@@ -1391,7 +1392,7 @@ class PriceStreamHandler implements WebSocketHandler {
     <figcaption><b>Figure 12.5 — Resume by sequence.</b> The same pattern underlies SSE's <code>Last-Event-ID</code> and Socket.IO's connection-state recovery.</figcaption>
   </figure>
 
-  <h3>12.6 Infrastructure settings</h3>
+  <h3 id="ch12.12-6-infrastructure-settings" data-sec="ch12.12-6-infrastructure-settings">12.6 Infrastructure settings</h3>
 <pre><code><span class="c"># nginx in front of WebSocket backends</span>
 map $http_upgrade $connection_upgrade {
     default upgrade;
@@ -1421,7 +1422,7 @@ server {
     <li><strong>Kernel</strong>: raise <code>nofile</code>, widen <code>net.ipv4.ip_local_port_range</code> on proxies, and size <code>net.core.somaxconn</code> for handshake bursts.</li>
   </ul>
 
-  <h3>12.7 What to measure</h3>
+  <h3 id="ch12.12-7-what-to-measure" data-sec="ch12.12-7-what-to-measure">12.7 What to measure</h3>
   <table class="stack">
     <thead><tr><th>Metric</th><th>Why</th><th>Alert on</th></tr></thead>
     <tbody>
@@ -1451,10 +1452,10 @@ server {
   <h2 class="ch">Video fundamentals</h2>
   <p class="lead">A video file is a container holding compressed tracks. Nearly every streaming decision, from segment length to seek accuracy to CDN cost, follows from how compression works, so this chapter starts there.</p>
 
-  <h3>13.1 Why video must be compressed</h3>
+  <h3 id="ch13.13-1-why-video-must-be-compressed" data-sec="ch13.13-1-why-video-must-be-compressed">13.1 Why video must be compressed</h3>
   <p>Raw 1080p video at 30 frames per second is 1920 × 1080 pixels × 1.5 bytes (YUV 4:2:0) × 30 ≈ 93 MB per second, about 746 Mbit/s. A good H.264 encode of the same picture is about 5 Mbit/s: roughly 150 times smaller. Codecs reach that ratio with two tools: <strong>spatial</strong> compression within a frame (like JPEG), and <strong>temporal</strong> compression, which stores only how a frame differs from frames before or after it.</p>
 
-  <h3>13.2 Frame types and the GOP</h3>
+  <h3 id="ch13.13-2-frame-types-and-the-gop" data-sec="ch13.13-2-frame-types-and-the-gop">13.2 Frame types and the GOP</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 285" role="img" aria-label="A group of pictures starts with an I-frame that is complete on its own, followed by P-frames that reference earlier frames and B-frames that reference frames on both sides; decoding can only start at an I-frame, so segments and seek points begin at I-frames.">
       <rect x="40" y="60" width="40" height="110" rx="4" class="h"/><text x="60.0" y="188.0" text-anchor="middle" class="bd">I</text><rect x="92" y="140" width="40" height="30" rx="4" class="b"/><text x="112.0" y="188.0" text-anchor="middle" class="bd">B</text><rect x="144" y="140" width="40" height="30" rx="4" class="b"/><text x="164.0" y="188.0" text-anchor="middle" class="bd">B</text><rect x="196" y="115" width="40" height="55" rx="4" class="t"/><text x="216.0" y="188.0" text-anchor="middle" class="bd">P</text><rect x="248" y="140" width="40" height="30" rx="4" class="b"/><text x="268.0" y="188.0" text-anchor="middle" class="bd">B</text><rect x="300" y="140" width="40" height="30" rx="4" class="b"/><text x="320.0" y="188.0" text-anchor="middle" class="bd">B</text><rect x="352" y="115" width="40" height="55" rx="4" class="t"/><text x="372.0" y="188.0" text-anchor="middle" class="bd">P</text><rect x="404" y="140" width="40" height="30" rx="4" class="b"/><text x="424.0" y="188.0" text-anchor="middle" class="bd">B</text><rect x="456" y="140" width="40" height="30" rx="4" class="b"/><text x="476.0" y="188.0" text-anchor="middle" class="bd">B</text><rect x="508" y="115" width="40" height="55" rx="4" class="t"/><text x="528.0" y="188.0" text-anchor="middle" class="bd">P</text><rect x="560" y="140" width="40" height="30" rx="4" class="b"/><text x="580.0" y="188.0" text-anchor="middle" class="bd">B</text><rect x="612" y="140" width="40" height="30" rx="4" class="b"/><text x="632.0" y="188.0" text-anchor="middle" class="bd">B</text><rect x="664" y="60" width="40" height="110" rx="4" class="h"/><text x="684.0" y="188.0" text-anchor="middle" class="bd">I</text><rect x="716" y="140" width="40" height="30" rx="4" class="b"/><text x="736.0" y="188.0" text-anchor="middle" class="bd">B</text><rect x="768" y="140" width="40" height="30" rx="4" class="b"/><text x="788.0" y="188.0" text-anchor="middle" class="bd">B</text><rect x="820" y="115" width="40" height="55" rx="4" class="t"/><text x="840.0" y="188.0" text-anchor="middle" class="bd">P</text><path d="M216,111 C196,30 80,30 60,56" class="lt" marker-end="url(#at)"/><path d="M372,111 C352,30 236,30 216,111" class="lt" marker-end="url(#at)"/><path d="M528,111 C508,30 392,30 372,111" class="lt" marker-end="url(#at)"/><path d="M840,111 C820,30 704,30 684,56" class="lt" marker-end="url(#at)"/><path d="M112,194 C112,214 60,214 60,194" class="l" marker-end="url(#a)"/><path d="M112,194 C112,214 216,214 216,194" class="l" marker-end="url(#a)"/><text x="172.0" y="228.0" class="s">a B-frame references frames on both sides</text><line x1="658" y1="20" x2="658" y2="200" class="lh" stroke-dasharray="5 4"/><text x="652.0" y="26.0" text-anchor="end" class="s">segment / seek boundary: starts at an I-frame</text><path d="M40,254 V260 H650 V254" class="l"/><text x="349.0" y="276.0" text-anchor="middle" class="s">one GOP (here 12 frames)</text>
@@ -1463,7 +1464,7 @@ server {
   </figure>
   <p>Three consequences follow. First, <strong>seeking</strong> jumps to the nearest preceding keyframe and decodes forward. Second, <strong>streaming segments must start with a keyframe</strong>, so the keyframe interval must divide the segment duration exactly: with 6-second segments, a keyframe every 2 seconds works; one every 5 seconds does not. Third, encoders insert extra keyframes at scene cuts unless told not to (<code>-sc_threshold 0</code> in ffmpeg), which would break that alignment across quality levels.</p>
 
-  <h3>13.3 Codecs, containers and bitrate</h3>
+  <h3 id="ch13.13-3-codecs-containers-and-bitrate" data-sec="ch13.13-3-codecs-containers-and-bitrate">13.3 Codecs, containers and bitrate</h3>
   <table class="stack">
     <thead><tr><th>Codec</th><th>Relative efficiency</th><th>Support</th><th>When to use</th></tr></thead>
     <tbody>
@@ -1496,7 +1497,7 @@ server {
   <p>Size = bitrate × duration ÷ 8. One hour at 5 Mbit/s is 5 000 000 × 3600 ÷ 8 = 2.25 GB. Delivery cost scales the same way: 10 000 concurrent viewers at 5 Mbit/s need 50 Gbit/s of egress, which no single server provides. That figure is why video is always delivered through CDNs (Section 14.5).</p>
   <p>Rate control matters too. <strong>CBR</strong> holds the bitrate constant, which streaming networks like but which wastes bits on easy scenes. <strong>VBR/CRF</strong> spends bits where needed for constant quality. For streaming, the usual compromise is <em>capped</em> VBR: a target bitrate with <code>maxrate</code> and <code>bufsize</code> limits, so no segment exceeds what a client on that rung can download in real time.</p>
 
-  <h3>13.4 Playback</h3>
+  <h3 id="ch13.13-4-playback" data-sec="ch13.13-4-playback">13.4 Playback</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 280" role="img" aria-label="Video playback: the demuxer reads packets from the container and splits them into video and audio streams; the video decoder, usually fixed-function hardware on the GPU, produces frames in GPU memory; the audio decoder produces PCM; the renderer presents each frame when the audio clock reaches its timestamp.">
       <rect x="20" y="100" width="120" height="70" rx="8" class="w"/><text x="80" y="130" text-anchor="middle" class="bd">movie.mp4</text><text x="80" y="148" text-anchor="middle" class="s">on disk / network</text>
@@ -1531,7 +1532,7 @@ server {
   <h2 class="ch">On-demand delivery: progressive, HLS and DASH</h2>
   <p class="lead">There are two ways to put a recorded video on a page. Progressive download serves one file and lets the browser fetch byte ranges. Adaptive bitrate streaming serves many small segments at several qualities and lets the player switch between them as the network changes. Production platforms use adaptive streaming; progressive is fine for short clips.</p>
 
-  <h3>14.1 Progressive download and range requests</h3>
+  <h3 id="ch14.14-1-progressive-download-and-range-requests" data-sec="ch14.14-1-progressive-download-and-range-requests">14.1 Progressive download and range requests</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 300" role="img" aria-label="The browser requests the first bytes, receives 206 Partial Content with Content-Range, then when the user seeks to minute 40 it requests a byte range in the middle of the file and the server answers with that range only.">
       <text x="160" y="24" text-anchor="middle" class="t1">&lt;video&gt; element</text><text x="740" y="24" text-anchor="middle" class="t1">Server / CDN</text>
@@ -1552,7 +1553,7 @@ server {
   </figure>
   <p>Progressive download has one fixed quality: a viewer on a weak connection stalls, a viewer on fibre receives no better picture, and a 4K file is wasted on a phone. Adaptive streaming fixes this.</p>
 
-  <h3>14.2 Adaptive bitrate streaming</h3>
+  <h3 id="ch14.14-2-adaptive-bitrate-streaming" data-sec="ch14.14-2-adaptive-bitrate-streaming">14.2 Adaptive bitrate streaming</h3>
   <p>The source is encoded into a <strong>ladder</strong> of renditions, each cut into segments of a few seconds that start on aligned keyframes. A manifest lists the renditions. The player measures download speed and buffer level, and chooses the rendition for each next segment independently.</p>
   <table>
     <thead><tr><th>Rendition</th><th>Resolution</th><th class="n">Video bitrate</th><th class="n">Size per hour</th></tr></thead>
@@ -1570,7 +1571,7 @@ server {
     <figcaption><b>Figure 14.2 — The player decides.</b> The grey line is measured throughput; the red steps are the rendition chosen for each segment. The player switches down before the buffer empties, accepting lower quality to avoid a stall, and climbs back cautiously. The server is passive: it only serves files.</figcaption>
   </figure>
 
-  <h3>14.3 HLS in detail</h3>
+  <h3 id="ch14.14-3-hls-in-detail" data-sec="ch14.14-3-hls-in-detail">14.3 HLS in detail</h3>
   <p>HTTP Live Streaming (HLS, RFC 8216, by Apple) is the most widely supported format: native in Safari and on iOS, and played everywhere else by JavaScript players such as hls.js using Media Source Extensions. It consists of plain-text playlists and media segments, all served as static files over HTTP.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 260" role="img" aria-label="The master playlist lists one media playlist per rendition with bandwidth, resolution and codecs; each media playlist lists the segment files for that rendition.">
@@ -1629,11 +1630,11 @@ seg_00599.ts
   "out/v%v/index.m3u8"</code></pre>
   <p>The command decodes once, scales to three sizes (<code>-2</code> keeps the aspect ratio with an even width), encodes each with capped VBR, forces a keyframe every 2 seconds and disables scene-cut keyframes so all renditions switch cleanly at 6-second boundaries, then writes three playlists, their segments and a master playlist. Replacing <code>.ts</code> segments with <code>-hls_segment_type fmp4</code> produces CMAF-style fragmented MP4, which DASH can share.</p>
 
-  <h3>14.4 DASH, CMAF and DRM</h3>
+  <h3 id="ch14.14-4-dash-cmaf-and-drm" data-sec="ch14.14-4-dash-cmaf-and-drm">14.4 DASH, CMAF and DRM</h3>
   <p><strong>MPEG-DASH</strong> is the ISO standard equivalent: an XML manifest (<code>.mpd</code>) describing adaptation sets and representations. It is not supported natively by Safari on iOS, so most services either ship HLS everywhere or both. <strong>CMAF</strong> standardises fragmented-MP4 segments that both HLS and DASH can reference, so one set of media files serves both manifests.</p>
   <p>Protection comes in levels. <strong>Signed URLs or cookies</strong> (Section 14.5) stop hot-linking. <strong>AES-128 encryption</strong> in HLS (<code>#EXT-X-KEY:METHOD=AES-128,URI="https://keys.example.com/k/42"</code>) encrypts segments, with the key served by an authenticated endpoint; a determined user can still capture the key. Studio-grade protection uses <strong>DRM</strong>: Widevine (Chrome, Android), FairPlay (Apple) and PlayReady (Microsoft), with Common Encryption (CENC) so one encrypted file works with all three; a licence server issues keys only to trusted decoders. DRM is normally bought as a service rather than built.</p>
 
-  <h3>14.5 Delivering to many viewers: the CDN layer</h3>
+  <h3 id="ch14.14-5-delivering-to-many-viewers-the-cdn-layer" data-sec="ch14.14-5-delivering-to-many-viewers-the-cdn-layer">14.5 Delivering to many viewers: the CDN layer</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 300" role="img" aria-label="Thousands of players request segments from nearby CDN edge locations; misses go to a regional origin shield, which collapses duplicate requests, and only the shield's misses reach the origin bucket; with a 99 percent hit ratio the origin serves one percent of traffic.">
       <rect x="20" y="40" width="120" height="220" rx="10" class="w"/><text x="80" y="66" text-anchor="middle" class="bd">Players</text>
@@ -1692,7 +1693,7 @@ export function play(video: HTMLVideoElement, src: string): () =&gt; void {
   <h2 class="ch">Live streaming</h2>
   <p class="lead">Live streaming uses the same segments and playlists as on-demand video, produced in real time. The new problems are latency, a continuously moving playlist, and an audience that requests the same newest segment at the same moment.</p>
 
-  <h3>15.1 The live pipeline</h3>
+  <h3 id="ch15.15-1-the-live-pipeline" data-sec="ch15.15-1-the-live-pipeline">15.1 The live pipeline</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 270" role="img" aria-label="Live pipeline: a camera and encoder such as OBS push the stream over RTMP, SRT or WHIP to an ingest server; a real-time transcoder produces the ladder; a packager writes segments and a sliding playlist to an origin; the CDN serves viewers, whose players reload the playlist every few seconds.">
       <rect x="20" y="90" width="120" height="80" rx="8" class="w"/><text x="80" y="122" text-anchor="middle" class="bd">Encoder</text><text x="80" y="140" text-anchor="middle" class="s">OBS, camera,</text><text x="80" y="156" text-anchor="middle" class="s">mobile app</text>
@@ -1711,7 +1712,7 @@ export function play(video: HTMLVideoElement, src: string): () =&gt; void {
   </figure>
   <p>The transcoder must run faster than real time, continuously: if encoding a 2-second segment takes longer than 2 seconds, the stream falls behind and never recovers. Live transcoding capacity is therefore provisioned per channel, not per job. For a first product, a managed service (Amazon IVS, AWS Elemental MediaLive with MediaPackage, Mux, Cloudflare Stream) is almost always cheaper than operating this pipeline.</p>
 
-  <h3>15.2 The live playlist</h3>
+  <h3 id="ch15.15-2-the-live-playlist" data-sec="ch15.15-2-the-live-playlist">15.2 The live playlist</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 260" role="img" aria-label="At three moments the live playlist contains a sliding window of the latest six segments; MEDIA-SEQUENCE increases as old segments leave the window and new ones are appended; there is no ENDLIST tag until the broadcast ends.">
       <text x="20.0" y="54.0" class="bd">t = 0 s</text><text x="20.0" y="72.0" class="s">MEDIA-SEQUENCE 1841</text><rect x="276" y="38" width="72" height="40" rx="5" class="b"/><text x="312.0" y="63.0" text-anchor="middle" class="s">seg 1841</text><rect x="352" y="38" width="72" height="40" rx="5" class="b"/><text x="388.0" y="63.0" text-anchor="middle" class="s">seg 1842</text><rect x="428" y="38" width="72" height="40" rx="5" class="b"/><text x="464.0" y="63.0" text-anchor="middle" class="s">seg 1843</text><rect x="504" y="38" width="72" height="40" rx="5" class="b"/><text x="540.0" y="63.0" text-anchor="middle" class="s">seg 1844</text><rect x="580" y="38" width="72" height="40" rx="5" class="b"/><text x="616.0" y="63.0" text-anchor="middle" class="s">seg 1845</text><rect x="656" y="38" width="72" height="40" rx="5" class="t"/><text x="692.0" y="63.0" text-anchor="middle" class="s">seg 1846</text><text x="20.0" y="126.0" class="bd">t = 2 s</text><text x="20.0" y="144.0" class="s">MEDIA-SEQUENCE 1842</text><rect x="276" y="110" width="72" height="40" rx="5" class="dash"/><text x="312.0" y="135.0" text-anchor="middle" class="s">1841</text><rect x="352" y="110" width="72" height="40" rx="5" class="b"/><text x="388.0" y="135.0" text-anchor="middle" class="s">seg 1842</text><rect x="428" y="110" width="72" height="40" rx="5" class="b"/><text x="464.0" y="135.0" text-anchor="middle" class="s">seg 1843</text><rect x="504" y="110" width="72" height="40" rx="5" class="b"/><text x="540.0" y="135.0" text-anchor="middle" class="s">seg 1844</text><rect x="580" y="110" width="72" height="40" rx="5" class="b"/><text x="616.0" y="135.0" text-anchor="middle" class="s">seg 1845</text><rect x="656" y="110" width="72" height="40" rx="5" class="b"/><text x="692.0" y="135.0" text-anchor="middle" class="s">seg 1846</text><rect x="732" y="110" width="72" height="40" rx="5" class="t"/><text x="768.0" y="135.0" text-anchor="middle" class="s">seg 1847</text><text x="20.0" y="198.0" class="bd">t = 4 s</text><text x="20.0" y="216.0" class="s">MEDIA-SEQUENCE 1843</text><rect x="352" y="182" width="72" height="40" rx="5" class="dash"/><text x="388.0" y="207.0" text-anchor="middle" class="s">1842</text><rect x="428" y="182" width="72" height="40" rx="5" class="b"/><text x="464.0" y="207.0" text-anchor="middle" class="s">seg 1843</text><rect x="504" y="182" width="72" height="40" rx="5" class="b"/><text x="540.0" y="207.0" text-anchor="middle" class="s">seg 1844</text><rect x="580" y="182" width="72" height="40" rx="5" class="b"/><text x="616.0" y="207.0" text-anchor="middle" class="s">seg 1845</text><rect x="656" y="182" width="72" height="40" rx="5" class="b"/><text x="692.0" y="207.0" text-anchor="middle" class="s">seg 1846</text><rect x="732" y="182" width="72" height="40" rx="5" class="b"/><text x="768.0" y="207.0" text-anchor="middle" class="s">seg 1847</text><rect x="808" y="182" width="72" height="40" rx="5" class="t"/><text x="844.0" y="207.0" text-anchor="middle" class="s">seg 1848</text><text x="450.0" y="248.0" text-anchor="middle" class="s">dashed: dropped from the playlist · teal: just appended at the live edge</text>
@@ -1733,7 +1734,7 @@ seg_1843.ts
 <span class="c"># no #EXT-X-ENDLIST: the stream is still live</span></code></pre>
   <p>Caching rules differ from VOD: segments are immutable and cache long, but the live playlist changes every target duration, so it must be cached for at most about half a target duration (or a second), or viewers fall behind.</p>
 
-  <h3>15.3 Where live latency comes from</h3>
+  <h3 id="ch15.15-3-where-live-latency-comes-from" data-sec="ch15.15-3-where-live-latency-comes-from">15.3 Where live latency comes from</h3>
   <p>Glass-to-glass latency is the delay between the camera and the viewer's screen. With classic HLS most of it is the player's buffer: players start about three target durations behind the live edge to survive network hiccups.</p>
   <div class="lat" role="table" aria-label="Typical glass-to-glass latency by technology">
     <div class="row hd" role="row"><span>Technology (typical)</span><span>Latency, linear scale to 30 s</span><span class="hum">Typical</span></div>
@@ -1744,7 +1745,7 @@ seg_1843.ts
   </div>
   <p style="font-size:13.5px;color:var(--mut)">Lower latency costs robustness: smaller buffers stall more on bad networks, and more frequent requests cost more at the CDN.</p>
 
-  <h3>15.4 Each stage on the layer model</h3>
+  <h3 id="ch15.15-4-each-stage-on-the-layer-model" data-sec="ch15.15-4-each-stage-on-the-layer-model">15.4 Each stage on the layer model</h3>
   <p>Each stage of the pipeline uses a transport chosen for its latency budget: the closer to real time, the further from TCP.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 400" role="img" aria-label="Live streaming mapped to layers: a camera encoder pushes over RTMP on TCP, SRT on UDP or WHIP using WebRTC on UDP to an ingest server; a transcoder produces renditions; a packager writes HLS or DASH segments delivered over HTTP on TCP or QUIC through a CDN to viewers; a separate WebRTC path through SFUs serves sub-second viewers; Media over QUIC is an emerging alternative.">
@@ -1787,7 +1788,7 @@ seg_1843.ts
   </table>
   <div class="key"><b>Key idea: latency is a buffer decision</b><p>Every stage holds media in a buffer to protect against jitter and loss. Low-latency streaming is mostly the discipline of shrinking those buffers and accepting more risk of a stall. The physics of the network rarely accounts for more than a few hundred milliseconds.</p></div>
 
-  <h3>15.5 Low-Latency HLS</h3>
+  <h3 id="ch15.15-5-low-latency-hls" data-sec="ch15.15-5-low-latency-hls">15.5 Low-Latency HLS</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 220" role="img" aria-label="Low-Latency HLS publishes each 4-second segment as several 1-second partial segments as soon as each is encoded, and the player can block on a playlist request until the next part exists, so it plays close to the live edge.">
       <text x="20" y="30" class="bd">Classic</text>
@@ -1807,7 +1808,7 @@ seg_1843.ts
     <figcaption><b>Figure 15.4 — Partial segments.</b> Full segments remain for players that join late or fall back; parts let up-to-date players stay seconds behind live. The origin and CDN must support blocking requests and very short playlist caching.</figcaption>
   </figure>
 
-  <h3>15.6 WebRTC for sub-second latency</h3>
+  <h3 id="ch15.15-6-webrtc-for-sub-second-latency" data-sec="ch15.15-6-webrtc-for-sub-second-latency">15.6 WebRTC for sub-second latency</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 230" role="img" aria-label="A WebRTC selective forwarding unit receives one stream, with simulcast layers, from the broadcaster and forwards the appropriate layer to each viewer without re-encoding.">
       <rect x="20" y="80" width="150" height="70" rx="8" class="w"/><text x="95" y="110" text-anchor="middle" class="bd">Broadcaster</text><text x="95" y="128" text-anchor="middle" class="s">simulcast: 3 layers</text>
@@ -1822,7 +1823,7 @@ seg_1843.ts
     <figcaption><b>Figure 15.5 — Selective forwarding.</b> WebRTC media travels over UDP with jitter buffers of tens to hundreds of milliseconds, so latency stays below half a second. The price is that every viewer holds a stateful connection to an SFU, so audiences scale through clusters of SFUs rather than through ordinary HTTP CDNs. Use it for auctions, betting, interactive classes and calls.</figcaption>
   </figure>
 
-  <h3>15.7 Live streaming under load</h3>
+  <h3 id="ch15.15-7-live-streaming-under-load" data-sec="ch15.15-7-live-streaming-under-load">15.7 Live streaming under load</h3>
   <ul>
     <li><strong>Synchronised requests.</strong> Every viewer of a live stream asks for the same new segment within the same second. Without <em>request collapsing</em> at the edge and an origin shield, a popular stream sends thousands of identical misses to the origin each time a segment appears.</li>
     <li><strong>Playlist hammering.</strong> Players reload playlists every target duration; with LL-HLS even more often. Short but non-zero playlist caching and blocking reloads keep this bounded.</li>
@@ -1853,7 +1854,7 @@ seg_1843.ts
   <h2 class="ch">Calls and video calls</h2>
   <p class="lead">A video call is the most layer-intensive feature in everyday software. It needs a signalling channel to arrange the call, NAT traversal to find a path, encryption on UDP, packet timing and loss recovery, congestion control tuned for media, adaptive codecs, and servers that forward streams between participants. WebRTC packages all of it in the browser.</p>
 
-  <h3>16.1 The WebRTC protocol stack</h3>
+  <h3 id="ch16.16-1-the-webrtc-protocol-stack" data-sec="ch16.16-1-the-webrtc-protocol-stack">16.1 The WebRTC protocol stack</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 360" role="img" aria-label="WebRTC protocol stack: signalling travels separately over HTTPS or WebSocket and carries SDP offers and answers; media flows as RTP and RTCP protected by SRTP, data channels as SCTP over DTLS; both run over ICE-selected UDP paths, with STUN for discovering addresses and TURN for relaying.">
       <rect x="20" y="20" width="260" height="320" rx="12" class="w"/>
@@ -1877,7 +1878,7 @@ seg_1843.ts
     <figcaption><b>Figure 16.1 — The WebRTC stack.</b> Signalling is deliberately left to the application: a Socket.IO room, a REST endpoint or a SIP server can all carry the SDP. Everything on the right is mandatory and encrypted: there is no unencrypted WebRTC media.</figcaption>
   </figure>
 
-  <h3>16.2 Getting through NAT: ICE, STUN and TURN</h3>
+  <h3 id="ch16.16-2-getting-through-nat-ice-stun-and-turn" data-sec="ch16.16-2-getting-through-nat-ice-stun-and-turn">16.2 Getting through NAT: ICE, STUN and TURN</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 340" role="img" aria-label="ICE connectivity: each peer gathers host candidates from its local interfaces, server-reflexive candidates by asking a STUN server what public address it sees, and relay candidates allocated on a TURN server; candidates are exchanged through signalling; peers send STUN connectivity checks on candidate pairs and select the best working pair, falling back to the TURN relay when direct paths fail.">
       <rect x="20" y="130" width="140" height="80" rx="8" class="w"/><text x="90" y="160" text-anchor="middle" class="bd">Peer A</text><text x="90" y="180" text-anchor="middle" class="s">10.0.0.5</text>
@@ -1894,7 +1895,7 @@ seg_1843.ts
     <figcaption><b>Figure 16.2 — NAT traversal.</b> Both peers send packets to each other's public candidates at roughly the same time; each outbound packet creates a NAT mapping that lets the other side's packets in ("hole punching"). When NATs choose a new port per destination (symmetric NAT) or firewalls block UDP, the call falls back to a TURN relay, which every production deployment needs and pays bandwidth for. TURN over TLS on port 443 survives even restrictive corporate networks.</figcaption>
   </figure>
 
-  <h3>16.3 Real-time transport: RTP, RTCP and the jitter buffer</h3>
+  <h3 id="ch16.16-3-real-time-transport-rtp-rtcp-and-the-jitter" data-sec="ch16.16-3-real-time-transport-rtp-rtcp-and-the-jitter">16.3 Real-time transport: RTP, RTCP and the jitter buffer</h3>
   <ul>
     <li><strong>RTP</strong> packets carry a payload type, a sequence number (to detect loss and reordering), a timestamp in the media clock (to schedule playout) and an SSRC identifying the stream. One video frame spans several packets; one Opus audio frame (typically 20 ms) fits in one.</li>
     <li><strong>RTCP</strong> carries feedback: receiver reports (loss, jitter), NACKs (retransmission requests for specific video packets), PLI/FIR (requests for a new keyframe after unrecoverable loss), and transport-wide congestion feedback with per-packet arrival times.</li>
@@ -1908,7 +1909,7 @@ seg_1843.ts
     <figcaption><b>Figure 16.3 — The mouth-to-ear budget.</b> Conversation feels natural below about 150 ms one way and becomes awkward beyond about 300 ms, when people start talking over each other. Network transit is only one slice; buffers and codecs consume the rest, which is why servers should be placed near users and the jitter buffer kept adaptive.</figcaption>
   </figure>
 
-  <h3>16.4 Topologies: mesh, SFU, MCU</h3>
+  <h3 id="ch16.16-4-topologies-mesh-sfu-mcu" data-sec="ch16.16-4-topologies-mesh-sfu-mcu">16.4 Topologies: mesh, SFU, MCU</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 300" role="img" aria-label="Three call topologies: in a mesh each participant sends its stream to every other participant, so upload grows with the number of participants; a selective forwarding unit receives one stream, or a few simulcast layers, from each participant and forwards chosen layers to each receiver without decoding; a multipoint control unit decodes all streams, mixes them into one composite and re-encodes it, which costs heavy server CPU.">
       <text x="150.0" y="24.0" text-anchor="middle" class="t1">Mesh</text><text x="450.0" y="24.0" text-anchor="middle" class="t1">SFU</text><text x="750.0" y="24.0" text-anchor="middle" class="t1">MCU</text><line x1="150.0" y1="55.0" x2="230.8" y2="113.7" class="lh"/><line x1="150.0" y1="55.0" x2="200.0" y2="208.8" class="lh"/><line x1="150.0" y1="55.0" x2="100.0" y2="208.8" class="lh"/><line x1="150.0" y1="55.0" x2="69.2" y2="113.7" class="lh"/><line x1="230.8" y1="113.7" x2="200.0" y2="208.8" class="lh"/><line x1="230.8" y1="113.7" x2="100.0" y2="208.8" class="lh"/><line x1="230.8" y1="113.7" x2="69.2" y2="113.7" class="lh"/><line x1="200.0" y1="208.8" x2="100.0" y2="208.8" class="lh"/><line x1="200.0" y1="208.8" x2="69.2" y2="113.7" class="lh"/><line x1="100.0" y1="208.8" x2="69.2" y2="113.7" class="lh"/><circle cx="150.0" cy="55.0" r="16" class="w"/><circle cx="230.8" cy="113.7" r="16" class="w"/><circle cx="200.0" cy="208.8" r="16" class="w"/><circle cx="100.0" cy="208.8" r="16" class="w"/><circle cx="69.2" cy="113.7" r="16" class="w"/><text x="150.0" y="256.0" text-anchor="middle" class="s">5 people: each uploads 4 streams</text><text x="150.0" y="274.0" text-anchor="middle" class="s">total links n(n−1)/2</text><line x1="450.0" y1="50.0" x2="450.0" y2="107.6" class="lh" marker-end="url(#ah)"/><circle cx="450.0" cy="50.0" r="16" class="w"/><line x1="535.6" y1="112.2" x2="480.8" y2="130.0" class="lh" marker-end="url(#ah)"/><circle cx="535.6" cy="112.2" r="16" class="w"/><line x1="502.9" y1="212.8" x2="469.0" y2="166.2" class="lh" marker-end="url(#ah)"/><circle cx="502.9" cy="212.8" r="16" class="w"/><line x1="397.1" y1="212.8" x2="431.0" y2="166.2" class="lh" marker-end="url(#ah)"/><circle cx="397.1" cy="212.8" r="16" class="w"/><line x1="364.4" y1="112.2" x2="419.2" y2="130.0" class="lh" marker-end="url(#ah)"/><circle cx="364.4" cy="112.2" r="16" class="w"/><circle cx="450" cy="140" r="28" class="h"/><text x="450.0" y="145.0" text-anchor="middle" class="bd">SFU</text><text x="450.0" y="256.0" text-anchor="middle" class="s">upload 1 (or 3 simulcast) each</text><text x="450.0" y="274.0" text-anchor="middle" class="s">server forwards, no decoding</text><line x1="750.0" y1="50.0" x2="750.0" y2="107.6" class="lh" marker-end="url(#ah)"/><circle cx="750.0" cy="50.0" r="16" class="w"/><line x1="835.6" y1="112.2" x2="780.8" y2="130.0" class="lh" marker-end="url(#ah)"/><circle cx="835.6" cy="112.2" r="16" class="w"/><line x1="802.9" y1="212.8" x2="769.0" y2="166.2" class="lh" marker-end="url(#ah)"/><circle cx="802.9" cy="212.8" r="16" class="w"/><line x1="697.1" y1="212.8" x2="731.0" y2="166.2" class="lh" marker-end="url(#ah)"/><circle cx="697.1" cy="212.8" r="16" class="w"/><line x1="664.4" y1="112.2" x2="719.2" y2="130.0" class="lh" marker-end="url(#ah)"/><circle cx="664.4" cy="112.2" r="16" class="w"/><circle cx="750" cy="140" r="28" class="hf"/><text x="750.0" y="145.0" text-anchor="middle" class="wt bd">MCU</text><text x="750.0" y="256.0" text-anchor="middle" class="s">upload 1, download 1 mix</text><text x="750.0" y="274.0" text-anchor="middle" class="s">server decodes, mixes, re-encodes</text>
@@ -1918,7 +1919,7 @@ seg_1843.ts
   <h4>Simulcast and SVC</h4>
   <p>Receivers differ: one on fibre with a large screen, one on 4G showing a thumbnail. With <strong>simulcast</strong>, each sender encodes the same video two or three times (for example 1080p, 360p, 180p) and the SFU forwards to each receiver the layer that fits its bandwidth and layout. With <strong>SVC</strong> (scalable video coding, VP9 and AV1), one stream contains layers that can be dropped. Large meetings combine this with "last N" (only the active speakers' video is forwarded) and <strong>cascaded SFUs</strong> in several regions, connected to each other, so every participant connects to a nearby server.</p>
 
-  <h3>16.5 Building a call service</h3>
+  <h3 id="ch16.16-5-building-a-call-service" data-sec="ch16.16-5-building-a-call-service">16.5 Building a call service</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 330" role="img" aria-label="Production call architecture: clients connect to a signalling service over WebSocket for room membership and SDP exchange; a room service assigns each room to an SFU in the nearest region; media flows over UDP to the SFU, with TURN servers for restricted networks; SFUs in different regions cascade; a recording worker subscribes as a hidden participant and writes files to object storage; a SIP gateway connects phone calls.">
       <rect x="20" y="40" width="140" height="70" rx="8" class="w"/><text x="90" y="70" text-anchor="middle" class="bd">Client A</text><text x="90" y="90" text-anchor="middle" class="s">browser / app</text>
@@ -1956,7 +1957,7 @@ seg_1843.ts
   <h2 class="ch">Video in Node.js and Spring Boot</h2>
   <p class="lead">An application server should touch video as little as possible. Its job is to accept uploads (directly into object storage), orchestrate transcoding jobs, record status, authorise playback and hand out signed URLs. Bytes flow between browsers, storage, workers and the CDN.</p>
 
-  <h3>17.1 The on-demand video platform</h3>
+  <h3 id="ch17.17-1-the-on-demand-video-platform" data-sec="ch17.17-1-the-on-demand-video-platform">17.1 The on-demand video platform</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 340" role="img" aria-label="The browser uploads directly to a raw bucket with a presigned URL; an object-created event goes to a queue; transcoding workers pull jobs, run ffmpeg, write HLS to a public-via-CDN bucket and report progress; the API stores status in the database and pushes progress to the browser over WebSocket or SSE; viewers stream from the CDN with signed cookies.">
       <rect x="20" y="30" width="130" height="64" rx="8" class="w"/><text x="85" y="58" text-anchor="middle" class="bd">Uploader</text><text x="85" y="76" text-anchor="middle" class="s">browser</text>
@@ -1981,7 +1982,7 @@ seg_1843.ts
     <figcaption><b>Figure 17.1 — Bytes never pass through the API.</b> The API only signs URLs, enqueues work and records state, so it stays small and fast while workers and storage carry the heavy traffic. The queue absorbs bursts: a hundred uploads at once become a backlog that workers drain at their own pace.</figcaption>
   </figure>
 
-  <h3>17.2 Serving ranges when the application must</h3>
+  <h3 id="ch17.17-2-serving-ranges-when-the-application-must" data-sec="ch17.17-2-serving-ranges-when-the-application-must">17.2 Serving ranges when the application must</h3>
   <p>Production video is served by the CDN, but private files, admin previews and development often need the application to serve a file with correct range support. In Express, <code>res.sendFile()</code> already implements <code>Range</code>, <code>ETag</code> and <code>304</code>; the explicit version below shows the mechanics:</p>
 <pre><code><span class="c">// video-range.ts — explicit single-range support (Express 4/5)</span>
 import { createReadStream } from 'node:fs';
@@ -2038,7 +2039,7 @@ ResponseEntity&lt;Resource&gt; video(@PathVariable String id) {
             .body(new FileSystemResource(path));       <span class="c">// Range → 206 handled by Spring</span>
 }</code></pre>
 
-  <h3>17.3 A transcoding worker in Node.js</h3>
+  <h3 id="ch17.17-3-a-transcoding-worker-in-node-js" data-sec="ch17.17-3-a-transcoding-worker-in-node-js">17.3 A transcoding worker in Node.js</h3>
 <pre><code><span class="c">// transcode-worker.ts — BullMQ consumer that runs ffmpeg as a child process</span>
 import { Worker, type Job } from 'bullmq';
 import { spawn } from 'node:child_process';
@@ -2101,7 +2102,7 @@ export function runFfmpeg(
   });
 }</code></pre>
 
-  <h3>17.4 A transcoding worker in Spring</h3>
+  <h3 id="ch17.17-4-a-transcoding-worker-in-spring" data-sec="ch17.17-4-a-transcoding-worker-in-spring">17.4 A transcoding worker in Spring</h3>
 <pre><code>@Component
 class FfmpegTranscoder {
     private static final Duration MAX_RUNTIME = Duration.ofHours(6);
@@ -2152,7 +2153,7 @@ class TranscodeListener {
     }
 }</code></pre>
 
-  <h3>17.5 Transcoding under load</h3>
+  <h3 id="ch17.17-5-transcoding-under-load" data-sec="ch17.17-5-transcoding-under-load">17.5 Transcoding under load</h3>
   <ul>
     <li><strong>Capacity math.</strong> With <code>-preset veryfast</code>, a three-rung 1080p ladder runs at roughly real time or somewhat faster on a modern 8-core machine (measure with your content). An hour of uploads per hour needs about one such machine; a hundred hours uploaded in a burst become a queue that a fixed fleet drains over a day, or an autoscaled fleet drains in an hour.</li>
     <li><strong>Autoscale on queue depth</strong>, not CPU: target "oldest job age below N minutes". Spot or preemptible instances suit this work because jobs can be retried.</li>
@@ -2175,7 +2176,7 @@ class TranscodeListener {
   <h2 class="ch">One request and one call through every layer</h2>
   <p class="lead">This final chapter follows two journeys from start to finish across every layer in the book: an HTTPS API request from a laptop in Budapest to an application in Frankfurt and back, and a video call between Budapest and New York. The numbers are illustrative orders of magnitude, not measurements, but each one is grounded in the mechanisms already described.</p>
 
-  <h3>18.1 An API request</h3>
+  <h3 id="ch18.18-1-an-api-request" data-sec="ch18.18-1-an-api-request">18.1 An API request</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 560" role="img" aria-label="Latency waterfall of a first HTTPS request from Budapest to an application in Frankfurt: DNS lookup, TCP handshake, TLS handshake, request through CloudFront and the ALB to an ECS task, event loop and handler, a Redis lookup, a PostgreSQL query, serialisation and response transfer; the network round trips before the first byte dominate a cold request, while a warm request on a reused connection skips DNS, TCP and TLS.">
       <text x="20.0" y="40.0" class="s">DNS lookup (recursive resolver)</text><rect x="330.0" y="26.0" width="138.7" height="22.0" rx="3" class="b"/><text x="474.7" y="42.0" class="s">20 ms</text><text x="320.0" y="40.0" text-anchor="end" class="bd">cold</text><text x="20.0" y="78.0" class="s">TCP handshake to CloudFront edge</text><rect x="468.7" y="64.0" width="55.5" height="22.0" rx="3" class="t"/><text x="530.1" y="80.0" class="s">8 ms</text><text x="320.0" y="78.0" text-anchor="end" class="bd">cold</text><text x="20.0" y="116.0" class="s">TLS 1.3 handshake at edge</text><rect x="524.1" y="102.0" width="55.5" height="22.0" rx="3" class="t"/><text x="585.6" y="118.0" class="s">8 ms</text><text x="320.0" y="116.0" text-anchor="end" class="bd">cold</text><text x="20.0" y="154.0" class="s">Edge → ALB eu-central-1 (reused)</text><rect x="579.6" y="140.0" width="83.2" height="22.0" rx="3" class="h"/><text x="668.8" y="156.0" class="s">12 ms</text><text x="20.0" y="192.0" class="s">ALB → ECS task</text><rect x="662.8" y="178.0" width="6.9" height="22.0" rx="3" class="w"/><text x="675.7" y="194.0" class="s">1 ms</text><text x="20.0" y="230.0" class="s">Kernel + event loop + parse</text><rect x="669.7" y="216.0" width="6.9" height="22.0" rx="3" class="w"/><text x="682.7" y="232.0" class="s">1 ms</text><text x="20.0" y="268.0" class="s">Auth + validation</text><rect x="676.7" y="254.0" width="6.9" height="22.0" rx="3" class="w"/><text x="689.6" y="270.0" class="s">1 ms</text><text x="20.0" y="306.0" class="s">Redis GET (cache hit)</text><rect x="683.6" y="292.0" width="6.9" height="22.0" rx="3" class="b"/><text x="696.5" y="308.0" class="s">1 ms</text><text x="20.0" y="344.0" class="s">PostgreSQL indexed query</text><rect x="690.5" y="330.0" width="27.7" height="22.0" rx="3" class="b"/><text x="724.3" y="346.0" class="s">4 ms</text><text x="20.0" y="382.0" class="s">Serialise + compress</text><rect x="718.3" y="368.0" width="6.9" height="22.0" rx="3" class="w"/><text x="731.2" y="384.0" class="s">1 ms</text><text x="20.0" y="420.0" class="s">Response → edge → browser</text><rect x="725.2" y="406.0" width="124.8" height="22.0" rx="3" class="h"/><text x="719.2" y="422.0" text-anchor="end" class="s">18 ms</text><line x1="330" y1="448" x2="850" y2="448" class="l"/><text x="330.0" y="466.0" text-anchor="middle" class="s">0 ms</text><text x="503.3" y="466.0" text-anchor="middle" class="s">25 ms</text><text x="676.7" y="466.0" text-anchor="middle" class="s">50 ms</text><text x="850.0" y="466.0" text-anchor="middle" class="s">75 ms</text><rect x="20.0" y="482.0" width="860.0" height="66.0" rx="8" class="w"/><text x="40.0" y="506.0" class="bd">Cold first request ≈ 75 ms; warm request on a reused connection ≈ 39 ms (skips DNS, TCP, TLS).</text><text x="40.0" y="528.0" class="s">Server-side work here is ~8 ms of the total; the rest is distance and handshakes. Figures are illustrative, not measured.</text>
@@ -2196,7 +2197,7 @@ class TranscodeListener {
     <li><strong>Return path</strong>: JSON is serialised, compressed and sent back through every layer in reverse; the browser parses it and renders.</li>
   </ol>
 
-  <h3>18.2 A video call</h3>
+  <h3 id="ch18.18-2-a-video-call" data-sec="ch18.18-2-a-video-call">18.2 A video call</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 330" role="img" aria-label="A Budapest to New York video call: the Budapest client connects to signalling over WebSocket, learns its assigned SFU in Frankfurt, gathers ICE candidates and sends media over UDP to the Frankfurt SFU; the Frankfurt SFU forwards selected simulcast layers over the AWS backbone to a cascaded SFU in Virginia; the New York client receives from the Virginia SFU; each client is near its server, and only the backbone hop crosses the ocean.">
       <rect x="20" y="130" width="140" height="70" rx="8" class="w"/><text x="90" y="160" text-anchor="middle" class="bd">Budapest client</text><text x="90" y="180" text-anchor="middle" class="s">camera + Opus/VP9</text>
@@ -2221,12 +2222,12 @@ class TranscodeListener {
 <section class="chapter" id="appx"><div class="wrap">
   <span class="chno">Appendix</span>
   <h2 class="ch">Reference tables</h2>
-  <h3>A.1 Latency numbers to know (orders of magnitude)</h3>
+  <h3 id="appx.a-1-latency-numbers-to-know-orders-of-magnitude" data-sec="appx.a-1-latency-numbers-to-know-orders-of-magnitude">A.1 Latency numbers to know (orders of magnitude)</h3>
   <div class="lat"><div class="row hd" role="row"><span>Operation</span><span>Log scale, 1 ns → 3 s</span><span class="hum">Typical</span></div><div class="row" role="row"><span>L1 cache reference</span><div class="bar" style="width:1.5%"></div><span class="hum">1 ns</span></div><div class="row" role="row"><span>Main memory reference</span><div class="bar" style="width:21.1%"></div><span class="hum">100 ns</span></div><div class="row" role="row"><span>Compress 1 KB (fast codec)</span><div class="bar" style="width:34.8%"></div><span class="hum">2 µs</span></div><div class="row" role="row"><span>Context switch / syscall-heavy op</span><div class="bar" style="width:39.0%"></div><span class="hum">1–5 µs</span></div><div class="row" role="row"><span>Read 4 KB random from NVMe SSD</span><div class="bar" style="width:49.6%"></div><span class="hum">~20–100 µs</span></div><div class="row" role="row"><span>Round trip inside one AZ</span><div class="bar" style="width:55.9%"></div><span class="hum">~0.1–0.5 ms</span></div><div class="row" role="row"><span>Redis GET over the network</span><div class="bar" style="width:60.1%"></div><span class="hum">~0.2–1 ms</span></div><div class="row" role="row"><span>Round trip between AZs</span><div class="bar" style="width:63.3%"></div><span class="hum">~0.5–2 ms</span></div><div class="row" role="row"><span>Indexed PostgreSQL query</span><div class="bar" style="width:68.3%"></div><span class="hum">~1–5 ms</span></div><div class="row slow" role="row"><span>Budapest ↔ Frankfurt RTT</span><div class="bar" style="width:75.7%"></div><span class="hum">~12–20 ms</span></div><div class="row slow" role="row"><span>Frankfurt ↔ Virginia RTT</span><div class="bar" style="width:83.9%"></div><span class="hum">~85–95 ms</span></div><div class="row slow" role="row"><span>TLS + TCP set-up, transatlantic</span><div class="bar" style="width:87.1%"></div><span class="hum">~180 ms</span></div><div class="row slow" role="row"><span>Lambda cold start (JVM, no SnapStart)</span><div class="bar" style="width:96.8%"></div><span class="hum">~1–3 s</span></div></div>
   <p class="s" style="color:var(--mut)">Bars use a logarithmic scale. Values are rounded, typical figures for modern hardware and networks; exact values vary by device and route.</p>
 
   
-  <h3>A.2 Header and frame sizes</h3>
+  <h3 id="appx.a-2-header-and-frame-sizes" data-sec="appx.a-2-header-and-frame-sizes">A.2 Header and frame sizes</h3>
   <table class="stack">
     <thead><tr><th>Item</th><th>Size</th><th>Note</th></tr></thead>
     <tbody>
@@ -2242,7 +2243,7 @@ class TranscodeListener {
   </table>
 
   
-  <h3>A.3 Common ports</h3>
+  <h3 id="appx.a-3-common-ports" data-sec="appx.a-3-common-ports">A.3 Common ports</h3>
   <table class="stack">
     <thead><tr><th>Port</th><th>Protocol</th><th>Port</th><th>Protocol</th></tr></thead>
     <tbody>
@@ -2257,7 +2258,7 @@ class TranscodeListener {
   </table>
 
   
-  <h3>A.4 Glossary</h3>
+  <h3 id="appx.a-4-glossary" data-sec="appx.a-4-glossary">A.4 Glossary</h3>
   <table class="stack">
     <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
     <tbody>

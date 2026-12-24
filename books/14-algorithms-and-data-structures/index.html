@@ -137,6 +137,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
 }
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<!-- reader:start --><link rel="stylesheet" href="../../assets/reader.css"><script src="../../assets/sync.js" defer></script><script src="../../assets/reader.js" defer></script><!-- reader:end -->
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -168,7 +169,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   <p class="pre"><b>Read first:</b> Nothing beyond working JavaScript or TypeScript. Book 3 explains the JVM and V8 internals.</p>
   <p class="lead">Every algorithm in this book is shown in Java and in JavaScript. JavaScript is assumed known; this chapter teaches just enough Java to read and write the examples: types, classes, generics, arrays and the collections library, with the JavaScript equivalent next to each idea. It also points out the differences that matter for performance, such as primitive versus object types.</p>
 
-  <h3>0.1 Static types</h3>
+  <h3 id="ch0.0-1-static-types" data-sec="ch0.0-1-static-types">0.1 Static types</h3>
   <p>Java checks types at compile time; every variable, parameter and return value has a declared (or inferred) type. TypeScript works similarly, but its types disappear at runtime, while Java's remain.</p>
   <div class="lang">Java</div>
   <pre><code>int count = 0;                    <span class="c">// primitive 32-bit integer</span>
@@ -186,7 +187,7 @@ const name = 'Imed';
 const list = [];</code></pre>
   <p>Integer division differs: in Java <code>7 / 2</code> is <code>3</code> (both operands are <code>int</code>); in JavaScript it is <code>3.5</code>, so algorithms use <code>Math.floor(7 / 2)</code> or <code>(7 / 2) | 0</code>, or <code>(a + b) &gt;&gt;&gt; 1</code> for a midpoint. Java <code>int</code> overflows silently past 2,147,483,647, which is why careful binary searches compute <code>lo + (hi - lo) / 2</code> or <code>(lo + hi) &gt;&gt;&gt; 1</code>.</p>
 
-  <h3>0.2 Classes, methods and records</h3>
+  <h3 id="ch0.0-2-classes-methods-and-records" data-sec="ch0.0-2-classes-methods-and-records">0.2 Classes, methods and records</h3>
   <p>Java code lives in classes. A program starts at <code>public static void main(String[] args)</code>. <code>static</code> methods belong to the class (like plain functions in a JS module); instance methods use <code>this</code>.</p>
   <div class="lang">Java</div>
   <pre><code>public class Counter {
@@ -212,7 +213,7 @@ record Point(int x, int y) { }                 <span class="c">// immutable data
 const c = new Counter(5); c.increment(); console.log(c.value);   <span class="c">// 6</span>
 const point = Object.freeze({ x: 1, y: 2 });  <span class="c">// closest to a record; no value-based equality</span></code></pre>
 
-  <h3>0.3 Arrays</h3>
+  <h3 id="ch0.0-3-arrays" data-sec="ch0.0-3-arrays">0.3 Arrays</h3>
   <p>A Java array has a fixed length set at creation and holds one type; arrays of primitives store values contiguously. JavaScript arrays grow and can hold anything; typed arrays (<code>Int32Array</code>, <code>Float64Array</code>) are fixed-size and contiguous like Java's.</p>
   <div class="lang">Java</div>
   <pre><code>int[] a = new int[5];                 <span class="c">// [0, 0, 0, 0, 0], length fixed</span>
@@ -227,7 +228,7 @@ const grid = Array.from({ length: 3 }, () =&gt; new Array(4).fill(0));
 b.sort((x, y) =&gt; x - y);             <span class="c">// numeric comparator required: default sort compares strings!</span>
 console.log(b);</code></pre>
 
-  <h3>0.4 Generics and the collections library</h3>
+  <h3 id="ch0.0-4-generics-and-the-collections-library" data-sec="ch0.0-4-generics-and-the-collections-library">0.4 Generics and the collections library</h3>
   <p>Java collections are generic: <code>List&lt;String&gt;</code> holds strings. Generics work only with object types, so integers are stored as <code>Integer</code> objects ("boxing"), which costs memory and time (Chapter 5 measures it).</p>
   <table class="stack">
     <tr><th>Concept</th><th>Java (java.util)</th><th>JavaScript</th></tr>
@@ -251,10 +252,10 @@ for (const w of 'to be or not to be'.split(' ')) counts.set(w, (counts.get(w) ??
 console.log(counts.get('be'));            <span class="c">// 2</span>
 const nums = [5, 3, 8].sort((x, y) =&gt; y - x);   <span class="c">// [8, 5, 3]</span></code></pre>
 
-  <h3>0.5 Equality and hashing</h3>
+  <h3 id="ch0.0-5-equality-and-hashing" data-sec="ch0.0-5-equality-and-hashing">0.5 Equality and hashing</h3>
   <p>In Java, <code>==</code> compares primitives by value but objects by reference (same object?); <code>equals()</code> compares content. Strings must be compared with <code>equals</code>. Any class used as a <code>HashMap</code> key must implement <code>equals</code> and <code>hashCode</code> consistently (records do it automatically). JavaScript <code>Map</code> and <code>Set</code> compare objects by reference only, so composite keys are usually encoded as strings (<code>`${r},${c}`</code>) or numbers (<code>r * width + c</code>).</p>
 
-  <h3>0.6 Lambdas, streams and iteration</h3>
+  <h3 id="ch0.0-6-lambdas-streams-and-iteration" data-sec="ch0.0-6-lambdas-streams-and-iteration">0.6 Lambdas, streams and iteration</h3>
   <div class="lang">Java</div>
   <pre><code>int[] squares = java.util.stream.IntStream.rangeClosed(1, 5).map(x -&gt; x * x).toArray();
 long evens = nums.stream().filter(x -&gt; x % 2 == 0).count();
@@ -266,7 +267,7 @@ const evens = nums.filter(x =&gt; x % 2 === 0).length;
 for (let i = 0; i &lt; squares.length; i++) { ... }
 for (const s of squares) { ... }</code></pre>
 
-  <h3>0.7 Compiling and running</h3>
+  <h3 id="ch0.0-7-compiling-and-running" data-sec="ch0.0-7-compiling-and-running">0.7 Compiling and running</h3>
   <pre><code>$ javac BinarySearch.java          <span class="c"># compile to BinarySearch.class (bytecode)</span>
 $ java BinarySearch                <span class="c"># run on the JVM</span>
 $ java BinarySearch.java           <span class="c"># Java 11+: compile and run a single file in one step</span>
@@ -298,13 +299,13 @@ $ node binarySearch.js             <span class="c"># JavaScript: run directly wi
   <p class="pre"><b>Read first:</b> Chapter 0.</p>
   <p class="lead">An algorithm is a finite, precise procedure that transforms inputs into outputs. Before asking how fast an algorithm is, one must know that it is correct: that it terminates and produces the right output for every valid input. This chapter introduces the vocabulary, the tool for reasoning about loops (invariants), and a first example worked in both languages.</p>
 
-  <h3>1.1 Problems, instances and algorithms</h3>
+  <h3 id="ch1.1-1-problems-instances-and-algorithms" data-sec="ch1.1-1-problems-instances-and-algorithms">1.1 Problems, instances and algorithms</h3>
   <p>A <b>problem</b> defines what output is required for each input: "given a list of numbers, return them in non-decreasing order". An <b>instance</b> is one concrete input: <code>[5, 2, 9]</code>. An <b>algorithm</b> solves the problem if it produces the correct output for every instance. A <b>data structure</b> is a way of organising data so that certain operations are efficient; algorithms and data structures are designed together (a priority queue makes Dijkstra's algorithm fast; sorting makes binary search possible).</p>
 
-  <h3>1.2 Specifying with pre- and postconditions</h3>
+  <h3 id="ch1.1-2-specifying-with-pre-and-postconditions" data-sec="ch1.1-2-specifying-with-pre-and-postconditions">1.2 Specifying with pre- and postconditions</h3>
   <p>A precise specification states what the input must satisfy (<b>precondition</b>) and what the output guarantees (<b>postcondition</b>). For "find the position of the maximum": precondition, the array is non-empty; postcondition, the returned index <i>m</i> satisfies <code>a[m] ≥ a[i]</code> for all <i>i</i>. Edge cases fall out of the specification: what about an empty array (violates the precondition; throw or return −1, documented), ties (return the first maximum)?</p>
 
-  <h3>1.3 Loop invariants</h3>
+  <h3 id="ch1.1-3-loop-invariants" data-sec="ch1.1-3-loop-invariants">1.3 Loop invariants</h3>
   <p>A <b>loop invariant</b> is a statement that is true before the loop starts and remains true after every iteration. Combined with the loop's exit condition, it proves the postcondition. Proving with invariants has three steps:</p>
   <ol>
     <li><b>Initialisation</b>: the invariant holds before the first iteration.</li>
@@ -330,10 +331,10 @@ $ node binarySearch.js             <span class="c"># JavaScript: run directly wi
 }</code></pre>
   <p>Initialisation: before the loop, <i>i</i> = 1 and <code>a[0..0]</code> has maximum <code>a[0]</code>, index 0. Maintenance: if <code>a[i]</code> exceeds the current maximum it becomes the new first maximum of <code>a[0..i]</code>, otherwise the old one remains. Termination: <i>i</i> increases each iteration and stops at <code>a.length</code>; the invariant then covers the whole array. This reasoning style is not academic: it is how off-by-one errors in binary search (Chapter 17) and partitioning (Chapter 16) are avoided.</p>
 
-  <h3>1.4 Termination and recursion</h3>
+  <h3 id="ch1.1-4-termination-and-recursion" data-sec="ch1.1-4-termination-and-recursion">1.4 Termination and recursion</h3>
   <p>For recursion, correctness is proved by induction: the base cases are correct, and if the recursive calls on smaller inputs return correct results, the combination is correct. Termination needs a measure that strictly decreases with each call and is bounded below (array length, n, the difference <code>hi − lo</code>). A recursion without a reachable base case, or a measure that does not decrease, loops forever or overflows the stack.</p>
 
-  <h3>1.5 Testing algorithms</h3>
+  <h3 id="ch1.1-5-testing-algorithms" data-sec="ch1.1-5-testing-algorithms">1.5 Testing algorithms</h3>
   <p>Proof sketches and tests complement each other. Effective tests for algorithms: empty and single-element inputs, duplicates, already sorted and reversed inputs, extremes (minimum and maximum values, overflow boundaries), and comparison with a simple, obviously correct implementation on thousands of random inputs (property-based testing, Book 13, Chapter 24). Every implementation in this book's labs is checked against a reference (for example the sorting lab verifies each output is sorted).</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -361,10 +362,10 @@ $ node binarySearch.js             <span class="c"># JavaScript: run directly wi
   <p class="pre"><b>Read first:</b> Chapter 1. Basic algebra (powers, logarithms) is enough; logarithms are reviewed in Chapter 3.</p>
   <p class="lead">Complexity analysis predicts how the running time or memory of an algorithm grows as the input grows, independent of the machine and language. The method is simple: count the basic operations as a function of the input size n, then keep only the term that dominates for large n. This chapter explains the method step by step and defines Big-O, Big-Omega and Big-Theta precisely.</p>
 
-  <h3>2.1 Why count instead of time</h3>
+  <h3 id="ch2.2-1-why-count-instead-of-time" data-sec="ch2.2-1-why-count-instead-of-time">2.1 Why count instead of time</h3>
   <p>Timing a program measures one machine, one language, one input. Counting <b>basic operations</b> (comparisons, arithmetic, assignments, array accesses: anything that takes a constant amount of time) gives a function T(n) that describes the algorithm itself. Its growth rate decides what happens when data grows from a thousand to a million records, which is the question that matters in practice.</p>
 
-  <h3>2.2 Counting, step by step</h3>
+  <h3 id="ch2.2-2-counting-step-by-step" data-sec="ch2.2-2-counting-step-by-step">2.2 Counting, step by step</h3>
   <p>Count the operations of <code>indexOfMax</code> from Chapter 1 for an array of length n:</p>
   <table class="stack">
     <tr><th>Statement</th><th>Times executed</th><th>Cost</th></tr>
@@ -377,7 +378,7 @@ $ node binarySearch.js             <span class="c"># JavaScript: run directly wi
   </table>
   <p>T(n) = c<sub>1</sub> + c<sub>2</sub> + c<sub>3</sub>·n + (c<sub>4</sub> + c<sub>6</sub>)(n − 1) + c<sub>5</sub>·k, where 0 ≤ k ≤ n − 1 depends on the input. In the worst case (increasing array, k = n − 1), T(n) = a·n + b for some constants a and b. Whatever the constants are on a given machine, the time grows <b>linearly</b> with n.</p>
 
-  <h3>2.3 Asymptotic notation</h3>
+  <h3 id="ch2.2-3-asymptotic-notation" data-sec="ch2.2-3-asymptotic-notation">2.3 Asymptotic notation</h3>
   <p>The exact constants depend on the machine and compiler and are rarely worth computing. Asymptotic notation keeps the growth rate:</p>
   <ul>
     <li><b>Big-O (upper bound)</b>: f(n) = O(g(n)) if there exist constants c &gt; 0 and n<sub>0</sub> such that f(n) ≤ c·g(n) for all n ≥ n<sub>0</sub>. "f grows no faster than g."</li>
@@ -392,7 +393,7 @@ $ node binarySearch.js             <span class="c"># JavaScript: run directly wi
     <figcaption><b>Figure 2.1 — Big-O, Omega and Theta.</b> After n<sub>0</sub>, f(n) stays between two constant multiples of g(n).</figcaption>
   </figure>
 
-  <h3>2.4 Simplification rules</h3>
+  <h3 id="ch2.2-4-simplification-rules" data-sec="ch2.2-4-simplification-rules">2.4 Simplification rules</h3>
   <ol>
     <li><b>Drop constant factors</b>: 5n = O(n); 0.001n² = O(n²).</li>
     <li><b>Keep the dominant term</b>: n² + 1000n + 10<sup>6</sup> = O(n²); n log n + n = O(n log n).</li>
@@ -402,7 +403,7 @@ $ node binarySearch.js             <span class="c"># JavaScript: run directly wi
     <li><b>Several inputs keep their own variables</b>: comparing every customer with every product is O(c·p), not O(n²).</li>
   </ol>
 
-  <h3>2.5 The common growth classes</h3>
+  <h3 id="ch2.2-5-the-common-growth-classes" data-sec="ch2.2-5-the-common-growth-classes">2.5 The common growth classes</h3>
   <table class="stack">
     <tr><th>Class</th><th>Name</th><th>Typical example</th><th>n = 10<sup>6</sup>: operations</th></tr>
     <tr><td>O(1)</td><td>constant</td><td>array access, hash map lookup (average)</td><td>1</td></tr>
@@ -422,7 +423,7 @@ $ node binarySearch.js             <span class="c"># JavaScript: run directly wi
   </figure>
   <p>At roughly 10<sup>8</sup>–10<sup>9</sup> simple operations per second, an O(n log n) algorithm sorts a million items in tens of milliseconds, while an O(n²) one needs about 10<sup>12</sup> operations: many minutes. This is why the growth class matters more than micro-optimisation.</p>
 
-  <h3>2.6 Best, worst and average case</h3>
+  <h3 id="ch2.2-6-best-worst-and-average-case" data-sec="ch2.2-6-best-worst-and-average-case">2.6 Best, worst and average case</h3>
   <p>The same algorithm can behave differently on different inputs of the same size. <b>Worst case</b> is the maximum over all inputs of size n (a guarantee); <b>best case</b> the minimum (rarely useful); <b>average case</b> the expected value under a stated input distribution (random order, uniform keys). Insertion sort is Θ(n) on sorted input, Θ(n²) worst and average. Quicksort is Θ(n log n) on average but Θ(n²) in the worst case with a naive pivot, which Chapter 16's lab triggers with sorted input. Unless stated otherwise, complexity claims mean the worst case.</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -452,19 +453,19 @@ $ node binarySearch.js             <span class="c"># JavaScript: run directly wi
   <p class="pre"><b>Read first:</b> Chapter 2.</p>
   <p class="lead">Most complexity analysis is analysis of loops: how many times does each body run? This chapter works through the loop patterns that appear again and again (simple, nested, dependent, halving, doubling), reviews logarithms, shows how to analyse code that calls library functions, and then checks the theory against measured running times in Java.</p>
 
-  <h3>3.1 Pattern 1: a simple loop</h3>
+  <h3 id="ch3.3-1-pattern-1-a-simple-loop" data-sec="ch3.3-1-pattern-1-a-simple-loop">3.1 Pattern 1: a simple loop</h3>
   <div class="lang">Java</div>
   <pre><code>for (int i = 0; i &lt; n; i++) { total += a[i]; }      <span class="c">// body runs n times → Θ(n)</span>
 for (int i = 0; i &lt; n; i += 2) { ... }               <span class="c">// n/2 times → still Θ(n)</span>
 for (int i = 0; i &lt; 100; i++) { ... }                 <span class="c">// 100 times regardless of n → Θ(1)</span></code></pre>
 
-  <h3>3.2 Pattern 2: independent nested loops</h3>
+  <h3 id="ch3.3-2-pattern-2-independent-nested-loops" data-sec="ch3.3-2-pattern-2-independent-nested-loops">3.2 Pattern 2: independent nested loops</h3>
   <div class="lang">JavaScript</div>
   <pre><code>for (let i = 0; i &lt; n; i++)
   for (let j = 0; j &lt; m; j++)
     grid[i][j] = 0;                                    <span class="c">// n·m times → Θ(n·m); Θ(n²) if m = n</span></code></pre>
 
-  <h3>3.3 Pattern 3: dependent nested loops</h3>
+  <h3 id="ch3.3-3-pattern-3-dependent-nested-loops" data-sec="ch3.3-3-pattern-3-dependent-nested-loops">3.3 Pattern 3: dependent nested loops</h3>
   <p>When the inner loop's range depends on the outer index, add up the iterations:</p>
   <div class="lang">Java</div>
   <pre><code>for (int i = 0; i &lt; n; i++)
@@ -477,16 +478,16 @@ for (int i = 0; i &lt; 100; i++) { ... }                 <span class="c">// 100 
     <tr><td>inner iterations (n − 1 − i)</td><td>4</td><td>3</td><td>2</td><td>1</td><td>0</td><td>10 = 5·4/2</td></tr>
   </table>
 
-  <h3>3.4 Logarithms in one section</h3>
+  <h3 id="ch3.3-4-logarithms-in-one-section" data-sec="ch3.3-4-logarithms-in-one-section">3.4 Logarithms in one section</h3>
   <p>log<sub>2</sub> n is the power to which 2 must be raised to get n: log<sub>2</sub> 1024 = 10 because 2<sup>10</sup> = 1024. Equivalently, <b>log<sub>2</sub> n is how many times n can be halved before reaching 1</b>, which is why logarithms appear whenever an algorithm halves its problem. Useful facts: log(ab) = log a + log b; log(a<sup>k</sup>) = k log a; log<sub>2</sub> 10<sup>6</sup> ≈ 20; log<sub>2</sub> 10<sup>9</sup> ≈ 30. A logarithm grows so slowly that O(log n) is practically constant for any data that fits in a computer.</p>
 
-  <h3>3.5 Pattern 4: halving and doubling loops</h3>
+  <h3 id="ch3.3-5-pattern-4-halving-and-doubling-loops" data-sec="ch3.3-5-pattern-4-halving-and-doubling-loops">3.5 Pattern 4: halving and doubling loops</h3>
   <div class="lang">JavaScript</div>
   <pre><code>for (let size = n; size &gt; 1; size = Math.floor(size / 2)) { ... }   <span class="c">// ⌊log₂ n⌋ iterations</span>
 for (let i = 1; i &lt; n; i *= 2) { ... }                               <span class="c">// ⌈log₂ n⌉ iterations</span></code></pre>
   <p>After k iterations the variable is n/2<sup>k</sup> (or 2<sup>k</sup>); the loop ends when this crosses 1 (or n), so k ≈ log<sub>2</sub> n. Binary search (Chapter 17) is exactly this pattern.</p>
 
-  <h3>3.6 Pattern 5: nested loop with halving inside</h3>
+  <h3 id="ch3.3-6-pattern-5-nested-loop-with-halving-inside" data-sec="ch3.3-6-pattern-5-nested-loop-with-halving-inside">3.6 Pattern 5: nested loop with halving inside</h3>
   <div class="lang">Java</div>
   <pre><code>for (int i = 0; i &lt; n; i++)                 <span class="c">// n times</span>
     for (int j = 1; j &lt; n; j *= 2)          <span class="c">// log n times</span>
@@ -495,7 +496,7 @@ for (let i = 1; i &lt; n; i *= 2) { ... }                               <span cl
   <pre><code>for (int size = 1; size &lt;= n; size *= 2)
     for (int j = 0; j &lt; size; j++) work();    <span class="c">// 1 + 2 + 4 + … + n &lt; 2n → Θ(n), not Θ(n log n)</span></code></pre>
 
-  <h3>3.7 Library calls are not free</h3>
+  <h3 id="ch3.3-7-library-calls-are-not-free" data-sec="ch3.3-7-library-calls-are-not-free">3.7 Library calls are not free</h3>
   <p>A single line can hide a loop. Analysing real code means knowing the cost of the library calls inside loops:</p>
   <table class="stack">
     <tr><th>Call</th><th>Cost</th><th>Hidden trap</th></tr>
@@ -513,7 +514,7 @@ const vipOrders = orders.filter(o =&gt; vipIds.includes(o.customerId));
 const vip = new Set(vipIds);
 const vipOrders2 = orders.filter(o =&gt; vip.has(o.customerId));</code></pre>
 
-  <h3>3.8 Checking theory against measurement</h3>
+  <h3 id="ch3.3-8-checking-theory-against-measurement" data-sec="ch3.3-8-checking-theory-against-measurement">3.8 Checking theory against measurement</h3>
   <p>If T(n) = Θ(f(n)), then doubling n multiplies the time by f(2n)/f(n): 2 for linear, slightly more than 2 for n log n, 4 for quadratic. The lab measures three functions in Java (summing an array, sorting a copy, counting inversions with two nested loops) at doubling sizes, taking the best of seven runs after warm-up:</p>
   <pre class="lab" data-label="Real output · Java 21, best of 7 runs per size after warm-up"><code>       n     O(n) ms  ratio   O(n log n) ms  ratio
   1,048,576     0.14                  68.0       
@@ -556,7 +557,7 @@ const vipOrders2 = orders.filter(o =&gt; vip.has(o.customerId));</code></pre>
   <p class="pre"><b>Read first:</b> Chapters 2 and 3.</p>
   <p class="lead">A recursive algorithm's running time is described by a <b>recurrence</b>: an equation that expresses T(n) in terms of T on smaller inputs. This chapter shows how to write recurrences from code and solve them by three methods (unrolling, recursion trees and the master theorem), covers the stack space recursion uses, and measures how deep recursion can go in Java and JavaScript.</p>
 
-  <h3>4.1 From code to recurrence</h3>
+  <h3 id="ch4.4-1-from-code-to-recurrence" data-sec="ch4.4-1-from-code-to-recurrence">4.1 From code to recurrence</h3>
   <p>For a recursive function, count: the number of recursive calls, the size of each subproblem, and the work done outside the calls.</p>
   <div class="lang">Java</div>
   <pre><code>static long sum(int[] a, int lo, int hi) {           <span class="c">// sum of a[lo..hi)</span>
@@ -574,7 +575,7 @@ const vipOrders2 = orders.filter(o =&gt; vip.has(o.customerId));</code></pre>
 }</code></pre>
   <p>Recurrence: T(n) = 2T(n/2) + c, with T(1) = c. Merge sort is T(n) = 2T(n/2) + cn (merging costs linear time); binary search is T(n) = T(n/2) + c; the naive Fibonacci is T(n) = T(n−1) + T(n−2) + c.</p>
 
-  <h3>4.2 Method 1: unrolling (substitution)</h3>
+  <h3 id="ch4.4-2-method-1-unrolling-substitution" data-sec="ch4.4-2-method-1-unrolling-substitution">4.2 Method 1: unrolling (substitution)</h3>
   <p>Expand the recurrence a few times, spot the pattern, and sum. For binary search, T(n) = T(n/2) + c:</p>
   <pre><code>T(n) = T(n/2) + c
      = T(n/4) + c + c
@@ -584,7 +585,7 @@ const vipOrders2 = orders.filter(o =&gt; vip.has(o.customerId));</code></pre>
 T(n) = T(1) + c·log₂ n = Θ(log n)</code></pre>
   <p>For a linear recursion such as <code>sumRec(n) = n + sumRec(n − 1)</code>: T(n) = T(n−1) + c = T(n−2) + 2c = … = T(0) + n·c = Θ(n).</p>
 
-  <h3>4.3 Method 2: the recursion tree</h3>
+  <h3 id="ch4.4-3-method-2-the-recursion-tree" data-sec="ch4.4-3-method-2-the-recursion-tree">4.3 Method 2: the recursion tree</h3>
   <p>Draw the calls as a tree, write the non-recursive work at each node, sum each level, then sum the levels. For merge sort, T(n) = 2T(n/2) + cn:</p>
   <figure>
     <svg class="d" viewBox="0 0 900 300" role="img" aria-label="Recursion tree for merge sort. The root does cn work. Level 1 has two nodes of cn/2 each, total cn. Level 2 has four nodes of cn/4, total cn. Each level totals cn, and there are log2 n levels until subproblems have size 1, so the total is cn log2 n.">
@@ -595,7 +596,7 @@ T(n) = T(1) + c·log₂ n = Θ(log n)</code></pre>
   <p>Level k has 2<sup>k</sup> nodes, each with a subproblem of size n/2<sup>k</sup> costing c·n/2<sup>k</sup>: the level total is cn. The tree has log<sub>2</sub> n levels before subproblems reach size 1, so T(n) = cn·log<sub>2</sub> n + (leaves) = Θ(n log n).</p>
   <p>The same method shows why the naive Fibonacci is exponential: each call makes two more, the tree for fib(n) has height n and about φ<sup>n</sup> nodes (φ ≈ 1.618). Chapter 21's lab counts 29.9 million calls for fib(35).</p>
 
-  <h3>4.4 Method 3: the master theorem</h3>
+  <h3 id="ch4.4-4-method-3-the-master-theorem" data-sec="ch4.4-4-method-3-the-master-theorem">4.4 Method 3: the master theorem</h3>
   <p>For divide-and-conquer recurrences of the form <b>T(n) = a·T(n/b) + f(n)</b> (a ≥ 1 subproblems, each of size n/b, plus f(n) work to divide and combine), compare f(n) with n<sup>log<sub>b</sub> a</sup>, the total work at the leaves:</p>
   <table class="stack">
     <tr><th>Case</th><th>Condition</th><th>Result</th><th>Intuition</th></tr>
@@ -613,7 +614,7 @@ T(n) = T(1) + c·log₂ n = Θ(log n)</code></pre>
   </ul>
   <p>The master theorem does not apply to recurrences like T(n) = T(n−1) + c (subproblem size n − 1, not n/b) or uneven splits; use unrolling or a recursion tree there.</p>
 
-  <h3>4.5 Space: the call stack</h3>
+  <h3 id="ch4.4-5-space-the-call-stack" data-sec="ch4.4-5-space-the-call-stack">4.5 Space: the call stack</h3>
   <p>Each active call occupies a stack frame (parameters, locals, return address). Recursion depth therefore costs O(depth) memory, and runtimes limit depth:</p>
   <pre class="lab" data-label="Real output · Java 21 and Node.js 22 with default stack sizes"><code>Java 21, default stack: StackOverflowError at depth 10,732
    sumRec(1,000,000): StackOverflowError
@@ -651,7 +652,7 @@ Node.js 22 (V8), default stack: RangeError at depth 12,561
   <p class="pre"><b>Read first:</b> Chapters 2–4. Book 1 explains caches and memory.</p>
   <p class="lead">Three refinements complete the toolkit. Amortised analysis explains why an operation that is occasionally expensive can still be cheap on average over any sequence. Space complexity measures memory the same way time is measured. And the machine itself (caches, memory layout, object overhead) changes constant factors by large amounts, which the labs in this chapter measure.</p>
 
-  <h3>5.1 Amortised analysis</h3>
+  <h3 id="ch5.5-1-amortised-analysis" data-sec="ch5.5-1-amortised-analysis">5.1 Amortised analysis</h3>
   <p>Appending to a dynamic array (ArrayList, JavaScript Array) is usually instant, but when the array is full it must allocate a larger block and copy every element: an O(n) operation. Worst-case analysis per operation would say "append is O(n)", which badly overstates the real cost. <b>Amortised analysis</b> bounds the total cost of any sequence of operations and divides by their number.</p>
   <p>With capacity doubling, inserting n elements causes copies at sizes 1, 2, 4, …, up to n: total copies 1 + 2 + 4 + … + n/2 &lt; n. So n appends cost at most n writes plus fewer than n copies: O(n) total, <b>O(1) amortised</b> per append. The lab implements a doubling array and counts copies:</p>
   <pre class="lab" data-label="Real output · Node.js 22, a doubling dynamic array that counts its copies"><code>       n   resizes      copies   copies per push   worst single push
@@ -668,10 +669,10 @@ growth factor 1.5: 2.10 copies per push; factor 2: 1.05; +1000 fixed: 499.5</cod
   </figure>
   <p>Amortised is not average-case: it is a guarantee over any sequence, not an expectation over random inputs. Other amortised O(1) operations in this book: hash table inserts with resizing (Chapter 9), union-find with path compression (Chapter 14, nearly constant), and the two-stack queue (Chapter 8). Systems with strict latency requirements sometimes avoid amortised structures or pre-size them (<code>new ArrayList&lt;&gt;(expected)</code>), because the occasional expensive operation becomes a latency spike.</p>
 
-  <h3>5.2 Space complexity</h3>
+  <h3 id="ch5.5-2-space-complexity" data-sec="ch5.5-2-space-complexity">5.2 Space complexity</h3>
   <p>Space complexity counts the extra memory an algorithm needs as a function of n, usually excluding the input itself ("auxiliary space"). Examples: summing an array is O(1) extra space; merge sort needs an O(n) buffer; recursive algorithms use O(depth) stack (Chapter 4); building a hash set of all elements is O(n). Time and space often trade against each other: memoisation (Chapter 21) spends memory to save time; streaming algorithms and sketches (Book 12, Chapter 37) spend accuracy to save memory.</p>
 
-  <h3>5.3 Constant factors and the memory hierarchy</h3>
+  <h3 id="ch5.5-3-constant-factors-and-the-memory-hierarchy" data-sec="ch5.5-3-constant-factors-and-the-memory-hierarchy">5.3 Constant factors and the memory hierarchy</h3>
   <p>Big-O hides constants, and on real hardware constants can differ by 10× or more between implementations of the same class. Memory access is the main reason: reading from main memory costs ~100 ns, from L1 cache ~1 ns, and CPUs fetch memory in 64-byte cache lines and prefetch sequential accesses. Data laid out contiguously is fast to scan; data scattered across the heap (objects reached through pointers) causes cache misses. The lab sums five million integers stored three ways in Java:</p>
   <pre class="lab" data-label="Real output · Java 21, the same sum over three containers"><code>sum of 5,000,000 ints (all O(n), equal sums: true)
    int[] (contiguous primitives)           1.1 ms
@@ -680,7 +681,7 @@ growth factor 1.5: 2.10 copies per push; factor 2: 1.05; +1000 fixed: 499.5</cod
   <p>All three loops are O(n) and produce the same sum. The primitive <code>int[]</code> stores 4-byte values contiguously and took 1.1 ms. <code>ArrayList&lt;Integer&gt;</code> stores references to separately allocated <code>Integer</code> objects (16 bytes each plus the 4–8-byte reference), so each element costs an indirection and unboxing: 10 times slower. <code>LinkedList</code> adds a node object per element with two more pointers, scattered in memory: 30 times slower than the array. In JavaScript the same effect appears between typed arrays (<code>Int32Array</code>, contiguous) and arrays of objects; V8 does store small integers ("Smis") and doubles unboxed in arrays when all elements share a type, which is why keeping arrays homogeneous matters for speed.</p>
   <div class="key"><b>Key idea</b><p>Choose the right complexity class first; then, among structures of the same class, prefer contiguous, primitive, cache-friendly layouts. An O(n) scan over a contiguous array often beats an O(log n) structure with pointer chasing for small and medium n.</p></div>
 
-  <h3>5.4 Memory size estimates</h3>
+  <h3 id="ch5.5-4-memory-size-estimates" data-sec="ch5.5-4-memory-size-estimates">5.4 Memory size estimates</h3>
   <table class="stack">
     <tr><th>Item (64-bit JVM, compressed references)</th><th>Approximate size</th></tr>
     <tr><td><code>int</code> / <code>long</code> / <code>double</code> in an array</td><td>4 / 8 / 8 bytes</td></tr>
@@ -716,7 +717,7 @@ growth factor 1.5: 2.10 copies per push; factor 2: 1.05; +1000 fixed: 499.5</cod
   <p class="pre"><b>Read first:</b> Chapter 5.</p>
   <p class="lead">The array is the most important data structure: a contiguous block of equally sized slots, addressed by index in constant time. Almost every other structure is built on arrays (hash tables, heaps, dynamic arrays, adjacency lists, matrices). This chapter explains why indexing is O(1), what insertion and deletion cost, and implements a dynamic array in both languages.</p>
 
-  <h3>6.1 Why indexing is O(1)</h3>
+  <h3 id="ch6.6-1-why-indexing-is-o-1" data-sec="ch6.6-1-why-indexing-is-o-1">6.1 Why indexing is O(1)</h3>
   <p>The elements of an array of type T start at address <i>base</i>; element i lives at <i>base + i × size(T)</i>. Computing that address is one multiplication and one addition regardless of i or n, so <code>a[i]</code> is O(1): "random access". Scanning in index order is also the most cache-friendly access pattern (Chapter 5).</p>
   <figure>
     <svg class="d" viewBox="0 0 900 200" role="img" aria-label="An int array in memory: eight 4-byte slots starting at address 1000, holding values 7, 3, 9, 1, 4, 8, 2, 6. Element i is at address 1000 plus 4 times i; for example a[5] is at 1020. Inserting at index 2 requires shifting elements 2 to 7 one slot to the right.">
@@ -725,7 +726,7 @@ growth factor 1.5: 2.10 copies per push; factor 2: 1.05; +1000 fixed: 499.5</cod
     <figcaption><b>Figure 6.1 — Array layout.</b> Address arithmetic gives O(1) access; inserting in the middle shifts everything after it.</figcaption>
   </figure>
 
-  <h3>6.2 Costs of array operations</h3>
+  <h3 id="ch6.6-2-costs-of-array-operations" data-sec="ch6.6-2-costs-of-array-operations">6.2 Costs of array operations</h3>
   <table class="stack">
     <tr><th>Operation</th><th>Cost</th><th>Why</th></tr>
     <tr><td>Read or write a[i]</td><td>O(1)</td><td>address arithmetic</td></tr>
@@ -736,7 +737,7 @@ growth factor 1.5: 2.10 copies per push; factor 2: 1.05; +1000 fixed: 499.5</cod
     <tr><td>Search in a sorted array</td><td>O(log n)</td><td>binary search (Chapter 17)</td></tr>
   </table>
 
-  <h3>6.3 A dynamic array from scratch</h3>
+  <h3 id="ch6.6-3-a-dynamic-array-from-scratch" data-sec="ch6.6-3-a-dynamic-array-from-scratch">6.3 A dynamic array from scratch</h3>
   <div class="lang">Java</div>
   <pre><code>public class IntList {
     private int[] data = new int[4];
@@ -780,10 +781,10 @@ growth factor 1.5: 2.10 copies per push; factor 2: 1.05; +1000 fixed: 499.5</cod
 }</code></pre>
   <p>Both versions store primitives contiguously (<code>int[]</code>, <code>Int32Array</code>), which is what makes them fast (Chapter 5). The library classes <code>ArrayList</code> and <code>Array</code> work the same way for objects.</p>
 
-  <h3>6.4 Two-dimensional arrays</h3>
+  <h3 id="ch6.6-4-two-dimensional-arrays" data-sec="ch6.6-4-two-dimensional-arrays">6.4 Two-dimensional arrays</h3>
   <p>A matrix of R rows and C columns can be an array of arrays (<code>int[R][C]</code>, rows separately allocated) or one flat array where cell (r, c) is at <code>r × C + c</code>. The flat layout is contiguous and is how images, game boards and numerical matrices are usually stored; iterating row by row (inner loop over columns) follows memory order and is much faster than column by column for large matrices.</p>
 
-  <h3>6.5 Useful array techniques</h3>
+  <h3 id="ch6.6-5-useful-array-techniques" data-sec="ch6.6-5-useful-array-techniques">6.5 Useful array techniques</h3>
   <ul>
     <li><b>Swap-remove</b>: when order does not matter, delete element i in O(1) by moving the last element into slot i.</li>
     <li><b>In-place reversal</b> with two indices moving toward each other (Chapter 18).</li>
@@ -816,7 +817,7 @@ growth factor 1.5: 2.10 copies per push; factor 2: 1.05; +1000 fixed: 499.5</cod
   <p class="pre"><b>Read first:</b> Chapter 6.</p>
   <p class="lead">A linked list stores elements in separate nodes, each pointing to the next. It makes insertion and removal at a known position O(1), at the cost of losing O(1) indexing and cache friendliness. Linked lists are less useful in application code than textbooks suggest, but they are essential building blocks (LRU caches, hash table buckets, free lists, adjacency lists) and the clearest introduction to pointer-based structures.</p>
 
-  <h3>7.1 Singly and doubly linked lists</h3>
+  <h3 id="ch7.7-1-singly-and-doubly-linked-lists" data-sec="ch7.7-1-singly-and-doubly-linked-lists">7.1 Singly and doubly linked lists</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 230" role="img" aria-label="Top: a singly linked list with head pointing to node 7, which points to 3, which points to 9, which points to null. Bottom: a doubly linked list with sentinel head and tail nodes; each node has next and previous pointers. Inserting a node between 3 and 9 changes four pointers.">
       <text x="20.0" y="37.0" class="bd">singly</text><rect x="120.0" y="15.0" width="60.0" height="34.0" rx="4" class="t"/><text x="150.0" y="37.0" text-anchor="middle" class="bd">7</text><rect x="180.0" y="15.0" width="34.0" height="34.0" rx="4" class="b"/><line x1="200.0" y1="32.0" x2="298.0" y2="32.0" class="l" marker-end="url(#a)"/><rect x="300.0" y="15.0" width="60.0" height="34.0" rx="4" class="t"/><text x="330.0" y="37.0" text-anchor="middle" class="bd">3</text><rect x="360.0" y="15.0" width="34.0" height="34.0" rx="4" class="b"/><line x1="380.0" y1="32.0" x2="478.0" y2="32.0" class="l" marker-end="url(#a)"/><rect x="480.0" y="15.0" width="60.0" height="34.0" rx="4" class="t"/><text x="510.0" y="37.0" text-anchor="middle" class="bd">9</text><rect x="540.0" y="15.0" width="34.0" height="34.0" rx="4" class="b"/><line x1="560.0" y1="32.0" x2="658.0" y2="32.0" class="l" marker-end="url(#a)"/><text x="660.0" y="37.0" class="s">null</text><text x="112.0" y="37.0" text-anchor="end" class="s">head →</text><text x="20.0" y="140.0" class="bd">doubly</text><rect x="110.0" y="120.0" width="90.0" height="40.0" rx="4" class="w"/><text x="155.0" y="145.0" text-anchor="middle" class="bd">head</text><line x1="200.0" y1="132.0" x2="258.0" y2="132.0" class="lt" marker-end="url(#at)"/><line x1="260.0" y1="150.0" x2="202.0" y2="150.0" class="lh" marker-end="url(#ah)"/><rect x="260.0" y="120.0" width="90.0" height="40.0" rx="4" class="t"/><text x="305.0" y="145.0" text-anchor="middle" class="bd">7</text><line x1="350.0" y1="132.0" x2="408.0" y2="132.0" class="lt" marker-end="url(#at)"/><line x1="410.0" y1="150.0" x2="352.0" y2="150.0" class="lh" marker-end="url(#ah)"/><rect x="410.0" y="120.0" width="90.0" height="40.0" rx="4" class="t"/><text x="455.0" y="145.0" text-anchor="middle" class="bd">3</text><line x1="500.0" y1="132.0" x2="558.0" y2="132.0" class="lt" marker-end="url(#at)"/><line x1="560.0" y1="150.0" x2="502.0" y2="150.0" class="lh" marker-end="url(#ah)"/><rect x="560.0" y="120.0" width="90.0" height="40.0" rx="4" class="t"/><text x="605.0" y="145.0" text-anchor="middle" class="bd">9</text><line x1="650.0" y1="132.0" x2="708.0" y2="132.0" class="lt" marker-end="url(#at)"/><line x1="710.0" y1="150.0" x2="652.0" y2="150.0" class="lh" marker-end="url(#ah)"/><rect x="710.0" y="120.0" width="90.0" height="40.0" rx="4" class="w"/><text x="755.0" y="145.0" text-anchor="middle" class="bd">tail</text><text x="110.0" y="200.0" class="s">sentinel head and tail remove empty-list special cases; prev pointers allow O(1) unlink</text>
@@ -857,7 +858,7 @@ growth factor 1.5: 2.10 copies per push; factor 2: 1.05; +1000 fixed: 499.5</cod
 }</code></pre>
   <p>The <b>dummy (sentinel) node</b> removes the special case of deleting the head: every real node then has a predecessor. Doubly linked lists keep <code>prev</code> pointers too, allowing O(1) removal of a node given only a reference to it, and traversal in both directions.</p>
 
-  <h3>7.2 Costs compared with arrays</h3>
+  <h3 id="ch7.7-2-costs-compared-with-arrays" data-sec="ch7.7-2-costs-compared-with-arrays">7.2 Costs compared with arrays</h3>
   <table class="stack">
     <tr><th>Operation</th><th>Array / dynamic array</th><th>Linked list</th></tr>
     <tr><td>Access by index</td><td>O(1)</td><td>O(n)</td></tr>
@@ -869,7 +870,7 @@ growth factor 1.5: 2.10 copies per push; factor 2: 1.05; +1000 fixed: 499.5</cod
   </table>
   <p>In practice, Java's <code>LinkedList</code> is rarely the right choice: <code>ArrayList</code> wins for indexed access and scanning, <code>ArrayDeque</code> for queues. Linked lists win when nodes are referenced from elsewhere and must be moved or removed in O(1), which is exactly the LRU cache.</p>
 
-  <h3>7.3 The LRU cache: hash map + doubly linked list</h3>
+  <h3 id="ch7.7-3-the-lru-cache-hash-map-doubly-linked-list" data-sec="ch7.7-3-the-lru-cache-hash-map-doubly-linked-list">7.3 The LRU cache: hash map + doubly linked list</h3>
   <p>A least-recently-used cache needs O(1) lookup by key and O(1) "move to most recent" and "evict least recent". A hash map from key to node gives the lookup; a doubly linked list ordered by recency gives the moves and evictions (Book 12, Chapter 6, measures LRU hit ratios). Java's <code>LinkedHashMap</code> with access order implements it directly; JavaScript's <code>Map</code> preserves insertion order, so deleting and re-inserting a key moves it to the end:</p>
   <div class="lang">Java</div>
   <pre><code>class LruCache&lt;K, V&gt; extends java.util.LinkedHashMap&lt;K, V&gt; {
@@ -886,7 +887,7 @@ growth factor 1.5: 2.10 copies per push; factor 2: 1.05; +1000 fixed: 499.5</cod
               if (this.map.size &gt; this.capacity) this.map.delete(this.map.keys().next().value); }  <span class="c">// evict oldest</span>
 }</code></pre>
 
-  <h3>7.4 Classic techniques</h3>
+  <h3 id="ch7.7-4-classic-techniques" data-sec="ch7.7-4-classic-techniques">7.4 Classic techniques</h3>
   <ul>
     <li><b>Fast and slow pointers</b>: one moves two steps, the other one; they meet if there is a cycle (Floyd's algorithm), and the slow one is at the middle when the fast one reaches the end.</li>
     <li><b>Merging two sorted lists</b> in O(n + m) by relinking nodes (the merge step of merge sort on lists).</li>
@@ -918,7 +919,7 @@ growth factor 1.5: 2.10 copies per push; factor 2: 1.05; +1000 fixed: 499.5</cod
   <p class="pre"><b>Read first:</b> Chapters 6 and 7.</p>
   <p class="lead">Stacks and queues restrict access to the ends of a sequence, and that restriction is exactly what many algorithms need: undo history and expression parsing use stacks (last in, first out), task processing and breadth-first search use queues (first in, first out). This chapter implements both efficiently, including the ring buffer, and shows the classic problems they solve.</p>
 
-  <h3>8.1 Stack</h3>
+  <h3 id="ch8.8-1-stack" data-sec="ch8.8-1-stack">8.1 Stack</h3>
   <p>Operations: <code>push</code>, <code>pop</code>, <code>peek</code>, all O(1). A dynamic array with operations at its end is the ideal implementation. In Java use <code>ArrayDeque</code> (not the legacy synchronised <code>Stack</code> class); in JavaScript a plain array with <code>push</code>/<code>pop</code>.</p>
   <div class="lang">Java</div>
   <pre><code>static boolean balanced(String s) {                    <span class="c">// "([]{})" → true, "(]" → false</span>
@@ -945,7 +946,7 @@ growth factor 1.5: 2.10 copies per push; factor 2: 1.05; +1000 fixed: 499.5</cod
 }</code></pre>
   <p>Other stack uses: the call stack itself (Chapter 4), converting recursion to iteration (Chapter 15), undo/redo, evaluating expressions, depth-first search (Chapter 19), and the <b>monotonic stack</b> pattern ("next greater element" for each item in O(n) total, because each element is pushed and popped once).</p>
 
-  <h3>8.2 Queue</h3>
+  <h3 id="ch8.8-2-queue" data-sec="ch8.8-2-queue">8.2 Queue</h3>
   <p>Operations: <code>enqueue</code> at the back, <code>dequeue</code> at the front, both should be O(1). A plain array with removal at index 0 is O(n) per dequeue (JavaScript's <code>shift()</code> trap from Chapter 3). Two efficient implementations:</p>
   <ul>
     <li><b>Ring buffer (circular array)</b>: a fixed array with head and tail indices that wrap around modulo the capacity; grows by doubling when full. This is how <code>ArrayDeque</code> works.</li>
@@ -995,10 +996,10 @@ growth factor 1.5: 2.10 copies per push; factor 2: 1.05; +1000 fixed: 499.5</cod
 }</code></pre>
   <p>A third classic: a queue from <b>two stacks</b> (push onto an "in" stack; when the "out" stack is empty, move everything from "in" to "out"). Each element moves at most once, so operations are O(1) amortised.</p>
 
-  <h3>8.3 Deque</h3>
+  <h3 id="ch8.8-3-deque" data-sec="ch8.8-3-deque">8.3 Deque</h3>
   <p>A double-ended queue supports O(1) insertion and removal at both ends; <code>ArrayDeque</code> implements it with a ring buffer. The <b>monotonic deque</b> computes the maximum of every sliding window of size k in O(n) total (Chapter 18).</p>
 
-  <h3>8.4 Queues in systems</h3>
+  <h3 id="ch8.8-4-queues-in-systems" data-sec="ch8.8-4-queues-in-systems">8.4 Queues in systems</h3>
   <p>The same abstraction appears at system scale: message queues between services (Book 12, Chapter 10), request queues in thread pools, the event loop's task queue in Node.js and browsers. Bounded queues with back-pressure, and the queueing behaviour of Book 12, Chapter 1, are the system-level counterparts of this chapter's ring buffer.</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -1026,7 +1027,7 @@ growth factor 1.5: 2.10 copies per push; factor 2: 1.05; +1000 fixed: 499.5</cod
   <p class="pre"><b>Read first:</b> Chapters 5–7.</p>
   <p class="lead">Hash tables (HashMap, HashSet, JavaScript Map, Set and objects) give average O(1) insertion, lookup and deletion by key, which makes them the most used structure after the array. This chapter explains how they work inside (hash functions, buckets, collisions, load factor, resizing), implements one in both languages, and measures what happens when hashing goes wrong.</p>
 
-  <h3>9.1 The idea</h3>
+  <h3 id="ch9.9-1-the-idea" data-sec="ch9.9-1-the-idea">9.1 The idea</h3>
   <p>A hash function turns a key into an integer; taking it modulo the table size gives a bucket index in an array. If keys spread evenly over buckets and the number of buckets grows with the number of keys, each bucket holds a constant number of keys on average, so operations are O(1) on average.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 260" role="img" aria-label="Hash table with separate chaining. Keys apple, kiwi, plum and fig are hashed; hash modulo 8 gives bucket indexes 3, 6, 3 and 0. Bucket 3 holds a chain with apple and plum (a collision). Lookup of plum hashes to bucket 3 and walks the short chain comparing keys with equals.">
@@ -1035,17 +1036,17 @@ growth factor 1.5: 2.10 copies per push; factor 2: 1.05; +1000 fixed: 499.5</cod
     <figcaption><b>Figure 9.1 — Separate chaining.</b> Keys hash to buckets; colliding keys share a bucket and are compared with equals.</figcaption>
   </figure>
 
-  <h3>9.2 Collisions</h3>
+  <h3 id="ch9.9-2-collisions" data-sec="ch9.9-2-collisions">9.2 Collisions</h3>
   <p>Different keys can land in the same bucket (by the pigeonhole principle, collisions are unavoidable). Two strategies:</p>
   <ul>
     <li><b>Separate chaining</b>: each bucket holds a list of entries. Java's <code>HashMap</code> uses chains and converts a long chain (more than 8 entries) into a balanced tree when keys are <code>Comparable</code>, bounding the worst case at O(log n).</li>
     <li><b>Open addressing</b>: all entries live in the array; on collision, probe other slots (linear probing: next slot; quadratic probing; double hashing). Cache-friendly; deletions need "tombstones". V8's internal hash tables and many high-performance maps use open addressing.</li>
   </ul>
 
-  <h3>9.3 Load factor and resizing</h3>
+  <h3 id="ch9.9-3-load-factor-and-resizing" data-sec="ch9.9-3-load-factor-and-resizing">9.3 Load factor and resizing</h3>
   <p>The <b>load factor</b> α = entries / buckets. Expected chain length is about α, so lookups cost O(1 + α). Java's HashMap resizes (doubles the bucket array and rehashes all entries) when α exceeds 0.75; open addressing needs lower load factors because probe sequences lengthen sharply as the table fills. Resizing is O(n) but happens geometrically, so inserts are O(1) amortised (Chapter 5).</p>
 
-  <h3>9.4 Implementation</h3>
+  <h3 id="ch9.9-4-implementation" data-sec="ch9.9-4-implementation">9.4 Implementation</h3>
   <div class="lang">Java</div>
   <pre><code>public class ChainedMap&lt;K, V&gt; {
     private static final class Entry&lt;K, V&gt; { final K key; V value; Entry&lt;K, V&gt; next;
@@ -1100,7 +1101,7 @@ growth factor 1.5: 2.10 copies per push; factor 2: 1.05; +1000 fixed: 499.5</cod
     ks.forEach((k, i) =&gt; { if (k !== undefined) this.set(k, vs[i]); }); }
 }</code></pre>
 
-  <h3>9.5 When hashing goes wrong</h3>
+  <h3 id="ch9.9-5-when-hashing-goes-wrong" data-sec="ch9.9-5-when-hashing-goes-wrong">9.5 When hashing goes wrong</h3>
   <p>Average O(1) assumes the hash function spreads keys evenly. If every key has the same hash, all entries share one bucket and each operation scans it: O(n), making n insertions O(n²). The lab inserts and looks up 20,000 keys in <code>java.util.HashMap</code> with three key types:</p>
   <pre class="lab" data-label="Real output · Java 21 java.util.HashMap with three key types"><code>insert + look up 20,000 keys in java.util.HashMap:
    GoodKey: spread hashes                      4.2 ms  (found 20,000)
@@ -1109,10 +1110,10 @@ growth factor 1.5: 2.10 copies per push; factor 2: 1.05; +1000 fixed: 499.5</cod
   <p>With spread hashes: 4 ms. With a constant <code>hashCode</code>: 2 seconds, about 500 times slower, because every operation walks a list of up to 20,000 entries. When the colliding keys are also <code>Comparable</code>, Java's treeified buckets turn the walk into a tree search (O(log n)): 69 ms, slower than good hashing but far from catastrophic. This is not only a coding bug: attackers who know a hash function can send many colliding keys (HTTP parameters, JSON fields) to exhaust a server's CPU ("hash flooding"). Defences are randomised hash seeds (used by V8, Python and others for strings) and tree bins (Java).</p>
   <div class="warn"><b>Common mistake</b><p>Overriding <code>equals</code> without <code>hashCode</code> in Java (two equal objects then land in different buckets and lookups fail), or using mutable fields in a key's hash (the key becomes unfindable after mutation). Records and immutable keys avoid both.</p></div>
 
-  <h3>9.6 JavaScript objects, Map and Set</h3>
+  <h3 id="ch9.9-6-javascript-objects-map-and-set" data-sec="ch9.9-6-javascript-objects-map-and-set">9.6 JavaScript objects, Map and Set</h3>
   <p>Use <code>Map</code> and <code>Set</code> for dynamic keys: they accept any key type, preserve insertion order, have a <code>size</code>, and are optimised for frequent additions and deletions. Plain objects are optimised for fixed shapes (V8 hidden classes); used as large dynamic dictionaries they fall back to slower dictionary mode, convert keys to strings, and risk prototype keys like <code>__proto__</code>. Composite keys must be encoded (<code>`${x},${y}`</code> or <code>x * W + y</code>) because Maps compare objects by reference.</p>
 
-  <h3>9.7 Applications</h3>
+  <h3 id="ch9.9-7-applications" data-sec="ch9.9-7-applications">9.7 Applications</h3>
   <ul>
     <li>Counting frequencies, grouping, deduplication: O(n) instead of sorting or nested loops.</li>
     <li>Two-sum and similar "have I seen the complement?" problems in O(n).</li>
@@ -1146,10 +1147,10 @@ growth factor 1.5: 2.10 copies per push; factor 2: 1.05; +1000 fixed: 499.5</cod
   <p class="pre"><b>Read first:</b> Chapters 4 and 7.</p>
   <p class="lead">Trees represent hierarchy (file systems, organisation charts, the DOM, JSON, abstract syntax trees) and, as search trees, keep keys in sorted order with fast lookup, insertion and range queries. This chapter defines tree vocabulary, implements the traversals, builds a binary search tree in both languages, and shows why an unbalanced tree degrades to a linked list.</p>
 
-  <h3>10.1 Vocabulary</h3>
+  <h3 id="ch10.10-1-vocabulary" data-sec="ch10.10-1-vocabulary">10.1 Vocabulary</h3>
   <p>A tree is a set of nodes connected by edges, with one <b>root</b> and no cycles; every non-root node has exactly one <b>parent</b>. Nodes without children are <b>leaves</b>. The <b>depth</b> of a node is its distance from the root; the <b>height</b> of a tree is the maximum depth. In a <b>binary tree</b> each node has at most two children, left and right. A binary tree of height h has at most 2<sup>h+1</sup> − 1 nodes, so a tree with n nodes has height at least ⌊log<sub>2</sub> n⌋: balanced trees achieve this, degenerate ones have height n − 1.</p>
 
-  <h3>10.2 Traversals</h3>
+  <h3 id="ch10.10-2-traversals" data-sec="ch10.10-2-traversals">10.2 Traversals</h3>
   <div class="lang">Java</div>
   <pre><code>record Node(int key, Node left, Node right) { }
 
@@ -1175,7 +1176,7 @@ const postorder = (n, out = []) =&gt; (n &amp;&amp; (postorder(n.left, out), pos
 const height = (n) =&gt; (n ? 1 + Math.max(height(n.left), height(n.right)) : -1);</code></pre>
   <p>Preorder (node first) copies or serialises a tree; postorder (children first) computes sizes and deletes; inorder visits a search tree in sorted order; level order (breadth-first, with a queue) processes by depth. Each visits every node once: O(n) time, O(h) stack for the recursive versions.</p>
 
-  <h3>10.3 Binary search trees</h3>
+  <h3 id="ch10.10-3-binary-search-trees" data-sec="ch10.10-3-binary-search-trees">10.3 Binary search trees</h3>
   <p>A <b>binary search tree (BST)</b> keeps the invariant: every key in a node's left subtree is smaller than the node's key, and every key in its right subtree is larger. Search follows one path from the root, going left or right by comparison, so search, insert and delete cost O(h).</p>
   <figure>
     <svg class="d" viewBox="0 0 900 270" role="img" aria-label="Two binary search trees with the same keys 1 to 7. Left: inserted in the order 4, 2, 6, 1, 3, 5, 7, giving a balanced tree of height 2. Right: inserted in sorted order 1 to 7, giving a degenerate tree that is a chain of height 6, where search is linear.">
@@ -1236,7 +1237,7 @@ const height = (n) =&gt; (n ? 1 + Math.max(height(n.left), height(n.right)) : -1
 }</code></pre>
   <p>Range queries are where search trees beat hash tables: keys between two values, the smallest key at least x (ceiling), the next key after x, all in O(h + output size). Java's <code>TreeMap</code> offers these as <code>subMap</code>, <code>ceilingKey</code>, <code>floorKey</code>, <code>higherKey</code>.</p>
 
-  <h3>10.4 The height problem</h3>
+  <h3 id="ch10.10-4-the-height-problem" data-sec="ch10.10-4-the-height-problem">10.4 The height problem</h3>
   <p>Inserting keys in random order gives expected height about 2.99 log<sub>2</sub> n, which is fine. Inserting them in sorted order (very common: ids, timestamps) builds a chain of height n − 1, and every operation becomes O(n), like a linked list. Balanced trees (Chapter 11) fix the height at O(log n) whatever the insertion order.</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -1265,7 +1266,7 @@ const height = (n) =&gt; (n ? 1 + Math.max(height(n.left), height(n.right)) : -1
   <p class="pre"><b>Read first:</b> Chapter 10. Book 4 explains database B-tree pages and LSM trees.</p>
   <p class="lead">Balanced search trees guarantee O(log n) height regardless of insertion order by restructuring themselves with rotations. Java's <code>TreeMap</code> is a red-black tree; databases and file systems use B-trees, whose wide nodes match disk pages. This chapter explains rotations, AVL and red-black invariants at the level needed to use and reason about them, and why B-trees dominate storage.</p>
 
-  <h3>11.1 Rotations</h3>
+  <h3 id="ch11.11-1-rotations" data-sec="ch11.11-1-rotations">11.1 Rotations</h3>
   <p>A <b>rotation</b> restructures three nodes locally while keeping the BST order: a right rotation at node y with left child x makes x the parent of y, moving x's right subtree to become y's left subtree. Rotations are O(1) pointer changes and are the building block of all balanced binary trees.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 230" role="img" aria-label="Right rotation. Before: y is the root with left child x and right subtree C; x has subtrees A and B. After: x is the root with left subtree A and right child y; y has subtrees B and C. The in-order sequence A, x, B, y, C is unchanged.">
@@ -1285,7 +1286,7 @@ const height = (n) =&gt; (n ? 1 + Math.max(height(n.left), height(n.right)) : -1
   <pre><code>function rotateRight(y) { const x = y.left; y.left = x.right; x.right = y; update(y); update(x); return x; }
 function rotateLeft(x)  { const y = x.right; x.right = y.left; y.left = x; update(x); update(y); return y; }</code></pre>
 
-  <h3>11.2 AVL trees</h3>
+  <h3 id="ch11.11-2-avl-trees" data-sec="ch11.11-2-avl-trees">11.2 AVL trees</h3>
   <p>An AVL tree stores each node's height and keeps the <b>balance factor</b> (height of left subtree − height of right subtree) in {−1, 0, +1} for every node. After an insertion or deletion, nodes on the path back to the root are checked; an imbalance of ±2 is fixed by one rotation (left-left or right-right cases) or two rotations (left-right or right-left cases). The height stays below about 1.44 log<sub>2</sub> n, giving O(log n) operations with fast lookups.</p>
   <div class="lang">JavaScript</div>
   <pre><code>const h = (n) =&gt; (n ? n.height : -1);
@@ -1303,10 +1304,10 @@ function insert(n, key) {
   return balance(n);                                   <span class="c">// rebalance on the way back up</span>
 }</code></pre>
 
-  <h3>11.3 Red-black trees</h3>
+  <h3 id="ch11.11-3-red-black-trees" data-sec="ch11.11-3-red-black-trees">11.3 Red-black trees</h3>
   <p>A red-black tree colours each node red or black and maintains: the root is black; no red node has a red child; every path from a node to its descendant leaves has the same number of black nodes. These rules guarantee height ≤ 2 log<sub>2</sub>(n + 1). Insertions and deletions fix violations with recolouring and at most a few rotations, so updates restructure less than AVL trees at the cost of slightly taller trees. Java's <code>TreeMap</code>/<code>TreeSet</code>, the treeified buckets of <code>HashMap</code> (Chapter 9) and the Linux kernel's schedulers use red-black trees. Implementations are intricate; in practice, use the library.</p>
 
-  <h3>11.4 B-trees</h3>
+  <h3 id="ch11.11-4-b-trees" data-sec="ch11.11-4-b-trees">11.4 B-trees</h3>
   <p>On disk or SSD, reading one page (4–16 KB) costs about as much as reading one byte, so a binary tree with one key per node wastes almost every read. A <b>B-tree</b> of order m stores up to m − 1 sorted keys and m children per node, sized to fill a page. With hundreds of keys per node, the height is log<sub>m</sub> n: a billion keys fit in a B-tree of height 4 with m ≈ 200, so any key is found in about 4 page reads, and the top levels are usually cached in memory.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 250" role="img" aria-label="A B+ tree. The root page holds separator keys 30 and 60. Three internal or leaf pages below hold keys 5 10 20, 30 40 50, and 60 70 80 90. Leaf pages are linked left to right so a range scan from 40 to 75 descends once, then follows the leaf links.">
@@ -1316,7 +1317,7 @@ function insert(n, key) {
   </figure>
   <p>Nodes split when full (the middle key moves up) and merge or borrow when too empty, keeping all leaves at the same depth. The <b>B+ tree</b> variant used by PostgreSQL, MySQL InnoDB, SQLite and most file systems stores all values in leaves and links leaves together, so range scans (<code>WHERE created_at BETWEEN …</code>) descend once and then read leaves sequentially. This is why database indexes support equality, ranges, sorting and prefix searches (Book 4 shows real B-tree pages).</p>
 
-  <h3>11.5 Choosing an ordered structure</h3>
+  <h3 id="ch11.11-5-choosing-an-ordered-structure" data-sec="ch11.11-5-choosing-an-ordered-structure">11.5 Choosing an ordered structure</h3>
   <table class="stack">
     <tr><th>Need</th><th>Structure</th></tr>
     <tr><td>Ordered map in memory, Java</td><td><code>TreeMap</code> (red-black)</td></tr>
@@ -1351,7 +1352,7 @@ function insert(n, key) {
   <p class="pre"><b>Read first:</b> Chapters 6 and 10.</p>
   <p class="lead">A priority queue returns the smallest (or largest) element quickly while elements keep arriving: the next job to run, the closest unvisited node in Dijkstra's algorithm, the top 10 scores. The binary heap implements it in an ordinary array with O(log n) insert and remove and O(1) peek. This chapter builds one in both languages and measures it against sorting for top-k selection.</p>
 
-  <h3>12.1 The heap property and array layout</h3>
+  <h3 id="ch12.12-1-the-heap-property-and-array-layout" data-sec="ch12.12-1-the-heap-property-and-array-layout">12.1 The heap property and array layout</h3>
   <p>A <b>binary min-heap</b> is a complete binary tree (all levels full except possibly the last, filled from the left) where every node is smaller than or equal to its children. The minimum is at the root. Because the tree is complete, it is stored in an array without pointers: the children of index i are at 2i + 1 and 2i + 2, its parent at ⌊(i − 1)/2⌋.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 260" role="img" aria-label="A min-heap drawn as a tree and as an array. Tree: root 2, children 5 and 3, grandchildren 9, 7, 8 and 4. Array: [2, 5, 3, 9, 7, 8, 4] with index 0 to 6. Arrows show that index 1's children are indexes 3 and 4, and index 2's children are 5 and 6.">
@@ -1360,7 +1361,7 @@ function insert(n, key) {
     <figcaption><b>Figure 12.1 — Heap as tree and array.</b> Parent and child positions are computed, not stored.</figcaption>
   </figure>
 
-  <h3>12.2 Operations</h3>
+  <h3 id="ch12.12-2-operations" data-sec="ch12.12-2-operations">12.2 Operations</h3>
   <ul>
     <li><b>push</b>: append at the end, then <b>sift up</b>: swap with the parent while smaller. At most height = log<sub>2</sub> n swaps: O(log n).</li>
     <li><b>pop</b> (remove min): take the root, move the last element to the root, then <b>sift down</b>: swap with the smaller child while larger. O(log n).</li>
@@ -1407,7 +1408,7 @@ var pq = new java.util.PriorityQueue&lt;Task&gt;(java.util.Comparator.comparingI
     return top; }
 }</code></pre>
 
-  <h3>12.3 Top-k with a heap</h3>
+  <h3 id="ch12.12-3-top-k-with-a-heap" data-sec="ch12.12-3-top-k-with-a-heap">12.3 Top-k with a heap</h3>
   <p>To find the k largest of n items, sorting costs O(n log n). A <b>min-heap of size k</b> holding the best k seen so far costs O(n log k): each new item is compared with the heap's minimum and replaces it only if larger. For k = 10 and large n this is close to linear, and it works on streams that do not fit in memory. The lab compares both on random numbers:</p>
   <pre class="lab" data-label="Real output · Node.js 22, top 10 of n random numbers"><code>          n   sort all (ms)   heap of 10 (ms)   same result
     100,000             6.2               2.2   true
@@ -1415,7 +1416,7 @@ var pq = new java.util.PriorityQueue&lt;Task&gt;(java.util.Comparator.comparingI
  10,000,000           895.5              59.9   true</code></pre>
   <p>At 10 million numbers, sorting took 896 ms and the heap 60 ms, 15 times faster, with identical results. Most items are rejected after a single comparison with the heap's minimum, so the work is essentially one pass. Related selection tools: quickselect finds the k-th element in O(n) average; partial sorts in libraries do similar work.</p>
 
-  <h3>12.4 Applications</h3>
+  <h3 id="ch12.12-4-applications" data-sec="ch12.12-4-applications">12.4 Applications</h3>
   <ul>
     <li>Schedulers and job queues ordered by priority or due time (Book 12, Chapter 32's timing wheels are a specialised alternative).</li>
     <li>Dijkstra's and Prim's algorithms (Chapter 20).</li>
@@ -1449,7 +1450,7 @@ var pq = new java.util.PriorityQueue&lt;Task&gt;(java.util.Comparator.comparingI
   <p class="pre"><b>Read first:</b> Chapters 9 and 10. Book 12, Chapter 23, uses tries for autocomplete at scale.</p>
   <p class="lead">A trie (prefix tree) stores strings character by character, so all strings sharing a prefix share a path. It answers "which words start with this prefix?" in time proportional to the prefix length, independent of how many words are stored. Tries power autocomplete, spell checking, IP routing tables and word games.</p>
 
-  <h3>13.1 Structure</h3>
+  <h3 id="ch13.13-1-structure" data-sec="ch13.13-1-structure">13.1 Structure</h3>
   <p>Each node has a map from character to child node and a flag marking whether a word ends there. The root represents the empty prefix. Inserting or looking up a word of length L takes O(L) steps; listing all words with a prefix takes O(L + size of the output subtree).</p>
   <figure>
     <svg class="d" viewBox="0 0 900 260" role="img" aria-label="A trie containing the words car, card, care, cat and do. From the root, c leads to a, which branches to r and t. r is marked as the end of the word car and has children d (card) and e (care); t is the end of cat. From the root, d leads to o, the end of do.">
@@ -1499,7 +1500,7 @@ var pq = new java.util.PriorityQueue&lt;Task&gt;(java.util.Comparator.comparingI
   }
 }</code></pre>
 
-  <h3>13.2 Costs and variants</h3>
+  <h3 id="ch13.13-2-costs-and-variants" data-sec="ch13.13-2-costs-and-variants">13.2 Costs and variants</h3>
   <ul>
     <li><b>Time</b>: O(L) per insert or lookup, independent of the number of words; a hash set also gives O(L) (hashing the string) but cannot answer prefix queries.</li>
     <li><b>Memory</b>: one node per distinct prefix, each with a child map: tries can be memory-hungry. Arrays of 26 children are fast for lowercase English but wasteful; maps are compact for large alphabets (Unicode).</li>
@@ -1507,7 +1508,7 @@ var pq = new java.util.PriorityQueue&lt;Task&gt;(java.util.Comparator.comparingI
     <li><b>Top-k per node</b>: for autocomplete, each node stores its most popular completions so a lookup returns them without exploring the subtree (Book 12, Chapter 23).</li>
   </ul>
 
-  <h3>13.3 Applications</h3>
+  <h3 id="ch13.13-3-applications" data-sec="ch13.13-3-applications">13.3 Applications</h3>
   <ul>
     <li>Autocomplete and search suggestions.</li>
     <li>Spell checking: walk the trie allowing a bounded number of edits (insert, delete, replace) to find words within edit distance k.</li>
@@ -1539,7 +1540,7 @@ var pq = new java.util.PriorityQueue&lt;Task&gt;(java.util.Comparator.comparingI
   <p class="pre"><b>Read first:</b> Chapters 6, 7 and 9. Chapters 19 and 20 cover graph algorithms.</p>
   <p class="lead">Graphs model relationships: roads between places, dependencies between tasks, links between pages, friendships, network connections, warehouse transfers. This chapter defines graph vocabulary, compares the representations and their costs, and introduces union-find (disjoint sets), a small structure that answers "are these connected?" in nearly constant time.</p>
 
-  <h3>14.1 Vocabulary</h3>
+  <h3 id="ch14.14-1-vocabulary" data-sec="ch14.14-1-vocabulary">14.1 Vocabulary</h3>
   <ul>
     <li>A <b>graph</b> G = (V, E) has vertices (nodes) V and edges E. |V| is written V or n, |E| as E or m.</li>
     <li><b>Directed</b> edges have a direction (task A must precede B); <b>undirected</b> edges do not (roads in both directions).</li>
@@ -1549,7 +1550,7 @@ var pq = new java.util.PriorityQueue&lt;Task&gt;(java.util.Comparator.comparingI
     <li>A graph is <b>sparse</b> if E is close to V (road networks, social graphs), <b>dense</b> if E is close to V².</li>
   </ul>
 
-  <h3>14.2 Representations</h3>
+  <h3 id="ch14.14-2-representations" data-sec="ch14.14-2-representations">14.2 Representations</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 270" role="img" aria-label="One directed graph with vertices 0 to 4 and edges 0 to 1, 0 to 2, 1 to 2, 2 to 3, 3 to 4, shown three ways: as a drawing; as an adjacency list where each vertex has a list of its outgoing neighbours; and as a 5 by 5 adjacency matrix with ones where edges exist.">
       <line x1="76.7" y1="56.7" x2="141.4" y2="43.7" class="l" marker-end="url(#a)"/><line x1="71.2" y1="72.8" x2="117.5" y2="125.7" class="l" marker-end="url(#a)"/><line x1="155.1" y1="56.3" x2="135.5" y2="121.8" class="l" marker-end="url(#a)"/><line x1="146.3" y1="144.9" x2="211.8" y2="164.5" class="l" marker-end="url(#a)"/><line x1="240.2" y1="156.4" x2="278.6" y2="105.2" class="l" marker-end="url(#a)"/><circle cx="60" cy="60" r="16" class="t"/><text x="60.0" y="65.0" text-anchor="middle" class="bd">0</text><circle cx="160" cy="40" r="16" class="t"/><text x="160.0" y="45.0" text-anchor="middle" class="bd">1</text><circle cx="130" cy="140" r="16" class="t"/><text x="130.0" y="145.0" text-anchor="middle" class="bd">2</text><circle cx="230" cy="170" r="16" class="t"/><text x="230.0" y="175.0" text-anchor="middle" class="bd">3</text><circle cx="290" cy="90" r="16" class="t"/><text x="290.0" y="95.0" text-anchor="middle" class="bd">4</text><text x="360.0" y="30.0" class="bd">adjacency list</text><rect x="360.0" y="50.0" width="30.0" height="26.0" rx="3" class="tf"/><text x="375.0" y="68.0" text-anchor="middle" class="wt bd">0</text><text x="400.0" y="68.0" class="s">→ 1, 2</text><rect x="360.0" y="84.0" width="30.0" height="26.0" rx="3" class="tf"/><text x="375.0" y="102.0" text-anchor="middle" class="wt bd">1</text><text x="400.0" y="102.0" class="s">→ 2</text><rect x="360.0" y="118.0" width="30.0" height="26.0" rx="3" class="tf"/><text x="375.0" y="136.0" text-anchor="middle" class="wt bd">2</text><text x="400.0" y="136.0" class="s">→ 3</text><rect x="360.0" y="152.0" width="30.0" height="26.0" rx="3" class="tf"/><text x="375.0" y="170.0" text-anchor="middle" class="wt bd">3</text><text x="400.0" y="170.0" class="s">→ 4</text><rect x="360.0" y="186.0" width="30.0" height="26.0" rx="3" class="tf"/><text x="375.0" y="204.0" text-anchor="middle" class="wt bd">4</text><text x="400.0" y="204.0" class="s">→ —</text><text x="560.0" y="30.0" class="bd">adjacency matrix</text><rect x="580.0" y="50.0" width="46.0" height="30.0" rx="2" class="w"/><text x="603.0" y="70.0" text-anchor="middle" class="s">0</text><rect x="630.0" y="50.0" width="46.0" height="30.0" rx="2" class="tf"/><text x="653.0" y="70.0" text-anchor="middle" class="wt">1</text><rect x="680.0" y="50.0" width="46.0" height="30.0" rx="2" class="tf"/><text x="703.0" y="70.0" text-anchor="middle" class="wt">1</text><rect x="730.0" y="50.0" width="46.0" height="30.0" rx="2" class="w"/><text x="753.0" y="70.0" text-anchor="middle" class="s">0</text><rect x="780.0" y="50.0" width="46.0" height="30.0" rx="2" class="w"/><text x="803.0" y="70.0" text-anchor="middle" class="s">0</text><rect x="580.0" y="84.0" width="46.0" height="30.0" rx="2" class="w"/><text x="603.0" y="104.0" text-anchor="middle" class="s">0</text><rect x="630.0" y="84.0" width="46.0" height="30.0" rx="2" class="w"/><text x="653.0" y="104.0" text-anchor="middle" class="s">0</text><rect x="680.0" y="84.0" width="46.0" height="30.0" rx="2" class="tf"/><text x="703.0" y="104.0" text-anchor="middle" class="wt">1</text><rect x="730.0" y="84.0" width="46.0" height="30.0" rx="2" class="w"/><text x="753.0" y="104.0" text-anchor="middle" class="s">0</text><rect x="780.0" y="84.0" width="46.0" height="30.0" rx="2" class="w"/><text x="803.0" y="104.0" text-anchor="middle" class="s">0</text><rect x="580.0" y="118.0" width="46.0" height="30.0" rx="2" class="w"/><text x="603.0" y="138.0" text-anchor="middle" class="s">0</text><rect x="630.0" y="118.0" width="46.0" height="30.0" rx="2" class="w"/><text x="653.0" y="138.0" text-anchor="middle" class="s">0</text><rect x="680.0" y="118.0" width="46.0" height="30.0" rx="2" class="w"/><text x="703.0" y="138.0" text-anchor="middle" class="s">0</text><rect x="730.0" y="118.0" width="46.0" height="30.0" rx="2" class="tf"/><text x="753.0" y="138.0" text-anchor="middle" class="wt">1</text><rect x="780.0" y="118.0" width="46.0" height="30.0" rx="2" class="w"/><text x="803.0" y="138.0" text-anchor="middle" class="s">0</text><rect x="580.0" y="152.0" width="46.0" height="30.0" rx="2" class="w"/><text x="603.0" y="172.0" text-anchor="middle" class="s">0</text><rect x="630.0" y="152.0" width="46.0" height="30.0" rx="2" class="w"/><text x="653.0" y="172.0" text-anchor="middle" class="s">0</text><rect x="680.0" y="152.0" width="46.0" height="30.0" rx="2" class="w"/><text x="703.0" y="172.0" text-anchor="middle" class="s">0</text><rect x="730.0" y="152.0" width="46.0" height="30.0" rx="2" class="w"/><text x="753.0" y="172.0" text-anchor="middle" class="s">0</text><rect x="780.0" y="152.0" width="46.0" height="30.0" rx="2" class="tf"/><text x="803.0" y="172.0" text-anchor="middle" class="wt">1</text><rect x="580.0" y="186.0" width="46.0" height="30.0" rx="2" class="w"/><text x="603.0" y="206.0" text-anchor="middle" class="s">0</text><rect x="630.0" y="186.0" width="46.0" height="30.0" rx="2" class="w"/><text x="653.0" y="206.0" text-anchor="middle" class="s">0</text><rect x="680.0" y="186.0" width="46.0" height="30.0" rx="2" class="w"/><text x="703.0" y="206.0" text-anchor="middle" class="s">0</text><rect x="730.0" y="186.0" width="46.0" height="30.0" rx="2" class="w"/><text x="753.0" y="206.0" text-anchor="middle" class="s">0</text><rect x="780.0" y="186.0" width="46.0" height="30.0" rx="2" class="w"/><text x="803.0" y="206.0" text-anchor="middle" class="s">0</text><text x="560.0" y="240.0" class="s">O(V²) memory, O(1) edge test</text><text x="360.0" y="240.0" class="s">O(V + E) memory</text>
@@ -1576,7 +1577,7 @@ for (const [u, v] of [[0, 1], [0, 2], [1, 2], [2, 3], [3, 4]]) adj[u].push(v);
 <span class="c">// with string ids: const g = new Map(); (g.get(u) ?? g.set(u, []).get(u)).push(v);</span></code></pre>
   <p>A road network of 10 million intersections and 25 million road segments takes a few hundred megabytes as adjacency lists; as a matrix it would need 10<sup>14</sup> cells. Real graph libraries store adjacency lists compactly as two arrays (compressed sparse row: an offsets array and a flat neighbours array), which is cache-friendly.</p>
 
-  <h3>14.3 Union-find (disjoint set union)</h3>
+  <h3 id="ch14.14-3-union-find-disjoint-set-union" data-sec="ch14.14-3-union-find-disjoint-set-union">14.3 Union-find (disjoint set union)</h3>
   <p>Union-find maintains a partition of elements into disjoint sets with two operations: <code>find(x)</code> returns a representative of x's set, and <code>union(x, y)</code> merges the sets of x and y. Each set is a tree of parent pointers; the root is the representative. Two optimisations make it extremely fast:</p>
   <ul>
     <li><b>Union by size (or rank)</b>: attach the smaller tree under the larger, keeping trees shallow.</li>
@@ -1634,7 +1635,7 @@ for (const [u, v] of [[0, 1], [0, 2], [1, 2], [2, 3], [3, 4]]) adj[u].push(v);
   <p class="pre"><b>Read first:</b> Chapter 4.</p>
   <p class="lead">Recursion solves a problem by solving smaller instances of the same problem. Backtracking extends it to search: build a solution step by step, and undo the last step when it cannot lead to a valid result. This chapter shows how to design recursive functions, how to convert recursion to iteration, and how to enumerate subsets, permutations and constrained solutions efficiently with pruning.</p>
 
-  <h3>15.1 Designing a recursive function</h3>
+  <h3 id="ch15.15-1-designing-a-recursive-function" data-sec="ch15.15-1-designing-a-recursive-function">15.1 Designing a recursive function</h3>
   <ol>
     <li>Define precisely what the function returns for an input (the "contract").</li>
     <li>Handle the base cases directly.</li>
@@ -1656,7 +1657,7 @@ for (const [u, v] of [[0, 1], [0, 2], [1, 2], [2, 3], [3, 4]]) adj[u].push(v);
 power(3n, 40);   <span class="c">// 12157665459056928801n</span></code></pre>
   <p>Recurrence T(n) = T(n/2) + O(1) = O(log n), versus O(n) for repeated multiplication: the same idea underlies modular exponentiation in cryptography (Book 6).</p>
 
-  <h3>15.2 From recursion to iteration</h3>
+  <h3 id="ch15.15-2-from-recursion-to-iteration" data-sec="ch15.15-2-from-recursion-to-iteration">15.2 From recursion to iteration</h3>
   <p>When depth could exceed the stack limit (Chapter 4 measured about 10,000–12,000 frames), recursion is rewritten with an explicit stack holding what each call would have held. For example, depth-first traversal of a deep tree or a file system:</p>
   <div class="lang">Java</div>
   <pre><code>static long totalSize(java.nio.file.Path root) throws java.io.IOException {
@@ -1677,7 +1678,7 @@ power(3n, 40);   <span class="c">// 12157665459056928801n</span></code></pre>
   return total;
 }</code></pre>
 
-  <h3>15.3 Enumerating subsets and permutations</h3>
+  <h3 id="ch15.15-3-enumerating-subsets-and-permutations" data-sec="ch15.15-3-enumerating-subsets-and-permutations">15.3 Enumerating subsets and permutations</h3>
   <p>A set of n items has 2<sup>n</sup> subsets and n! orderings; generating them is inherently exponential, but the code pattern is simple: at each step choose, recurse, un-choose.</p>
   <div class="lang">Java</div>
   <pre><code>static void subsets(int[] items, int i, java.util.Deque&lt;Integer&gt; chosen, java.util.List&lt;java.util.List&lt;Integer&gt;&gt; out) {
@@ -1708,7 +1709,7 @@ power(3n, 40);   <span class="c">// 12157665459056928801n</span></code></pre>
     <figcaption><b>Figure 15.1 — Backtracking with pruning.</b> Branches that already violate a constraint are abandoned without exploring their subtrees.</figcaption>
   </figure>
 
-  <h3>15.4 Backtracking with pruning</h3>
+  <h3 id="ch15.15-4-backtracking-with-pruning" data-sec="ch15.15-4-backtracking-with-pruning">15.4 Backtracking with pruning</h3>
   <p>Constraint problems (N-queens, Sudoku, scheduling people to shifts with rules, finding product bundles within a budget) search the space of partial solutions and <b>prune</b> as soon as a partial solution violates a constraint. Pruning does not change the worst-case exponential bound but often reduces real search by orders of magnitude. Good pruning comes from: checking constraints incrementally, choosing the most constrained variable first, ordering choices with the most promising first, and bounding (if even the best completion cannot beat the best solution found, stop: <b>branch and bound</b>).</p>
   <div class="lang">JavaScript</div>
   <pre><code>function nQueens(n) {
@@ -1751,7 +1752,7 @@ nQueens(8).length;   <span class="c">// 92</span></code></pre>
   <p class="pre"><b>Read first:</b> Chapters 3, 4 and 12.</p>
   <p class="lead">Sorting is the most studied problem in computer science because so much depends on it: binary search, deduplication, grouping, merging, ranking, database indexes and joins. This chapter implements the important algorithms in both languages, derives their complexity, explains stability and the n log n lower bound, and runs five sorts on random, sorted and reversed input to show best and worst cases in practice.</p>
 
-  <h3>16.1 Insertion sort: simple, and good for small or nearly sorted data</h3>
+  <h3 id="ch16.16-1-insertion-sort-simple-and-good-for-small-or" data-sec="ch16.16-1-insertion-sort-simple-and-good-for-small-or">16.1 Insertion sort: simple, and good for small or nearly sorted data</h3>
   <p>Grow a sorted prefix: take the next element and shift larger elements right until its place is found. Worst and average O(n²) (each element may shift past all before it), best O(n) on sorted input, in place, stable. Library sorts use it for small subarrays (fewer than about 16–32 elements).</p>
   <div class="lang">Java</div>
   <pre><code>static void insertionSort(int[] a) {
@@ -1770,7 +1771,7 @@ nQueens(8).length;   <span class="c">// 92</span></code></pre>
   }
 }</code></pre>
 
-  <h3>16.2 Merge sort: guaranteed n log n, stable</h3>
+  <h3 id="ch16.16-2-merge-sort-guaranteed-n-log-n-stable" data-sec="ch16.16-2-merge-sort-guaranteed-n-log-n-stable">16.2 Merge sort: guaranteed n log n, stable</h3>
   <p>Split in half, sort each half recursively, merge the two sorted halves by repeatedly taking the smaller head. T(n) = 2T(n/2) + Θ(n) = Θ(n log n) in every case (Chapter 4's recursion tree), stable, but needs O(n) extra memory. It is the natural algorithm for linked lists and external sorting of data larger than memory.</p>
   <div class="lang">Java</div>
   <pre><code>static void mergeSort(int[] a, int[] tmp, int lo, int hi) {        <span class="c">// sorts a[lo..hi)</span>
@@ -1795,7 +1796,7 @@ nQueens(8).length;   <span class="c">// 92</span></code></pre>
   return a;
 }</code></pre>
 
-  <h3>16.3 Quicksort: fastest in practice, with a dangerous worst case</h3>
+  <h3 id="ch16.16-3-quicksort-fastest-in-practice-with-a-danger" data-sec="ch16.16-3-quicksort-fastest-in-practice-with-a-danger">16.3 Quicksort: fastest in practice, with a dangerous worst case</h3>
   <p>Choose a pivot, partition the array so smaller elements come before it and larger after, then sort both sides recursively. If pivots split evenly, T(n) = 2T(n/2) + Θ(n) = Θ(n log n); if a pivot is always the minimum or maximum (first-element pivot on sorted input), T(n) = T(n − 1) + Θ(n) = Θ(n²). Random pivots or median-of-three make the bad case vanishingly unlikely; in-place partitioning and sequential memory access make quicksort typically the fastest comparison sort.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 250" role="img" aria-label="Partitioning around a pivot. Array 7 2 9 4 3 8 5 with pivot 5. After partitioning: elements smaller than 5 (2, 4, 3) on the left, the pivot 5 in its final position, and larger elements (7, 9, 8) on the right. Below, two recursion shapes: balanced splits give log n levels; always picking the minimum as pivot gives n levels.">
@@ -1830,10 +1831,10 @@ nQueens(8).length;   <span class="c">// 92</span></code></pre>
 }</code></pre>
   <p>Recursing on the smaller side and looping on the larger keeps the stack depth O(log n) even in bad cases. Many equal keys degrade this two-way partition; three-way partitioning (smaller, equal, larger) fixes it.</p>
 
-  <h3>16.4 Heapsort</h3>
+  <h3 id="ch16.16-4-heapsort" data-sec="ch16.16-4-heapsort">16.4 Heapsort</h3>
   <p>Heapify the array (O(n)), then repeatedly swap the maximum to the end and sift down (Chapter 12): Θ(n log n) worst case, in place, but not stable and cache-unfriendly, so slower than quicksort in practice. Introsort (used by C++ <code>std::sort</code>) runs quicksort and switches to heapsort if recursion gets too deep, combining speed with a guaranteed bound.</p>
 
-  <h3>16.5 Measured: five sorts, three input shapes</h3>
+  <h3 id="ch16.16-5-measured-five-sorts-three-input-shapes" data-sec="ch16.16-5-measured-five-sorts-three-input-shapes">16.5 Measured: five sorts, three input shapes</h3>
   <pre class="lab" data-label="Real output · Node.js 22, five sorts on 20,000 numbers in three orders"><code>n = 20,000: comparisons (millions) and time
    algorithm               random            sorted            reversed
    insertion sort            99.83   197 ms   0.02     0 ms 199.99   394 ms
@@ -1843,7 +1844,7 @@ nQueens(8).length;   <span class="c">// 92</span></code></pre>
    Array.prototype.sort       0.26     4 ms   0.02     0 ms   0.02     0 ms</code></pre>
   <p>The numbers confirm each analysis. Insertion sort made 100 million comparisons on random input and 200 million on reversed input (n²/2), but only 20,000 on sorted input (n − 1). Merge sort was steady (0.14–0.26 million comparisons, close to n log<sub>2</sub> n ≈ 286,000). Quicksort with a first-element pivot was fine on random data but collapsed to 200 million comparisons on sorted and reversed input; with random pivots it stayed at about 0.35 million everywhere. The built-in <code>Array.prototype.sort</code> (V8 uses TimSort) matched merge sort on random data and needed only n comparisons on sorted and reversed input, because TimSort detects existing runs (ascending, or strictly descending runs that it reverses) and merges them.</p>
 
-  <h3>16.6 Stability and comparators</h3>
+  <h3 id="ch16.16-6-stability-and-comparators" data-sec="ch16.16-6-stability-and-comparators">16.6 Stability and comparators</h3>
   <p>A sort is <b>stable</b> if equal keys keep their original relative order. Stability allows sorting by several keys in passes (sort by name, then stable-sort by department gives departments with names in order) and keeps UI lists predictable. Java's <code>Arrays.sort</code> for objects and <code>List.sort</code> use TimSort (stable); for primitives it uses dual-pivot quicksort (not stable, which does not matter for primitives). JavaScript's <code>Array.prototype.sort</code> has been required to be stable since ES2019. Comparators must be consistent (if a &lt; b and b &lt; c then a &lt; c) or sorts may throw ("Comparison method violates its general contract!" in Java) or produce wrong orders; <code>(a, b) =&gt; a - b</code> overflows for large integers in Java (use <code>Integer.compare</code>) and must never return random values in JavaScript (a classic broken "shuffle").</p>
   <div class="lang">Java</div>
   <pre><code>employees.sort(Comparator.comparing(Employee::department)
@@ -1854,7 +1855,7 @@ nQueens(8).length;   <span class="c">// 92</span></code></pre>
                       || b.salary - a.salary
                       || a.name.localeCompare(b.name, 'hu'));      <span class="c">// locale-aware for Hungarian names</span></code></pre>
 
-  <h3>16.7 The n log n lower bound and linear-time sorts</h3>
+  <h3 id="ch16.16-7-the-n-log-n-lower-bound-and-linear-time-sor" data-sec="ch16.16-7-the-n-log-n-lower-bound-and-linear-time-sor">16.7 The n log n lower bound and linear-time sorts</h3>
   <p>Any sort that only compares elements needs Ω(n log n) comparisons in the worst case: there are n! possible orders, each comparison has two outcomes, so a decision tree distinguishing all orders has height at least log<sub>2</sub>(n!) ≈ n log<sub>2</sub> n − 1.44n. Sorts that look at key values directly can beat it for suitable keys:</p>
   <ul>
     <li><b>Counting sort</b>: integer keys in a small range k: count occurrences, then output: O(n + k), stable.</li>
@@ -1862,7 +1863,7 @@ nQueens(8).length;   <span class="c">// 92</span></code></pre>
     <li><b>Bucket sort</b>: uniformly distributed values into n buckets: O(n) expected.</li>
   </ul>
 
-  <h3>16.8 Which sort to use</h3>
+  <h3 id="ch16.16-8-which-sort-to-use" data-sec="ch16.16-8-which-sort-to-use">16.8 Which sort to use</h3>
   <p>Almost always the library sort: it is tuned, stable where it matters, and adaptive to existing order. Write a custom sort only for special keys (counting or radix sort for small integer ranges), for external data (merge sort over files), or for partial needs (top-k with a heap, Chapter 12, or quickselect for the k-th element).</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -1892,7 +1893,7 @@ nQueens(8).length;   <span class="c">// 92</span></code></pre>
   <p class="pre"><b>Read first:</b> Chapters 1, 3 and 16.</p>
   <p class="lead">Binary search finds a value in a sorted array by halving the search range at each step: about 30 comparisons for a billion elements. It is also one of the most error-prone algorithms to write (off-by-one errors, infinite loops, overflow). This chapter writes it correctly with invariants, generalises it to "first position where a condition holds", and applies it to searching over answers rather than arrays.</p>
 
-  <h3>17.1 The algorithm</h3>
+  <h3 id="ch17.17-1-the-algorithm" data-sec="ch17.17-1-the-algorithm">17.1 The algorithm</h3>
   <div class="lang">Java</div>
   <pre><code>static int indexOf(int[] a, int x) {           <span class="c">// a sorted ascending; returns index or -1</span>
     int lo = 0, hi = a.length - 1;              <span class="c">// invariant: if x is in a, it is in a[lo..hi]</span>
@@ -1920,7 +1921,7 @@ nQueens(8).length;   <span class="c">// 92</span></code></pre>
 100,000,000               50,779,892          25.7    27      26.6</code></pre>
   <p>Binary search used on average 9, 19 and 26 comparisons for a thousand, a million and a hundred million elements (always at most ⌈log<sub>2</sub>(n + 1)⌉), against about n/2 for linear search: half a million and fifty million. (For 100 million, the array was virtual, a[i] = 2i, and the linear count was computed rather than executed.)</p>
 
-  <h3>17.2 The general form: first true</h3>
+  <h3 id="ch17.17-2-the-general-form-first-true" data-sec="ch17.17-2-the-general-form-first-true">17.2 The general form: first true</h3>
   <p>Most real uses are not "find x" but "find the first position where a condition becomes true", for a condition that is false, false, …, false, true, true, … over the range (monotonic). Examples: first element ≥ x (lower bound, where to insert x), first element &gt; x (upper bound), first day the stock runs out, first version that fails a test (<code>git bisect</code>).</p>
   <figure>
     <svg class="d" viewBox="0 0 900 200" role="img" aria-label="A monotonic predicate over positions 0 to 11: false for positions 0 to 6 and true from position 7. Binary search keeps lo at the first position not yet known false and hi at the first known true, halving the gap until lo equals hi, which is the answer 7.">
@@ -1949,7 +1950,7 @@ static int upperBound(int[] a, int x) { return firstTrue(0, a.length, i -&gt; a[
 const lowerBound = (a, x) =&gt; firstTrue(0, a.length, (i) =&gt; a[i] &gt;= x);</code></pre>
   <p>This single template, with its half-open range and its invariant, avoids almost all binary search bugs. Java's <code>Arrays.binarySearch</code> returns <code>-(insertionPoint) - 1</code> when the key is absent; <code>Collections.binarySearch</code> works on lists; <code>TreeMap.ceilingKey</code> answers lower-bound queries on dynamic data.</p>
 
-  <h3>17.3 Binary search on the answer</h3>
+  <h3 id="ch17.17-3-binary-search-on-the-answer" data-sec="ch17.17-3-binary-search-on-the-answer">17.3 Binary search on the answer</h3>
   <p>When a problem asks for the minimum value that makes something feasible, and feasibility is monotonic in that value, binary search over the value itself. Example: the minimum truck capacity to ship all packages (in order) within D days.</p>
   <div class="lang">JavaScript</div>
   <pre><code>function minCapacity(weights, days) {
@@ -1964,7 +1965,7 @@ const lowerBound = (a, x) =&gt; firstTrue(0, a.length, (i) =&gt; a[i] &gt;= x);<
 }</code></pre>
   <p>The same idea finds the smallest server count that meets a latency target in a simulation, the largest batch size that fits in memory, or the minimum interest rate that pays off a loan within a term.</p>
 
-  <h3>17.4 Searching rotated and unknown-size arrays</h3>
+  <h3 id="ch17.17-4-searching-rotated-and-unknown-size-arrays" data-sec="ch17.17-4-searching-rotated-and-unknown-size-arrays">17.4 Searching rotated and unknown-size arrays</h3>
   <ul>
     <li><b>Rotated sorted array</b> ([30, 40, 50, 10, 20]): at each step one half is sorted; check whether the target lies in that half's range and discard the other.</li>
     <li><b>Unknown size or infinite stream</b>: exponential search doubles the bound (1, 2, 4, …) until passing the target, then binary-searches the last interval: O(log position).</li>
@@ -1996,7 +1997,7 @@ const lowerBound = (a, x) =&gt; firstTrue(0, a.length, (i) =&gt; a[i] &gt;= x);<
   <p class="pre"><b>Read first:</b> Chapters 3, 6 and 8.</p>
   <p class="lead">Many problems on arrays and strings that look like they need nested loops (O(n²)) can be solved in a single pass (O(n)) by maintaining a little state while scanning: two indices moving toward each other, a window that grows and shrinks, or running totals. These patterns appear constantly in data processing: moving averages, rate limits, deduplication, merging sorted data.</p>
 
-  <h3>18.1 Two pointers on sorted data</h3>
+  <h3 id="ch18.18-1-two-pointers-on-sorted-data" data-sec="ch18.18-1-two-pointers-on-sorted-data">18.1 Two pointers on sorted data</h3>
   <p>Find two numbers in a sorted array that sum to a target: start with one index at each end; if the sum is too small, move the left index right; if too large, move the right index left. Each step discards one element for good, so O(n).</p>
   <div class="lang">Java</div>
   <pre><code>static int[] pairWithSum(int[] sorted, int target) {
@@ -2016,7 +2017,7 @@ const lowerBound = (a, x) =&gt; firstTrue(0, a.length, (i) =&gt; a[i] &gt;= x);<
 }</code></pre>
   <p>Other two-pointer uses: merging two sorted lists (one pointer each), removing duplicates in place (a read and a write pointer), reversing in place, partitioning (Chapter 16), and fast/slow pointers on linked lists (Chapter 7).</p>
 
-  <h3>18.2 Sliding windows</h3>
+  <h3 id="ch18.18-2-sliding-windows" data-sec="ch18.18-2-sliding-windows">18.2 Sliding windows</h3>
   <p>A window [left, right] moves over the data; when the right end advances, the new element is added to the window's state; when the left end advances, the leaving element is removed. Each element enters and leaves once: O(n).</p>
   <figure>
     <svg class="d" viewBox="0 0 900 210" role="img" aria-label="A sliding window over a sequence of characters a b c a b c b b. The window grows by moving right and shrinks by moving left whenever a repeated character enters, so that it always contains distinct characters. The longest such window has length 3.">
@@ -2048,7 +2049,7 @@ const lowerBound = (a, x) =&gt; firstTrue(0, a.length, (i) =&gt; a[i] &gt;= x);<
 }</code></pre>
   <p>Sliding-window maximum (not just sum) uses a <b>monotonic deque</b> of indices whose values decrease: the front is the window's maximum; new elements pop smaller ones from the back; indices leaving the window pop from the front. O(n) total (Chapter 8).</p>
 
-  <h3>18.3 Prefix sums</h3>
+  <h3 id="ch18.18-3-prefix-sums" data-sec="ch18.18-3-prefix-sums">18.3 Prefix sums</h3>
   <p>Precompute P[i] = a[0] + … + a[i−1] (with P[0] = 0) in O(n); then the sum of any range a[l..r] is P[r+1] − P[l] in O(1). The idea extends to 2D (sum of any rectangle in a grid or image), to counts (how many orders in a date range by day buckets), and to "number of subarrays summing to k" (count earlier prefixes equal to P − k with a hash map, O(n)).</p>
   <div class="lang">Java</div>
   <pre><code>long[] P = new long[a.length + 1];
@@ -2086,7 +2087,7 @@ long rangeSum(int l, int r) { return P[r + 1] - P[l]; }       <span class="c">//
   <p class="pre"><b>Read first:</b> Chapters 8 and 14.</p>
   <p class="lead">Breadth-first search and depth-first search visit every vertex reachable from a start vertex in O(V + E) time. Almost every graph algorithm is built on one of them: shortest paths in unweighted graphs, connected components, cycle detection, dependency ordering. This chapter implements both in Java and JavaScript and applies them to real tasks such as build ordering and finding the fewest steps in a grid.</p>
 
-  <h3>19.1 Breadth-first search</h3>
+  <h3 id="ch19.19-1-breadth-first-search" data-sec="ch19.19-1-breadth-first-search">19.1 Breadth-first search</h3>
   <p>BFS explores the graph in layers: first the start, then all its neighbours, then their unvisited neighbours, using a queue. Because it reaches every vertex through the fewest possible edges first, BFS computes <b>shortest paths in unweighted graphs</b>.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 260" role="img" aria-label="BFS and DFS on the same graph. BFS from vertex A visits in layers: distance 0 is A, distance 1 is B and C, distance 2 is D, E and F. DFS from A goes deep first: A, B, D, then backtracks to B and goes to E, then back to A, C and F.">
@@ -2118,7 +2119,7 @@ long rangeSum(int l, int r) { return P[r + 1] - P[l]; }       <span class="c">//
 }</code></pre>
   <p>Each vertex is enqueued once and each edge examined once (twice for undirected): O(V + E). Marking vertices when they are enqueued (not when dequeued) prevents duplicates in the queue. To reconstruct the path, store each vertex's parent and walk back from the target. Grids are graphs with implicit edges (up, down, left, right); the lab in Chapter 20 runs BFS on a 300 × 300 grid.</p>
 
-  <h3>19.2 Depth-first search</h3>
+  <h3 id="ch19.19-2-depth-first-search" data-sec="ch19.19-2-depth-first-search">19.2 Depth-first search</h3>
   <p>DFS follows edges as deep as possible before backtracking, naturally written with recursion (or an explicit stack, Chapter 15). It is the basis of cycle detection, topological sorting, finding connected components, and exploring mazes and game trees.</p>
   <div class="lang">Java</div>
   <pre><code>static int countComponents(List&lt;List&lt;Integer&gt;&gt; adj) {        <span class="c">// undirected graph</span>
@@ -2149,7 +2150,7 @@ long rangeSum(int l, int r) { return P[r + 1] - P[l]; }       <span class="c">//
   return false;
 }</code></pre>
 
-  <h3>19.3 Topological sort</h3>
+  <h3 id="ch19.19-3-topological-sort" data-sec="ch19.19-3-topological-sort">19.3 Topological sort</h3>
   <p>In a DAG of dependencies (task B requires A), a <b>topological order</b> lists every task after all its prerequisites: build systems (compile modules in order), package managers, spreadsheet recalculation, database migrations, course prerequisites, ERP production orders requiring sub-assemblies. <b>Kahn's algorithm</b> repeatedly takes a vertex with no remaining incoming edges:</p>
   <div class="lang">Java</div>
   <pre><code>static List&lt;Integer&gt; topoOrder(List&lt;List&lt;Integer&gt;&gt; adj) {
@@ -2180,7 +2181,7 @@ long rangeSum(int l, int r) { return P[r + 1] - P[l]; }       <span class="c">//
 topoOrder(['db', 'api', 'web', 'auth'], [['db', 'api'], ['auth', 'api'], ['api', 'web']]);  <span class="c">// ['db','auth','api','web']</span></code></pre>
   <p>O(V + E). If some vertices never reach indegree 0, they are part of a cycle: the dependencies are impossible, which is exactly the error a build tool reports. Processing ready tasks in parallel "waves" gives the minimum number of sequential stages (critical path scheduling).</p>
 
-  <h3>19.4 Choosing BFS or DFS</h3>
+  <h3 id="ch19.19-4-choosing-bfs-or-dfs" data-sec="ch19.19-4-choosing-bfs-or-dfs">19.4 Choosing BFS or DFS</h3>
   <table class="stack">
     <tr><th>Need</th><th>Use</th></tr>
     <tr><td>Fewest edges from a source (unweighted shortest path)</td><td>BFS</td></tr>
@@ -2214,7 +2215,7 @@ topoOrder(['db', 'api', 'web', 'auth'], [['db', 'api'], ['auth', 'api'], ['api',
   <p class="pre"><b>Read first:</b> Chapters 12, 14 and 19.</p>
   <p class="lead">When edges have weights (travel time, cost, latency), the fewest edges is no longer the best path. This chapter covers Dijkstra's algorithm with a priority queue, A* search with heuristics, Bellman-Ford for negative weights, Floyd-Warshall for all pairs, and minimum spanning trees with Kruskal's and Prim's algorithms, with a lab comparing BFS, Dijkstra and A* on a city grid.</p>
 
-  <h3>20.1 Dijkstra's algorithm</h3>
+  <h3 id="ch20.20-1-dijkstra-s-algorithm" data-sec="ch20.20-1-dijkstra-s-algorithm">20.1 Dijkstra's algorithm</h3>
   <p>For non-negative weights, Dijkstra grows a set of vertices whose shortest distance is final. It repeatedly takes the unfinished vertex with the smallest tentative distance (from a min-heap), finalises it, and <b>relaxes</b> its edges: if going through it gives a neighbour a shorter distance, update the neighbour. The greedy choice is correct because, with non-negative weights, no later path can reach the closest unfinished vertex more cheaply.</p>
   <div class="lang">Java</div>
   <pre><code>record Edge(int to, int w) { }
@@ -2247,10 +2248,10 @@ static long[] dijkstra(List&lt;List&lt;Edge&gt;&gt; adj, int src) {
 }</code></pre>
   <p>Complexity with a binary heap: O((V + E) log V). Negative weights break the greedy argument (a later negative edge could shorten a finalised path); use Bellman-Ford there.</p>
 
-  <h3>20.2 A* search</h3>
+  <h3 id="ch20.20-2-a-search" data-sec="ch20.20-2-a-search">20.2 A* search</h3>
   <p>A* is Dijkstra with a <b>heuristic</b> h(v) estimating the remaining distance to the target; it orders the queue by dist(v) + h(v), so it explores toward the goal first. If h never overestimates (admissible) and is consistent, A* still returns optimal paths. The better the estimate, the fewer vertices explored; a straight-line distance on a road map is a classic admissible heuristic.</p>
 
-  <h3>20.3 Lab: a city grid</h3>
+  <h3 id="ch20.20-3-lab-a-city-grid" data-sec="ch20.20-3-lab-a-city-grid">20.3 Lab: a city grid</h3>
   <p>A 300 × 300 grid city, 20 % of cells blocked, entering a cell costs 1–9 minutes; find the route from one corner to the opposite corner:</p>
   <pre class="lab" data-label="Real output · Node.js 22, BFS, Dijkstra and A* on a 300 x 300 grid"><code>grid 300 x 300, 20 % blocked, entry cost 1-9 minutes, corner to corner
    BFS (fewest steps):       598 steps, visited 71,868 cells, 11.7 ms
@@ -2259,7 +2260,7 @@ static long[] dijkstra(List&lt;List&lt;Edge&gt;&gt; adj, int src) {
    A*, heuristic x 5 (inadmissible): 2379 min, visited 982 cells, 0.9 ms</code></pre>
   <p>BFS found the route with fewest steps (598) but ignores travel times. Dijkstra found the fastest route (2,087 minutes) after exploring almost the whole grid (71,867 cells), because the target is at the far corner. A* with the Manhattan distance times the minimum cell cost (1) is admissible and returned the same optimal route, but the heuristic was so weak compared with the average cost (5) that it explored just as much. Multiplying the heuristic by 5 made it inadmissible: A* explored only 982 cells and finished more than 30 times faster, but its route took 2,379 minutes, 14 % worse. This is the real trade-off in routing systems: admissible heuristics guarantee optimality; aggressive ones buy speed with quality. Production route planners go further with preprocessing (contraction hierarchies, landmarks) to answer continent-scale queries in milliseconds.</p>
 
-  <h3>20.4 Bellman-Ford and Floyd-Warshall</h3>
+  <h3 id="ch20.20-4-bellman-ford-and-floyd-warshall" data-sec="ch20.20-4-bellman-ford-and-floyd-warshall">20.4 Bellman-Ford and Floyd-Warshall</h3>
   <ul>
     <li><b>Bellman-Ford</b> relaxes every edge V − 1 times: O(V·E). It handles negative weights and detects negative cycles (if a V-th round still improves a distance). Uses: currency arbitrage detection (log of exchange rates), some routing protocols (distance-vector).</li>
     <li><b>Floyd-Warshall</b> computes shortest paths between all pairs with three nested loops over an V × V matrix: O(V³), simple and fine for a few hundred vertices (distances between all warehouses, all offices).</li>
@@ -2274,7 +2275,7 @@ static long[] dijkstra(List&lt;List&lt;Edge&gt;&gt; adj, int src) {
   return d;
 }</code></pre>
 
-  <h3>20.5 Minimum spanning trees</h3>
+  <h3 id="ch20.20-5-minimum-spanning-trees" data-sec="ch20.20-5-minimum-spanning-trees">20.5 Minimum spanning trees</h3>
   <p>A <b>minimum spanning tree (MST)</b> connects all vertices of a weighted undirected graph with the minimum total edge weight: the cheapest way to lay cables or pipes connecting sites, or to cluster points (remove the most expensive MST edges).</p>
   <figure>
     <svg class="d" viewBox="0 0 900 250" role="img" aria-label="A weighted graph of six sites with edges of weights 1 to 9. Kruskal's algorithm takes edges in increasing weight order, adding an edge unless both endpoints are already connected; chosen edges of weights 1, 2, 3, 4 and 6 form the minimum spanning tree with total weight 16, drawn in bold.">
@@ -2320,7 +2321,7 @@ static long[] dijkstra(List&lt;List&lt;Edge&gt;&gt; adj, int src) {
   <p class="pre"><b>Read first:</b> Chapters 4 and 15.</p>
   <p class="lead">Dynamic programming (DP) solves problems whose recursive solution recomputes the same subproblems many times. By storing each subproblem's answer once (memoisation) or computing subproblems in order (tabulation), it turns exponential algorithms into polynomial ones. This chapter explains when DP applies, the step-by-step method for designing a DP, and measures the difference on Fibonacci numbers.</p>
 
-  <h3>21.1 Overlapping subproblems</h3>
+  <h3 id="ch21.21-1-overlapping-subproblems" data-sec="ch21.21-1-overlapping-subproblems">21.1 Overlapping subproblems</h3>
   <p>The recursive definition fib(n) = fib(n−1) + fib(n−2) calls fib(n−2) twice, fib(n−3) three times, and so on: the call tree grows exponentially although there are only n distinct subproblems. The lab counts calls:</p>
   <pre class="lab" data-label="Real output · Node.js 22, call counts and a DP table"><code>  n   naive calls      naive ms   memo calls   loop steps   fib(n)
  10           177          0.1           19           10   55
@@ -2339,7 +2340,7 @@ edit distance(&quot;KOVACS&quot;, &quot;KOVAX&quot;) = 2; DP table (rows: KOVACS
      S    6  5  4  3  2  2</code></pre>
   <p>The naive recursion made 29.9 million calls for fib(35) (the count grows by a factor of about 1.618 per step), while the memoised version made 69 calls and the loop 35 steps. The first table of the lab is the essence of DP; the second part is used in Chapter 22.</p>
 
-  <h3>21.2 Two ways to implement</h3>
+  <h3 id="ch21.21-2-two-ways-to-implement" data-sec="ch21.21-2-two-ways-to-implement">21.2 Two ways to implement</h3>
   <div class="lang">Java</div>
   <pre><code><span class="c">// Top-down: recursion + memo table</span>
 static long fibMemo(int n, long[] memo) {
@@ -2362,7 +2363,7 @@ static long fibTab(int n) {
 const fibTab = (n) =&gt; { let a = 0, b = 1; for (let i = 0; i &lt; n; i++) [a, b] = [b, a + b]; return a; };</code></pre>
   <p><b>Top-down</b> (memoisation) keeps the recursive structure and computes only needed subproblems, but uses recursion depth (Chapter 4's limits). <b>Bottom-up</b> (tabulation) needs an explicit order, avoids recursion, and often allows keeping only the last row or two (space optimisation).</p>
 
-  <h3>21.3 The design method</h3>
+  <h3 id="ch21.21-3-the-design-method" data-sec="ch21.21-3-the-design-method">21.3 The design method</h3>
   <ol>
     <li><b>Define the state</b>: what parameters identify a subproblem? (dp[i] = best answer for the first i items; dp[i][j] = answer for prefixes of lengths i and j.)</li>
     <li><b>Write the transition</b> (recurrence): how a state's answer follows from smaller states, usually by considering the last decision.</li>
@@ -2372,7 +2373,7 @@ const fibTab = (n) =&gt; { let a = 0, b = 1; for (let i = 0; i &lt; n; i++) [a, 
     <li><b>Complexity</b> = number of states × work per transition.</li>
   </ol>
 
-  <h3>21.4 Worked example: minimum coins</h3>
+  <h3 id="ch21.21-4-worked-example-minimum-coins" data-sec="ch21.21-4-worked-example-minimum-coins">21.4 Worked example: minimum coins</h3>
   <p>Pay an amount with the fewest coins from given denominations (for example 1, 7, 10). Greedy (largest coin first) fails: for 14, greedy gives 10 + 1 + 1 + 1 + 1 (5 coins) while 7 + 7 needs 2.</p>
   <ul>
     <li>State: dp[a] = fewest coins to make amount a.</li>
@@ -2397,7 +2398,7 @@ const fibTab = (n) =&gt; { let a = 0, b = 1; for (let i = 0; i &lt; n; i++) [a, 
   return dp[amount] === Infinity ? -1 : dp[amount];
 }</code></pre>
 
-  <h3>21.5 Recognising DP problems</h3>
+  <h3 id="ch21.21-5-recognising-dp-problems" data-sec="ch21.21-5-recognising-dp-problems">21.5 Recognising DP problems</h3>
   <ul>
     <li>The question asks for an optimum (minimum cost, maximum value), a count (number of ways), or feasibility (is it possible) over choices.</li>
     <li>A brute-force recursion exists, and its subproblems repeat (the same parameters appear many times).</li>
@@ -2429,7 +2430,7 @@ const fibTab = (n) =&gt; { let a = 0, b = 1; for (let i = 0; i &lt; n; i++) [a, 
   <p class="pre"><b>Read first:</b> Chapter 21.</p>
   <p class="lead">A handful of classic DP problems cover most patterns met in practice: choosing items under a budget (knapsack), comparing sequences (edit distance, longest common subsequence), paths in grids, and intervals. Each is worked through with state, transition and complexity, in Java and JavaScript, together with the real systems that use it.</p>
 
-  <h3>22.1 0/1 knapsack</h3>
+  <h3 id="ch22.22-1-0-1-knapsack" data-sec="ch22.22-1-0-1-knapsack">22.1 0/1 knapsack</h3>
   <p>Given items with weights and values and a capacity W, choose a subset with maximum value and total weight ≤ W (budget allocation, cargo loading, choosing projects under a budget). State: dp[w] = best value with capacity w using the items considered so far. Transition for each item (weight wt, value v), iterating capacities downward so each item is used at most once: dp[w] = max(dp[w], dp[w − wt] + v). Complexity O(n·W) time, O(W) space.</p>
   <div class="lang">Java</div>
   <pre><code>static int knapsack(int[] wt, int[] val, int W) {
@@ -2447,7 +2448,7 @@ const fibTab = (n) =&gt; { let a = 0, b = 1; for (let i = 0; i &lt; n; i++) [a, 
 }</code></pre>
   <p>O(n·W) is <b>pseudo-polynomial</b>: polynomial in the numeric value W, exponential in the number of bits needed to write W. Knapsack is NP-hard in general (Chapter 26); DP works when W is modest (capacities in kilograms, budgets in thousands of euros), not when weights are arbitrary large numbers.</p>
 
-  <h3>22.2 Edit distance</h3>
+  <h3 id="ch22.22-2-edit-distance" data-sec="ch22.22-2-edit-distance">22.2 Edit distance</h3>
   <p>The minimum number of insertions, deletions and substitutions turning string a into b: spelling correction, fuzzy matching of customer names ("Kovács" vs "Kovacs"), DNA alignment, diff tools. State: d[i][j] = edit distance between the first i characters of a and the first j of b. Transition: if a[i−1] = b[j−1], d[i][j] = d[i−1][j−1]; otherwise 1 + min of d[i−1][j] (delete), d[i][j−1] (insert), d[i−1][j−1] (substitute). Base: d[i][0] = i, d[0][j] = j. O(|a|·|b|) time.</p>
   <div class="lang">Java</div>
   <pre><code>static int editDistance(String a, String b) {
@@ -2464,7 +2465,7 @@ const fibTab = (n) =&gt; { let a = 0, b = 1; for (let i = 0; i &lt; n; i++) [a, 
 }</code></pre>
   <p>The lab of Chapter 21 printed the full table for "KOVACS" and "KOVAX": the answer 2 (substitute C→X, delete S) is in the bottom-right cell, and walking back through the cells that produced each minimum reconstructs the edits. Diff tools use the closely related longest common subsequence.</p>
 
-  <h3>22.3 Longest common subsequence</h3>
+  <h3 id="ch22.22-3-longest-common-subsequence" data-sec="ch22.22-3-longest-common-subsequence">22.3 Longest common subsequence</h3>
   <p>The longest sequence of characters (or lines) appearing in both inputs in order, not necessarily contiguously. State L[i][j] for prefixes; if a[i−1] = b[j−1], L[i][j] = L[i−1][j−1] + 1, else max(L[i−1][j], L[i][j−1]). O(n·m). <code>git diff</code> and text comparison tools compute line-level variants (Myers' algorithm is a faster method for similar inputs).</p>
   <div class="lang">JavaScript</div>
   <pre><code>function lcs(a, b) {
@@ -2477,10 +2478,10 @@ const fibTab = (n) =&gt; { let a = 0, b = 1; for (let i = 0; i &lt; n; i++) [a, 
   return out.reverse();
 }</code></pre>
 
-  <h3>22.4 Grid paths</h3>
+  <h3 id="ch22.22-4-grid-paths" data-sec="ch22.22-4-grid-paths">22.4 Grid paths</h3>
   <p>Minimum-cost path from the top-left to the bottom-right of a grid moving only right or down: dp[r][c] = cost[r][c] + min(dp[r−1][c], dp[r][c−1]). Counting paths uses the sum instead of the minimum. O(rows × columns). (With moves in all four directions the dependency order disappears and the problem becomes a shortest-path problem: Dijkstra, Chapter 20.)</p>
 
-  <h3>22.5 Longest increasing subsequence</h3>
+  <h3 id="ch22.22-5-longest-increasing-subsequence" data-sec="ch22.22-5-longest-increasing-subsequence">22.5 Longest increasing subsequence</h3>
   <p>The longest subsequence of strictly increasing values (trends in prices, version ordering). The O(n²) DP sets dp[i] = 1 + max dp[j] over j &lt; i with a[j] &lt; a[i]. A cleverer O(n log n) method keeps, for each length, the smallest possible tail value, and uses binary search (Chapter 17) to place each element:</p>
   <div class="lang">Java</div>
   <pre><code>static int lisLength(int[] a) {
@@ -2494,7 +2495,7 @@ const fibTab = (n) =&gt; { let a = 0, b = 1; for (let i = 0; i &lt; n; i++) [a, 
     return len;
 }</code></pre>
 
-  <h3>22.6 Interval DP</h3>
+  <h3 id="ch22.22-6-interval-dp" data-sec="ch22.22-6-interval-dp">22.6 Interval DP</h3>
   <p>Some problems are solved over intervals [i, j] by trying every split point k: optimal order of matrix multiplications, optimal binary search trees, merging piles at minimum cost. dp[i][j] = min over k of dp[i][k] + dp[k+1][j] + cost(i, k, j), computed by increasing interval length: O(n³).</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -2521,7 +2522,7 @@ const fibTab = (n) =&gt; { let a = 0, b = 1; for (let i = 0; i &lt; n; i++) [a, 
   <p class="pre"><b>Read first:</b> Chapters 16, 20 and 21.</p>
   <p class="lead">A greedy algorithm builds a solution by making the locally best choice at each step and never reconsidering. When it works, it is simple and fast; when it does not, it silently returns wrong answers (Chapter 21's coin example). This chapter shows classic greedy algorithms, the two standard proof techniques that justify them, and how to recognise problems where greed fails.</p>
 
-  <h3>23.1 Interval scheduling</h3>
+  <h3 id="ch23.23-1-interval-scheduling" data-sec="ch23.23-1-interval-scheduling">23.1 Interval scheduling</h3>
   <p>Given meetings with start and end times, schedule the maximum number in one room without overlap. The greedy rule that works: repeatedly pick the meeting that <b>ends earliest</b> among those compatible with the chosen ones. Sorting by end time gives O(n log n).</p>
   <figure>
     <svg class="d" viewBox="0 0 900 230" role="img" aria-label="Interval scheduling on a timeline. Seven meetings are drawn as bars. Choosing by earliest end time selects meetings ending at 3, 6, 9 and 12 (four meetings, highlighted). Choosing by earliest start would pick a long meeting from 0 to 10 first and fit only two.">
@@ -2546,14 +2547,14 @@ static java.util.List&lt;Meeting&gt; maxMeetings(java.util.List&lt;Meeting&gt; m
   return best;
 }</code></pre>
 
-  <h3>23.2 Proving a greedy choice</h3>
+  <h3 id="ch23.23-2-proving-a-greedy-choice" data-sec="ch23.23-2-proving-a-greedy-choice">23.2 Proving a greedy choice</h3>
   <ul>
     <li><b>Greedy stays ahead</b>: show that after each step, the greedy solution is at least as good as any other solution's corresponding step. For interval scheduling: the k-th meeting chosen by greedy ends no later than the k-th meeting of any optimal schedule (by induction), so greedy can always fit at least as many.</li>
     <li><b>Exchange argument</b>: take any optimal solution that differs from the greedy one; swap in the greedy choice without making it worse; repeat until it equals the greedy solution. Used to prove Kruskal (Chapter 20) and Huffman coding.</li>
   </ul>
   <p>Without such an argument, a greedy algorithm is a heuristic: maybe good, never guaranteed.</p>
 
-  <h3>23.3 More greedy algorithms that are correct</h3>
+  <h3 id="ch23.23-3-more-greedy-algorithms-that-are-correct" data-sec="ch23.23-3-more-greedy-algorithms-that-are-correct">23.3 More greedy algorithms that are correct</h3>
   <ul>
     <li><b>Dijkstra</b> (Chapter 20): always finalise the closest vertex.</li>
     <li><b>Kruskal and Prim</b> (Chapter 20): always add the cheapest safe edge.</li>
@@ -2563,7 +2564,7 @@ static java.util.List&lt;Meeting&gt; maxMeetings(java.util.List&lt;Meeting&gt; m
     <li><b>Coin change for canonical systems</b>: for euro or forint denominations, largest-coin-first is optimal (it fails for arbitrary systems such as {1, 7, 10}).</li>
   </ul>
 
-  <h3>23.4 When greedy fails</h3>
+  <h3 id="ch23.23-4-when-greedy-fails" data-sec="ch23.23-4-when-greedy-fails">23.4 When greedy fails</h3>
   <ul>
     <li>0/1 knapsack: taking the best value per weight first can leave capacity unused (items cannot be split); DP is required (Chapter 22).</li>
     <li>Arbitrary coin systems (Chapter 21).</li>
@@ -2597,7 +2598,7 @@ static java.util.List&lt;Meeting&gt; maxMeetings(java.util.List&lt;Meeting&gt; m
   <p class="pre"><b>Read first:</b> Chapters 9, 13 and 22.</p>
   <p class="lead">Text is everywhere: logs, documents, product names, DNA, source code. This chapter covers the string facts that cause bugs (immutability and encodings), substring search from the naive method to KMP and rolling hashes (with a lab on adversarial input), and the related techniques used in search engines and diff tools.</p>
 
-  <h3>24.1 Strings in Java and JavaScript</h3>
+  <h3 id="ch24.24-1-strings-in-java-and-javascript" data-sec="ch24.24-1-strings-in-java-and-javascript">24.1 Strings in Java and JavaScript</h3>
   <ul>
     <li>Strings are <b>immutable</b> in both languages: every "modification" creates a new string. Building a large string by repeated <code>+=</code> in a loop can be O(n²) in Java; use <code>StringBuilder</code> (V8 uses rope structures that make <code>+=</code> cheap until the string is flattened, but <code>array.join</code> is still the clear idiom).</li>
     <li>Both use <b>UTF-16 code units</b>: <code>length</code> counts units, not characters. Emoji and some scripts use two units (a surrogate pair), so <code>"😀".length</code> is 2; iterate with <code>for (const ch of s)</code> in JavaScript or <code>s.codePoints()</code> in Java when characters matter.</li>
@@ -2605,7 +2606,7 @@ static java.util.List&lt;Meeting&gt; maxMeetings(java.util.List&lt;Meeting&gt; m
     <li><code>substring</code> copies in modern Java (O(length)); slicing in loops adds hidden linear costs.</li>
   </ul>
 
-  <h3>24.2 Naive substring search</h3>
+  <h3 id="ch24.24-2-naive-substring-search" data-sec="ch24.24-2-naive-substring-search">24.2 Naive substring search</h3>
   <p>Try every starting position i and compare the pattern character by character: O(n·m) in the worst case for text length n and pattern length m, but usually fast on natural text because mismatches happen on the first or second character.</p>
   <div class="lang">Java</div>
   <pre><code>static int naiveSearch(String text, String pat) {
@@ -2617,7 +2618,7 @@ static java.util.List&lt;Meeting&gt; maxMeetings(java.util.List&lt;Meeting&gt; m
     return -1;
 }</code></pre>
 
-  <h3>24.3 Knuth–Morris–Pratt</h3>
+  <h3 id="ch24.24-3-knuthmorrispratt" data-sec="ch24.24-3-knuthmorrispratt">24.3 Knuth–Morris–Pratt</h3>
   <p>KMP never moves backward in the text. It precomputes, for each prefix of the pattern, the length of the longest proper prefix that is also a suffix (the "failure" or LPS table). On a mismatch after matching j characters, the pattern shifts so that this border aligns, reusing what is already known. Total time O(n + m).</p>
   <figure>
     <svg class="d" viewBox="0 0 900 220" role="img" aria-label="KMP shift. Text ...ABABAC... and pattern ABABAB; after matching ABABA a mismatch occurs. The longest proper prefix of ABABA that is also its suffix is ABA (length 3), so the pattern shifts by 2 and comparison continues at the same text position, without re-reading matched characters.">
@@ -2646,7 +2647,7 @@ static java.util.List&lt;Meeting&gt; maxMeetings(java.util.List&lt;Meeting&gt; m
    aaaa...ab / a{999}b     1,000,001         999,002,000          1,999,002</code></pre>
   <p>On normal text, both made the same 1.6 million comparisons (about one per character), because mismatches occur at once. On the adversarial input, the naive search made 999 million comparisons (n·m) and KMP 2 million (about 2n): 500 times fewer. Library functions (<code>String.indexOf</code>, <code>includes</code>) use heuristics that are fast on typical text; when patterns or texts come from users or attackers (search boxes, log filters, WAF rules), worst-case guarantees matter.</p>
 
-  <h3>24.4 Rolling hash (Rabin–Karp)</h3>
+  <h3 id="ch24.24-4-rolling-hash-rabinkarp" data-sec="ch24.24-4-rolling-hash-rabinkarp">24.4 Rolling hash (Rabin–Karp)</h3>
   <p>Compute a hash of each window of length m in O(1) from the previous window's hash (remove the outgoing character, add the incoming one); compare actual strings only when hashes match. Expected O(n + m). Its real strength is searching for many patterns at once (plagiarism detection, finding duplicated code blocks) and content-defined chunking in file sync and backup systems (Book 12, Chapter 24), where a rolling hash picks chunk boundaries.</p>
   <div class="lang">Java</div>
   <pre><code>static int rabinKarp(String text, String pat) {
@@ -2662,7 +2663,7 @@ static java.util.List&lt;Meeting&gt; maxMeetings(java.util.List&lt;Meeting&gt; m
     }
 }</code></pre>
 
-  <h3>24.5 Beyond single-pattern search</h3>
+  <h3 id="ch24.24-5-beyond-single-pattern-search" data-sec="ch24.24-5-beyond-single-pattern-search">24.5 Beyond single-pattern search</h3>
   <ul>
     <li><b>Aho–Corasick</b>: a trie of many patterns with failure links (KMP generalised): finds all occurrences of thousands of keywords in one pass (spam filters, intrusion detection, profanity filters).</li>
     <li><b>Inverted indexes</b> (Book 12, Chapter 12): for searching many documents, index the words once instead of scanning texts.</li>
@@ -2695,7 +2696,7 @@ static java.util.List&lt;Meeting&gt; maxMeetings(java.util.List&lt;Meeting&gt; m
   <p class="pre"><b>Read first:</b> Chapters 9 and 16.</p>
   <p class="lead">Two families of techniques complete the toolbox. Bit manipulation packs sets and flags into machine words and makes some operations dramatically cheaper. Randomised algorithms use random choices to get simple, fast algorithms with excellent expected behaviour: random pivots, skip lists, sampling and shuffling. Both appear inside libraries and systems constantly.</p>
 
-  <h3>25.1 Bit operations</h3>
+  <h3 id="ch25.25-1-bit-operations" data-sec="ch25.25-1-bit-operations">25.1 Bit operations</h3>
   <table class="stack">
     <tr><th>Operation</th><th>Java / JavaScript</th><th>Use</th></tr>
     <tr><td>Test bit k</td><td><code>(x &gt;&gt; k) &amp; 1</code></td><td>is permission k set?</td></tr>
@@ -2719,7 +2720,7 @@ for (let m = 0; m &lt; 1 &lt;&lt; items.length; m++)          <span class="c">//
   console.log(items.filter((_, i) =&gt; (m &gt;&gt; i) &amp; 1).join('') || '∅');</code></pre>
   <p>Bitsets (<code>java.util.BitSet</code>, typed arrays of 32-bit words) store a boolean per element in one bit, and set operations (union, intersection) process 32 or 64 elements per instruction. Bloom filters (Book 12, Chapter 37) and database bitmap indexes are built on them; DP over subsets (for up to about 20 items) uses masks as states.</p>
 
-  <h3>25.2 Randomisation: why it helps</h3>
+  <h3 id="ch25.25-2-randomisation-why-it-helps" data-sec="ch25.25-2-randomisation-why-it-helps">25.2 Randomisation: why it helps</h3>
   <ul>
     <li><b>Defeating bad inputs</b>: quicksort with a random pivot has expected O(n log n) on every input; no fixed input triggers the worst case (Chapter 16's lab). Randomised hash seeds defeat hash flooding (Chapter 9).</li>
     <li><b>Simplicity</b>: skip lists achieve balanced-tree performance without rotations.</li>
@@ -2727,7 +2728,7 @@ for (let m = 0; m &lt; 1 &lt;&lt; items.length; m++)          <span class="c">//
   </ul>
   <p>Two kinds: <b>Las Vegas</b> algorithms are always correct, with random running time (randomised quicksort); <b>Monte Carlo</b> algorithms have bounded running time and a small probability of a wrong answer (Miller–Rabin primality testing, Bloom filters, HyperLogLog).</p>
 
-  <h3>25.3 Fair shuffling</h3>
+  <h3 id="ch25.25-3-fair-shuffling" data-sec="ch25.25-3-fair-shuffling">25.3 Fair shuffling</h3>
   <p>The Fisher–Yates shuffle produces each of the n! orders with equal probability in O(n): for i from n − 1 down to 1, swap a[i] with a random a[j], 0 ≤ j ≤ i. The popular <code>array.sort(() =&gt; Math.random() - 0.5)</code> is biased (and violates the comparator contract) and must not be used for anything that needs fairness, such as random draws or A/B assignment.</p>
   <div class="lang">Java</div>
   <pre><code>static void shuffle(int[] a, java.util.random.RandomGenerator rnd) {
@@ -2741,10 +2742,10 @@ for (let m = 0; m &lt; 1 &lt;&lt; items.length; m++)          <span class="c">//
 }</code></pre>
   <p>Security-sensitive randomness (tokens, passwords, lotteries) must use cryptographic generators: <code>java.security.SecureRandom</code>, <code>crypto.getRandomValues</code> or <code>crypto.randomInt</code>; <code>Math.random</code> and <code>java.util.Random</code> are predictable (Book 6).</p>
 
-  <h3>25.4 Reservoir sampling</h3>
+  <h3 id="ch25.25-4-reservoir-sampling" data-sec="ch25.25-4-reservoir-sampling">25.4 Reservoir sampling</h3>
   <p>Choose k items uniformly at random from a stream of unknown length in one pass with O(k) memory: keep the first k; for the i-th item (i &gt; k), replace a random reservoir slot with probability k/i. Each item ends up in the sample with probability k/n. Used for sampling logs, traces (Book 12, Chapter 15) and large tables.</p>
 
-  <h3>25.5 Skip lists</h3>
+  <h3 id="ch25.25-5-skip-lists" data-sec="ch25.25-5-skip-lists">25.5 Skip lists</h3>
   <p>A skip list is a sorted linked list with extra "express lanes": each node is promoted to the next level with probability ½, so level k has about n/2<sup>k</sup> nodes. Search starts at the top level and drops down, giving expected O(log n) search, insert and delete without any rebalancing. Java's <code>ConcurrentSkipListMap</code> uses skip lists because they are easier to make lock-free than balanced trees; Redis implements its sorted sets (leaderboards, Book 12, Chapter 37) with a skip list plus a hash table.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 220" role="img" aria-label="A skip list with three levels over sorted keys 3, 7, 12, 19, 25, 31, 40. Level 0 links all keys; level 1 links 7, 19, 31; level 2 links 19 only. Searching for 25 starts at the top level at 19, drops down, moves to 31 which is too far, drops again and reaches 25.">
@@ -2778,7 +2779,7 @@ for (let m = 0; m &lt; 1 &lt;&lt; items.length; m++)          <span class="c">//
   <p class="pre"><b>Read first:</b> Chapters 2, 15, 22 and 23.</p>
   <p class="lead">Some problems have no known efficient algorithm: scheduling with many constraints, optimal routing of delivery vans, packing, timetabling. Complexity theory explains why, and practical engineering knows what to do anyway: solve small instances exactly, use approximation algorithms with guarantees, heuristics that work well in practice, or specialised solvers. A lab shows factorial growth against a fast heuristic on the travelling salesman problem.</p>
 
-  <h3>26.1 P and NP</h3>
+  <h3 id="ch26.26-1-p-and-np" data-sec="ch26.26-1-p-and-np">26.1 P and NP</h3>
   <ul>
     <li><b>P</b>: decision problems solvable in polynomial time (O(n<sup>k</sup>) for some fixed k): sorting, shortest paths, minimum spanning trees, matching.</li>
     <li><b>NP</b>: decision problems where a proposed solution ("certificate") can be <i>checked</i> in polynomial time: "is there a delivery route shorter than 500 km?" (check a given route by adding up its length), "can this timetable satisfy all constraints?"</li>
@@ -2793,7 +2794,7 @@ for (let m = 0; m &lt; 1 &lt;&lt; items.length; m++)          <span class="c">//
     <figcaption><b>Figure 26.1 — P, NP, NP-complete and NP-hard</b> (assuming P ≠ NP).</figcaption>
   </figure>
 
-  <h3>26.2 What exponential growth means in practice</h3>
+  <h3 id="ch26.26-2-what-exponential-growth-means-in-practice" data-sec="ch26.26-2-what-exponential-growth-means-in-practice">26.2 What exponential growth means in practice</h3>
   <pre class="lab" data-label="Real output · Node.js 22, exact search vs heuristic on random cities"><code>  n   tours checked    exact length   time      heuristic length   gap    time
   8           5,040          279.6   0.01 s              279.6   0.0 %   0.2 ms
  10         362,880          292.7   0.13 s              292.7   0.0 %   0.1 ms
@@ -2805,7 +2806,7 @@ extrapolated brute force at the same speed:
    25 cities: 6.20e+23 tours, about 9.6e+9 years</code></pre>
   <p>Exact brute force checks (n − 1)! tours: 40 million for 12 cities took 14–20 seconds in JavaScript on this machine. Each additional city multiplies the work: 15 cities would take about half a day, 20 cities about two thousand years, 25 cities ten billion years. Faster hardware does not help: a computer a thousand times faster handles only two or three more cities. Meanwhile, a nearest-neighbour tour improved by 2-opt (repeatedly reversing a segment whenever that removes crossing edges) found the optimal tour for every instance here in a fraction of a millisecond. On larger instances such heuristics typically land within a few percent of optimal, without guarantee.</p>
 
-  <h3>26.3 What to do with a hard problem</h3>
+  <h3 id="ch26.26-3-what-to-do-with-a-hard-problem" data-sec="ch26.26-3-what-to-do-with-a-hard-problem">26.3 What to do with a hard problem</h3>
   <ol>
     <li><b>Check the size.</b> Exponential algorithms are fine for small n: subsets of 20 items (10<sup>6</sup>) are trivial; DP over subsets (Held–Karp) solves TSP exactly in O(n² 2<sup>n</sup>) for n up to about 20–25.</li>
     <li><b>Exploit structure.</b> Special cases are often polynomial: knapsack with small capacities (DP, Chapter 22), scheduling on one machine (greedy, Chapter 23), 2-SAT, bipartite matching.</li>
@@ -2815,7 +2816,7 @@ extrapolated brute force at the same speed:
   </ol>
   <div class="key"><b>Key idea</b><p>NP-hard means "no algorithm is known that is fast on every instance", not "impossible". Real instances have structure, sizes are limited, and near-optimal answers are usually enough. Recognising NP-hardness tells the engineer to stop searching for a perfect polynomial algorithm and choose among exact-small, approximate, heuristic or solver approaches.</p></div>
 
-  <h3>26.4 Reductions in practice</h3>
+  <h3 id="ch26.26-4-reductions-in-practice" data-sec="ch26.26-4-reductions-in-practice">26.4 Reductions in practice</h3>
   <p>Showing that a new problem is hard means reducing a known hard problem to it: if a fast algorithm for the new problem would solve the known one, the new one is at least as hard. The practical habit is the reverse: recognise that a business problem <i>is</i> a known problem in disguise. "Assign exams to time slots so no student has two at once" is graph colouring; "choose the fewest courier depots so every district is within 30 minutes" is set cover; "fill trucks with parcels" is bin packing.</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -2843,7 +2844,7 @@ extrapolated brute force at the same speed:
   <p class="pre"><b>Read first:</b> Parts I–III. Books 4, 5 and 12 describe the systems mentioned here.</p>
   <p class="lead">The structures and algorithms of this book are not interview puzzles; they run inside every database, cache, browser, framework and operating system used daily. Recognising them explains the performance characteristics of those systems and helps choose and configure them. This chapter maps the book's content to the systems a backend and frontend developer works with.</p>
 
-  <h3>27.1 Databases</h3>
+  <h3 id="ch27.27-1-databases" data-sec="ch27.27-1-databases">27.1 Databases</h3>
   <table class="stack">
     <tr><th>Database feature</th><th>Algorithm or structure</th><th>Chapter</th></tr>
     <tr><td>Index lookups, range scans, ORDER BY with LIMIT</td><td>B+ trees</td><td>11</td></tr>
@@ -2857,7 +2858,7 @@ extrapolated brute force at the same speed:
   </table>
   <p>Reading an <code>EXPLAIN</code> plan is reading algorithm choices: "Seq Scan" is O(n), "Index Scan" O(log n + k), "Hash Join" builds a hash table on the smaller input, "Sort" with "external merge Disk" means the sort did not fit in memory.</p>
 
-  <h3>27.2 Caches, queues and rate limiters</h3>
+  <h3 id="ch27.27-2-caches-queues-and-rate-limiters" data-sec="ch27.27-2-caches-queues-and-rate-limiters">27.2 Caches, queues and rate limiters</h3>
   <ul>
     <li><b>LRU caches</b>: hash map + doubly linked list (Chapter 7); Caffeine (Java) adds a frequency sketch (Count-Min) for admission.</li>
     <li><b>Rate limiters</b>: token buckets, sliding windows with deques or counters (Chapter 18; Book 12, Chapter 11).</li>
@@ -2866,7 +2867,7 @@ extrapolated brute force at the same speed:
     <li><b>Leaderboards</b>: Redis sorted sets = skip list + hash table (Chapter 25).</li>
   </ul>
 
-  <h3>27.3 Language runtimes and frameworks</h3>
+  <h3 id="ch27.27-3-language-runtimes-and-frameworks" data-sec="ch27.27-3-language-runtimes-and-frameworks">27.3 Language runtimes and frameworks</h3>
   <ul>
     <li><b>Garbage collectors</b> traverse object graphs (graph search from roots, Chapter 19) and use generational heuristics.</li>
     <li><b>Java collections</b>: ArrayList (dynamic array), HashMap (chaining with tree bins), TreeMap (red-black tree), PriorityQueue (binary heap), ArrayDeque (ring buffer), <code>Arrays.sort</code> (dual-pivot quicksort for primitives, TimSort for objects).</li>
@@ -2875,7 +2876,7 @@ extrapolated brute force at the same speed:
     <li><b>Build tools and package managers</b> (Gradle, Maven, npm): dependency graphs, topological sort, cycle detection, version resolution (a constraint satisfaction problem, Chapter 26).</li>
   </ul>
 
-  <h3>27.4 Networks and distributed systems</h3>
+  <h3 id="ch27.27-4-networks-and-distributed-systems" data-sec="ch27.27-4-networks-and-distributed-systems">27.4 Networks and distributed systems</h3>
   <ul>
     <li>Routing protocols: Dijkstra (OSPF) and Bellman-Ford (distance vector) (Chapter 20).</li>
     <li>Merkle trees (hash trees) for comparing replicas and in Git (trees of content hashes).</li>
@@ -2884,7 +2885,7 @@ extrapolated brute force at the same speed:
     <li>Consensus and leader election: not covered here (Book 5), but built on careful state machines.</li>
   </ul>
 
-  <h3>27.5 Everyday performance bugs, by chapter</h3>
+  <h3 id="ch27.27-5-everyday-performance-bugs-by-chapter" data-sec="ch27.27-5-everyday-performance-bugs-by-chapter">27.5 Everyday performance bugs, by chapter</h3>
   <table class="stack">
     <tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr>
     <tr><td>Import of 50,000 rows takes 20 minutes</td><td><code>list.contains</code> or <code>includes</code> in a loop: O(n²)</td><td>HashSet/Set (Chapter 9)</td></tr>
@@ -2921,7 +2922,7 @@ extrapolated brute force at the same speed:
   <p class="pre"><b>Read first:</b> the whole book.</p>
   <p class="lead">Knowing many algorithms is not the same as knowing which one a new problem needs. This chapter gives a repeatable method for approaching an unfamiliar algorithmic problem, a map from problem signals to techniques, and a study plan for building fluency in both Java and JavaScript.</p>
 
-  <h3>28.1 The method</h3>
+  <h3 id="ch28.28-1-the-method" data-sec="ch28.28-1-the-method">28.1 The method</h3>
   <ol>
     <li><b>Understand</b>: restate the problem; write inputs, outputs and constraints; work two or three small examples by hand, including edge cases (empty, one element, duplicates, negative numbers, very large values).</li>
     <li><b>Size the input</b>: the constraints suggest the target complexity (table below).</li>
@@ -2942,7 +2943,7 @@ extrapolated brute force at the same speed:
     <tr><td>larger</td><td>O(log n), O(1) per query, or streaming</td><td>indexes, precomputation, sketches</td></tr>
   </table>
 
-  <h3>28.2 Signals and techniques</h3>
+  <h3 id="ch28.28-2-signals-and-techniques" data-sec="ch28.28-2-signals-and-techniques">28.2 Signals and techniques</h3>
   <table class="stack">
     <tr><th>Signal in the problem</th><th>Technique to consider</th></tr>
     <tr><td>"Have I seen this before?", counts, pairs with a sum</td><td>Hash map / set</td></tr>
@@ -2959,7 +2960,7 @@ extrapolated brute force at the same speed:
     <tr><td>Known NP-hard shape with large input</td><td>Heuristics, approximation, solvers</td></tr>
   </table>
 
-  <h3>28.3 Writing the same solution in Java and JavaScript</h3>
+  <h3 id="ch28.28-3-writing-the-same-solution-in-java-and-javas" data-sec="ch28.28-3-writing-the-same-solution-in-java-and-javas">28.3 Writing the same solution in Java and JavaScript</h3>
   <p>Keeping a solution in both languages is a good way to learn Java coming from JavaScript. Points that usually need attention when translating:</p>
   <ul>
     <li>Integer division and overflow (use <code>long</code> for sums and products in Java; check the 2<sup>53</sup> limit in JavaScript or use BigInt).</li>
@@ -2969,7 +2970,7 @@ extrapolated brute force at the same speed:
     <li>Recursion depth limits in both; iterative versions for deep inputs.</li>
   </ul>
 
-  <h3>28.4 A study plan</h3>
+  <h3 id="ch28.28-4-a-study-plan" data-sec="ch28.28-4-a-study-plan">28.4 A study plan</h3>
   <ol>
     <li><b>Weeks 1–2</b>: Part I. For every loop written at work, state its complexity. Run the doubling experiment on a piece of real code.</li>
     <li><b>Weeks 3–6</b>: Part II. Implement each structure from scratch in Java, then in JavaScript, then use the library version; write tests against the library.</li>
@@ -2999,7 +3000,7 @@ extrapolated brute force at the same speed:
 <section class="chapter" id="appx"><div class="wrap">
   <span class="chno">Appendix A</span>
   <h2 class="ch">Complexity cheat sheet</h2>
-  <h3>A.1 Data structures</h3>
+  <h3 id="appx.a-1-data-structures" data-sec="appx.a-1-data-structures">A.1 Data structures</h3>
   <table class="stack">
     <tr><th>Structure</th><th>Access</th><th>Search</th><th>Insert</th><th>Delete</th><th>Notes</th></tr>
     <tr><td>Array</td><td>O(1)</td><td>O(n); O(log n) sorted</td><td>O(n)</td><td>O(n)</td><td>contiguous, cache-friendly</td></tr>
@@ -3015,7 +3016,7 @@ extrapolated brute force at the same speed:
     <tr><td>Union-find</td><td>-</td><td>find ≈ O(1)</td><td>union ≈ O(1)</td><td>-</td><td>α(n) amortised</td></tr>
     <tr><td>Skip list</td><td>-</td><td>O(log n) expected</td><td>O(log n) exp.</td><td>O(log n) exp.</td><td>ConcurrentSkipListMap, Redis</td></tr>
   </table>
-  <h3>A.2 Algorithms</h3>
+  <h3 id="appx.a-2-algorithms" data-sec="appx.a-2-algorithms">A.2 Algorithms</h3>
   <table class="stack">
     <tr><th>Algorithm</th><th>Time</th><th>Space</th><th>Notes</th></tr>
     <tr><td>Binary search</td><td>O(log n)</td><td>O(1)</td><td>sorted data, monotonic predicates</td></tr>
@@ -3034,7 +3035,7 @@ extrapolated brute force at the same speed:
     <tr><td>Edit distance / LCS</td><td>O(nm)</td><td>O(min(n, m))</td><td>two rows</td></tr>
     <tr><td>0/1 knapsack</td><td>O(nW)</td><td>O(W)</td><td>pseudo-polynomial</td></tr>
   </table>
-  <h3>A.3 Recurrences</h3>
+  <h3 id="appx.a-3-recurrences" data-sec="appx.a-3-recurrences">A.3 Recurrences</h3>
   <table class="stack">
     <tr><th>Recurrence</th><th>Solution</th><th>Example</th></tr>
     <tr><td>T(n) = T(n/2) + O(1)</td><td>O(log n)</td><td>binary search</td></tr>
@@ -3048,7 +3049,7 @@ extrapolated brute force at the same speed:
 
 <section class="chapter" id="appxb"><div class="wrap">
   <span class="chno">Appendix B</span>
-  <h2 class="ch">Java and JavaScript collections side by side</h2>
+  <h2 class="ch" data-sec="appxb.all">Java and JavaScript collections side by side</h2>
   <table class="stack">
     <tr><th>Task</th><th>Java</th><th>JavaScript</th></tr>
     <tr><td>Dynamic array</td><td><code>List&lt;T&gt; a = new ArrayList&lt;&gt;(); a.add(x); a.get(i); a.size()</code></td><td><code>const a = []; a.push(x); a[i]; a.length</code></td></tr>
@@ -3069,7 +3070,7 @@ extrapolated brute force at the same speed:
 
 <section class="chapter" id="appxc"><div class="wrap">
   <span class="chno">Appendix C</span>
-  <h2 class="ch">Glossary</h2>
+  <h2 class="ch" data-sec="appxc.all">Glossary</h2>
   <table class="stack">
     <tr><th>Term</th><th>Definition</th></tr>
     <tr><td>Amortised cost</td><td>Total cost of any sequence of operations divided by their number.</td></tr>

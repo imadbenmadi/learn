@@ -130,6 +130,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
 }
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<!-- reader:start --><link rel="stylesheet" href="../../assets/reader.css"><script src="../../assets/sync.js" defer></script><script src="../../assets/reader.js" defer></script><!-- reader:end -->
 </head>
 <body>
 
@@ -179,7 +180,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   <h2 class="ch">What a container is</h2>
   <p class="lead">There is no "container" object in the Linux kernel. A container is an ordinary process that the kernel has been told to show a private view of the system (namespaces), to limit (cgroups) and to start inside a different root directory (an image unpacked on disk). Every container feature follows from these three mechanisms.</p>
 
-  <h3>1.1 Namespaces: what the process can see</h3>
+  <h3 id="ch1.1-1-namespaces-what-the-process-can-see" data-sec="ch1.1-1-namespaces-what-the-process-can-see">1.1 Namespaces: what the process can see</h3>
   <table class="stack">
     <thead><tr><th>Namespace</th><th>Isolates</th><th>Effect inside the container</th></tr></thead>
     <tbody>
@@ -224,7 +225,7 @@ cp
 dash</code></pre>
   <p>Inside, <code>sleep</code> is PID 1 and only three processes exist. On the host the same process is PID 4526, owned by root, one process among hundreds. Five namespaces differ (new inode numbers): pid, mnt, uts, net and ipc. Two are shared with the host. The <b>cgroup</b> namespace is shared because the machine uses cgroup v1, where Docker defaults to the host's cgroup namespace. The <b>user</b> namespace is shared because the Docker daemon runs as root without user-namespace remapping: <b>root inside this container is root on the host</b>, restrained only by dropped capabilities, seccomp and AppArmor or SELinux. Rootless Docker, Podman's rootless mode and Kubernetes user namespaces (<code>hostUsers: false</code>) close that gap. Finally, the container's root directory is visible from the host under <code>/proc/&lt;pid&gt;/root</code>: the container's files are just files on the host's disk.</p>
 
-  <h3>1.2 Cgroups: what the process may use</h3>
+  <h3 id="ch1.1-2-cgroups-what-the-process-may-use" data-sec="ch1.1-2-cgroups-what-the-process-may-use">1.2 Cgroups: what the process may use</h3>
   <p>Control groups account for and limit CPU, memory, I/O and process count for a group of processes. Docker's <code>--memory</code> and <code>--cpus</code> flags, and Kubernetes' resource limits, write numbers into cgroup files. The lab ran a program that allocates memory in 8 MiB steps inside a 64 MiB limit, then a CPU burner with and without a half-core limit:</p>
   <pre class="lab" data-label="Real output · Docker Engine 29.9, Linux 6.18, cgroup v1, lab machine"><code>$ docker run --name hog -m 64m --memory-swap 64m labtools:1.0 memhog
 allocated 40 MiB
@@ -244,7 +245,7 @@ $ docker run --rm --cpus 0.5 labtools:1.0 burn 3     # quota 50 ms per 100 ms
 wall 3.03 s, cpu 1.53 s, share 51% of one core</code></pre>
   <p>Three facts follow. A memory limit is enforced by the kernel's OOM killer, not by the application: the process received SIGKILL at about 64 MiB, the exit code is 137 (128 + signal 9), and Docker records <code>OOMKilled: true</code>. A CPU limit is a quota: 50 000 µs of CPU per 100 000 µs period. The process is never killed for using CPU; it is <b>throttled</b>, receiving 51 % of a core over three seconds. Throttling a latency-sensitive service shows up as tail latency, not as errors, which is why Chapter 16 recommends CPU requests without tight CPU limits for most services. On cgroup v2 hosts the files are named <code>memory.max</code> and <code>cpu.max</code>, but the mechanism is the same.</p>
 
-  <h3>1.3 The root filesystem</h3>
+  <h3 id="ch1.1-3-the-root-filesystem" data-sec="ch1.1-3-the-root-filesystem">1.3 The root filesystem</h3>
   <p>The third ingredient is the image: a directory tree that becomes <code>/</code> for the process (Chapter 2). The runtime mounts it with <code>pivot_root</code>, adds <code>/proc</code>, <code>/dev</code> and <code>/sys</code>, mounts any volumes, and finally executes the image's entry point. Security layers are applied in between: Linux capabilities reduced to a short default list, a seccomp filter that blocks about 40 risky system calls, an AppArmor or SELinux profile, and a read-only mount of sensitive kernel paths.</p>
   <div class="key"><b>Key idea</b><p>A container shares the host kernel. It starts in milliseconds and costs almost no memory beyond its own process, because nothing is virtualised. For the same reason, a kernel vulnerability can cross the boundary; workloads that must not trust each other get a stronger boundary (micro-VMs such as Firecracker or Kata Containers, or gVisor), as Book 3, Chapter 23 describes.</p></div>
 
@@ -261,7 +262,7 @@ wall 3.03 s, cpu 1.53 s, share 51% of one core</code></pre>
   <h2 class="ch">Images, layers and registries</h2>
   <p class="lead">An image is not a disk file. It is a set of compressed filesystem layers plus a small JSON configuration, all named by the SHA-256 hash of their content and described by a manifest. The format is standardised by the Open Container Initiative (OCI), so images built by Docker run unchanged on containerd, CRI-O, Podman and every Kubernetes distribution.</p>
 
-  <h3>2.1 The OCI image</h3>
+  <h3 id="ch2.2-1-the-oci-image" data-sec="ch2.2-1-the-oci-image">2.1 The OCI image</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 380" role="img" aria-label="Structure of an OCI image. A tag such as web:1 points to an image index (for multi-architecture images) listing one manifest per platform, for example linux/amd64 and linux/arm64. Each manifest references one config blob (entry point, environment, user, exposed ports, layer diff IDs, history) and an ordered list of layer blobs, each a compressed tar archive of file changes. Every reference is a SHA-256 digest of the referenced content. At run time the layers are stacked by overlayfs as read-only lower directories with one writable upper directory per container.">
       <rect x="20.0" y="30.0" width="120.0" height="44.0" rx="8" class="w"/><text x="80.0" y="48.0" text-anchor="middle" class="bd">web:1</text><text x="80.0" y="66.0" text-anchor="middle" class="s">tag (mutable)</text><rect x="170.0" y="20.0" width="170.0" height="64.0" rx="8" class="b"/><text x="255.0" y="40.0" text-anchor="middle" class="bd">Image index</text><text x="255.0" y="58.0" text-anchor="middle" class="s">linux/amd64</text><text x="255.0" y="74.0" text-anchor="middle" class="s">linux/arm64</text><line x1="141.0" y1="52.0" x2="168.0" y2="52.0" class="l" marker-end="url(#a)"/><rect x="380.0" y="14.0" width="160.0" height="40.0" rx="8" class="w"/><text x="460.0" y="38.0" text-anchor="middle" class="bd">Manifest amd64</text><rect x="380.0" y="64.0" width="160.0" height="40.0" rx="8" class="w"/><text x="460.0" y="88.0" text-anchor="middle" class="bd">Manifest arm64</text><line x1="341.0" y1="45.0" x2="378.0" y2="34.0" class="l" marker-end="url(#a)"/><line x1="341.0" y1="60.0" x2="378.0" y2="84.0" class="l" marker-end="url(#a)"/><rect x="580.0" y="10.0" width="300.0" height="44.0" rx="8" class="b"/><text x="730.0" y="28.0" text-anchor="middle" class="bd">Config (JSON)</text><text x="730.0" y="46.0" text-anchor="middle" class="s">entrypoint, env, user, ports, history</text><rect x="580.0" y="64.0" width="300.0" height="26.0" rx="4" class="t"/><text x="590.0" y="82.0" class="s">layer 1: tar.gz</text><text x="870.0" y="82.0" text-anchor="end" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">sha256:…</text><rect x="580.0" y="94.0" width="300.0" height="26.0" rx="4" class="t"/><text x="590.0" y="112.0" class="s">layer 2: tar.gz</text><text x="870.0" y="112.0" text-anchor="end" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">sha256:…</text><rect x="580.0" y="124.0" width="300.0" height="26.0" rx="4" class="t"/><text x="590.0" y="142.0" class="s">layer 3: tar.gz</text><text x="870.0" y="142.0" text-anchor="end" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">sha256:…</text><line x1="541.0" y1="30.0" x2="578.0" y2="30.0" class="l" marker-end="url(#a)"/><line x1="541.0" y1="34.0" x2="578.0" y2="92.0" class="l" marker-end="url(#a)"/><text x="450.0" y="175.0" text-anchor="middle" class="s">every arrow is a SHA-256 digest of the content it points to</text><line x1="20" y1="195" x2="880" y2="195" stroke="#e3e8ea"/><text x="20.0" y="222.0" class="bd">At run time (overlayfs)</text><text x="20.0" y="250.0" class="s">merged view = /</text><text x="20.0" y="282.0" class="s">per-container upper</text><text x="20.0" y="330.0" class="s">image layers, shared, read-only</text><rect x="230.0" y="232.0" width="200.0" height="28.0" rx="8" class="tf"/><text x="330.0" y="250.0" text-anchor="middle" class="wt bd">container A sees /</text><rect x="450.0" y="232.0" width="200.0" height="28.0" rx="8" class="tf"/><text x="550.0" y="250.0" text-anchor="middle" class="wt bd">container B sees /</text><rect x="230.0" y="268.0" width="200.0" height="28.0" rx="8" class="h"/><text x="330.0" y="286.0" text-anchor="middle" class="bd">upper A (writable)</text><rect x="450.0" y="268.0" width="200.0" height="28.0" rx="8" class="h"/><text x="550.0" y="286.0" text-anchor="middle" class="bd">upper B (writable)</text><rect x="230.0" y="304.0" width="420.0" height="21.0" rx="3" class="t"/><text x="440.0" y="319.0" text-anchor="middle" class="s">layer 3</text><rect x="230.0" y="329.0" width="420.0" height="21.0" rx="3" class="t"/><text x="440.0" y="344.0" text-anchor="middle" class="s">layer 2</text><rect x="230.0" y="354.0" width="420.0" height="21.0" rx="3" class="t"/><text x="440.0" y="369.0" text-anchor="middle" class="s">layer 1</text><rect x="680.0" y="232.0" width="200.0" height="120.0" rx="8" class="w"/><text x="780.0" y="256.0" text-anchor="middle" class="bd">Copy-on-write</text><text x="780.0" y="274.0" text-anchor="middle" class="s">reads fall through to</text><text x="780.0" y="290.0" text-anchor="middle" class="s">the first layer with the</text><text x="780.0" y="306.0" text-anchor="middle" class="s">file; first write copies</text><text x="780.0" y="322.0" text-anchor="middle" class="s">it up; deletes leave a</text><text x="780.0" y="338.0" text-anchor="middle" class="s">whiteout</text>
@@ -275,10 +276,10 @@ wall 3.03 s, cpu 1.53 s, share 51% of one core</code></pre>
     <li><b>Index</b>: one manifest per platform (<code>linux/amd64</code>, <code>linux/arm64</code>); the runtime picks the one matching the machine.</li>
   </ul>
 
-  <h3>2.2 Layers at run time: overlayfs</h3>
+  <h3 id="ch2.2-2-layers-at-run-time-overlayfs" data-sec="ch2.2-2-layers-at-run-time-overlayfs">2.2 Layers at run time: overlayfs</h3>
   <p>When a container starts, the runtime stacks the image's layers as read-only <i>lower</i> directories and adds one empty writable <i>upper</i> directory for that container. Reads fall through to the first layer that has the file; the first write to an existing file copies it up into the upper directory (copy-on-write); deletions create whiteouts. Ten containers from one image share the read-only layers and each have their own small upper directory, which disappears when the container is removed. That is why data written inside a container is lost with it, and why databases always use volumes (Chapter 6).</p>
 
-  <h3>2.3 Tags, digests and registries</h3>
+  <h3 id="ch2.2-3-tags-digests-and-registries" data-sec="ch2.2-3-tags-digests-and-registries">2.3 Tags, digests and registries</h3>
   <p>A registry is an HTTP API (the OCI distribution specification) that stores blobs by digest and maps names and tags to manifests: Docker Hub, GitHub Container Registry, Amazon ECR, Azure Container Registry, Google Artifact Registry, Harbor. A reference such as <code>node:24-bookworm-slim</code> is resolved to a digest at pull time; the same tag may point to a different digest tomorrow, after a security rebuild. Production deployments therefore record and deploy digests (<code>image@sha256:…</code>), or immutable tags such as the Git commit SHA, never <code>latest</code>.</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -311,7 +312,7 @@ wall 3.03 s, cpu 1.53 s, share 51% of one core</code></pre>
     </tbody>
   </table>
 
-  <h3>3.1 Docker Desktop and Podman</h3>
+  <h3 id="ch3.3-1-docker-desktop-and-podman" data-sec="ch3.3-1-docker-desktop-and-podman">3.1 Docker Desktop and Podman</h3>
   <p>Containers need a Linux kernel. On macOS and Windows, <b>Docker Desktop</b> runs a small Linux virtual machine (on Windows through WSL 2) and forwards the socket, ports and file shares into it; bind-mounted source code crosses a VM boundary, which is why file-watching and large <code>node_modules</code> trees are slower there than on Linux. Docker Desktop is free for personal use, education and small businesses, and requires a paid subscription in larger companies. <b>Podman</b> is a daemonless, Docker-compatible alternative from Red Hat: each <code>podman</code> command forks the container directly through conmon and crun, runs rootless by default, understands pods natively and can generate Kubernetes YAML or systemd units. Its command line is intentionally compatible (<code>alias docker=podman</code> works for most commands).</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -327,7 +328,7 @@ wall 3.03 s, cpu 1.53 s, share 51% of one core</code></pre>
   <h2 class="ch">Writing Dockerfiles</h2>
   <p class="lead">A Dockerfile is a build script whose every step produces a cached layer. Good Dockerfiles are fast to rebuild, produce small images with no build tools or secrets in them, run as a non-root user, and start the application so that it receives signals.</p>
 
-  <h3>4.1 Instructions that matter</h3>
+  <h3 id="ch4.4-1-instructions-that-matter" data-sec="ch4.4-1-instructions-that-matter">4.1 Instructions that matter</h3>
   <table class="stack">
     <thead><tr><th>Instruction</th><th>Effect</th><th>Creates a layer?</th></tr></thead>
     <tbody>
@@ -341,7 +342,7 @@ wall 3.03 s, cpu 1.53 s, share 51% of one core</code></pre>
     </tbody>
   </table>
 
-  <h3>4.2 The build cache</h3>
+  <h3 id="ch4.4-2-the-build-cache" data-sec="ch4.4-2-the-build-cache">4.2 The build cache</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 300" role="img" aria-label="Build cache invalidation. In the good order, the dependency manifest is copied and dependencies are installed before the application code is copied, so a code change invalidates only the last COPY step. In the copy-everything order, COPY . comes before the install step, so any code change invalidates the install and every step after it.">
       <text x="225.0" y="22.0" text-anchor="middle" class="bd">Dependencies first</text><text x="225.0" y="42.0" text-anchor="middle" class="s">code change → 0.4 s, 3 of 5 steps cached</text><rect x="20.0" y="56.0" width="410.0" height="36.0" rx="5" class="w"/><text x="32.0" y="79.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">FROM labbase:1.0</text><text x="418.0" y="79.0" text-anchor="end" class="bd">from</text><rect x="20.0" y="100.0" width="410.0" height="36.0" rx="5" class="b"/><text x="32.0" y="123.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">RUN mkdir -p /app/data …</text><text x="418.0" y="123.0" text-anchor="end" class="bd">cached</text><rect x="20.0" y="144.0" width="410.0" height="36.0" rx="5" class="b"/><text x="32.0" y="167.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">COPY deps.txt /app/</text><text x="418.0" y="167.0" text-anchor="end" class="bd">cached</text><rect x="20.0" y="188.0" width="410.0" height="36.0" rx="5" class="b"/><text x="32.0" y="211.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">RUN install deps (3 s)</text><text x="418.0" y="211.0" text-anchor="end" class="bd">cached</text><rect x="20.0" y="232.0" width="410.0" height="36.0" rx="5" class="h"/><text x="32.0" y="255.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">COPY server /app/server</text><text x="418.0" y="255.0" text-anchor="end" class="bd">rebuilt</text><text x="675.0" y="22.0" text-anchor="middle" class="bd">Copy everything first</text><text x="675.0" y="42.0" text-anchor="middle" class="s">code change → 3.5 s, 1 of 4 steps cached</text><rect x="470.0" y="56.0" width="410.0" height="36.0" rx="5" class="w"/><text x="482.0" y="79.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">FROM labbase:1.0</text><text x="868.0" y="79.0" text-anchor="end" class="bd">from</text><rect x="470.0" y="100.0" width="410.0" height="36.0" rx="5" class="b"/><text x="482.0" y="123.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">RUN mkdir -p /app/data …</text><text x="868.0" y="123.0" text-anchor="end" class="bd">cached</text><rect x="470.0" y="144.0" width="410.0" height="36.0" rx="5" class="h"/><text x="482.0" y="167.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">COPY . /app/</text><text x="868.0" y="167.0" text-anchor="end" class="bd">rebuilt</text><rect x="470.0" y="188.0" width="410.0" height="36.0" rx="5" class="h"/><text x="482.0" y="211.0" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">RUN install deps (3 s)</text><text x="868.0" y="211.0" text-anchor="end" class="bd">rebuilt</text><text x="470.0" y="280.0" class="s">Every step after the first changed input is rebuilt.</text>
@@ -371,7 +372,7 @@ $ docker image inspect -f &quot;{{len .RootFS.Layers}} layers&quot; web:1
 5 layers</code></pre>
   <p>With dependencies installed before the code is copied, a code change rebuilds in 0.4 s because the install layer is reused. With <code>COPY . /app/</code> first, every code change re-runs the installation. On a real project that difference is minutes per build, multiplied by every developer and every CI run. The history shows the layers: metadata instructions add 0 bytes; each <code>COPY</code> and <code>RUN</code> adds a layer; the 9.12 MB at the bottom is the base image.</p>
 
-  <h3>4.3 A production Dockerfile for a Node.js/TypeScript API</h3>
+  <h3 id="ch4.4-3-a-production-dockerfile-for-a-node-js-typesc" data-sec="ch4.4-3-a-production-dockerfile-for-a-node-js-typesc">4.3 A production Dockerfile for a Node.js/TypeScript API</h3>
   <pre><code># syntax=docker/dockerfile:1
 <span class="c"># ---- 1. install all dependencies (cached unless package*.json change)</span>
 FROM node:24-bookworm-slim AS deps
@@ -408,7 +409,7 @@ Dockerfile*
 docker-compose*.yml</code></pre>
   <p>Each choice has a reason. Multi-stage builds leave compilers and dev dependencies in discarded stages. The cache mount keeps npm's download cache between builds without putting it in a layer. <code>--chown</code> avoids a separate <code>chown -R</code> layer that would duplicate <code>node_modules</code>. The official image's <code>node</code> user (UID 1000) removes root from the running process. The exec-form <code>CMD</code> makes Node.js PID 1 so that it receives <code>SIGTERM</code>; the application must handle it (close the HTTP server, finish in-flight requests, close database pools), because a PID 1 process with no handler ignores SIGTERM and is killed after the grace period.</p>
 
-  <h3>4.4 Angular and Spring Boot</h3>
+  <h3 id="ch4.4-4-angular-and-spring-boot" data-sec="ch4.4-4-angular-and-spring-boot">4.4 Angular and Spring Boot</h3>
   <pre><code><span class="c"># Angular: build with Node, serve static files with an unprivileged Nginx (port 8080)</span>
 FROM node:24-bookworm-slim AS build
 WORKDIR /app
@@ -455,7 +456,7 @@ ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "org.springframework.boot.loader.
   <h2 class="ch">Running containers</h2>
   <p class="lead">Running a container well means getting four things right: how it stops, how it restarts, how much it may consume, and what it is allowed to do.</p>
 
-  <h3>5.1 PID 1 and signals</h3>
+  <h3 id="ch5.5-1-pid-1-and-signals" data-sec="ch5.5-1-pid-1-and-signals">5.1 PID 1 and signals</h3>
   <p><code>docker stop</code> sends <code>SIGTERM</code> to PID 1, waits 10 seconds (configurable with <code>--stop-timeout</code>, or <code>terminationGracePeriodSeconds</code> in Kubernetes, default 30 s), then sends <code>SIGKILL</code>. The lab ran the same server twice: once with the exec-form entry point, so that the server is PID 1, and once wrapped in <code>sh -c</code>, so that the shell is PID 1:</p>
   <pre class="lab" data-label="Real output · Docker Engine 29.9, Linux 6.18, cgroup v1, lab machine"><code># exec form: the server is PID 1 and receives SIGTERM
 $ docker stop good    -&gt; 0.1 s, exit code 0
@@ -467,7 +468,7 @@ $ docker stop good    -&gt; 0.1 s, exit code 0
 $ docker stop bad     -&gt; 10.1 s, exit code 137</code></pre>
   <p>With the exec form, the server received SIGTERM, logged its clean exit and stopped in 0.1 s with exit code 0. With the shell form, <code>sh</code> received SIGTERM, did not forward it to its child, and Docker killed everything after 10 s with exit code 137. In production that is ten wasted seconds per deployment per pod, plus dropped in-flight requests. The fixes are: exec-form <code>ENTRYPOINT</code>/<code>CMD</code>; <code>exec</code> as the last line of any wrapper script; or a minimal init (<code>docker run --init</code>, <code>tini</code>) that forwards signals and reaps zombie child processes.</p>
 
-  <h3>5.2 Restart, resources and privileges</h3>
+  <h3 id="ch5.5-2-restart-resources-and-privileges" data-sec="ch5.5-2-restart-resources-and-privileges">5.2 Restart, resources and privileges</h3>
   <table class="stack">
     <thead><tr><th>Setting</th><th>Flag</th><th>Recommendation</th></tr></thead>
     <tbody>
@@ -483,7 +484,7 @@ $ docker stop bad     -&gt; 10.1 s, exit code 137</code></pre>
     </tbody>
   </table>
 
-  <h3>5.3 Logs</h3>
+  <h3 id="ch5.5-3-logs" data-sec="ch5.5-3-logs">5.3 Logs</h3>
   <p>A container writes logs to standard output and standard error; the shim captures them and the logging driver stores or forwards them. The default <code>json-file</code> driver has no size limit unless configured, and a chatty container can fill the disk. Configure rotation in <code>/etc/docker/daemon.json</code> (<code>"log-opts": {"max-size": "10m", "max-file": "3"}</code>) or use the <code>local</code> driver, and write structured JSON logs so that the platform's log system (Book 8, Chapters 19 and 23) can query them.</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -496,7 +497,7 @@ $ docker stop bad     -&gt; 10.1 s, exit code 137</code></pre>
 <!-- ================= CHAPTER 6 ================= -->
 <section class="chapter" id="ch6"><div class="wrap">
   <span class="chno">Part II · Chapter 6</span>
-  <h2 class="ch">Storage</h2>
+  <h2 class="ch" data-sec="ch6.all">Storage</h2>
   <p class="lead">The container's writable layer is temporary and slow for heavy writes (copy-on-write). Anything that must survive the container, or that is written intensively, goes into a mount.</p>
   <table class="stack">
     <thead><tr><th>Mount type</th><th>Syntax</th><th>Lives in</th><th>Use for</th></tr></thead>
@@ -520,7 +521,7 @@ $ docker stop bad     -&gt; 10.1 s, exit code 137</code></pre>
 <!-- ================= CHAPTER 7 ================= -->
 <section class="chapter" id="ch7"><div class="wrap">
   <span class="chno">Part II · Chapter 7</span>
-  <h2 class="ch">Networking</h2>
+  <h2 class="ch" data-sec="ch7.all">Networking</h2>
   <p class="lead">Each container gets its own network namespace with a virtual Ethernet interface. Docker connects these interfaces to a Linux bridge, gives each an address, runs a DNS server for container names, and publishes ports with NAT rules in the host's firewall.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 380" role="img" aria-label="Docker bridge networking. On the host, a user-defined network creates a Linux bridge br-… with subnet 172.18.0.0/16. Each container has a veth pair: one end eth0 inside the container's network namespace with an address such as 172.18.0.2, the other end attached to the bridge. Containers resolve each other's names through Docker's embedded DNS server at 127.0.0.11. A published port -p 8080:8080 is a DNAT rule in the host's nat table that rewrites traffic arriving at host port 8080 to 172.18.0.2:8080. Outbound traffic is masqueraded to the host's address.">
@@ -567,7 +568,7 @@ exit code: 0</code></pre>
 <!-- ================= CHAPTER 8 ================= -->
 <section class="chapter" id="ch8"><div class="wrap">
   <span class="chno">Part II · Chapter 8</span>
-  <h2 class="ch">Docker Compose</h2>
+  <h2 class="ch" data-sec="ch8.all">Docker Compose</h2>
   <p class="lead">Compose describes a multi-container application in one YAML file: services, networks, volumes, dependencies and health checks. It is the standard way to run a full development environment with one command, and a reasonable way to run small single-host production systems.</p>
   <pre><code><span class="c"># compose.yaml — API, worker, MongoDB replica set of one, Valkey cache</span>
 name: onedesk
@@ -655,7 +656,7 @@ docker compose down -v              <span class="c"># … and delete volumes (al
 <!-- ================= CHAPTER 9 ================= -->
 <section class="chapter" id="ch9"><div class="wrap">
   <span class="chno">Part II · Chapter 9</span>
-  <h2 class="ch">Image security and the supply chain</h2>
+  <h2 class="ch" data-sec="ch9.all">Image security and the supply chain</h2>
   <p class="lead">An image contains an operating-system distribution, a language runtime, hundreds of libraries and the application. Each is a source of vulnerabilities, and the image itself can be tampered with between build and run. Book 6 covers supply-chain attacks in general; this chapter is the container-specific checklist.</p>
   <table class="stack">
     <thead><tr><th>Practice</th><th>How</th></tr></thead>
@@ -691,7 +692,7 @@ docker buildx build \
   --sbom=true --provenance=mode=max \
   --push .</code></pre>
   <p>The result is an image index with two manifests (Figure 2.1). Emulated builds of compiled languages are slow; native Arm CI runners (GitHub's Arm-hosted runners, self-hosted Graviton runners) or cross-compilation in the Dockerfile (<code>FROM --platform=$BUILDPLATFORM</code> with <code>TARGETARCH</code>) make them fast. Registry-backed cache (<code>--cache-to/--cache-from</code>) gives ephemeral CI runners the same cache hits as a developer machine.</p>
-  <h3>10.1 Tagging strategy</h3>
+  <h3 id="ch10.10-1-tagging-strategy" data-sec="ch10.10-1-tagging-strategy">10.1 Tagging strategy</h3>
   <ul>
     <li>Every build: the commit SHA (<code>api:3f9c2e1</code>). Deployments reference this or the digest.</li>
     <li>Releases: semantic versions (<code>api:2.4.1</code>, <code>api:2.4</code>, <code>api:2</code>) as moving convenience tags.</li>
@@ -729,7 +730,7 @@ docker buildx build \
     </tbody>
   </table>
 
-  <h3>11.1 The control loop, simulated</h3>
+  <h3 id="ch11.11-1-the-control-loop-simulated" data-sec="ch11.11-1-the-control-loop-simulated">11.1 The control loop, simulated</h3>
   <p>Every controller runs the same loop: read desired state, read observed state, act on the difference, repeat. The lab modelled a three-node cluster (2 CPU, 4 GiB each), a ReplicaSet controller, the scheduler's filter-and-score step and node failure, with two Deployments: <code>api</code> (4 replicas, requesting 500m CPU and 512Mi each) and <code>worker</code> (2 replicas, 750m and 1Gi):</p>
   <pre class="lab" data-label="Real output · Python model of the documented scheduler and controller behaviour (not a real cluster)"><code>t=0   controller  created api-001 (want 4, have 0)
 t=0   controller  created api-002 (want 4, have 1)
@@ -765,7 +766,7 @@ t=400 scheduler   api-010 stays Pending: no node has 500m CPU free
          node-c Ready    cpu 2000/2000m mem 2048/4096Mi  api-001 api-004 api-007 api-009</code></pre>
   <p>The trace shows the whole philosophy. At t = 0 the controller creates pods because 0 ≠ 4, and the scheduler spreads them by choosing the least-allocated node that fits. When node-b stops reporting, it is marked NotReady after the node-monitor grace period; its pods are evicted after the default 300-second toleration for unreachable nodes; the controllers see 3 ≠ 4 and 1 ≠ 2 and create replacements, which the scheduler places on the surviving nodes. Nobody restarted anything by hand. At t = 400 an autoscaler raises <code>api</code> to six replicas; one fits, and the sixth stays <code>Pending</code> because no node has 500m of unrequested CPU. Scheduling uses <b>requests</b>, not actual usage; a Pending pod with "Insufficient cpu" is the signal for the cluster autoscaler (Chapter 16) to add a node.</p>
 
-  <h3>11.2 Declarative configuration</h3>
+  <h3 id="ch11.11-2-declarative-configuration" data-sec="ch11.11-2-declarative-configuration">11.2 Declarative configuration</h3>
   <pre><code>kubectl apply -f deployment.yaml          <span class="c"># record desired state (create or update)</span>
 kubectl get deploy,rs,pods -n prod         <span class="c"># observe</span>
 kubectl diff -f deployment.yaml            <span class="c"># what would change</span>
@@ -791,7 +792,7 @@ kubectl get deploy api -n prod -o yaml     <span class="c"># spec as stored + st
     <figcaption><b>Figure 12.1 — One network identity, several containers.</b> All containers in a pod are reached at the same IP address and talk to each other over <code>localhost</code>. Native sidecars (stable since Kubernetes 1.33) start before and stop after the application container.</figcaption>
   </figure>
 
-  <h3>12.1 Probes</h3>
+  <h3 id="ch12.12-1-probes" data-sec="ch12.12-1-probes">12.1 Probes</h3>
   <table class="stack">
     <thead><tr><th>Probe</th><th>Question</th><th>On failure</th><th>Typical endpoint</th></tr></thead>
     <tbody>
@@ -802,7 +803,7 @@ kubectl get deploy api -n prod -o yaml     <span class="c"># spec as stored + st
   </table>
   <div class="warn"><b>The cascading-restart trap</b><p>A liveness probe that checks the database restarts every pod whenever the database is slow, turning a dependency hiccup into a full outage. Liveness checks the process alone; readiness may check dependencies; startup protects slow boots.</p></div>
 
-  <h3>12.2 Requests, limits and QoS</h3>
+  <h3 id="ch12.12-2-requests-limits-and-qos" data-sec="ch12.12-2-requests-limits-and-qos">12.2 Requests, limits and QoS</h3>
   <p>A <b>request</b> is what the scheduler reserves on a node; a <b>limit</b> is what the kernel enforces through cgroups (Chapter 1: memory over the limit is OOM-killed, CPU over the limit is throttled). Kubernetes derives a quality-of-service class from them, which decides eviction order when a node runs short of memory:</p>
   <table class="stack">
     <thead><tr><th>QoS class</th><th>Condition</th><th>Evicted</th></tr></thead>
@@ -814,7 +815,7 @@ kubectl get deploy api -n prod -o yaml     <span class="c"># spec as stored + st
   </table>
   <p>A practical default for web services: memory request = memory limit (memory is not compressible, and over-commit leads to OOM kills); CPU request set from measured usage, CPU limit absent or generous (CPU is compressible, and tight limits cause throttling and latency spikes, as the lab in Chapter 1 showed).</p>
 
-  <h3>12.3 Termination</h3>
+  <h3 id="ch12.12-3-termination" data-sec="ch12.12-3-termination">12.3 Termination</h3>
   <ol>
     <li>The pod is marked Terminating; the endpoints controller removes it from Services, and kube-proxy on every node updates its rules (this takes a moment).</li>
     <li>In parallel, the kubelet runs the <code>preStop</code> hook, then sends SIGTERM to each container's PID 1.</li>
@@ -845,7 +846,7 @@ kubectl get deploy api -n prod -o yaml     <span class="c"># spec as stored + st
     </tbody>
   </table>
 
-  <h3>13.1 Rolling updates</h3>
+  <h3 id="ch13.13-1-rolling-updates" data-sec="ch13.13-1-rolling-updates">13.1 Rolling updates</h3>
   <p>Changing a Deployment's pod template (a new image tag, for example) creates a new ReplicaSet and shifts replicas from the old one to the new one within two bounds: <code>maxSurge</code> (how many extra pods may exist) and <code>maxUnavailable</code> (how many may be missing). The lab computed the steps for the default 25 % / 25 % on four replicas:</p>
   <pre class="lab" data-label="Real output · Python model of Deployment rolling-update arithmetic (not a real cluster)"><code>replicas=4  maxSurge=1  maxUnavailable=1
 =&gt; total pods &lt;= 5, ready pods &gt;= 3
@@ -886,7 +887,7 @@ kubectl rollout undo deployment/api -n prod</code></pre>
     </tbody>
   </table>
 
-  <h3>14.1 HTTP routing: Ingress and the Gateway API</h3>
+  <h3 id="ch14.14-1-http-routing-ingress-and-the-gateway-api" data-sec="ch14.14-1-http-routing-ingress-and-the-gateway-api">14.1 HTTP routing: Ingress and the Gateway API</h3>
   <p>For HTTP, one load balancer fronts many services, routing by host name and path. The original API for this is <b>Ingress</b>, implemented by a controller. The most widely used controller, the community <b>Ingress NGINX</b>, was retired in March 2026: no further releases or security fixes. Existing installations keep working but must be migrated. The project's recommended path is the <b>Gateway API</b>, which separates roles (the platform team owns the <code>Gateway</code>, application teams own <code>HTTPRoute</code>s), supports traffic splitting and header matching natively, and is implemented by Envoy Gateway, Istio, Cilium, NGINX Gateway Fabric, Traefik and the clouds' own load-balancer controllers.</p>
   <pre><code>apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
@@ -905,7 +906,7 @@ spec:
         - name: api           <span class="c"># Service</span>
           port: 80</code></pre>
 
-  <h3>14.2 NetworkPolicy</h3>
+  <h3 id="ch14.14-2-networkpolicy" data-sec="ch14.14-2-networkpolicy">14.2 NetworkPolicy</h3>
   <p>By default every pod can reach every other pod in the cluster. A NetworkPolicy selects pods and lists the allowed ingress and egress; once any policy selects a pod, everything not listed is denied. Policies are enforced by the CNI plugin (Calico, Cilium and the major cloud CNIs support them). A namespace-wide default-deny plus explicit allows is the production baseline (Chapter 20 shows one).</p>
   <div class="sum"><h4>Chapter summary</h4><ul>
     <li>Services select pods by label and give them a stable virtual IP and DNS name; readiness controls membership.</li>
@@ -919,9 +920,9 @@ spec:
   <span class="chno">Part III · Chapter 15</span>
   <h2 class="ch">Configuration and storage</h2>
   <p class="lead">The same image runs in every environment; what differs is configuration, secrets and storage, supplied by the cluster at run time.</p>
-  <h3>15.1 ConfigMaps and Secrets</h3>
+  <h3 id="ch15.15-1-configmaps-and-secrets" data-sec="ch15.15-1-configmaps-and-secrets">15.1 ConfigMaps and Secrets</h3>
   <p>A <b>ConfigMap</b> holds non-secret key-value configuration; a <b>Secret</b> holds sensitive values. Both can be injected as environment variables or mounted as files (mounted files update when the object changes; environment variables do not). A Secret's values are <b>base64-encoded, not encrypted</b>: anyone who can read the Secret object can read the password. Protect them with RBAC (Chapter 17), encryption at rest for etcd (default on managed services such as EKS, AKS and GKE, optionally with a customer KMS key), and preferably keep the source of truth in a cloud secret store synchronised into the cluster by the External Secrets Operator or mounted by the Secrets Store CSI driver.</p>
-  <h3>15.2 Persistent storage</h3>
+  <h3 id="ch15.15-2-persistent-storage" data-sec="ch15.15-2-persistent-storage">15.2 Persistent storage</h3>
   <table class="stack">
     <thead><tr><th>Object</th><th>Meaning</th></tr></thead>
     <tbody>
@@ -942,7 +943,7 @@ spec:
   <span class="chno">Part III · Chapter 16</span>
   <h2 class="ch">Scheduling and scaling</h2>
   <p class="lead">Kubernetes scales at two levels: pods within the cluster's capacity, and the cluster's nodes themselves. Scheduling rules decide where pods may and should go.</p>
-  <h3>16.1 Placement controls</h3>
+  <h3 id="ch16.16-1-placement-controls" data-sec="ch16.16-1-placement-controls">16.1 Placement controls</h3>
   <table class="stack">
     <thead><tr><th>Mechanism</th><th>Effect</th><th>Typical use</th></tr></thead>
     <tbody>
@@ -954,7 +955,7 @@ spec:
       <tr><td>PodDisruptionBudget</td><td>Limits voluntary evictions (node drains, upgrades)</td><td>Keep at least N replicas during maintenance</td></tr>
     </tbody>
   </table>
-  <h3>16.2 Autoscaling</h3>
+  <h3 id="ch16.16-2-autoscaling" data-sec="ch16.16-2-autoscaling">16.2 Autoscaling</h3>
   <ul>
     <li><b>Horizontal Pod Autoscaler (HPA)</b>: <code>desiredReplicas = ceil(currentReplicas × currentMetric ÷ targetMetric)</code>. Four pods at 90 % average CPU utilisation with a 60 % target become ceil(4 × 90/60) = 6. Utilisation is measured against <b>requests</b>, so wrong requests make the HPA wrong. Custom and external metrics (queue length, requests per second) come through the metrics APIs; KEDA adds event-driven scaling including scale to zero.</li>
     <li><b>Vertical Pod Autoscaler</b>: recommends or sets requests from observed usage; with in-place pod resize (stable since Kubernetes 1.35, extended to pod-level resources in 1.38) it can adjust running pods without restarting them.</li>
@@ -969,7 +970,7 @@ spec:
 <!-- ================= CHAPTER 17 ================= -->
 <section class="chapter" id="ch17"><div class="wrap">
   <span class="chno">Part III · Chapter 17</span>
-  <h2 class="ch">Security</h2>
+  <h2 class="ch" data-sec="ch17.all">Security</h2>
   <p class="lead">A Kubernetes cluster has two attack surfaces: its API (who may create, read or change objects) and its workloads (what a compromised container can reach). Each has standard controls.</p>
   <table class="stack">
     <thead><tr><th>Control</th><th>Purpose</th></tr></thead>
@@ -994,7 +995,7 @@ spec:
 <!-- ================= CHAPTER 18 ================= -->
 <section class="chapter" id="ch18"><div class="wrap">
   <span class="chno">Part III · Chapter 18</span>
-  <h2 class="ch">Packaging and delivery</h2>
+  <h2 class="ch" data-sec="ch18.all">Packaging and delivery</h2>
   <p class="lead">Real applications need the same manifests with different values per environment, and a reliable way to get them into clusters. Kustomize and Helm solve the first problem; GitOps solves the second.</p>
   <table class="stack">
     <thead><tr><th>Tool</th><th>Model</th><th>Strength</th><th>Weakness</th></tr></thead>
@@ -1024,7 +1025,7 @@ kubectl apply -k k8s/overlays/prod   <span class="c"># or let Argo CD watch this
   <h2 class="ch">Debugging, observability and upgrades</h2>
   <p class="lead">Most Kubernetes problems announce themselves through a pod status and an event. Knowing what each status means, and which command reveals the cause, resolves the large majority of incidents in minutes.</p>
 
-  <h3>19.1 The status playbook</h3>
+  <h3 id="ch19.19-1-the-status-playbook" data-sec="ch19.19-1-the-status-playbook">19.1 The status playbook</h3>
   <table class="stack">
     <thead><tr><th>Status</th><th>Meaning</th><th>Look at</th><th>Usual causes</th></tr></thead>
     <tbody>
@@ -1048,17 +1049,17 @@ kubectl port-forward svc/api 3000:80 -n prod            <span class="c"># reach 
 kubectl auth can-i delete pods -n prod --as=system:serviceaccount:prod:api</code></pre>
   <p><code>kubectl debug</code> matters because good production images have no shell (Chapter 9): it adds a temporary container with tools into the running pod's namespaces without changing the image.</p>
 
-  <h3>19.2 Observability</h3>
+  <h3 id="ch19.19-2-observability" data-sec="ch19.19-2-observability">19.2 Observability</h3>
   <ul>
     <li><b>Metrics</b>: Prometheus (or a managed equivalent: Amazon Managed Service for Prometheus, Azure Monitor managed Prometheus) scraping kube-state-metrics, node exporters and the applications; Grafana dashboards; alerts on symptoms (error rate, latency, saturation).</li>
     <li><b>Logs</b>: a DaemonSet (Fluent Bit, the OpenTelemetry Collector) ships container stdout to CloudWatch, Log Analytics, Loki or Elasticsearch.</li>
     <li><b>Traces</b>: OpenTelemetry SDKs in the applications, an OpenTelemetry Collector in the cluster.</li>
   </ul>
 
-  <h3>19.3 Upgrades</h3>
+  <h3 id="ch19.19-3-upgrades" data-sec="ch19.19-3-upgrades">19.3 Upgrades</h3>
   <p>Kubernetes ships three minor versions a year (1.36 in April, 1.37 in August and 1.38 in December 2026); each receives patches for about fourteen months. Managed services follow with a delay and offer paid extended support for older versions. Upgrades go one minor version at a time: control plane first, then node pools, and the kubelet may lag the API server by up to three minor versions. Before each upgrade: read the deprecation guide, scan manifests for removed APIs (<code>kubent</code>, <code>pluto</code>), check add-on compatibility (CNI, ingress or gateway controller, CSI drivers), and make sure PodDisruptionBudgets allow nodes to drain.</p>
 
-  <h3>19.4 When not to use Kubernetes</h3>
+  <h3 id="ch19.19-4-when-not-to-use-kubernetes" data-sec="ch19.19-4-when-not-to-use-kubernetes">19.4 When not to use Kubernetes</h3>
   <p>Kubernetes pays for itself when there are many services, a team to run the platform, and a need for portability or fine-grained control. For a handful of services, a serverless container platform (ECS on Fargate, Azure Container Apps, Cloud Run; Book 8, Chapter 8) runs the same images with a fraction of the operational load. Choosing Kubernetes because "everyone uses it" is how small teams end up spending their time upgrading clusters instead of shipping features.</p>
   <div class="sum"><h4>Chapter summary</h4><ul>
     <li>Status + events + previous logs diagnose most failures; <code>kubectl debug</code> handles shell-less images.</li>
@@ -1223,7 +1224,7 @@ spec:
         - { port: 443, protocol: TCP }</code></pre>
   <p>Points worth noticing. <code>maxUnavailable: 0</code> keeps full capacity during rollouts, at the cost of one surge pod. The memory request equals the limit, so memory is never over-committed. The three probes follow Chapter 12: a slow start gets up to 60 seconds, readiness gates traffic, liveness checks only the process. <code>readOnlyRootFilesystem</code> with an <code>emptyDir</code> for <code>/tmp</code> satisfies the restricted Pod Security Standard. The spread constraint keeps replicas balanced across zones, and the PodDisruptionBudget lets node upgrades drain at most one replica at a time. The HTTPRoute from Chapter 14 attaches this Service to the shared Gateway.</p>
 
-  <h3>20.1 A local cluster for practice</h3>
+  <h3 id="ch20.20-1-a-local-cluster-for-practice" data-sec="ch20.20-1-a-local-cluster-for-practice">20.1 A local cluster for practice</h3>
   <table class="stack">
     <thead><tr><th>Tool</th><th>How it runs Kubernetes</th><th>Good for</th></tr></thead>
     <tbody>
@@ -1238,7 +1239,7 @@ kind load docker-image onedesk/api:dev --name lab    <span class="c"># no regist
 kubectl apply -k k8s/overlays/dev
 kubectl get pods -w</code></pre>
 
-  <h3>20.2 Study path</h3>
+  <h3 id="ch20.20-2-study-path" data-sec="ch20.20-2-study-path">20.2 Study path</h3>
   <ol>
     <li>Rebuild every lab of Chapters 1–7 on a Linux machine or VM: namespaces, cgroups, layers, PID 1, networking.</li>
     <li>Containerise a real project with the Dockerfiles of Chapter 4 and the Compose file of Chapter 8.</li>
@@ -1258,7 +1259,7 @@ kubectl get pods -w</code></pre>
   <span class="chno">Appendix</span>
   <h2 class="ch">Reference tables</h2>
 
-  <h3>A.1 Docker commands</h3>
+  <h3 id="appx.a-1-docker-commands" data-sec="appx.a-1-docker-commands">A.1 Docker commands</h3>
   <table class="stack">
     <thead><tr><th>Task</th><th>Command</th></tr></thead>
     <tbody>
@@ -1273,7 +1274,7 @@ kubectl get pods -w</code></pre>
     </tbody>
   </table>
 
-  <h3>A.2 kubectl commands</h3>
+  <h3 id="appx.a-2-kubectl-commands" data-sec="appx.a-2-kubectl-commands">A.2 kubectl commands</h3>
   <table class="stack">
     <thead><tr><th>Task</th><th>Command</th></tr></thead>
     <tbody>
@@ -1288,7 +1289,7 @@ kubectl get pods -w</code></pre>
     </tbody>
   </table>
 
-  <h3>A.3 Numbers worth remembering</h3>
+  <h3 id="appx.a-3-numbers-worth-remembering" data-sec="appx.a-3-numbers-worth-remembering">A.3 Numbers worth remembering</h3>
   <table class="stack">
     <thead><tr><th>Quantity</th><th>Value</th></tr></thead>
     <tbody>
@@ -1303,7 +1304,7 @@ kubectl get pods -w</code></pre>
     </tbody>
   </table>
 
-  <h3>A.4 Glossary</h3>
+  <h3 id="appx.a-4-glossary" data-sec="appx.a-4-glossary">A.4 Glossary</h3>
   <table class="stack">
     <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
     <tbody>

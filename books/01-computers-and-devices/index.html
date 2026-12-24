@@ -130,6 +130,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
 }
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<!-- reader:start --><link rel="stylesheet" href="../../assets/reader.css"><script src="../../assets/sync.js" defer></script><script src="../../assets/reader.js" defer></script><!-- reader:end -->
 </head>
 <body>
 
@@ -171,7 +172,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   <h2 class="ch">Inside a phone and a PC</h2>
   <p class="lead">A phone and a desktop computer contain the same functional parts: processors, memory, storage, a display, input devices and network radios. They differ in how those parts are packaged. A phone squeezes almost everything into one chip to save power and space; a desktop spreads the parts across a motherboard and trades power for speed and upgradability.</p>
 
-  <h3>1.1 The system on a chip</h3>
+  <h3 id="ch1.1-1-the-system-on-a-chip" data-sec="ch1.1-1-the-system-on-a-chip">1.1 The system on a chip</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 440" role="img" aria-label="A phone system on a chip: performance and efficiency CPU cores sharing a cache, a GPU, a neural processing unit, an image signal processor, video encoders and decoders, a secure enclave, a modem, and a memory controller to LPDDR memory stacked on the package; everything connected by an on-chip fabric; storage, display, touch, camera sensors and battery sit outside the chip.">
       <rect x="20" y="20" width="620" height="400" rx="16" class="w"/>
@@ -207,7 +208,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
     <figcaption><b>Figure 1.1 — A phone is one chip plus peripherals.</b> Apple A-series and M-series, Qualcomm Snapdragon, Google Tensor and MediaTek Dimensity chips all follow this plan. Putting CPU, GPU and NPU on one die with <em>shared</em> memory means the GPU can read a photo the CPU just decoded without copying it across a bus: the reason a thin laptop with an Apple M-series chip can edit video that once needed a desktop.</figcaption>
   </figure>
 
-  <h3>1.2 The desktop: parts on a motherboard</h3>
+  <h3 id="ch1.1-2-the-desktop-parts-on-a-motherboard" data-sec="ch1.1-2-the-desktop-parts-on-a-motherboard">1.2 The desktop: parts on a motherboard</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 300" role="img" aria-label="A desktop PC: the CPU connects directly to DDR5 memory and over PCI Express lanes to a discrete graphics card with its own GDDR memory and to NVMe SSDs; the chipset connects USB, network, audio and more storage; data moving between system memory and graphics memory crosses the PCIe bus.">
       <rect x="320" y="110" width="200" height="90" rx="12" class="h"/><text x="420" y="146" text-anchor="middle" class="t1">CPU</text><text x="420" y="168" text-anchor="middle" class="s">8–24 cores, large caches</text>
@@ -249,7 +250,7 @@ nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)
   <h2 class="ch">How a CPU runs code</h2>
   <p class="lead">Every line of Swift, Kotlin, Dart or JavaScript ends up as a stream of simple machine instructions: load a value, add two values, compare, jump. A CPU core is a machine that executes billions of these per second, and nearly all of its complexity exists to hide one fact: memory is far slower than the core.</p>
 
-  <h3>2.1 Instructions and the fetch–execute loop</h3>
+  <h3 id="ch2.2-1-instructions-and-the-fetchexecute-loop" data-sec="ch2.2-1-instructions-and-the-fetchexecute-loop">2.1 Instructions and the fetch–execute loop</h3>
   <p>The core keeps a <em>program counter</em> pointing at the next instruction. It fetches the instruction, decodes it, reads registers (a few dozen tiny storage slots inside the core), executes, and writes results. The set of instructions a chip understands is its <strong>instruction set architecture</strong> (ISA): ARM64 on phones and Apple Silicon Macs, x86-64 on most Windows and Linux PCs. A binary built for one ISA cannot run on the other without translation (Rosetta 2 on macOS, Prism on Windows on ARM).</p>
   <pre><code>// C source
 int sum(const int *a, int n) {
@@ -275,7 +276,7 @@ int sum(const int *a, int n) {
     mov w0, wzr
     ret                       // return s (in w0)</code></pre>
 
-  <h3>2.2 Why a modern core is fast</h3>
+  <h3 id="ch2.2-2-why-a-modern-core-is-fast" data-sec="ch2.2-2-why-a-modern-core-is-fast">2.2 Why a modern core is fast</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 300" role="img" aria-label="Pipelining: five instructions overlap in stages fetch, decode, execute, memory and write-back, so one instruction completes every cycle; a modern core is also superscalar, running several pipelines in parallel, executes out of order around stalls, and predicts branches to keep the pipeline full.">
       <text x="20.0" y="64.0" class="bd">instr 1</text><rect x="110.0" y="44.0" width="80.0" height="30.0" rx="4" class="b"/><text x="150.0" y="64.0" text-anchor="middle" class="s">Fetch</text><rect x="194.0" y="44.0" width="80.0" height="30.0" rx="4" class="t"/><text x="234.0" y="64.0" text-anchor="middle" class="s">Decode</text><rect x="278.0" y="44.0" width="80.0" height="30.0" rx="4" class="h"/><text x="318.0" y="64.0" text-anchor="middle" class="s">Execute</text><rect x="362.0" y="44.0" width="80.0" height="30.0" rx="4" class="b"/><text x="402.0" y="64.0" text-anchor="middle" class="s">Memory</text><rect x="446.0" y="44.0" width="80.0" height="30.0" rx="4" class="w"/><text x="486.0" y="64.0" text-anchor="middle" class="s">Write</text><text x="20.0" y="104.0" class="bd">instr 2</text><rect x="194.0" y="84.0" width="80.0" height="30.0" rx="4" class="b"/><text x="234.0" y="104.0" text-anchor="middle" class="s">Fetch</text><rect x="278.0" y="84.0" width="80.0" height="30.0" rx="4" class="t"/><text x="318.0" y="104.0" text-anchor="middle" class="s">Decode</text><rect x="362.0" y="84.0" width="80.0" height="30.0" rx="4" class="h"/><text x="402.0" y="104.0" text-anchor="middle" class="s">Execute</text><rect x="446.0" y="84.0" width="80.0" height="30.0" rx="4" class="b"/><text x="486.0" y="104.0" text-anchor="middle" class="s">Memory</text><rect x="530.0" y="84.0" width="80.0" height="30.0" rx="4" class="w"/><text x="570.0" y="104.0" text-anchor="middle" class="s">Write</text><text x="20.0" y="144.0" class="bd">instr 3</text><rect x="278.0" y="124.0" width="80.0" height="30.0" rx="4" class="b"/><text x="318.0" y="144.0" text-anchor="middle" class="s">Fetch</text><rect x="362.0" y="124.0" width="80.0" height="30.0" rx="4" class="t"/><text x="402.0" y="144.0" text-anchor="middle" class="s">Decode</text><rect x="446.0" y="124.0" width="80.0" height="30.0" rx="4" class="h"/><text x="486.0" y="144.0" text-anchor="middle" class="s">Execute</text><rect x="530.0" y="124.0" width="80.0" height="30.0" rx="4" class="b"/><text x="570.0" y="144.0" text-anchor="middle" class="s">Memory</text><rect x="614.0" y="124.0" width="80.0" height="30.0" rx="4" class="w"/><text x="654.0" y="144.0" text-anchor="middle" class="s">Write</text><text x="20.0" y="184.0" class="bd">instr 4</text><rect x="362.0" y="164.0" width="80.0" height="30.0" rx="4" class="b"/><text x="402.0" y="184.0" text-anchor="middle" class="s">Fetch</text><rect x="446.0" y="164.0" width="80.0" height="30.0" rx="4" class="t"/><text x="486.0" y="184.0" text-anchor="middle" class="s">Decode</text><rect x="530.0" y="164.0" width="80.0" height="30.0" rx="4" class="h"/><text x="570.0" y="184.0" text-anchor="middle" class="s">Execute</text><rect x="614.0" y="164.0" width="80.0" height="30.0" rx="4" class="b"/><text x="654.0" y="184.0" text-anchor="middle" class="s">Memory</text><rect x="698.0" y="164.0" width="80.0" height="30.0" rx="4" class="w"/><text x="738.0" y="184.0" text-anchor="middle" class="s">Write</text><text x="20.0" y="224.0" class="bd">instr 5</text><rect x="446.0" y="204.0" width="80.0" height="30.0" rx="4" class="b"/><text x="486.0" y="224.0" text-anchor="middle" class="s">Fetch</text><rect x="530.0" y="204.0" width="80.0" height="30.0" rx="4" class="t"/><text x="570.0" y="224.0" text-anchor="middle" class="s">Decode</text><rect x="614.0" y="204.0" width="80.0" height="30.0" rx="4" class="h"/><text x="654.0" y="224.0" text-anchor="middle" class="s">Execute</text><rect x="698.0" y="204.0" width="80.0" height="30.0" rx="4" class="b"/><text x="738.0" y="224.0" text-anchor="middle" class="s">Memory</text><rect x="782.0" y="204.0" width="80.0" height="30.0" rx="4" class="w"/><text x="822.0" y="224.0" text-anchor="middle" class="s">Write</text><text x="154.0" y="32.0" text-anchor="middle" class="s">cycle 1</text><text x="238.0" y="32.0" text-anchor="middle" class="s">cycle 2</text><text x="322.0" y="32.0" text-anchor="middle" class="s">cycle 3</text><text x="406.0" y="32.0" text-anchor="middle" class="s">cycle 4</text><text x="490.0" y="32.0" text-anchor="middle" class="s">cycle 5</text><text x="574.0" y="32.0" text-anchor="middle" class="s">cycle 6</text><text x="658.0" y="32.0" text-anchor="middle" class="s">cycle 7</text><text x="742.0" y="32.0" text-anchor="middle" class="s">cycle 8</text><text x="826.0" y="32.0" text-anchor="middle" class="s">cycle 9</text><text x="20.0" y="268.0" class="s">From cycle 5 on, one instruction finishes every cycle. Real cores: ~8-wide decode, out-of-order execution, branch prediction.</text>
@@ -283,7 +284,7 @@ int sum(const int *a, int n) {
     <figcaption><b>Figure 2.1 — Pipelining.</b> Like a car assembly line, each stage works on a different instruction at the same time. Real cores go further: they decode 8 or more instructions per cycle, run them <em>out of order</em> when an earlier one is waiting for memory, and <em>predict</em> which way each branch will go so the pipeline never waits. A mispredicted branch throws away the speculative work, costing roughly 10–20 cycles.</figcaption>
   </figure>
 
-  <h3>2.3 The memory hierarchy</h3>
+  <h3 id="ch2.2-3-the-memory-hierarchy" data-sec="ch2.2-3-the-memory-hierarchy">2.3 The memory hierarchy</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 330" role="img" aria-label="Memory hierarchy as a pyramid: registers at the top, then L1, L2 and L3 caches, main memory, and flash storage at the bottom, each level larger and slower; approximate access times grow from under a nanosecond to tens of microseconds.">
       <rect x="250.0" y="16.0" width="160.0" height="42.0" rx="6" class="hf"/><text x="330.0" y="42.0" text-anchor="middle" class="wt bd">Registers</text><text x="650.0" y="42.0" class="s">< 1 KB</text><text x="880.0" y="42.0" text-anchor="end" class="bd">~0.3 ns</text><rect x="205.0" y="66.0" width="250.0" height="42.0" rx="6" class="h"/><text x="330.0" y="92.0" text-anchor="middle" class="bd">L1 cache</text><text x="650.0" y="92.0" class="s">64–192 KB / core</text><text x="880.0" y="92.0" text-anchor="end" class="bd">~1 ns</text><rect x="160.0" y="116.0" width="340.0" height="42.0" rx="6" class="t"/><text x="330.0" y="142.0" text-anchor="middle" class="bd">L2 cache</text><text x="650.0" y="142.0" class="s">1–16 MB</text><text x="880.0" y="142.0" text-anchor="end" class="bd">~3–5 ns</text><rect x="115.0" y="166.0" width="430.0" height="42.0" rx="6" class="b"/><text x="330.0" y="192.0" text-anchor="middle" class="bd">L3 / system cache</text><text x="650.0" y="192.0" class="s">8–64 MB</text><text x="880.0" y="192.0" text-anchor="end" class="bd">~10–20 ns</text><rect x="70.0" y="216.0" width="520.0" height="42.0" rx="6" class="w"/><text x="330.0" y="242.0" text-anchor="middle" class="bd">Main memory (RAM)</text><text x="650.0" y="242.0" class="s">8–128 GB</text><text x="880.0" y="242.0" text-anchor="end" class="bd">~80–120 ns</text><rect x="25.0" y="266.0" width="610.0" height="42.0" rx="6" class="w"/><text x="330.0" y="292.0" text-anchor="middle" class="bd">Flash storage</text><text x="650.0" y="292.0" class="s">128 GB – 4 TB</text><text x="880.0" y="292.0" text-anchor="end" class="bd">~20–100 µs</text><text x="650.0" y="10.0" class="bd">size</text><text x="880.0" y="10.0" text-anchor="end" class="bd">access time</text><text x="20.0" y="322.0" class="s">Typical 2025–2026 values; exact numbers vary by chip.</text>
@@ -291,7 +292,7 @@ int sum(const int *a, int n) {
     <figcaption><b>Figure 2.2 — Each level is roughly 10× bigger and 3–100× slower than the one above.</b> Data moves between levels in 64-byte <em>cache lines</em> (128 bytes on Apple Silicon). Code that walks memory in order (an array) keeps the caches full; code that jumps around (a linked list, a map of small objects) waits on main memory constantly. This is why the same algorithm in a contiguous array can be many times faster than in a linked structure.</figcaption>
   </figure>
 
-  <h3>2.4 Cores, clocks, power and heat</h3>
+  <h3 id="ch2.2-4-cores-clocks-power-and-heat" data-sec="ch2.2-4-cores-clocks-power-and-heat">2.4 Cores, clocks, power and heat</h3>
   <ul>
     <li><strong>Heterogeneous cores.</strong> Phones and Apple Silicon Macs mix <em>performance</em> cores (wide, fast, power-hungry) with <em>efficiency</em> cores (narrow, slow, frugal). The OS scheduler places background work on efficiency cores and interactive work on performance cores, using hints such as Quality-of-Service classes on Apple platforms.</li>
     <li><strong>Dynamic voltage and frequency scaling (DVFS).</strong> Power grows roughly with frequency × voltage², and higher frequency needs higher voltage. Running twice as fast can cost three or four times the energy, which is why "race to idle" (finish quickly, then sleep) and spreading work across efficient cores both matter.</li>
@@ -313,7 +314,7 @@ int sum(const int *a, int n) {
   <h2 class="ch">GPU, display and touch</h2>
   <p class="lead">A screen is a grid of millions of pixels refreshed 60 to 120 times per second. The CPU is far too slow to colour each pixel individually, so the GPU does it: thousands of simple cores run the same small program on many pixels at once. Touch input travels the opposite way, from a sensor grid on the glass to the app.</p>
 
-  <h3>3.1 How a GPU draws</h3>
+  <h3 id="ch3.3-1-how-a-gpu-draws" data-sec="ch3.3-1-how-a-gpu-draws">3.1 How a GPU draws</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 300" role="img" aria-label="Graphics pipeline: the app submits vertices and draw commands through an API such as Metal, Vulkan or Direct3D; vertex shaders position triangles; the rasterizer converts triangles into fragments, one per covered pixel; fragment shaders compute each pixel's colour, reading textures; the results are blended into a framebuffer in memory.">
       <rect x="20" y="60" width="140" height="80" rx="8" class="w"/><text x="90" y="94" text-anchor="middle" class="bd">App / engine</text><text x="90" y="114" text-anchor="middle" class="s">draw commands</text>
@@ -328,7 +329,7 @@ int sum(const int *a, int n) {
     <figcaption><b>Figure 3.1 — The graphics pipeline.</b> UI toolkits are GPU programs too: a rounded button is two triangles and a fragment shader that computes the corner curve and colour. Mobile GPUs are <em>tile-based</em>: they split the screen into small tiles and render each in fast on-chip memory, saving the memory bandwidth (and power) that full-screen passes would cost. Blur effects and translucent overlays are expensive because each pixel must be read and written several times.</figcaption>
   </figure>
 
-  <h3>3.2 The display and the frame budget</h3>
+  <h3 id="ch3.3-2-the-display-and-the-frame-budget" data-sec="ch3.3-2-the-display-and-the-frame-budget">3.2 The display and the frame budget</h3>
   <p>A display controller reads a finished frame from memory and sends it to the panel at a fixed rhythm, signalled by <strong>vsync</strong> (vertical synchronisation). Everything an app wants to show must be ready before the next vsync; otherwise the previous frame is shown again and motion stutters (<em>jank</em>).</p>
   <figure>
     <svg class="d" viewBox="0 0 900 250" role="img" aria-label="Frame budgets: at 60 hertz each frame has 16.7 milliseconds, at 90 hertz 11.1, at 120 hertz 8.3; a frame that misses its deadline makes the previous image stay on screen for an extra refresh, which the eye sees as a stutter.">
@@ -337,7 +338,7 @@ int sum(const int *a, int n) {
     <figcaption><b>Figure 3.2 — The budget shrinks as refresh rates rise.</b> At 120 Hz (ProMotion iPhones and iPads, most flagship Android phones, gaming monitors) the whole pipeline (input handling, app code, layout, drawing and composition) must fit in 8.3 ms. Variable-refresh displays (LTPO panels) drop to as low as 1–10 Hz for static content to save power, which is why an app that redraws needlessly also prevents the screen from slowing down.</figcaption>
   </figure>
 
-  <h3>3.3 Touch input</h3>
+  <h3 id="ch3.3-3-touch-input" data-sec="ch3.3-3-touch-input">3.3 Touch input</h3>
   <ul>
     <li>A <strong>capacitive</strong> grid under the glass detects the change in charge caused by a finger. A touch controller scans it, typically at 120–240 Hz or more, and reports coordinates, pressure and touch identifiers to the kernel.</li>
     <li>The OS turns raw contacts into <strong>events</strong> (down, move, up), routes them to the window under the finger, and frameworks turn sequences of events into <strong>gestures</strong> (tap, long-press, swipe, pinch) using thresholds of time and distance.</li>
@@ -357,17 +358,17 @@ int sum(const int *a, int n) {
   <h2 class="ch">Memory, storage, battery and radios</h2>
   <p class="lead">Four more parts of the hardware shape app design: how much memory there is and what happens when it runs out, how flash storage behaves, how a battery's energy is spent, and why the cellular radio is the most expensive component an app can wake up.</p>
 
-  <h3>4.1 Memory: small, shared and without a safety net</h3>
+  <h3 id="ch4.4-1-memory-small-shared-and-without-a-safety-net" data-sec="ch4.4-1-memory-small-shared-and-without-a-safety-net">4.1 Memory: small, shared and without a safety net</h3>
   <p>A phone with 8 GB of RAM shares it among the kernel, the GPU, the camera, dozens of system services and every running app. Desktops write idle memory to disk (<em>swap</em>) when RAM fills; iOS has no traditional swap for app data and Android uses only compressed memory (zram). When memory runs low, the OS does not slow down; it <strong>kills apps</strong>, starting with those in the background (Chapter 5). A large image is the usual culprit: a 4 000 × 3 000 photo decoded to RGBA occupies 4 000 × 3 000 × 4 = 48 MB, regardless of whether its JPEG file was 3 MB.</p>
 
-  <h3>4.2 Flash storage</h3>
+  <h3 id="ch4.4-2-flash-storage" data-sec="ch4.4-2-flash-storage">4.2 Flash storage</h3>
   <ul>
     <li>Phones use <strong>UFS</strong> (Android) or Apple's NVMe-based storage; PCs use NVMe SSDs. Sequential reads reach several GB/s; small random reads take tens of microseconds, 100× slower than RAM.</li>
     <li>Flash is written in pages and erased in much larger blocks, so the controller remaps writes and spreads wear. Constant small writes (logging every scroll event, saving a large JSON file on every keystroke) waste both time and the drive's limited write endurance.</li>
     <li>Storage is <strong>encrypted at rest</strong> on modern phones, with keys tied to the device and the user's passcode; Chapter 6 explains how apps choose protection levels.</li>
   </ul>
 
-  <h3>4.3 Where the battery goes</h3>
+  <h3 id="ch4.4-3-where-the-battery-goes" data-sec="ch4.4-3-where-the-battery-goes">4.3 Where the battery goes</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 270" role="img" aria-label="Typical power draw of phone components: display at high brightness, cellular radio while transmitting, GPU under load, CPU performance cores at full speed, GPS, Wi-Fi active, CPU efficiency cores, and the whole phone idle with the screen off; values range from tens of milliwatts to several watts.">
       <text x="20.0" y="30.0" class="s">CPU P-cores, full speed</text><rect x="250" y="17" width="502.0" height="18" rx="3" class="hf"/><text x="760.0" y="31.0" class="bd">~3.0 W</text><text x="20.0" y="60.0" class="s">GPU under load</text><rect x="250" y="47" width="476.5" height="18" rx="3" class="hf"/><text x="734.5" y="61.0" class="bd">~2.0 W</text><text x="20.0" y="90.0" class="s">Display, high brightness</text><rect x="250" y="77" width="458.5" height="18" rx="3" class="hf"/><text x="716.5" y="91.0" class="bd">~1.5 W</text><text x="20.0" y="120.0" class="s">Cellular, transmitting</text><rect x="250" y="107" width="444.5" height="18" rx="3" class="hf"/><text x="702.5" y="121.0" class="bd">~1.2 W</text><text x="20.0" y="150.0" class="s">Wi-Fi active</text><rect x="250" y="137" width="357.6" height="18" rx="3" class="tf"/><text x="615.6" y="151.0" class="bd">~300 mW</text><text x="20.0" y="180.0" class="s">GPS active</text><rect x="250" y="167" width="314.1" height="18" rx="3" class="tf"/><text x="572.1" y="181.0" class="bd">~150 mW</text><text x="20.0" y="210.0" class="s">CPU E-cores, light work</text><rect x="250" y="197" width="288.7" height="18" rx="3" class="tf"/><text x="546.7" y="211.0" class="bd">~100 mW</text><text x="20.0" y="240.0" class="s">Whole phone idle, screen off</text><rect x="250" y="227" width="187.8" height="18" rx="3" class="tf"/><text x="445.8" y="241.0" class="bd">~20 mW</text><text x="250.0" y="264.0" class="s">log scale · rough orders of magnitude</text>
@@ -375,7 +376,7 @@ int sum(const int *a, int n) {
     <figcaption><b>Figure 4.1 — Approximate power draw by component.</b> Orders of magnitude only; exact values vary widely by device. A typical phone battery holds about 15–20 Wh, so a component drawing 1 W continuously empties it in well under a day. The screen and the radios dominate; an app influences both through what it draws and how often it talks to the network.</figcaption>
   </figure>
 
-  <h3>4.4 Radios and the tail-energy problem</h3>
+  <h3 id="ch4.4-4-radios-and-the-tail-energy-problem" data-sec="ch4.4-4-radios-and-the-tail-energy-problem">4.4 Radios and the tail-energy problem</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 260" role="img" aria-label="Cellular radio power states over time: a tiny request wakes the radio from idle into a high-power connected state; after the transfer ends the radio stays in high power for a tail period of several seconds before dropping to an intermediate state and finally idle; many small requests spread out keep the radio awake far longer than one batched request.">
       <line x1="80" y1="170" x2="860" y2="170" class="l"/><polyline fill="none" stroke="var(--hot)" stroke-width="2.4" points="80.0,162.5 106.0,162.5 106.0,20.0 119.0,20.0 119.0,50.0 301.0,50.0 301.0,20.0 314.0,20.0 314.0,50.0 496.0,50.0 496.0,20.0 509.0,20.0 509.0,50.0 691.0,50.0 691.0,20.0 704.0,20.0 704.0,50.0 808.0,50.0 808.0,117.5 860.0,117.5"/><polyline fill="none" stroke="var(--teal)" stroke-width="2.4" stroke-dasharray="7 4" points="80.0,164.5 678.0,164.5 678.0,22.0 704.0,22.0 704.0,52.0 808.0,52.0 808.0,119.5 860.0,119.5"/><text x="74.0" y="24.0" text-anchor="end" class="s">high</text><text x="74.0" y="64.0" text-anchor="end" class="s">tail</text><text x="74.0" y="121.5" text-anchor="end" class="s">mid</text><text x="74.0" y="166.5" text-anchor="end" class="s">idle</text><text x="80.0" y="188.0" text-anchor="middle" class="s">0 s</text><text x="275.0" y="188.0" text-anchor="middle" class="s">15 s</text><text x="470.0" y="188.0" text-anchor="middle" class="s">30 s</text><text x="665.0" y="188.0" text-anchor="middle" class="s">45 s</text><text x="860.0" y="188.0" text-anchor="middle" class="s">60 s</text><rect x="80" y="210" width="16" height="4" fill="var(--hot)"/><text x="104.0" y="216.0" class="s">small ping every 15 s: radio almost never sleeps</text><rect x="500" y="210" width="16" height="4" fill="var(--teal)"/><text x="524.0" y="216.0" class="s">same data batched once: one wake-up</text><text x="80.0" y="244.0" class="s">Schematic; real tail durations depend on network and operator settings.</text>
@@ -396,7 +397,7 @@ int sum(const int *a, int n) {
   <h2 class="ch">Kernels, processes and memory</h2>
   <p class="lead">The operating system's job is to let many programs share one set of hardware without trusting each other. Its core, the kernel, decides which thread runs on which core, which memory each process may touch, and which hardware each may reach. Phones and desktops use the same ideas; phones apply them far more strictly.</p>
 
-  <h3>5.1 Which kernel runs where</h3>
+  <h3 id="ch5.5-1-which-kernel-runs-where" data-sec="ch5.5-1-which-kernel-runs-where">5.1 Which kernel runs where</h3>
   <table class="stack">
     <thead><tr><th>Platform</th><th>Kernel</th><th>On top</th></tr></thead>
     <tbody>
@@ -407,14 +408,14 @@ int sum(const int *a, int n) {
     </tbody>
   </table>
 
-  <h3>5.2 Processes, threads and scheduling</h3>
+  <h3 id="ch5.5-2-processes-threads-and-scheduling" data-sec="ch5.5-2-processes-threads-and-scheduling">5.2 Processes, threads and scheduling</h3>
   <ul>
     <li>A <strong>process</strong> is a running program with its own address space and permissions. Each app normally runs as one process (Android apps can request more; browsers and Electron apps use many).</li>
     <li>A <strong>thread</strong> is a sequence of execution inside a process; all threads share its memory. Every app has one special thread, the <strong>main (UI) thread</strong>, which alone may touch the UI (Chapter 26).</li>
     <li>The <strong>scheduler</strong> gives each runnable thread a slice of a core, preferring higher-priority threads. Mobile systems raise the priority of the foreground app's UI and render threads and push background work to efficiency cores.</li>
   </ul>
 
-  <h3>5.3 Virtual memory</h3>
+  <h3 id="ch5.5-3-virtual-memory" data-sec="ch5.5-3-virtual-memory">5.3 Virtual memory</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 340" role="img" aria-label="Virtual memory: two apps each see their own virtual address space with code, heap, stacks and mapped files; the CPU's memory management unit translates virtual pages through per-process page tables to physical RAM frames; shared libraries map to the same physical pages in both apps; some pages are compressed or not present and fault in from storage.">
       <text x="140.0" y="22.0" text-anchor="middle" class="t1">App A virtual</text><rect x="20.0" y="36.0" width="240.0" height="46.0" rx="5" class="b"/><text x="140.0" y="64.0" text-anchor="middle" class="s">code (app)</text><rect x="20.0" y="90.0" width="240.0" height="46.0" rx="5" class="t"/><text x="140.0" y="118.0" text-anchor="middle" class="s">shared libraries</text><rect x="20.0" y="144.0" width="240.0" height="46.0" rx="5" class="h"/><text x="140.0" y="172.0" text-anchor="middle" class="s">heap</text><rect x="20.0" y="198.0" width="240.0" height="46.0" rx="5" class="w"/><text x="140.0" y="226.0" text-anchor="middle" class="s">thread stacks</text><rect x="20.0" y="252.0" width="240.0" height="46.0" rx="5" class="b"/><text x="140.0" y="280.0" text-anchor="middle" class="s">mapped file</text><text x="760.0" y="22.0" text-anchor="middle" class="t1">App B virtual</text><rect x="640.0" y="36.0" width="240.0" height="46.0" rx="5" class="b"/><text x="760.0" y="64.0" text-anchor="middle" class="s">code (app)</text><rect x="640.0" y="90.0" width="240.0" height="46.0" rx="5" class="t"/><text x="760.0" y="118.0" text-anchor="middle" class="s">shared libraries</text><rect x="640.0" y="144.0" width="240.0" height="46.0" rx="5" class="h"/><text x="760.0" y="172.0" text-anchor="middle" class="s">heap</text><rect x="640.0" y="198.0" width="240.0" height="46.0" rx="5" class="w"/><text x="760.0" y="226.0" text-anchor="middle" class="s">thread stacks</text><rect x="640.0" y="252.0" width="240.0" height="46.0" rx="5" class="b"/><text x="760.0" y="280.0" text-anchor="middle" class="s">mapped file</text><rect x="355.0" y="36.0" width="190.0" height="262.0" rx="10" class="w"/><text x="450.0" y="58.0" text-anchor="middle" class="t1">Physical RAM</text><rect x="370.0" y="70.0" width="160.0" height="30.0" rx="4" class="b"/><text x="450.0" y="90.0" text-anchor="middle" class="s">A code</text><rect x="370.0" y="106.0" width="160.0" height="30.0" rx="4" class="t"/><text x="450.0" y="126.0" text-anchor="middle" class="s">libc, UI libs (shared)</text><rect x="370.0" y="142.0" width="160.0" height="30.0" rx="4" class="h"/><text x="450.0" y="162.0" text-anchor="middle" class="s">A heap</text><rect x="370.0" y="178.0" width="160.0" height="30.0" rx="4" class="h"/><text x="450.0" y="198.0" text-anchor="middle" class="s">B heap</text><rect x="370.0" y="214.0" width="160.0" height="30.0" rx="4" class="b"/><text x="450.0" y="234.0" text-anchor="middle" class="s">B code</text><rect x="370.0" y="250.0" width="160.0" height="30.0" rx="4" class="w"/><text x="450.0" y="270.0" text-anchor="middle" class="s">compressed</text><line x1="261.0" y1="59.0" x2="368.0" y2="85.0" class="ld" marker-end="url(#a)"/><line x1="261.0" y1="113.0" x2="368.0" y2="121.0" class="lt" marker-end="url(#at)"/><line x1="639.0" y1="113.0" x2="532.0" y2="121.0" class="lt" marker-end="url(#at)"/><line x1="261.0" y1="167.0" x2="368.0" y2="157.0" class="ld" marker-end="url(#a)"/><line x1="639.0" y1="167.0" x2="532.0" y2="193.0" class="ld" marker-end="url(#a)"/><line x1="639.0" y1="59.0" x2="532.0" y2="229.0" class="ld" marker-end="url(#a)"/><text x="450.0" y="318.0" text-anchor="middle" class="s">MMU + page tables translate per process; shared library pages exist once</text>
@@ -422,7 +423,7 @@ int sum(const int *a, int n) {
     <figcaption><b>Figure 5.1 — Every process sees its own private address space.</b> The memory management unit (MMU) translates each 4 KB or 16 KB page (Apple platforms use 16 KB; Android is moving to 16 KB) through the process's page table. One app cannot even name another app's memory. Shared system libraries are mapped once into physical memory and shared by all apps. Pages backed by files (code, images in the app bundle) can be discarded and re-read; dirty pages (the heap) cannot, which is what counts against an app's memory limit.</figcaption>
   </figure>
 
-  <h3>5.4 When memory runs out</h3>
+  <h3 id="ch5.5-4-when-memory-runs-out" data-sec="ch5.5-4-when-memory-runs-out">5.4 When memory runs out</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 260" role="img" aria-label="Memory pressure ladder on a phone: as free memory falls, the system first compresses pages, then asks apps to release caches through memory warnings, then kills cached background apps, then background services, and finally the foreground app itself; on Android this is the low-memory killer daemon, on iOS jetsam.">
       <text x="20.0" y="20.0" class="bd">free memory falling →</text><rect x="20.0" y="160.0" width="164.0" height="70.0" rx="8" class="w"/><text x="102.0" y="184.0" text-anchor="middle" class="bd">Compress idle pages</text><text x="102.0" y="204.0" text-anchor="middle" class="s">zram / memory compressor</text><rect x="196.0" y="130.0" width="164.0" height="100.0" rx="8" class="b"/><text x="278.0" y="154.0" text-anchor="middle" class="bd">Memory warning</text><text x="278.0" y="174.0" text-anchor="middle" class="s">apps should drop caches</text><rect x="372.0" y="100.0" width="164.0" height="130.0" rx="8" class="t"/><text x="454.0" y="124.0" text-anchor="middle" class="bd">Kill cached apps</text><text x="454.0" y="144.0" text-anchor="middle" class="s">least recently used first</text><rect x="548.0" y="70.0" width="164.0" height="160.0" rx="8" class="h"/><text x="630.0" y="94.0" text-anchor="middle" class="bd">Kill background services</text><text x="630.0" y="114.0" text-anchor="middle" class="s">and background work</text><rect x="724.0" y="40.0" width="164.0" height="190.0" rx="8" class="hf"/><text x="806.0" y="64.0" text-anchor="middle" class="wt bd">Kill foreground app</text><text x="806.0" y="84.0" text-anchor="middle" class="wt">last resort / over limit</text><text x="450.0" y="252.0" text-anchor="middle" class="s">Android: lmkd uses process importance (oom_adj) · iOS: jetsam uses priority bands and per-app limits</text>
@@ -430,7 +431,7 @@ int sum(const int *a, int n) {
     <figcaption><b>Figure 5.2 — The memory-pressure ladder.</b> Android's low-memory killer (lmkd) and iOS's jetsam kill processes in priority order. A killed background app leaves no crash report the user sees; the next time it is opened it starts from scratch, unless it saved its state (Chapter 22). A foreground app that exceeds its own limit is killed too, which looks to the user like a crash.</figcaption>
   </figure>
 
-  <h3>5.5 Talking to other processes</h3>
+  <h3 id="ch5.5-5-talking-to-other-processes" data-sec="ch5.5-5-talking-to-other-processes">5.5 Talking to other processes</h3>
   <p>Apps cannot call each other or the system directly; they send messages through kernel-mediated inter-process communication: <strong>Binder</strong> on Android (every <code>startActivity</code>, location request or clipboard read is a Binder transaction to a system service), <strong>Mach messages and XPC</strong> on Apple platforms, <strong>ALPC/COM</strong> on Windows, <strong>D-Bus</strong> on Linux desktops. Each call crosses process boundaries and can block, which is why a "simple" system API called on the main thread can occasionally freeze an app.</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -490,18 +491,18 @@ int sum(const int *a, int n) {
     <figcaption><b>Figure 6.1 — The sandbox.</b> Android gives each app its own Linux user ID, so ordinary file permissions already separate apps, and SELinux policy restricts them further. Apple platforms confine each app to a container and allow capabilities only through <em>entitlements</em> embedded in its code signature. Desktop macOS apps from the Mac App Store are sandboxed the same way; most Windows and Linux desktop software is not.</figcaption>
   </figure>
 
-  <h3>6.1 Permissions</h3>
+  <h3 id="ch6.6-1-permissions" data-sec="ch6.6-1-permissions">6.1 Permissions</h3>
   <ul>
     <li><strong>Declared, then requested.</strong> An Android app lists permissions in <code>AndroidManifest.xml</code>; dangerous ones (location, camera, contacts) also need a runtime prompt. An iOS app must include a usage-description string in <code>Info.plist</code> (for example <code>NSCameraUsageDescription</code>) or it is terminated when it touches the API.</li>
     <li><strong>Narrowed over time.</strong> Users can grant approximate instead of precise location, selected photos instead of the whole library, and "only while using the app". A well-built app works with the narrower grant.</li>
     <li><strong>Visible indicators.</strong> Both platforms show a dot or icon while the camera or microphone is active, and privacy dashboards list recent use.</li>
   </ul>
 
-  <h3>6.2 Secrets and secure hardware</h3>
+  <h3 id="ch6.6-2-secrets-and-secure-hardware" data-sec="ch6.6-2-secrets-and-secure-hardware">6.2 Secrets and secure hardware</h3>
   <p>Tokens, passwords and private keys belong in the <strong>Keychain</strong> (Apple) or the <strong>Android Keystore</strong>, not in preferences files or source code. Keys created inside the Secure Enclave, a trusted execution environment (TEE) or StrongBox can be used for signing or decryption but can never be exported, even by the app that created them. Biometric unlock (Face ID, fingerprint) happens inside that secure hardware; the app receives only "success" plus the ability to use a key.</p>
   <div class="warn"><b>Anything shipped inside an app is public</b><p>App packages can be downloaded and unpacked by anyone (Chapter 31). An API key, database password or "secret" admin URL compiled into a mobile or desktop app should be treated as published. Secrets live on a server; the app authenticates the user and the server calls third-party APIs on its behalf.</p></div>
 
-  <h3>6.3 Code signing and boot integrity</h3>
+  <h3 id="ch6.6-3-code-signing-and-boot-integrity" data-sec="ch6.6-3-code-signing-and-boot-integrity">6.3 Code signing and boot integrity</h3>
   <p>Every iOS app and every Android app is signed. The OS refuses to run modified code (iOS) or to install an update signed by a different key (Android). <strong>Verified boot</strong> checks each stage of start-up, from the boot ROM to the kernel and system image, against keys burned into the chip, so malware cannot persist below the OS. Desktop platforms apply weaker versions: macOS Gatekeeper and notarization, Windows SmartScreen and Secure Boot (Chapter 30).</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -518,10 +519,10 @@ int sum(const int *a, int n) {
   <h2 class="ch">Everything is bytes</h2>
   <p class="lead">Storage devices know nothing about photos, songs or programs. They store numbered blocks of bytes. Every distinction between a JPEG and an EXE exists only in how software chooses to interpret those bytes.</p>
 
-  <h3>7.1 Bits, bytes and hexadecimal</h3>
+  <h3 id="ch7.7-1-bits-bytes-and-hexadecimal" data-sec="ch7.7-1-bits-bytes-and-hexadecimal">7.1 Bits, bytes and hexadecimal</h3>
   <p>A <strong>bit</strong> is 0 or 1. A <strong>byte</strong> is eight bits, so it holds one of 256 values (0–255). Because binary is hard to read, bytes are written in <strong>hexadecimal</strong>: two digits from <code>0–9</code> and <code>A–F</code>, from <code>00</code> to <code>FF</code>. The byte <code>4D</code> is 4 × 16 + 13 = 77 in decimal and <code>01001101</code> in binary. Tools that show raw file contents as hex are called <em>hex dumps</em>, and they appear throughout this book.</p>
 
-  <h3>7.2 The same bytes, four meanings</h3>
+  <h3 id="ch7.7-2-the-same-bytes-four-meanings" data-sec="ch7.7-2-the-same-bytes-four-meanings">7.2 The same bytes, four meanings</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 270" role="img" aria-label="The four bytes 48 69 21 0A read as ASCII text give Hi! followed by a newline; read as a little-endian 32-bit integer they give one number; read as big-endian another; read as an RGBA pixel they give a dark green with low opacity.">
       <rect x="290" y="20" width="76" height="46" rx="6" class="h"/><text x="328.0" y="50.0" text-anchor="middle" class="t1" font-family="BookMono, DejaVu Sans Mono, monospace">48</text><rect x="374" y="20" width="76" height="46" rx="6" class="h"/><text x="412.0" y="50.0" text-anchor="middle" class="t1" font-family="BookMono, DejaVu Sans Mono, monospace">69</text><rect x="458" y="20" width="76" height="46" rx="6" class="h"/><text x="496.0" y="50.0" text-anchor="middle" class="t1" font-family="BookMono, DejaVu Sans Mono, monospace">21</text><rect x="542" y="20" width="76" height="46" rx="6" class="h"/><text x="580.0" y="50.0" text-anchor="middle" class="t1" font-family="BookMono, DejaVu Sans Mono, monospace">0A</text><text x="280.0" y="48.0" text-anchor="end" class="bd">four bytes on disk:</text><line x1="450" y1="68" x2="125" y2="118" class="l" marker-end="url(#a)"/><rect x="20" y="120" width="210" height="130" rx="10" class="w"/><text x="125.0" y="146.0" text-anchor="middle" class="bd">As ASCII / UTF-8 text</text><text x="125.0" y="180.0" text-anchor="middle" class="t1">“Hi!” + newline</text><text x="125.0" y="204.0" text-anchor="middle" class="s">H i ! ↵</text><line x1="450" y1="68" x2="347" y2="118" class="l" marker-end="url(#a)"/><rect x="242" y="120" width="210" height="130" rx="10" class="w"/><text x="347.0" y="146.0" text-anchor="middle" class="bd">As a little-endian uint32</text><text x="347.0" y="180.0" text-anchor="middle" class="t1">169 961 800</text><text x="347.0" y="204.0" text-anchor="middle" class="s">x86 / ARM reading</text><line x1="450" y1="68" x2="569" y2="118" class="l" marker-end="url(#a)"/><rect x="464" y="120" width="210" height="130" rx="10" class="w"/><text x="569.0" y="146.0" text-anchor="middle" class="bd">As a big-endian uint32</text><text x="569.0" y="180.0" text-anchor="middle" class="t1">1 214 849 290</text><text x="569.0" y="204.0" text-anchor="middle" class="s">network / PNG reading</text><line x1="450" y1="68" x2="791" y2="118" class="l" marker-end="url(#a)"/><rect x="686" y="120" width="210" height="130" rx="10" class="w"/><text x="791.0" y="146.0" text-anchor="middle" class="bd">As one RGBA pixel</text><text x="791.0" y="180.0" text-anchor="middle" class="t1">R72 G105 B33 A10</text><text x="791.0" y="204.0" text-anchor="middle" class="s">dark green, ~4% opaque</text><rect x="766" y="216" width="50" height="20" rx="4" fill="rgb(72,105,33)"/>
@@ -530,12 +531,12 @@ int sum(const int *a, int n) {
   </figure>
   <p><strong>Endianness</strong> is the order of bytes within a multi-byte number. <em>Little-endian</em> stores the least significant byte first; x86 and ARM processors (as normally configured) are little-endian, and so are most of the formats in this book that come from the PC world (BMP, WAV, PE executables). <em>Big-endian</em> ("network byte order") stores the most significant byte first and is used by PNG, JPEG, MP4 and network protocols. Every binary format specification states which one it uses.</p>
 
-  <h3>7.3 Text is bytes plus an encoding</h3>
+  <h3 id="ch7.7-3-text-is-bytes-plus-an-encoding" data-sec="ch7.7-3-text-is-bytes-plus-an-encoding">7.3 Text is bytes plus an encoding</h3>
   <p>A text file is a sequence of characters encoded as bytes. <strong>ASCII</strong> (1963) maps 128 characters (English letters, digits, punctuation, control codes) to the values 0–127. <strong>Unicode</strong> assigns a number, a <em>code point</em>, to every character in every script: <code>U+0041</code> is "A", <code>U+0639</code> is the Arabic letter "ع", <code>U+1F600</code> is "😀". An <strong>encoding</strong> turns code points into bytes. UTF-8 is the dominant encoding on the web, in Linux, in source code and in JSON:</p>
   <table><thead><tr><th>Character</th><th>Code point</th><th>UTF-8 bytes</th><th class="n">UTF-8 size</th><th>UTF-16LE bytes</th></tr></thead><tbody><tr><td style="font-size:20px">A</td><td><code>U+0041</code><br><span style="font-size:12px;color:var(--mut)">LATIN CAPITAL A</span></td><td><code>41</code></td><td class="n">1 B</td><td><code>41 00</code></td></tr><tr><td style="font-size:20px">é</td><td><code>U+00E9</code><br><span style="font-size:12px;color:var(--mut)">LATIN SMALL E WITH ACUTE</span></td><td><code>C3 A9</code></td><td class="n">2 B</td><td><code>E9 00</code></td></tr><tr><td style="font-size:20px">ع</td><td><code>U+0639</code><br><span style="font-size:12px;color:var(--mut)">ARABIC LETTER AIN</span></td><td><code>D8 B9</code></td><td class="n">2 B</td><td><code>39 06</code></td></tr><tr><td style="font-size:20px">€</td><td><code>U+20AC</code><br><span style="font-size:12px;color:var(--mut)">EURO SIGN</span></td><td><code>E2 82 AC</code></td><td class="n">3 B</td><td><code>AC 20</code></td></tr><tr><td style="font-size:20px">😀</td><td><code>U+1F600</code><br><span style="font-size:12px;color:var(--mut)">GRINNING FACE</span></td><td><code>F0 9F 98 80</code></td><td class="n">4 B</td><td><code>3D D8 00 DE</code></td></tr></tbody></table>
   <p>UTF-8 is backward compatible with ASCII (every ASCII file is valid UTF-8) and self-synchronising: the high bits of each byte reveal whether it starts a character or continues one. <strong>UTF-16</strong>, used inside Windows, Java and JavaScript strings, uses two or four bytes per character. A file may begin with a <strong>byte order mark</strong> (BOM): <code>EF BB BF</code> for UTF-8, <code>FF FE</code> for UTF-16 little-endian. Windows tools sometimes add a UTF-8 BOM, and some Unix tools then treat those three bytes as garbage at the start of the file.</p>
 
-  <h3>7.4 Line endings</h3>
+  <h3 id="ch7.7-4-line-endings" data-sec="ch7.7-4-line-endings">7.4 Line endings</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 200" role="img" aria-label="The same two-line text stored with Windows line endings uses carriage return and line feed bytes 0D 0A; stored with Unix line endings it uses only 0A; classic Mac used 0D.">
       <text x="20" y="34" class="bd">Windows (CRLF)</text>
@@ -557,7 +558,7 @@ int sum(const int *a, int n) {
 *.png binary
 *.jpg binary</code></pre>
 
-  <h3>7.5 Text formats and binary formats</h3>
+  <h3 id="ch7.7-5-text-formats-and-binary-formats" data-sec="ch7.7-5-text-formats-and-binary-formats">7.5 Text formats and binary formats</h3>
   <table class="stack">
     <thead><tr><th></th><th>Text formats</th><th>Binary formats</th></tr></thead>
     <tbody>
@@ -582,7 +583,7 @@ int sum(const int *a, int n) {
   <h2 class="ch">How the operating system decides what a file is</h2>
   <p class="lead">There are three independent signals of a file's type: its name's extension, the first bytes of its content (the "magic number"), and metadata such as a MIME type sent over HTTP. Operating systems mostly trust the extension; well-written programs trust the content.</p>
 
-  <h3>8.1 Extensions and file associations</h3>
+  <h3 id="ch8.8-1-extensions-and-file-associations" data-sec="ch8.8-1-extensions-and-file-associations">8.1 Extensions and file associations</h3>
   <p>An extension is simply the part of the file name after the last dot. It is a convention, not a property of the data: renaming <code>photo.png</code> to <code>photo.txt</code> changes nothing inside the file. What the extension controls is the <strong>association</strong>: which program the shell launches when the file is opened.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 300" role="img" aria-label="Double-clicking report.pdf in Windows Explorer: Explorer reads the extension .pdf, looks up HKEY_CLASSES_ROOT\.pdf to find a program identifier, reads that identifier's shell\open\command, and starts that program with the file path as an argument. For .exe files the open command runs the file itself.">
@@ -602,7 +603,7 @@ int sum(const int *a, int n) {
     <figcaption><b>Figure 8.1 — From double-click to program.</b> The shell never looks inside a document to choose its program. That is why a misnamed file opens in the wrong application, and why the extension of downloaded files matters for security.</figcaption>
   </figure>
 
-  <h3>8.2 Magic numbers</h3>
+  <h3 id="ch8.8-2-magic-numbers" data-sec="ch8.8-2-magic-numbers">8.2 Magic numbers</h3>
   <p>Most binary formats begin with a fixed signature that identifies them regardless of the name. Programs that parse files (image libraries, browsers, the Unix <code>file</code> command, upload scanners) rely on these signatures.</p>
   <table>
     <thead><tr><th>Format</th><th>First bytes (hex)</th><th>As text</th></tr></thead>
@@ -623,16 +624,16 @@ int sum(const int *a, int n) {
   </table>
   <p>The appendix lists more. The Unix <code>file</code> command, PowerShell's <code>Format-Hex</code>, and <code>xxd</code> show these bytes directly.</p>
 
-  <h3>8.3 MIME types</h3>
+  <h3 id="ch8.8-3-mime-types" data-sec="ch8.8-3-mime-types">8.3 MIME types</h3>
   <p>On the web there is no file name to rely on, so HTTP sends a <strong>media type</strong> (MIME type) in the <code>Content-Type</code> header: <code>image/png</code>, <code>video/mp4</code>, <code>application/pdf</code>, <code>application/octet-stream</code> (arbitrary bytes). Browsers may "sniff" content when the type is missing or generic; servers send <code>X-Content-Type-Options: nosniff</code> to forbid that, so a user-uploaded file declared as an image can never be executed as a script.</p>
 
-  <h3>8.4 Executability</h3>
+  <h3 id="ch8.8-4-executability" data-sec="ch8.8-4-executability">8.4 Executability</h3>
   <ul>
     <li><strong>Windows</strong> decides by extension. Files ending in an extension listed in the <code>PATHEXT</code> environment variable (<code>.COM;.EXE;.BAT;.CMD;.VBS;.JS;.PS1</code> and others, depending on configuration) can be run by name; <code>.exe</code> files must also contain a valid PE image (Chapter 15).</li>
     <li><strong>Linux and macOS</strong> ignore extensions for execution. A file runs if it has the <em>execute permission bit</em> (<code>chmod +x</code>) and its first bytes are either a native executable signature (ELF, Mach-O) or a <code>#!</code> "shebang" line naming an interpreter.</li>
   </ul>
 
-  <h3>8.5 Extensions and security</h3>
+  <h3 id="ch8.8-5-extensions-and-security" data-sec="ch8.8-5-extensions-and-security">8.5 Extensions and security</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 220" role="img" aria-label="Three disguises: invoice.pdf.exe with known extensions hidden appears as invoice.pdf; a Unicode right-to-left override character makes invoiceexe.pdf display as invoicefdp.exe reversed; an executable can carry a PDF-looking icon. The OS still runs it as a program because the real extension is .exe.">
       <rect x="20" y="30" width="270" height="140" rx="10" class="w"/>
@@ -665,7 +666,7 @@ int sum(const int *a, int n) {
   <h2 class="ch">Containers, chunks and compression</h2>
   <p class="lead">Most binary formats share the same skeleton: a signature, a header describing the content, and a sequence of typed blocks, often with an index that says where each block lives. Most also compress. Learning this skeleton once makes every new format easier.</p>
 
-  <h3>9.1 Headers, chunks and offsets</h3>
+  <h3 id="ch9.9-1-headers-chunks-and-offsets" data-sec="ch9.9-1-headers-chunks-and-offsets">9.1 Headers, chunks and offsets</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 230" role="img" aria-label="A generic binary file: a signature, a header with version, sizes and flags, then chunks each made of a type, a length and data, optionally followed by an index of offsets; a reader can skip unknown chunks because each one states its length.">
       <rect x="20" y="40" width="100" height="70" class="h"/><text x="70" y="70" text-anchor="middle" class="bd">Signature</text><text x="70" y="90" text-anchor="middle" class="s">magic bytes</text>
@@ -682,11 +683,11 @@ int sum(const int *a, int n) {
     <figcaption><b>Figure 9.1 — The common skeleton.</b> An <strong>offset</strong> is a byte position counted from the start of the file. Indexes of offsets let a program jump straight to what it needs, such as the 40th minute of a video, without reading everything before it.</figcaption>
   </figure>
 
-  <h3>9.2 Compression in one page</h3>
+  <h3 id="ch9.9-2-compression-in-one-page" data-sec="ch9.9-2-compression-in-one-page">9.2 Compression in one page</h3>
   <p><strong>Lossless</strong> compression reproduces the original exactly. It works by removing redundancy: <em>LZ77</em> replaces repeated sequences with back-references ("copy 12 bytes from 300 bytes earlier"), and <em>Huffman</em> or arithmetic coding gives frequent symbols shorter bit codes. DEFLATE (ZIP, gzip, PNG) combines both; Zstandard and Brotli are newer, faster or tighter. Lossless compression cannot shrink data that is already random-looking, which is why zipping a JPEG or an MP4 saves almost nothing.</p>
   <p><strong>Lossy</strong> compression discards information humans barely perceive: fine image detail (JPEG), quiet sounds masked by loud ones (MP3, AAC), small changes between video frames (H.264). It achieves ratios of 10 to 200 times, at the cost that every re-encode loses a little more.</p>
 
-  <h3>9.3 ZIP, the hidden container of modern formats</h3>
+  <h3 id="ch9.9-3-zip-the-hidden-container-of-modern-formats" data-sec="ch9.9-3-zip-the-hidden-container-of-modern-formats">9.3 ZIP, the hidden container of modern formats</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 260" role="img" aria-label="A ZIP file is a sequence of local file headers each followed by compressed data, then a central directory listing every entry with its offset, then an end-of-central-directory record at the very end; readers start from the end.">
       <rect x="20" y="50" width="110" height="60" class="b"/><text x="75" y="76" text-anchor="middle" class="s">local header</text><text x="75" y="94" text-anchor="middle" class="s">a.xml</text>
@@ -721,7 +722,7 @@ int sum(const int *a, int n) {
   <h2 class="ch">Images</h2>
   <p class="lead">A screen is a grid of pixels, so every image ends as a grid of numbers in memory. Image formats differ in how they describe that grid on disk: as raw pixels, as losslessly compressed pixels, as transformed and quantised frequencies, or as drawing instructions.</p>
 
-  <h3>10.1 Raster and vector</h3>
+  <h3 id="ch10.10-1-raster-and-vector" data-sec="ch10.10-1-raster-and-vector">10.1 Raster and vector</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 250" role="img" aria-label="A raster image stores a grid of pixels and becomes blocky when enlarged; a vector image stores shapes such as a circle with a centre and radius and stays sharp at any size because it is redrawn.">
       <text x="210" y="24" text-anchor="middle" class="t1">Raster: a grid of pixels</text>
@@ -735,7 +736,7 @@ int sum(const int *a, int n) {
     <figcaption><b>Figure 10.1 — Two ways to describe a picture.</b> Raster images record what each pixel is; vector images record how to draw the picture, and the renderer produces pixels at whatever size is needed. Every figure in this book is a vector drawing.</figcaption>
   </figure>
 
-  <h3>10.2 Pixels in memory</h3>
+  <h3 id="ch10.10-2-pixels-in-memory" data-sec="ch10.10-2-pixels-in-memory">10.2 Pixels in memory</h3>
   <p>A decoded image is a <strong>bitmap</strong>: width × height pixels, each with <strong>channels</strong> such as red, green, blue and alpha (opacity), each channel usually one byte (0–255). Pixels are stored row by row. A 4000 × 3000 photo therefore occupies 4000 × 3000 × 4 = 48 MB of memory once decoded, even if the JPEG file is 3 MB. This gap explains why image-heavy apps run out of memory long before they run out of disk.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 200" role="img" aria-label="Pixels stored in row-major order: each pixel is four bytes R, G, B, A; a row is width times four bytes, possibly padded to a stride; row two follows row one in memory.">
@@ -744,7 +745,7 @@ int sum(const int *a, int n) {
     <figcaption><b>Figure 10.2 — Row-major RGBA.</b> The address of pixel (x, y) is <code>y × stride + x × 4</code>, where the <em>stride</em> is the row length in bytes, sometimes padded for alignment (BMP pads rows to multiples of 4 bytes). Colour values are interpreted in a <strong>colour space</strong>, almost always sRGB; wide-gamut photos may carry Display P3 or other ICC profiles.</figcaption>
   </figure>
 
-  <h3>10.3 PNG: lossless and exact</h3>
+  <h3 id="ch10.10-3-png-lossless-and-exact" data-sec="ch10.10-3-png-lossless-and-exact">10.3 PNG: lossless and exact</h3>
   <p>PNG stores pixels losslessly. Before compression it applies a <em>filter</em> per row that replaces each byte with its difference from a neighbour (left, above, or a prediction from both), which turns smooth areas into long runs of small numbers that DEFLATE compresses well. Its structure is a textbook chunk format. The dump below is a real 4 × 4 PNG file generated for this book:</p>
   <figure>
     <svg class="d" viewBox="0 0 900 330" role="img" aria-label="Hex dump of a real PNG file: an 8-byte signature, an IHDR chunk with width, height, bit depth and colour type, an IDAT chunk holding the compressed pixels, and an IEND chunk marking the end; every chunk is length, type, data and CRC.">
@@ -753,7 +754,7 @@ int sum(const int *a, int n) {
     <figcaption><b>Figure 10.3 — A PNG, byte by byte.</b> Every chunk is <em>length (4 bytes, big-endian) · type (4 ASCII letters) · data · CRC-32</em>. A decoder checks the signature, reads IHDR for the dimensions and pixel format, concatenates and inflates every IDAT, reverses the row filters, and stops at IEND. Optional chunks such as <code>tEXt</code> (metadata) and <code>iCCP</code> (colour profile) may appear in between.</figcaption>
   </figure>
 
-  <h3>10.4 JPEG: throwing away what eyes ignore</h3>
+  <h3 id="ch10.10-4-jpeg-throwing-away-what-eyes-ignore" data-sec="ch10.10-4-jpeg-throwing-away-what-eyes-ignore">10.4 JPEG: throwing away what eyes ignore</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 190" role="img" aria-label="The JPEG encoder converts RGB to luminance and chrominance, subsamples chrominance, splits the image into 8 by 8 blocks, applies the discrete cosine transform, quantises the coefficients, orders them in a zig-zag and entropy-codes them with Huffman coding.">
       <rect x="20" y="60" width="110" height="64" rx="8" class="b"/><text x="75" y="88" text-anchor="middle" class="bd">RGB → YCbCr</text><text x="75" y="106" text-anchor="middle" class="s">brightness + colour</text>
@@ -776,7 +777,7 @@ int sum(const int *a, int n) {
     <figcaption><b>Figure 10.5 — Why JPEG compresses so well.</b> The DCT concentrates a smooth block's information into a few low-frequency coefficients at the top-left. After quantisation almost every coefficient is zero, and long runs of zeros cost almost nothing to store. Sharp edges and text produce many non-zero high frequencies, which is why JPEG blurs text and creates "ringing" artefacts around it.</figcaption>
   </figure>
 
-  <h3>10.5 Choosing an image format</h3>
+  <h3 id="ch10.10-5-choosing-an-image-format" data-sec="ch10.10-5-choosing-an-image-format">10.5 Choosing an image format</h3>
   <table class="stack">
     <thead><tr><th>Format</th><th>Compression</th><th>Transparency / animation</th><th>Use for</th></tr></thead>
     <tbody>
@@ -791,7 +792,7 @@ int sum(const int *a, int n) {
     </tbody>
   </table>
 
-  <h3>10.6 From file to screen</h3>
+  <h3 id="ch10.10-6-from-file-to-screen" data-sec="ch10.10-6-from-file-to-screen">10.6 From file to screen</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 220" role="img" aria-label="Displaying an image: the file is read from storage, a decoder on the CPU or a hardware decoder turns it into a bitmap in RAM, the bitmap is uploaded to GPU memory as a texture, the compositor blends it with other windows into a frame buffer, and the display controller scans the frame out to the panel 60 or more times per second.">
       <rect x="20" y="60" width="120" height="70" rx="8" class="w"/><text x="80" y="90" text-anchor="middle" class="bd">photo.jpg</text><text x="80" y="108" text-anchor="middle" class="s">3 MB on SSD</text>
@@ -821,7 +822,7 @@ int sum(const int *a, int n) {
   <h2 class="ch">Audio</h2>
   <p class="lead">Sound is a continuous pressure wave. Digital audio measures that wave at regular instants and stores each measurement as a number. Audio formats differ only in how they store, and how much they discard from, that stream of numbers.</p>
 
-  <h3>11.1 Sampling and quantisation</h3>
+  <h3 id="ch11.11-1-sampling-and-quantisation" data-sec="ch11.11-1-sampling-and-quantisation">11.1 Sampling and quantisation</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 280" role="img" aria-label="A continuous sound wave is measured at regular intervals; each measurement is rounded to the nearest of a fixed set of levels; the resulting staircase of numbers is PCM audio.">
       <line x1="60" y1="220.0" x2="860" y2="220.0" stroke="#e3e8ea" stroke-dasharray="3 4"/><line x1="60" y1="194.3" x2="860" y2="194.3" stroke="#e3e8ea" stroke-dasharray="3 4"/><line x1="60" y1="168.6" x2="860" y2="168.6" stroke="#e3e8ea" stroke-dasharray="3 4"/><line x1="60" y1="142.9" x2="860" y2="142.9" stroke="#e3e8ea" stroke-dasharray="3 4"/><line x1="60" y1="117.1" x2="860" y2="117.1" stroke="#e3e8ea" stroke-dasharray="3 4"/><line x1="60" y1="91.4" x2="860" y2="91.4" stroke="#e3e8ea" stroke-dasharray="3 4"/><line x1="60" y1="65.7" x2="860" y2="65.7" stroke="#e3e8ea" stroke-dasharray="3 4"/><line x1="60" y1="40.0" x2="860" y2="40.0" stroke="#e3e8ea" stroke-dasharray="3 4"/><polyline points="60.0,114.8 62.0,112.4 64.0,110.1 66.0,107.8 68.0,105.6 70.0,103.4 72.0,101.3 74.0,99.2 76.0,97.2 78.0,95.2 80.0,93.3 82.0,91.5 84.0,89.7 86.0,88.0 88.0,86.4 90.0,84.8 92.0,83.3 94.0,81.8 96.0,80.5 98.0,79.2 100.0,78.0 102.0,76.8 104.0,75.8 106.0,74.8 108.0,73.9 110.0,73.0 112.0,72.3 114.0,71.6 116.0,71.0 118.0,70.4 120.0,70.0 122.0,69.6 124.0,69.2 126.0,69.0 128.0,68.8 130.0,68.7 132.0,68.6 134.0,68.6 136.0,68.7 138.0,68.8 140.0,69.0 142.0,69.2 144.0,69.5 146.0,69.8 148.0,70.2 150.0,70.7 152.0,71.1 154.0,71.6 156.0,72.2 158.0,72.8 160.0,73.4 162.0,74.1 164.0,74.7 166.0,75.4 168.0,76.1 170.0,76.9 172.0,77.6 174.0,78.4 176.0,79.2 178.0,80.0 180.0,80.7 182.0,81.5 184.0,82.3 186.0,83.1 188.0,83.9 190.0,84.6 192.0,85.4 194.0,86.1 196.0,86.8 198.0,87.5 200.0,88.2 202.0,88.9 204.0,89.5 206.0,90.1 208.0,90.7 210.0,91.2 212.0,91.8 214.0,92.2 216.0,92.7 218.0,93.1 220.0,93.5 222.0,93.8 224.0,94.1 226.0,94.4 228.0,94.7 230.0,94.8 232.0,95.0 234.0,95.1 236.0,95.2 238.0,95.2 240.0,95.3 242.0,95.2 244.0,95.2 246.0,95.1 248.0,94.9 250.0,94.8 252.0,94.6 254.0,94.3 256.0,94.1 258.0,93.8 260.0,93.5 262.0,93.2 264.0,92.8 266.0,92.4 268.0,92.1 270.0,91.6 272.0,91.2 274.0,90.8 276.0,90.4 278.0,89.9 280.0,89.5 282.0,89.1 284.0,88.6 286.0,88.2 288.0,87.8 290.0,87.4 292.0,86.9 294.0,86.6 296.0,86.2 298.0,85.9 300.0,85.5 302.0,85.2 304.0,85.0 306.0,84.7 308.0,84.6 310.0,84.4 312.0,84.3 314.0,84.2 316.0,84.2 318.0,84.2 320.0,84.2 322.0,84.4 324.0,84.5 326.0,84.7 328.0,85.0 330.0,85.4 332.0,85.8 334.0,86.2 336.0,86.7 338.0,87.3 340.0,88.0 342.0,88.7 344.0,89.4 346.0,90.3 348.0,91.2 350.0,92.2 352.0,93.2 354.0,94.3 356.0,95.5 358.0,96.8 360.0,98.1 362.0,99.5 364.0,100.9 366.0,102.4 368.0,104.0 370.0,105.6 372.0,107.3 374.0,109.1 376.0,110.9 378.0,112.8 380.0,114.7 382.0,116.7 384.0,118.7 386.0,120.8 388.0,122.9 390.0,125.0 392.0,127.2 394.0,129.5 396.0,131.7 398.0,134.0 400.0,136.4 402.0,138.7 404.0,141.1 406.0,143.5 408.0,145.9 410.0,148.3 412.0,150.7 414.0,153.2 416.0,155.6 418.0,158.0 420.0,160.5 422.0,162.9 424.0,165.3 426.0,167.7 428.0,170.0 430.0,172.4 432.0,174.7 434.0,177.0 436.0,179.2 438.0,181.4 440.0,183.6 442.0,185.7 444.0,187.8 446.0,189.8 448.0,191.8 450.0,193.7 452.0,195.6 454.0,197.4 456.0,199.1 458.0,200.8 460.0,202.4 462.0,203.9 464.0,205.3 466.0,206.7 468.0,208.0 470.0,209.2 472.0,210.3 474.0,211.4 476.0,212.4 478.0,213.2 480.0,214.0 482.0,214.7 484.0,215.4 486.0,215.9 488.0,216.3 490.0,216.7 492.0,217.0 494.0,217.1 496.0,217.2 498.0,217.2 500.0,217.1 502.0,217.0 504.0,216.7 506.0,216.4 508.0,215.9 510.0,215.4 512.0,214.8 514.0,214.2 516.0,213.4 518.0,212.6 520.0,211.7 522.0,210.8 524.0,209.7 526.0,208.6 528.0,207.5 530.0,206.3 532.0,205.0 534.0,203.6 536.0,202.3 538.0,200.8 540.0,199.3 542.0,197.8 544.0,196.2 546.0,194.6 548.0,193.0 550.0,191.3 552.0,189.6 554.0,187.9 556.0,186.2 558.0,184.4 560.0,182.6 562.0,180.9 564.0,179.1 566.0,177.3 568.0,175.5 570.0,173.7 572.0,171.9 574.0,170.1 576.0,168.3 578.0,166.6 580.0,164.8 582.0,163.1 584.0,161.4 586.0,159.7 588.0,158.1 590.0,156.5 592.0,154.9 594.0,153.3 596.0,151.8 598.0,150.3 600.0,148.9 602.0,147.5 604.0,146.1 606.0,144.8 608.0,143.5 610.0,142.3 612.0,141.1 614.0,140.0 616.0,138.9 618.0,137.9 620.0,136.9 622.0,136.0 624.0,135.1 626.0,134.2 628.0,133.4 630.0,132.7 632.0,132.0 634.0,131.4 636.0,130.8 638.0,130.2 640.0,129.7 642.0,129.3 644.0,128.9 646.0,128.5 648.0,128.2 650.0,127.9 652.0,127.6 654.0,127.4 656.0,127.2 658.0,127.1 660.0,126.9 662.0,126.8 664.0,126.7 666.0,126.7 668.0,126.6 670.0,126.6 672.0,126.6 674.0,126.6 676.0,126.6 678.0,126.7 680.0,126.7 682.0,126.7 684.0,126.8 686.0,126.8 688.0,126.8 690.0,126.8 692.0,126.8 694.0,126.8 696.0,126.8 698.0,126.7 700.0,126.7 702.0,126.6 704.0,126.5 706.0,126.3 708.0,126.2 710.0,126.0 712.0,125.7 714.0,125.5 716.0,125.1 718.0,124.8 720.0,124.4 722.0,124.0 724.0,123.5 726.0,123.0 728.0,122.5 730.0,121.9 732.0,121.2 734.0,120.5 736.0,119.8 738.0,119.0 740.0,118.2 742.0,117.3 744.0,116.4 746.0,115.4 748.0,114.4 750.0,113.3 752.0,112.2 754.0,111.0 756.0,109.8 758.0,108.6 760.0,107.3 762.0,106.0 764.0,104.6 766.0,103.2 768.0,101.8 770.0,100.3 772.0,98.8 774.0,97.3 776.0,95.8 778.0,94.2 780.0,92.6 782.0,91.0 784.0,89.3 786.0,87.7 788.0,86.0 790.0,84.4 792.0,82.7 794.0,81.0 796.0,79.3 798.0,77.7 800.0,76.0 802.0,74.4 804.0,72.7 806.0,71.1 808.0,69.5 810.0,67.9 812.0,66.4 814.0,64.8 816.0,63.4 818.0,61.9 820.0,60.5 822.0,59.1 824.0,57.8 826.0,56.5 828.0,55.3 830.0,54.1 832.0,53.0 834.0,51.9 836.0,50.9 838.0,50.0 840.0,49.1 842.0,48.4 844.0,47.6 846.0,47.0 848.0,46.4 850.0,45.9 852.0,45.5 854.0,45.2 856.0,44.9 858.0,44.7 860.0,44.7" fill="none" stroke="#7d878c" stroke-width="2"/><line x1="60.0" y1="130" x2="60.0" y2="117.1" stroke="var(--teal)" stroke-width="1.5"/><circle cx="60.0" cy="117.1" r="4" class="tf"/><line x1="100.0" y1="130" x2="100.0" y2="65.7" stroke="var(--teal)" stroke-width="1.5"/><circle cx="100.0" cy="65.7" r="4" class="tf"/><line x1="140.0" y1="130" x2="140.0" y2="65.7" stroke="var(--teal)" stroke-width="1.5"/><circle cx="140.0" cy="65.7" r="4" class="tf"/><line x1="180.0" y1="130" x2="180.0" y2="91.4" stroke="var(--teal)" stroke-width="1.5"/><circle cx="180.0" cy="91.4" r="4" class="tf"/><line x1="220.0" y1="130" x2="220.0" y2="91.4" stroke="var(--teal)" stroke-width="1.5"/><circle cx="220.0" cy="91.4" r="4" class="tf"/><line x1="260.0" y1="130" x2="260.0" y2="91.4" stroke="var(--teal)" stroke-width="1.5"/><circle cx="260.0" cy="91.4" r="4" class="tf"/><line x1="300.0" y1="130" x2="300.0" y2="91.4" stroke="var(--teal)" stroke-width="1.5"/><circle cx="300.0" cy="91.4" r="4" class="tf"/><line x1="340.0" y1="130" x2="340.0" y2="91.4" stroke="var(--teal)" stroke-width="1.5"/><circle cx="340.0" cy="91.4" r="4" class="tf"/><line x1="380.0" y1="130" x2="380.0" y2="117.1" stroke="var(--teal)" stroke-width="1.5"/><circle cx="380.0" cy="117.1" r="4" class="tf"/><line x1="420.0" y1="130" x2="420.0" y2="168.6" stroke="var(--teal)" stroke-width="1.5"/><circle cx="420.0" cy="168.6" r="4" class="tf"/><line x1="460.0" y1="130" x2="460.0" y2="194.3" stroke="var(--teal)" stroke-width="1.5"/><circle cx="460.0" cy="194.3" r="4" class="tf"/><line x1="500.0" y1="130" x2="500.0" y2="220.0" stroke="var(--teal)" stroke-width="1.5"/><circle cx="500.0" cy="220.0" r="4" class="tf"/><line x1="540.0" y1="130" x2="540.0" y2="194.3" stroke="var(--teal)" stroke-width="1.5"/><circle cx="540.0" cy="194.3" r="4" class="tf"/><line x1="580.0" y1="130" x2="580.0" y2="168.6" stroke="var(--teal)" stroke-width="1.5"/><circle cx="580.0" cy="168.6" r="4" class="tf"/><line x1="620.0" y1="130" x2="620.0" y2="142.9" stroke="var(--teal)" stroke-width="1.5"/><circle cx="620.0" cy="142.9" r="4" class="tf"/><line x1="660.0" y1="130" x2="660.0" y2="117.1" stroke="var(--teal)" stroke-width="1.5"/><circle cx="660.0" cy="117.1" r="4" class="tf"/><line x1="700.0" y1="130" x2="700.0" y2="117.1" stroke="var(--teal)" stroke-width="1.5"/><circle cx="700.0" cy="117.1" r="4" class="tf"/><line x1="740.0" y1="130" x2="740.0" y2="117.1" stroke="var(--teal)" stroke-width="1.5"/><circle cx="740.0" cy="117.1" r="4" class="tf"/><line x1="780.0" y1="130" x2="780.0" y2="91.4" stroke="var(--teal)" stroke-width="1.5"/><circle cx="780.0" cy="91.4" r="4" class="tf"/><line x1="820.0" y1="130" x2="820.0" y2="65.7" stroke="var(--teal)" stroke-width="1.5"/><circle cx="820.0" cy="65.7" r="4" class="tf"/><line x1="860.0" y1="130" x2="860.0" y2="40.0" stroke="var(--teal)" stroke-width="1.5"/><circle cx="860.0" cy="40.0" r="4" class="tf"/><path d="M60.0,117.1 L100.0,117.1 L100.0,65.7 L140.0,65.7 L140.0,65.7 L180.0,65.7 L180.0,91.4 L220.0,91.4 L220.0,91.4 L260.0,91.4 L260.0,91.4 L300.0,91.4 L300.0,91.4 L340.0,91.4 L340.0,91.4 L380.0,91.4 L380.0,117.1 L420.0,117.1 L420.0,168.6 L460.0,168.6 L460.0,194.3 L500.0,194.3 L500.0,220.0 L540.0,220.0 L540.0,194.3 L580.0,194.3 L580.0,168.6 L620.0,168.6 L620.0,142.9 L660.0,142.9 L660.0,117.1 L700.0,117.1 L700.0,117.1 L740.0,117.1 L740.0,117.1 L780.0,117.1 L780.0,91.4 L820.0,91.4 L820.0,65.7 L860.0,65.7 L860.0,40.0" fill="none" stroke="var(--hot)" stroke-width="2" opacity=".8"/><line x1="60" y1="130" x2="860" y2="130" stroke="#b9c3c6"/><text x="60.0" y="252.0" class="s">grey: the real wave · teal dots: samples rounded to the nearest level · red: the stored staircase</text><text x="60.0" y="270.0" class="s">here 3 bits = 8 levels for clarity; CD audio uses 16 bits = 65 536 levels, 44 100 samples per second</text>
@@ -830,7 +831,7 @@ int sum(const int *a, int n) {
   </figure>
   <p>The raw result is <strong>PCM</strong> (pulse-code modulation). CD quality is 44 100 samples per second × 16 bits × 2 channels = 1 411 kbit/s, about 10 MB per minute. Studio and video work commonly uses 48 000 Hz at 24 bits.</p>
 
-  <h3>11.2 Formats</h3>
+  <h3 id="ch11.11-2-formats" data-sec="ch11.11-2-formats">11.2 Formats</h3>
   <table class="stack">
     <thead><tr><th>Format</th><th>Type</th><th>Typical bitrate</th><th>Notes</th></tr></thead>
     <tbody>
@@ -844,7 +845,7 @@ int sum(const int *a, int n) {
   </table>
   <p>Lossy audio codecs model human hearing: a loud tone masks quieter tones at nearby frequencies, and very high or very quiet sounds are inaudible. The encoder transforms short windows of samples into frequency bands (a relative of JPEG's DCT, the MDCT) and spends bits only where the ear will notice.</p>
 
-  <h3>11.3 From file to speaker</h3>
+  <h3 id="ch11.11-3-from-file-to-speaker" data-sec="ch11.11-3-from-file-to-speaker">11.3 From file to speaker</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 230" role="img" aria-label="Audio playback: the player demuxes and decodes the file to PCM, writes it into a ring buffer; the operating system's audio engine mixes all applications and resamples; the driver sends samples to the audio device whose digital-to-analogue converter drives the speaker. Buffer size sets latency.">
       <rect x="20" y="60" width="120" height="70" rx="8" class="w"/><text x="80" y="90" text-anchor="middle" class="bd">song.aac</text><text x="80" y="108" text-anchor="middle" class="s">in a .m4a / .mp4</text>
@@ -875,7 +876,7 @@ int sum(const int *a, int n) {
   <h2 class="ch">Documents and data</h2>
   <p class="lead">Documents mix text, layout, fonts and images; data formats carry structured records. Both follow the same principles as media: a container, an internal structure, and a reader that knows the rules.</p>
 
-  <h3>12.1 PDF</h3>
+  <h3 id="ch12.12-1-pdf" data-sec="ch12.12-1-pdf">12.1 PDF</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 260" role="img" aria-label="A PDF file has a header, a body of numbered objects such as pages, fonts, images and content streams, a cross-reference table giving the byte offset of every object, and a trailer at the end pointing to the cross-reference table and the root catalogue object; readers start from the end.">
       <rect x="20" y="40" width="120" height="180" rx="6" class="h"/><text x="80" y="120" text-anchor="middle" class="bd">%PDF-1.7</text><text x="80" y="140" text-anchor="middle" class="s">header</text>
@@ -895,7 +896,7 @@ int sum(const int *a, int n) {
     <figcaption><b>Figure 12.1 — Inside a PDF.</b> A page is a program in a small drawing language: set font, move, show text, draw path, place image. That is why PDFs look identical everywhere and why extracting clean text from them is hard: the file stores glyph positions, not paragraphs.</figcaption>
   </figure>
 
-  <h3>12.2 Office documents, fonts and databases</h3>
+  <h3 id="ch12.12-2-office-documents-fonts-and-databases" data-sec="ch12.12-2-office-documents-fonts-and-databases">12.2 Office documents, fonts and databases</h3>
   <ul>
     <li><strong>.docx, .xlsx, .pptx</strong> (Office Open XML) are ZIP archives of XML parts: <code>word/document.xml</code> holds paragraphs and runs, <code>xl/worksheets/sheet1.xml</code> holds cells with shared strings in <code>xl/sharedStrings.xml</code>, and media lives in <code>word/media/</code>. Older .doc and .xls are a binary "compound file" format, essentially a FAT file system inside a file.</li>
     <li><strong>Fonts</strong> (.ttf, .otf, .woff2) contain glyph outlines as quadratic or cubic curves, metrics, kerning, and hinting programs that run in a small virtual machine to align outlines to pixels. WOFF2 is a Brotli-compressed web font.</li>
@@ -916,7 +917,7 @@ int sum(const int *a, int n) {
   <h2 class="ch">How a device reads anything</h2>
   <p class="lead">Every chapter so far described one stage of a single journey: from charge in a flash cell to light on a screen, sound in a speaker or instructions in a CPU. This chapter assembles the whole journey.</p>
 
-  <h3>13.1 From storage to bytes</h3>
+  <h3 id="ch13.13-1-from-storage-to-bytes" data-sec="ch13.13-1-from-storage-to-bytes">13.1 From storage to bytes</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 415" role="img" aria-label="Reading a file: an application calls open and read with a path; the operating system's virtual file system resolves the path through directory entries to a file record such as an inode or MFT entry listing the file's extents; the page cache serves data already in memory; otherwise the block layer and NVMe driver request logical blocks; the SSD's controller maps logical blocks to physical flash pages and returns the data by direct memory access.">
       <rect x="20" y="14" width="470" height="44" rx="8" class="w"/><text x="36.0" y="33.0" class="bd">Application</text><text x="36.0" y="50.0" class="s">read("/home/imed/photo.jpg")</text><line x1="255" y1="59" x2="255" y2="67" class="l" marker-end="url(#a)"/><rect x="20" y="68" width="470" height="44" rx="8" class="b"/><text x="36.0" y="87.0" class="bd">Virtual file system</text><text x="36.0" y="104.0" class="s">one API for every file system</text><line x1="255" y1="113" x2="255" y2="121" class="l" marker-end="url(#a)"/><rect x="20" y="122" width="470" height="44" rx="8" class="t"/><text x="36.0" y="141.0" class="bd">File system</text><text x="36.0" y="158.0" class="s">ext4 · NTFS · APFS: path → inode/MFT record → extents</text><line x1="255" y1="167" x2="255" y2="175" class="l" marker-end="url(#a)"/><rect x="20" y="176" width="470" height="44" rx="8" class="h"/><text x="36.0" y="195.0" class="bd">Page cache (RAM)</text><text x="36.0" y="212.0" class="s">hit → return immediately</text><line x1="255" y1="221" x2="255" y2="229" class="l" marker-end="url(#a)"/><rect x="20" y="230" width="470" height="44" rx="8" class="b"/><text x="36.0" y="249.0" class="bd">Block layer + NVMe driver</text><text x="36.0" y="266.0" class="s">queues requests for logical blocks</text><line x1="255" y1="275" x2="255" y2="283" class="l" marker-end="url(#a)"/><rect x="20" y="284" width="470" height="44" rx="8" class="t"/><text x="36.0" y="303.0" class="bd">SSD controller (FTL)</text><text x="36.0" y="320.0" class="s">logical block → physical NAND page; wear levelling</text><line x1="255" y1="329" x2="255" y2="337" class="l" marker-end="url(#a)"/><rect x="20" y="338" width="470" height="44" rx="8" class="w"/><text x="36.0" y="357.0" class="bd">NAND flash</text><text x="36.0" y="374.0" class="s">charge in cells; read in pages of ~16 KB</text><path d="M490,190 C540,190 540,40 492,36" class="lh" marker-end="url(#ah)"/><text x="546.0" y="118.0" class="s">cache hit</text><rect x="590" y="14" width="290" height="260" rx="10" class="w"/><text x="610.0" y="40.0" class="bd">Path resolution (ext4)</text><text x="610.0" y="62.0" class="bd" font-family="BookMono, DejaVu Sans Mono, monospace">/</text><text x="610.0" y="77.0" class="s">root directory, inode 2</text><text x="610.0" y="96.0" class="bd" font-family="BookMono, DejaVu Sans Mono, monospace">home</text><text x="610.0" y="111.0" class="s">directory entry → inode 131 073</text><text x="610.0" y="130.0" class="bd" font-family="BookMono, DejaVu Sans Mono, monospace">imed</text><text x="610.0" y="145.0" class="s">directory entry → inode 262 145</text><text x="610.0" y="164.0" class="bd" font-family="BookMono, DejaVu Sans Mono, monospace">photo.jpg</text><text x="610.0" y="179.0" class="s">entry → inode 81 244</text><text x="610.0" y="198.0" class="bd" font-family="BookMono, DejaVu Sans Mono, monospace">inode 81 244</text><text x="610.0" y="213.0" class="s">size 3 145 728 · owner · times</text><text x="610.0" y="232.0" class="bd" font-family="BookMono, DejaVu Sans Mono, monospace">extents</text><text x="610.0" y="247.0" class="s">blocks 1 204 800 – 1 205 567</text><text x="20.0" y="404.0" class="s">Executables are not read() in full: the loader memory-maps them, and pages are faulted in from the page cache only when first touched.</text>
@@ -924,7 +925,7 @@ int sum(const int *a, int n) {
     <figcaption><b>Figure 13.1 — The storage stack.</b> A file name is resolved to a record (an inode on ext4, an MFT entry on NTFS, a catalog record on APFS) that lists where the data lives. The page cache keeps recently used file data in RAM, which is why opening a file the second time is much faster, and why memory-mapped files (how executables are loaded) are efficient.</figcaption>
   </figure>
 
-  <h3>13.2 From bytes to experience</h3>
+  <h3 id="ch13.13-2-from-bytes-to-experience" data-sec="ch13.13-2-from-bytes-to-experience">13.2 From bytes to experience</h3>
   <table class="stack">
     <thead><tr><th>What was opened</th><th>Interpreter of the bytes</th><th>Hardware that finishes the job</th></tr></thead>
     <tbody>
@@ -940,7 +941,7 @@ int sum(const int *a, int n) {
     </tbody>
   </table>
 
-  <h3>13.3 Every parser is an attack surface</h3>
+  <h3 id="ch13.13-3-every-parser-is-an-attack-surface" data-sec="ch13.13-3-every-parser-is-an-attack-surface">13.3 Every parser is an attack surface</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 230" role="img" aria-label="Untrusted files are opened inside layers of defence: the parser runs in a sandboxed process with few permissions, memory-safety mitigations such as ASLR and DEP make exploitation harder, and the operating system restricts what a compromised process can reach; browsers and mobile apps apply these by default.">
       <rect x="20" y="20" width="860" height="190" rx="14" class="w"/><text x="40" y="44" class="bd">Operating system: user accounts, permissions, app sandbox</text>
@@ -965,7 +966,7 @@ int sum(const int *a, int n) {
   <h2 class="ch">From source code to machine code</h2>
   <p class="lead">A CPU executes only its own machine instructions: numbers that mean "add these registers", "load from this address", "jump here". Every program, in any language, must eventually become those numbers, either ahead of time on the developer's machine or at run time on the user's.</p>
 
-  <h3>14.1 The build pipeline of a native program</h3>
+  <h3 id="ch14.14-1-the-build-pipeline-of-a-native-program" data-sec="ch14.14-1-the-build-pipeline-of-a-native-program">14.1 The build pipeline of a native program</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 300" role="img" aria-label="Native build pipeline: source files pass through the preprocessor and compiler into assembly, the assembler produces object files with machine code and unresolved symbols, and the linker combines object files with static libraries and import libraries into a final executable or DLL.">
       <rect x="20" y="40" width="110" height="60" rx="8" class="w"/><text x="75" y="66" text-anchor="middle" class="bd">main.c</text><text x="75" y="84" text-anchor="middle" class="s">source</text>
@@ -987,7 +988,7 @@ int sum(const int *a, int n) {
   </figure>
   <p>Machine code is specific to an <strong>instruction set architecture</strong> (x86-64, ARM64) and the executable format and system calls are specific to an <strong>operating system</strong>. That pair, for example <code>win-x64</code>, <code>linux-arm64</code>, <code>osx-arm64</code>, is called a <em>target</em> or <em>platform</em>, and a native binary runs only on its own target unless a translation layer intervenes (Rosetta 2 on Apple Silicon, Prism on Windows on ARM, Wine for Windows programs on Linux).</p>
 
-  <h3>14.2 Static and dynamic linking</h3>
+  <h3 id="ch14.14-2-static-and-dynamic-linking" data-sec="ch14.14-2-static-and-dynamic-linking">14.2 Static and dynamic linking</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 250" role="img" aria-label="Static linking copies library code into the executable, giving one larger self-contained file. Dynamic linking leaves references to shared libraries such as DLL or so files, which the loader finds and maps at start-up, giving smaller executables that share memory but depend on the right library versions being present.">
       <text x="220" y="24" text-anchor="middle" class="t1">Static linking</text>
@@ -1020,7 +1021,7 @@ int sum(const int *a, int n) {
   <h2 class="ch">Inside an .exe</h2>
   <p class="lead">A Windows .exe or .dll is a file in the Portable Executable (PE) format. It is not a stream of instructions to run from the first byte; it is a structured description of a memory image, telling the loader what to map where, which libraries to bring in, and where execution begins.</p>
 
-  <h3>15.1 The PE layout</h3>
+  <h3 id="ch15.15-1-the-pe-layout" data-sec="ch15.15-1-the-pe-layout">15.1 The PE layout</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 520" role="img" aria-label="Layout of a PE file: an MZ DOS header whose field at offset 0x3C points to the PE signature, a small DOS stub program, the PE signature, the COFF file header with machine type and section count, the optional header with entry point, image base, subsystem and data directories, the section table, and then the sections: .text code, .rdata read-only data and import tables, .data, .pdata, .rsrc resources such as icons and the manifest, .reloc relocations, and an optional Authenticode signature.">
       <rect x="40" y="20" width="420" height="40" class="h"/><text x="60" y="45" class="bd">DOS header "MZ"</text><text x="250" y="45" class="s">64 bytes · e_lfanew @ 0x3C →</text>
@@ -1056,7 +1057,7 @@ int sum(const int *a, int n) {
     <figcaption><b>Figure 15.1 — Anatomy of a PE file.</b> The "MZ" and the DOS stub are a 1980s compatibility relic: under DOS the file prints a message and exits. The <em>Subsystem</em> field decides whether Windows opens a console window, which is why a GUI app built as a console app flashes a black window.</figcaption>
   </figure>
 
-  <h3>15.2 File layout versus memory layout</h3>
+  <h3 id="ch15.15-2-file-layout-versus-memory-layout" data-sec="ch15.15-2-file-layout-versus-memory-layout">15.2 File layout versus memory layout</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 290" role="img" aria-label="Sections are stored compactly in the file at file offsets aligned to 512 bytes and are mapped into memory at relative virtual addresses aligned to 4096-byte pages, each with its own permissions: code is read and execute, read-only data is read, data is read and write.">
       <text x="160" y="24" text-anchor="middle" class="t1">On disk (FileAlignment 0x200)</text>
@@ -1076,7 +1077,7 @@ int sum(const int *a, int n) {
     <figcaption><b>Figure 15.2 — Mapping sections.</b> The loader does not "read and run" the file; it asks the memory manager to map sections into the process's address space, page by page, on demand.</figcaption>
   </figure>
 
-  <h3>15.3 ELF and Mach-O: the same ideas elsewhere</h3>
+  <h3 id="ch15.15-3-elf-and-mach-o-the-same-ideas-elsewhere" data-sec="ch15.15-3-elf-and-mach-o-the-same-ideas-elsewhere">15.3 ELF and Mach-O: the same ideas elsewhere</h3>
   <p>Linux uses <strong>ELF</strong> (Executable and Linkable Format) and macOS uses <strong>Mach-O</strong>. Both have a header with a signature, machine type and entry point, a table describing segments to map, and dynamic-linking information. Here is the real start of the Linux <code>/bin/true</code> program used to build this book:</p>
   <figure>
     <svg class="d" viewBox="0 0 900 270" role="img" aria-label="Hex dump of the first 64 bytes of a real x86-64 ELF executable, annotated: the 7F E L F signature, class 64-bit, little-endian, file type shared object for position-independent executables, machine x86-64, entry point address, program header offset and section header offset.">
@@ -1109,7 +1110,7 @@ int sum(const int *a, int n) {
   <h2 class="ch">What happens on double-click</h2>
   <p class="lead">Between a double-click and the first line of <code>main()</code>, the operating system checks the file's origin and signature, creates a process and an address space, maps the image, loads every library it depends on, patches addresses, and runs initialisation code. Understanding these steps explains most "it will not start" errors.</p>
 
-  <h3>16.1 The start-up sequence on Windows</h3>
+  <h3 id="ch16.16-1-the-start-up-sequence-on-windows" data-sec="ch16.16-1-the-start-up-sequence-on-windows">16.1 The start-up sequence on Windows</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 470" role="img" aria-label="Windows start-up: the shell checks the Mark of the Web and SmartScreen reputation; UAC elevation if the manifest requests it; CreateProcess makes a process object and address space and maps the exe; the first thread starts in ntdll's loader, which maps each imported DLL recursively, applies relocations, fills the import address table and runs DLL initialisers; the C runtime start-up code initialises the heap, globals and arguments; then main or WinMain runs.">
       <circle cx="34" cy="36" r="16" class="h"/><text x="34.0" y="41.0" text-anchor="middle" class="bd">1</text><rect x="60" y="14" width="540" height="46" rx="8" class="b"/><text x="76.0" y="33.0" class="bd">Shell checks trust</text><text x="76.0" y="51.0" class="s">Mark of the Web → SmartScreen reputation, Authenticode signature</text><text x="620.0" y="42.0" class="s" fill="var(--hot)">"Windows protected your PC"</text><line x1="34" y1="53" x2="34" y2="69" class="l"/><circle cx="34" cy="92" r="16" class="t"/><text x="34.0" y="97.0" text-anchor="middle" class="bd">2</text><rect x="60" y="70" width="540" height="46" rx="8" class="b"/><text x="76.0" y="89.0" class="bd">Elevation (UAC)</text><text x="76.0" y="107.0" class="s">manifest requestedExecutionLevel; prompt if administrator rights are requested</text><text x="620.0" y="98.0" class="s" fill="var(--hot)">prompt declined</text><line x1="34" y1="109" x2="34" y2="125" class="l"/><circle cx="34" cy="148" r="16" class="t"/><text x="34.0" y="153.0" text-anchor="middle" class="bd">3</text><rect x="60" y="126" width="540" height="46" rx="8" class="b"/><text x="76.0" y="145.0" class="bd">CreateProcess</text><text x="76.0" y="163.0" class="s">kernel creates the process object and a private address space; maps app.exe</text><text x="620.0" y="154.0" class="s" fill="var(--hot)">not a valid Win32 application</text><line x1="34" y1="165" x2="34" y2="181" class="l"/><circle cx="34" cy="204" r="16" class="t"/><text x="34.0" y="209.0" text-anchor="middle" class="bd">4</text><rect x="60" y="182" width="540" height="46" rx="8" class="b"/><text x="76.0" y="201.0" class="bd">Loader starts in ntdll</text><text x="76.0" y="219.0" class="s">the first thread begins in the loader, not in the program</text><text x="620.0" y="210.0" class="s">—</text><line x1="34" y1="221" x2="34" y2="237" class="l"/><circle cx="34" cy="260" r="16" class="h"/><text x="34.0" y="265.0" text-anchor="middle" class="bd">5</text><rect x="60" y="238" width="540" height="46" rx="8" class="b"/><text x="76.0" y="257.0" class="bd">Load DLLs recursively</text><text x="76.0" y="275.0" class="s">import table → kernel32, user32, vcruntime140 …; search order</text><text x="620.0" y="266.0" class="s" fill="var(--hot)">X.dll was not found / 0xc000007b</text><line x1="34" y1="277" x2="34" y2="293" class="l"/><circle cx="34" cy="316" r="16" class="t"/><text x="34.0" y="321.0" text-anchor="middle" class="bd">6</text><rect x="60" y="294" width="540" height="46" rx="8" class="b"/><text x="76.0" y="313.0" class="bd">Relocate and bind</text><text x="76.0" y="331.0" class="s">apply .reloc if moved (ASLR), fill the IAT, set page permissions</text><text x="620.0" y="322.0" class="s" fill="var(--hot)">entry point not found</text><line x1="34" y1="333" x2="34" y2="349" class="l"/><circle cx="34" cy="372" r="16" class="t"/><text x="34.0" y="377.0" text-anchor="middle" class="bd">7</text><rect x="60" y="350" width="540" height="46" rx="8" class="b"/><text x="76.0" y="369.0" class="bd">Initialise libraries</text><text x="76.0" y="387.0" class="s">TLS callbacks, each DLL's DllMain(PROCESS_ATTACH)</text><text x="620.0" y="378.0" class="s" fill="var(--hot)">crash before any app code</text><line x1="34" y1="389" x2="34" y2="405" class="l"/><circle cx="34" cy="428" r="16" class="t"/><text x="34.0" y="433.0" text-anchor="middle" class="bd">8</text><rect x="60" y="406" width="540" height="46" rx="8" class="b"/><text x="76.0" y="425.0" class="bd">C runtime → main()</text><text x="76.0" y="443.0" class="s">heap, globals, static constructors, argv → main / WinMain</text><text x="620.0" y="434.0" class="s" fill="var(--hot)">your bugs start here</text><text x="620.0" y="10.0" class="bd">typical failure at this step</text>
@@ -1117,7 +1118,7 @@ int sum(const int *a, int n) {
     <figcaption><b>Figure 16.1 — From click to <code>main()</code>.</b> Most launch failures map to one step: a SmartScreen warning (step 1), a missing DLL (step 5: "The code execution cannot proceed because X.dll was not found"), a wrong-architecture DLL (error 0xc000007b), or a crash in a library's initialiser before any application code runs.</figcaption>
   </figure>
 
-  <h3>16.2 The process address space</h3>
+  <h3 id="ch16.16-2-the-process-address-space" data-sec="ch16.16-2-the-process-address-space">16.2 The process address space</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 300" role="img" aria-label="Virtual address space of a running process: the executable image at a randomised base, DLLs and shared libraries mapped elsewhere, a heap growing as memory is allocated, a stack per thread, memory-mapped files, and the kernel region inaccessible to the program; each process has its own private view.">
       <rect x="300" y="20.0" width="300" height="27.6" class="h"/><text x="450.0" y="37.8" text-anchor="middle" class="s">kernel space — not accessible from user mode</text><rect x="300" y="47.6" width="300" height="23.9" class="t"/><text x="450.0" y="63.6" text-anchor="middle" class="s">stack, thread 1 (grows down)</text><rect x="300" y="71.5" width="300" height="20.2" class="t"/><text x="450.0" y="85.6" text-anchor="middle" class="s">stack, thread 2</text><rect x="300" y="91.8" width="300" height="25.8" class="w"/><text x="450.0" y="108.6" text-anchor="middle" class="s">free</text><rect x="300" y="117.5" width="300" height="27.6" class="b"/><text x="450.0" y="135.3" text-anchor="middle" class="s">DLLs / shared libraries</text><rect x="300" y="145.1" width="300" height="20.2" class="b"/><text x="450.0" y="159.2" text-anchor="middle" class="s">memory-mapped files</text><rect x="300" y="165.4" width="300" height="22.1" class="w"/><text x="450.0" y="180.4" text-anchor="middle" class="s">free</text><rect x="300" y="187.4" width="300" height="27.6" class="t"/><text x="450.0" y="205.2" text-anchor="middle" class="s">heap (grows up)</text><rect x="300" y="215.0" width="300" height="31.3" class="h"/><text x="450.0" y="234.7" text-anchor="middle" class="s">app.exe image: .text .rdata .data</text><rect x="300" y="246.3" width="300" height="14.7" class="w"/><text x="450.0" y="257.7" text-anchor="middle" class="s">null page — unmapped, traps bugs</text><text x="290.0" y="30.0" text-anchor="end" class="s">high addresses</text><text x="290.0" y="257.0" text-anchor="end" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">0x0000 0000 0000</text><text x="620.0" y="80.0" class="s">Each region has its own</text><text x="620.0" y="98.0" class="s">permissions: code R+X,</text><text x="620.0" y="116.0" class="s">data R+W, guard pages none.</text><text x="620.0" y="170.0" class="s">Process B has a completely</text><text x="620.0" y="188.0" class="s">separate map; the same</text><text x="620.0" y="206.0" class="s">address means different RAM.</text><text x="40.0" y="120.0" class="s">virtual address</text><text x="40.0" y="138.0" class="s">(translated to physical</text><text x="40.0" y="156.0" class="s">RAM by the MMU, page by</text><text x="40.0" y="174.0" class="s">page, 4 KB each)</text>
@@ -1125,7 +1126,7 @@ int sum(const int *a, int n) {
     <figcaption><b>Figure 16.2 — Every process gets its own memory map.</b> Addresses are virtual; the CPU's memory-management unit translates them to physical RAM page by page. ASLR randomises where the image, libraries, heap and stacks start, so exploits cannot hard-code addresses.</figcaption>
   </figure>
 
-  <h3>16.3 How imports are resolved</h3>
+  <h3 id="ch16.16-3-how-imports-are-resolved" data-sec="ch16.16-3-how-imports-are-resolved">16.3 How imports are resolved</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 230" role="img" aria-label="Code calls functions indirectly through the import address table; on disk the table holds names of imported functions such as CreateFileW from kernel32.dll; at load time the loader replaces each entry with the real address of the function in the mapped DLL.">
       <rect x="20" y="60" width="200" height="90" rx="8" class="t"/><text x="120" y="90" text-anchor="middle" class="bd">.text (your code)</text><g font-family="BookMono, DejaVu Sans Mono, monospace"><text x="120" y="116" text-anchor="middle" class="s">call [IAT+0x18]</text></g>
@@ -1138,10 +1139,10 @@ int sum(const int *a, int n) {
     <figcaption><b>Figure 16.3 — The import address table.</b> The loader searches for each DLL in a defined order (known system DLLs, the application's folder, System32, then PATH). Planting a malicious DLL with an expected name in a searched folder is "DLL hijacking", one reason installers put applications in protected folders.</figcaption>
   </figure>
 
-  <h3>16.4 Linux and macOS</h3>
+  <h3 id="ch16.16-4-linux-and-macos" data-sec="ch16.16-4-linux-and-macos">16.4 Linux and macOS</h3>
   <p>On Linux, the shell calls <code>execve()</code>. The kernel reads the ELF headers, maps the loadable segments, and, because the file names an interpreter (<code>/lib64/ld-linux-x86-64.so.2</code>), starts that dynamic loader first. It reads the <code>DT_NEEDED</code> entries (for example <code>libc.so.6</code>), finds them through <code>RPATH</code>, <code>LD_LIBRARY_PATH</code> and the <code>ld.so.cache</code>, maps them, performs relocations and jumps to <code>_start</code>, which calls <code>__libc_start_main</code> and then <code>main</code>. For scripts, the kernel sees <code>#!</code> and runs the named interpreter with the script path as an argument. On macOS, <code>dyld</code> plays the loader's role, and the kernel refuses to run arm64 code without a valid code signature.</p>
 
-  <h3>16.5 Trust gates</h3>
+  <h3 id="ch16.16-5-trust-gates" data-sec="ch16.16-5-trust-gates">16.5 Trust gates</h3>
   <table class="stack">
     <thead><tr><th>Platform</th><th>Mechanism</th><th>Effect for developers</th></tr></thead>
     <tbody>
@@ -1178,7 +1179,7 @@ int sum(const int *a, int n) {
     <figcaption><b>Figure 17.1 — A batch file runs inside cmd.exe.</b> The same holds for every script type: <code>.ps1</code> runs in <code>powershell.exe</code> or <code>pwsh.exe</code>, <code>.sh</code> in <code>bash</code>, <code>.py</code> in <code>python.exe</code>, <code>.js</code> in <code>node.exe</code>. No interpreter installed, no script execution.</figcaption>
   </figure>
 
-  <h3>17.1 A careful batch script</h3>
+  <h3 id="ch17.17-1-a-careful-batch-script" data-sec="ch17.17-1-a-careful-batch-script">17.1 A careful batch script</h3>
 <pre><code>@echo off
 rem backup.bat — copy a folder into a timestamped backup directory.
 rem Usage: backup.bat "C:\source" "D:\backups"
@@ -1212,7 +1213,7 @@ echo Backup written to "%DEST%"
 exit /b 0</code></pre>
   <p>Key details: <code>%~f1</code> expands argument 1 to a full path without quotes; <code>setlocal</code> keeps variables from leaking into the caller's console; <code>exit /b N</code> returns an exit code without closing the console; quotes around <code>"SRC=%~f1"</code> protect paths with spaces; messages for humans go to standard error with <code>1&gt;&amp;2</code>. Save the file with CRLF line endings.</p>
 
-  <h3>17.2 The script family</h3>
+  <h3 id="ch17.17-2-the-script-family" data-sec="ch17.17-2-the-script-family">17.2 The script family</h3>
   <table class="stack">
     <thead><tr><th>Extension</th><th>Interpreter</th><th>Strengths</th><th>Watch for</th></tr></thead>
     <tbody>
@@ -1249,7 +1250,7 @@ echo "Backup written to $dest"</code></pre>
 <!-- ================= CHAPTER 18 ================= -->
 <section class="chapter" id="ch18"><div class="wrap">
   <span class="chno">Part IV · Chapter 18</span>
-  <h2 class="ch">Bytecode and runtimes</h2>
+  <h2 class="ch" data-sec="ch18.all">Bytecode and runtimes</h2>
   <p class="lead">Between native machine code and plain scripts sits a third model: compile to a portable intermediate <em>bytecode</em>, then let a runtime execute it, usually compiling hot code to native instructions on the user's machine. Java, C#, Python and WebAssembly all work this way, each with its own file formats.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 300" role="img" aria-label="Three execution models: native code compiled ahead of time runs directly on the CPU; bytecode such as Java class files, .NET IL and Python pyc runs on a virtual machine that interprets and just-in-time compiles it; source scripts are parsed and executed by an interpreter at run time.">
@@ -1297,7 +1298,7 @@ echo "Backup written to $dest"</code></pre>
   <h2 class="ch">Language executors</h2>
   <p class="lead">Every language implementation answers the same question: how does text become CPU instructions? Compilers translate ahead of time, interpreters execute an intermediate form step by step, and JIT compilers do both at once. The answer decides start-up time, peak speed, memory use and how concurrency works.</p>
 
-  <h3>19.1 The front end every language shares</h3>
+  <h3 id="ch19.19-1-the-front-end-every-language-shares" data-sec="ch19.19-1-the-front-end-every-language-shares">19.1 The front end every language shares</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 330" role="img" aria-label="Language pipeline: source text is split into tokens by the lexer, structured into an abstract syntax tree by the parser, checked by semantic analysis, and lowered to an intermediate representation; from there one branch generates native machine code ahead of time, another produces bytecode for a virtual machine that interprets it and just-in-time compiles hot paths.">
       <rect x="20" y="30" width="140" height="56" rx="8" class="w"/><text x="90" y="54" text-anchor="middle" class="bd">Source</text><g font-family="BookMono, DejaVu Sans Mono, monospace"><text x="90" y="74" text-anchor="middle" class="s">a + b * 2</text></g>
@@ -1323,7 +1324,7 @@ echo "Backup written to $dest"</code></pre>
     <figcaption><b>Figure 19.1 — From text to instructions.</b> The front end (lexer, parser, checks) is the same idea in every language; the back end is where executors differ. TypeScript stops after the front end: its compiler checks types and emits JavaScript, and a JavaScript engine does the rest.</figcaption>
   </figure>
 
-  <h3>19.2 Inside an interpreter: real CPython bytecode</h3>
+  <h3 id="ch19.19-2-inside-an-interpreter-real-cpython-bytecode" data-sec="ch19.19-2-inside-an-interpreter-real-cpython-bytecode">19.2 Inside an interpreter: real CPython bytecode</h3>
   <p>The Python function <code>def f(a, b): return a + b * 2</code> compiles to the bytecode below, produced by the <code>dis</code> module on the machine that built this book. CPython's interpreter is a loop that reads one instruction, jumps to the C code implementing it, and manipulates a stack of values:</p>
   <pre><code># CPython 3.13.18 · dis.dis(f) for: def f(a, b): return a + b * 2
 129           RESUME                   0
@@ -1334,7 +1335,7 @@ echo "Backup written to $dest"</code></pre>
               RETURN_VALUE</code></pre>
   <p>Each instruction costs dozens of machine instructions for dispatch, type checks and reference counting, which is why pure-Python loops run tens of times slower than C. CPython 3.11 added a <em>specialising adaptive interpreter</em> that rewrites instructions for the types it observes (for example an integer-only add), and recent releases ship an experimental JIT. NumPy and pandas are fast because their inner loops are C, not bytecode.</p>
 
-  <h3>19.3 Garbage collection families</h3>
+  <h3 id="ch19.19-3-garbage-collection-families" data-sec="ch19.19-3-garbage-collection-families">19.3 Garbage collection families</h3>
   <table class="stack">
     <thead><tr><th>Strategy</th><th>How it works</th><th>Used by</th><th>Trade-off</th></tr></thead>
     <tbody>
@@ -1344,7 +1345,7 @@ echo "Backup written to $dest"</code></pre>
     </tbody>
   </table>
 
-  <h3>19.4 Concurrency models of popular runtimes</h3>
+  <h3 id="ch19.19-4-concurrency-models-of-popular-runtimes" data-sec="ch19.19-4-concurrency-models-of-popular-runtimes">19.4 Concurrency models of popular runtimes</h3>
   <table class="stack">
     <thead><tr><th>Runtime</th><th>Unit of concurrency</th><th>Parallel on many cores?</th><th>Notes</th></tr></thead>
     <tbody>
@@ -1386,21 +1387,21 @@ echo "Backup written to $dest"</code></pre>
     <figcaption><b>Figure 20.1 — Four routes from source to running code.</b> Apple platforms and Flutter compile fully ahead of time. Android keeps a portable bytecode (DEX) and lets the Android Runtime (ART) compile it on the device, guided by profiles. React Native ships bytecode and interprets it, because iOS does not allow third-party apps to JIT-compile.</figcaption>
   </figure>
 
-  <h3>20.1 Android: DEX and ART</h3>
+  <h3 id="ch20.20-1-android-dex-and-art" data-sec="ch20.20-1-android-dex-and-art">20.1 Android: DEX and ART</h3>
   <ul>
     <li>Kotlin and Java compile to JVM bytecode; <strong>D8</strong> converts it to compact <strong>DEX</strong> bytecode, and <strong>R8</strong> shrinks, optimises and obfuscates it for release.</li>
     <li>On the device, <strong>ART</strong> interprets cold code, JIT-compiles hot methods while the app runs, records which methods were hot, and later compiles them ahead of time while the phone is idle and charging. <strong>Baseline profiles</strong> shipped with the app let ART compile the start-up path at install time, which commonly makes first launches noticeably faster.</li>
     <li>ART uses a concurrent, compacting garbage collector. Allocating many short-lived objects per frame still costs CPU and can cause pauses (Chapter 29).</li>
   </ul>
 
-  <h3>20.2 Apple platforms: Swift, LLVM and ARC</h3>
+  <h3 id="ch20.20-2-apple-platforms-swift-llvm-and-arc" data-sec="ch20.20-2-apple-platforms-swift-llvm-and-arc">20.2 Apple platforms: Swift, LLVM and ARC</h3>
   <ul>
     <li>Swift and Objective-C compile ahead of time through LLVM to ARM64 machine code. Nothing is compiled on the device.</li>
     <li>Memory is managed by <strong>Automatic Reference Counting</strong> (ARC): the compiler inserts retain and release operations, so objects are freed the moment their last reference disappears. There are no GC pauses, but two objects that reference each other strongly (a <em>retain cycle</em>) are never freed: the commonest source of leaks in iOS apps, fixed with <code>weak</code> or <code>unowned</code> references, typically <code>[weak self]</code> in closures.</li>
     <li>Third-party apps may not map memory as both writable and executable, so they cannot contain a JIT compiler. JavaScriptCore inside <code>WKWebView</code> gets JIT because it runs in a separate, Apple-controlled process.</li>
   </ul>
 
-  <h3>20.3 Native code everywhere</h3>
+  <h3 id="ch20.20-3-native-code-everywhere" data-sec="ch20.20-3-native-code-everywhere">20.3 Native code everywhere</h3>
   <p>All platforms can also run C, C++ and Rust compiled for the device's ISA: the Android NDK, Swift/Objective-C interoperability on Apple platforms, and plain native binaries on desktops. Game engines, video codecs, databases (SQLite itself), cryptography and machine-learning runtimes live at this layer. Calling across the boundary (JNI on Android, platform channels in Flutter, JSI in React Native) has a cost per call, so chatty fine-grained calls are slower than a few coarse ones.</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -1417,12 +1418,12 @@ echo "Backup written to $dest"</code></pre>
   <h2 class="ch">Why a 10-line program becomes 400 MB</h2>
   <p class="lead">A ten-line program is ten lines only because a huge amount of code already exists on the developer's machine: an interpreter or runtime, a standard library, and every package imported. A "standalone executable" must carry all of that to a machine that has none of it. The size of the result measures the runtime and dependencies, not the program.</p>
 
-  <h3>21.1 What a "hello world" executable weighs</h3>
+  <h3 id="ch21.21-1-what-a-hello-world-executable-weighs" data-sec="ch21.21-1-what-a-hello-world-executable-weighs">21.1 What a "hello world" executable weighs</h3>
   <div class="lat" role="table" aria-label="Approximate size of a minimal standalone executable by toolchain, log scale"><div class="row hd" role="row"><span>Toolchain (hello world)</span><span>Size, log scale 10 KB → 1 GB</span><span class="hum">Approx.</span></div><div class="row" role="row"><span>C (dynamically linked)</span><div class="bar" style="width:6.0%"></div><span class="hum">~20 KB</span></div><div class="row" role="row"><span>Rust (release, stripped)</span><div class="bar" style="width:29.5%"></div><span class="hum">~300 KB</span></div><div class="row" role="row"><span>Go (stripped)</span><div class="bar" style="width:43.5%"></div><span class="hum">~1.5 MB</span></div><div class="row" role="row"><span>.NET Native AOT</span><div class="bar" style="width:43.5%"></div><span class="hum">~1.5 MB</span></div><div class="row" role="row"><span>Tauri desktop app</span><div class="bar" style="width:54.0%"></div><span class="hum">~5 MB</span></div><div class="row" role="row"><span>PyInstaller, standard library only</span><div class="bar" style="width:58.1%"></div><span class="hum">~8 MB</span></div><div class="row" role="row"><span>.NET single file, trimmed</span><div class="bar" style="width:61.6%"></div><span class="hum">~12 MB</span></div><div class="row" role="row"><span>Java: jlink runtime + jar</span><div class="bar" style="width:73.1%"></div><span class="hum">~45 MB</span></div><div class="row slow" role="row"><span>Node.js single executable (SEA)</span><div class="bar" style="width:79.1%"></div><span class="hum">~90 MB</span></div><div class="row slow" role="row"><span>Electron app (installed)</span><div class="bar" style="width:86.0%"></div><span class="hum">~200 MB</span></div><div class="row slow" role="row"><span>PyInstaller + conda NumPy/pandas (MKL)</span><div class="bar" style="width:90.9%"></div><span class="hum">~350 MB</span></div></div>
   <p style="font-size:13.5px;color:var(--mut)">Approximate sizes of a minimal program packaged as a standalone executable for 64-bit Windows or Linux. Values vary by version, platform and options; the orders of magnitude are what matter. Logarithmic scale: each step of the grid is ten times larger.</p>
   <p>The ranking follows directly from Chapter 18. C and Rust produce machine code and link only what they use. Go statically links its own runtime and garbage collector (a couple of megabytes). .NET Native AOT compiles everything ahead of time and trims unused code. Everything above that point ships an entire runtime: a Python interpreter and standard library, the Node.js binary with V8 inside it, a Java runtime, or, for Electron, a full Chromium browser plus Node.js.</p>
 
-  <h3>21.2 Inside a 400 MB PyInstaller executable</h3>
+  <h3 id="ch21.21-2-inside-a-400-mb-pyinstaller-executable" data-sec="ch21.21-2-inside-a-400-mb-pyinstaller-executable">21.2 Inside a 400 MB PyInstaller executable</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 300" role="img" aria-label="Breakdown of a typical oversized PyInstaller one-file build made from an Anaconda environment: Intel MKL math libraries dominate, followed by NumPy, pandas and SciPy binaries, the Python runtime and standard library, assorted other packages pulled in by imports, and the user's own code, which is too small to see.">
       <text x="40.0" y="40.0" class="bd">tool.exe built in an Anaconda environment · 400 MB</text><rect x="40.0" y="52" width="471.5" height="60" class="h"/><text x="275.8" y="80.0" text-anchor="middle" class="s">Intel MKL maths DLLs</text><text x="275.8" y="98.0" text-anchor="middle" class="s">~230 MB</text><rect x="511.5" y="52" width="184.5" height="60" class="t"/><text x="603.7" y="80.0" text-anchor="middle" class="s">NumPy, SciPy, pandas binaries</text><text x="603.7" y="98.0" text-anchor="middle" class="s">~90 MB</text><rect x="696.0" y="52" width="82.0" height="60" class="b"/><line x1="737.0" y1="113" x2="737.0" y2="130" class="l"/><text x="737.0" y="144.0" class="s"></text><rect x="778.0" y="52" width="51.2" height="60" class="b"/><line x1="803.6" y1="113" x2="803.6" y2="130" class="l"/><text x="803.6" y="144.0" class="s"></text><rect x="829.2" y="52" width="30.7" height="60" class="w"/><line x1="844.6" y1="113" x2="844.6" y2="130" class="l"/><text x="844.6" y="144.0" class="s"></text><text x="737.0" y="130.0" text-anchor="middle" class="s">other imports ~40 MB</text><text x="803.6" y="146.0" text-anchor="middle" class="s">Python ~25 MB</text><text x="844.6" y="162.0" text-anchor="end" class="s">misc ~15 MB</text><line x1="859" y1="44" x2="859" y2="120" stroke="var(--hot)" stroke-width="2"/><text x="855.0" y="180.0" text-anchor="end" class="s" fill="var(--hot)">your 10 lines: ~1 KB (invisible at this scale)</text><text x="40.0" y="214.0" class="bd">Same script, clean venv with pip packages and no heavy imports · ~10 MB</text><rect x="40" y="226" width="20.5" height="40" class="t"/><text x="70.5" y="251.0" class="s">← same scale</text>
@@ -1446,7 +1447,7 @@ echo "Backup written to $dest"</code></pre>
     <figcaption><b>Figure 21.2 — One-file is a self-extracting archive.</b> Every bundler that produces "one file" for a runtime-based language works this way or embeds a virtual file system; none of them compiles the language to native code.</figcaption>
   </figure>
 
-  <h3>21.3 Making it small, tool by tool</h3>
+  <h3 id="ch21.21-3-making-it-small-tool-by-tool" data-sec="ch21.21-3-making-it-small-tool-by-tool">21.3 Making it small, tool by tool</h3>
   <h4>Python with PyInstaller</h4>
 <pre><code><span class="c">rem Build from a clean virtual environment containing only what the program imports.</span>
 py -3.12 -m venv .venv
@@ -1505,7 +1506,7 @@ panic = "abort"</code></pre>
   <h2 class="ch">App lifecycle and background work</h2>
   <p class="lead">A desktop program runs until the user quits it. A mobile app does not control its own life: the OS starts it, pauses it, freezes it and kills it according to what the user is doing and how much memory and energy remain. Correct mobile code is written for being interrupted at any moment.</p>
 
-  <h3>22.1 The lifecycle</h3>
+  <h3 id="ch22.22-1-the-lifecycle" data-sec="ch22.22-1-the-lifecycle">22.1 The lifecycle</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 330" role="img" aria-label="Mobile app lifecycle: not running, launching, foreground active, foreground inactive during interruptions such as a call or the app switcher, background with a short execution window, suspended with code frozen in memory, and terminated when the system reclaims memory; a suspended or terminated app returns to foreground when the user opens it, with state restored if it was saved.">
       <rect x="20.0" y="140.0" width="190.0" height="54.0" rx="10" class="w"/><text x="115.0" y="173.0" text-anchor="middle" class="bd">Not running</text><rect x="250.0" y="40.0" width="190.0" height="54.0" rx="10" class="tf"/><text x="345.0" y="73.0" text-anchor="middle" class="wt bd">Foreground, active</text><rect x="520.0" y="40.0" width="190.0" height="54.0" rx="10" class="t"/><text x="615.0" y="73.0" text-anchor="middle" class="bd">Foreground, inactive</text><rect x="520.0" y="160.0" width="190.0" height="54.0" rx="10" class="h"/><text x="615.0" y="193.0" text-anchor="middle" class="bd">Background</text><rect x="250.0" y="160.0" width="190.0" height="54.0" rx="10" class="b"/><text x="345.0" y="193.0" text-anchor="middle" class="bd">Suspended</text><rect x="250.0" y="260.0" width="190.0" height="54.0" rx="10" class="hf"/><text x="345.0" y="293.0" text-anchor="middle" class="wt bd">Terminated</text><line x1="211.0" y1="160.0" x2="248.0" y2="85.0" class="l" marker-end="url(#a)"/><text x="196.0" y="116.0" text-anchor="end" class="s">launch</text><line x1="441.0" y1="60.0" x2="518.0" y2="60.0" class="l" marker-end="url(#a)" marker-start="url(#a)"/><text x="480.0" y="34.0" text-anchor="middle" class="s">call, app switcher</text><line x1="615.0" y1="95.0" x2="615.0" y2="158.0" class="l" marker-end="url(#a)"/><text x="624.0" y="132.0" class="s">home / switch app</text><line x1="518.0" y1="190.0" x2="441.0" y2="190.0" class="l" marker-end="url(#a)"/><text x="480.0" y="182.0" text-anchor="middle" class="s">seconds later</text><line x1="345.0" y1="158.0" x2="345.0" y2="96.0" class="lt" marker-end="url(#at)"/><text x="354.0" y="132.0" class="s">user returns</text><line x1="345.0" y1="215.0" x2="345.0" y2="258.0" class="lh" marker-end="url(#ah)"/><text x="354.0" y="244.0" class="s">memory needed: silent kill</text><line x1="249.0" y1="287.0" x2="116.0" y2="196.0" class="ld" marker-end="url(#a)"/><text x="720.0" y="240.0" class="bd">Save state when entering</text><text x="720.0" y="258.0" class="s">the background; the step to</text><text x="720.0" y="276.0" class="s">"Terminated" gives no callback.</text>
@@ -1515,7 +1516,7 @@ panic = "abort"</code></pre>
   <h4>Configuration changes and process death on Android</h4>
   <p>Rotating an Android phone, changing language or resizing a window destroys and recreates the visible Activity by default. Data held only in the Activity disappears; ViewModels survive configuration changes, and <code>SavedStateHandle</code> or <code>rememberSaveable</code> survive process death as well. Testing with "Don't keep activities" in developer options exposes code that silently assumes it is never killed.</p>
 
-  <h3>22.2 Doing work in the background</h3>
+  <h3 id="ch22.22-2-doing-work-in-the-background" data-sec="ch22.22-2-doing-work-in-the-background">22.2 Doing work in the background</h3>
   <table class="stack">
     <thead><tr><th>Need</th><th>Android</th><th>iOS</th></tr></thead>
     <tbody>
@@ -1528,7 +1529,7 @@ panic = "abort"</code></pre>
   </table>
   <p>Both systems add power-saving modes on top: Android's <strong>Doze</strong> and app-standby buckets defer jobs and network access for apps the user rarely opens; iOS Low Power Mode reduces background refresh. A timer or loop in an app's own code never survives suspension, which is the most common mistake in apps written with desktop or web habits.</p>
 
-  <h3>22.3 Push notifications</h3>
+  <h3 id="ch22.22-3-push-notifications" data-sec="ch22.22-3-push-notifications">22.3 Push notifications</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 260" role="img" aria-label="Push notification flow: the app registers with the operating system and receives a device token, sends the token to its own server; later the server sends a message with the token to APNs or FCM; the platform service delivers it over a single persistent connection that the operating system keeps open for all apps; the OS shows the notification or wakes the app.">
       <rect x="20" y="40" width="160" height="70" rx="8" class="w"/><text x="100" y="70" text-anchor="middle" class="bd">App</text><text x="100" y="90" text-anchor="middle" class="s">register → token</text>
@@ -1559,7 +1560,7 @@ panic = "abort"</code></pre>
   <h2 class="ch">The frame pipeline: from tap to pixel</h2>
   <p class="lead">Every visible change in an app, whether a button press, a scroll or an animation, is produced by the same pipeline running once per frame: read input, update state, lay out, record drawing commands, render them on the GPU, and compose the result with the rest of the screen. Knowing the stages explains every kind of jank.</p>
 
-  <h3>23.1 One frame, stage by stage</h3>
+  <h3 id="ch23.23-1-one-frame-stage-by-stage" data-sec="ch23.23-1-one-frame-stage-by-stage">23.1 One frame, stage by stage</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 520" role="img" aria-label="The frame pipeline: the touch controller reports a contact to the kernel; the system input service routes an event to the focused window; on the next vsync the app's main thread handles input, runs animations and app code, updates state, measures and lays out views, and records a display list; the render thread turns the display list into GPU commands; the GPU renders into a buffer; the system compositor (SurfaceFlinger, Core Animation render server, DWM) combines the app's buffer with the status bar and other windows; the display shows the frame at the following vsync.">
       <text x="20.0" y="66.0" class="bd">Touch controller</text><line x1="170" y1="80" x2="880" y2="80" stroke="#eef1f2"/><text x="20.0" y="128.0" class="bd">Kernel + input service</text><line x1="170" y1="142" x2="880" y2="142" stroke="#eef1f2"/><text x="20.0" y="190.0" class="bd">App main thread</text><line x1="170" y1="204" x2="880" y2="204" stroke="#eef1f2"/><text x="20.0" y="252.0" class="bd">App render thread</text><line x1="170" y1="266" x2="880" y2="266" stroke="#eef1f2"/><text x="20.0" y="314.0" class="bd">GPU</text><line x1="170" y1="328" x2="880" y2="328" stroke="#eef1f2"/><text x="20.0" y="376.0" class="bd">System compositor</text><line x1="170" y1="390" x2="880" y2="390" stroke="#eef1f2"/><text x="20.0" y="438.0" class="bd">Display</text><line x1="170" y1="452" x2="880" y2="452" stroke="#eef1f2"/><rect x="170.0" y="46.0" width="35.0" height="34.0" rx="4" class="b"/><text x="187.5" y="68.0" text-anchor="middle" class="s">sample</text><rect x="208.0" y="108.0" width="35.0" height="34.0" rx="4" class="b"/><text x="225.5" y="130.0" text-anchor="middle" class="s">route event</text><rect x="253.6" y="170.0" width="46.4" height="34.0" rx="4" class="h"/><text x="276.8" y="192.0" text-anchor="middle" class="s">input</text><rect x="303.0" y="170.0" width="73.0" height="34.0" rx="4" class="h"/><text x="339.5" y="192.0" text-anchor="middle" class="s">app code</text><rect x="379.0" y="170.0" width="61.6" height="34.0" rx="4" class="h"/><text x="409.8" y="192.0" text-anchor="middle" class="s">layout</text><rect x="443.6" y="170.0" width="42.6" height="34.0" rx="4" class="h"/><text x="464.9" y="192.0" text-anchor="middle" class="s">record</text><rect x="493.0" y="232.0" width="95.8" height="34.0" rx="4" class="t"/><text x="540.9" y="254.0" text-anchor="middle" class="s">GPU cmds</text><rect x="584.2" y="294.0" width="111.0" height="34.0" rx="4" class="b"/><text x="639.7" y="316.0" text-anchor="middle" class="s">render</text><rect x="702.0" y="356.0" width="65.4" height="34.0" rx="4" class="t"/><text x="734.7" y="378.0" text-anchor="middle" class="s">compose</text><line x1="170.0" y1="30" x2="170.0" y2="470" class="ld"/><text x="174.0" y="26.0" class="bd">vsync 1</text><line x1="804.6" y1="30" x2="804.6" y2="470" class="ld"/><text x="808.6" y="26.0" class="bd">vsync 2</text><rect x="804.6" y="418.0" width="75.4" height="34.0" rx="4" class="hf"/><text x="824.6" y="440.0" class="wt bd">shown</text><text x="170.0" y="500.0" class="s">0 ms</text><text x="487.3" y="500.0" text-anchor="middle" class="s">8.3 ms (120 Hz budget)</text><text x="804.6" y="500.0" text-anchor="middle" class="s">16.7 ms</text><text x="20.0" y="516.0" class="s">Illustrative 60 Hz frame; real systems overlap stages of consecutive frames (pipelining) and add one or two frames of latency.</text>
@@ -1567,7 +1568,7 @@ panic = "abort"</code></pre>
     <figcaption><b>Figure 23.1 — The frame pipeline.</b> The names differ (Android: Looper, Choreographer, RenderThread, SurfaceFlinger; iOS: RunLoop, Core Animation transaction, render server; Windows: message loop, DirectComposition, Desktop Window Manager; Chromium: main thread, compositor thread, GPU process) but the stages are the same. Each stage gets part of the frame budget; if the main thread alone takes 20 ms, no amount of GPU speed saves a 60 Hz frame.</figcaption>
   </figure>
 
-  <h3>23.2 The event loop at the heart of every app</h3>
+  <h3 id="ch23.23-2-the-event-loop-at-the-heart-of-every-app" data-sec="ch23.23-2-the-event-loop-at-the-heart-of-every-app">23.2 The event loop at the heart of every app</h3>
   <p>The main thread of every GUI app is an event loop, the same pattern as the Node.js event loop (Book 3, Chapter 4): wait for a message (a touch, a timer, a network callback, a vsync), run the code for it, repeat. Android calls it the <code>Looper</code>, Apple platforms the <code>RunLoop</code>, Windows the message loop (<code>GetMessage</code>/<code>DispatchMessage</code>), Flutter and Dart the event loop of the main isolate, JavaScript engines the task queue. Whatever runs inside one message delays every message behind it, including the next frame.</p>
   <pre><code>// Android: what the main thread does, simplified from Looper.loop()
 for (;;) {
@@ -1576,7 +1577,7 @@ for (;;) {
     // if dispatchMessage takes 200 ms, the screen freezes for 200 ms
 }</code></pre>
 
-  <h3>23.3 Kinds of jank and their causes</h3>
+  <h3 id="ch23.23-3-kinds-of-jank-and-their-causes" data-sec="ch23.23-3-kinds-of-jank-and-their-causes">23.3 Kinds of jank and their causes</h3>
   <table class="stack">
     <thead><tr><th>Symptom</th><th>Stage that overran</th><th>Typical cause</th></tr></thead>
     <tbody>
@@ -1601,7 +1602,7 @@ for (;;) {
   <h2 class="ch">How UI frameworks work</h2>
   <p class="lead">UI frameworks are the layer most app code talks to. Older toolkits are <em>imperative</em>: code creates view objects and mutates them. Modern ones (SwiftUI, Jetpack Compose, React, Flutter) are <em>declarative</em>: code describes what the UI should look like for a given state, and the framework works out what to change. Both end in the same frame pipeline.</p>
 
-  <h3>24.1 Imperative and declarative</h3>
+  <h3 id="ch24.24-1-imperative-and-declarative" data-sec="ch24.24-1-imperative-and-declarative">24.1 Imperative and declarative</h3>
   <pre><code>// Imperative (Android Views): find the object, mutate it
 counterText.setText("Count: " + count);
 button.setEnabled(count &lt; 10);
@@ -1626,7 +1627,7 @@ struct Counter: View {
     }
 }</code></pre>
 
-  <h3>24.2 What a declarative framework does underneath</h3>
+  <h3 id="ch24.24-2-what-a-declarative-framework-does-underneat" data-sec="ch24.24-2-what-a-declarative-framework-does-underneat">24.2 What a declarative framework does underneath</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 360" role="img" aria-label="Declarative update cycle: a state change marks dependent components dirty; the framework re-runs only those component functions to produce a new description tree; it compares the new tree with the previous one; it applies the minimal set of changes to the long-lived render objects or native views; layout and drawing then run only for what changed.">
       <rect x="20.0" y="20.0" width="164.0" height="70.0" rx="8" class="h"/><text x="102.0" y="50.0" text-anchor="middle" class="bd">State changes</text><text x="102.0" y="72.0" text-anchor="middle" class="s">count = 3</text><line x1="185.0" y1="55.0" x2="195.0" y2="55.0" class="l" marker-end="url(#a)"/><rect x="196.0" y="20.0" width="164.0" height="70.0" rx="8" class="b"/><text x="278.0" y="50.0" text-anchor="middle" class="bd">Re-run affected UI functions</text><text x="278.0" y="72.0" text-anchor="middle" class="s">new description tree</text><line x1="361.0" y1="55.0" x2="371.0" y2="55.0" class="l" marker-end="url(#a)"/><rect x="372.0" y="20.0" width="164.0" height="70.0" rx="8" class="t"/><text x="454.0" y="50.0" text-anchor="middle" class="bd">Diff old vs new</text><text x="454.0" y="72.0" text-anchor="middle" class="s">what actually changed?</text><line x1="537.0" y1="55.0" x2="547.0" y2="55.0" class="l" marker-end="url(#a)"/><rect x="548.0" y="20.0" width="164.0" height="70.0" rx="8" class="b"/><text x="630.0" y="50.0" text-anchor="middle" class="bd">Patch real objects</text><text x="630.0" y="72.0" text-anchor="middle" class="s">one Text updated</text><line x1="713.0" y1="55.0" x2="723.0" y2="55.0" class="l" marker-end="url(#a)"/><rect x="724.0" y="20.0" width="164.0" height="70.0" rx="8" class="w"/><text x="806.0" y="50.0" text-anchor="middle" class="bd">Layout + draw</text><text x="806.0" y="72.0" text-anchor="middle" class="s">only dirty region</text><text x="140.0" y="140.0" text-anchor="middle" class="bd">previous description</text><rect x="90.0" y="156.0" width="100.0" height="30.0" rx="5" class="w"/><text x="140.0" y="176.0" text-anchor="middle" class="s">Column</text><line x1="140.0" y1="187.0" x2="70.0" y2="224.0" class="l"/><rect x="20.0" y="226.0" width="100.0" height="30.0" rx="5" class="w"/><text x="70.0" y="246.0" text-anchor="middle" class="s">Text "2"</text><line x1="140.0" y1="187.0" x2="190.0" y2="224.0" class="l"/><rect x="140.0" y="226.0" width="100.0" height="30.0" rx="5" class="w"/><text x="190.0" y="246.0" text-anchor="middle" class="s">Button</text><text x="470.0" y="140.0" text-anchor="middle" class="bd">new description</text><rect x="420.0" y="156.0" width="100.0" height="30.0" rx="5" class="w"/><text x="470.0" y="176.0" text-anchor="middle" class="s">Column</text><line x1="470.0" y1="187.0" x2="400.0" y2="224.0" class="l"/><rect x="350.0" y="226.0" width="100.0" height="30.0" rx="5" class="hf"/><text x="400.0" y="246.0" text-anchor="middle" class="wt">Text "3"</text><line x1="470.0" y1="187.0" x2="520.0" y2="224.0" class="l"/><rect x="470.0" y="226.0" width="100.0" height="30.0" rx="5" class="w"/><text x="520.0" y="246.0" text-anchor="middle" class="s">Button</text><text x="770.0" y="140.0" text-anchor="middle" class="bd">long-lived views</text><rect x="680.0" y="156.0" width="180.0" height="150.0" rx="10" class="t"/><text x="770.0" y="186.0" text-anchor="middle" class="s">Column view</text><text x="770.0" y="216.0" text-anchor="middle" class="bd">Text view ← setText("3")</text><text x="770.0" y="246.0" text-anchor="middle" class="s">Button view (untouched)</text><text x="770.0" y="284.0" text-anchor="middle" class="s">persist across updates</text><line x1="600.0" y1="240.0" x2="678.0" y2="216.0" class="lh" marker-end="url(#ah)"/><text x="450.0" y="340.0" text-anchor="middle" class="s">Descriptions are cheap value objects rebuilt freely; views, render objects and native widgets are reused.</text>
@@ -1640,7 +1641,7 @@ struct Counter: View {
     <li><strong>State as narrow as possible.</strong> State held at the top of the tree invalidates everything below it on each change.</li>
   </ul>
 
-  <h3>24.3 Lists: never create what is not visible</h3>
+  <h3 id="ch24.24-3-lists-never-create-what-is-not-visible" data-sec="ch24.24-3-lists-never-create-what-is-not-visible">24.3 Lists: never create what is not visible</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 260" role="img" aria-label="Virtualised list: a data source of ten thousand items, of which only the dozen rows inside the viewport plus a small buffer exist as views; rows scrolling off the top are recycled and rebound with new data at the bottom.">
       <text x="20.0" y="20.0" class="bd">Data: 10 000 items</text><rect x="20.0" y="30.0" width="180.0" height="10.0" rx="2" class="w"/><rect x="20.0" y="42.0" width="180.0" height="10.0" rx="2" class="w"/><rect x="20.0" y="54.0" width="180.0" height="10.0" rx="2" class="w"/><rect x="20.0" y="66.0" width="180.0" height="10.0" rx="2" class="w"/><rect x="20.0" y="78.0" width="180.0" height="10.0" rx="2" class="w"/><rect x="20.0" y="90.0" width="180.0" height="10.0" rx="2" class="b"/><rect x="20.0" y="102.0" width="180.0" height="10.0" rx="2" class="b"/><rect x="20.0" y="114.0" width="180.0" height="10.0" rx="2" class="b"/><rect x="20.0" y="126.0" width="180.0" height="10.0" rx="2" class="b"/><rect x="20.0" y="138.0" width="180.0" height="10.0" rx="2" class="b"/><rect x="20.0" y="150.0" width="180.0" height="10.0" rx="2" class="b"/><rect x="20.0" y="162.0" width="180.0" height="10.0" rx="2" class="b"/><rect x="20.0" y="174.0" width="180.0" height="10.0" rx="2" class="w"/><rect x="20.0" y="186.0" width="180.0" height="10.0" rx="2" class="w"/><rect x="20.0" y="198.0" width="180.0" height="10.0" rx="2" class="w"/><rect x="20.0" y="210.0" width="180.0" height="10.0" rx="2" class="w"/><rect x="20.0" y="222.0" width="180.0" height="10.0" rx="2" class="w"/><rect x="20.0" y="234.0" width="180.0" height="10.0" rx="2" class="w"/><text x="110.0" y="258.0" text-anchor="middle" class="bd">…</text><rect x="330.0" y="40.0" width="230.0" height="190.0" rx="14" class="w"/><text x="445.0" y="32.0" text-anchor="middle" class="bd">Screen (viewport)</text><rect x="345.0" y="52.0" width="200.0" height="24.0" rx="4" class="t"/><text x="445.0" y="69.0" text-anchor="middle" class="s">row view #1 ← item 1205</text><rect x="345.0" y="81.0" width="200.0" height="24.0" rx="4" class="t"/><text x="445.0" y="98.0" text-anchor="middle" class="s">row view #2 ← item 1206</text><rect x="345.0" y="110.0" width="200.0" height="24.0" rx="4" class="t"/><text x="445.0" y="127.0" text-anchor="middle" class="s">row view #3 ← item 1207</text><rect x="345.0" y="139.0" width="200.0" height="24.0" rx="4" class="t"/><text x="445.0" y="156.0" text-anchor="middle" class="s">row view #4 ← item 1208</text><rect x="345.0" y="168.0" width="200.0" height="24.0" rx="4" class="t"/><text x="445.0" y="185.0" text-anchor="middle" class="s">row view #5 ← item 1209</text><rect x="345.0" y="197.0" width="200.0" height="24.0" rx="4" class="t"/><text x="445.0" y="214.0" text-anchor="middle" class="s">row view #6 ← item 1210</text><line x1="201.0" y1="90.0" x2="343.0" y2="64.0" class="ld" marker-end="url(#a)"/><line x1="201.0" y1="162.0" x2="343.0" y2="206.0" class="ld" marker-end="url(#a)"/><rect x="640.0" y="40.0" width="240.0" height="80.0" rx="10" class="h"/><text x="760.0" y="66.0" text-anchor="middle" class="bd">Recycle pool</text><text x="760.0" y="88.0" text-anchor="middle" class="s">rows that scrolled off</text><text x="760.0" y="106.0" text-anchor="middle" class="s">are rebound to new items</text><path d="M546,60 C600,40 620,60 638,70" class="lh" marker-end="url(#ah)"/><path d="M640,110 C610,200 590,210 548,206" class="lt" marker-end="url(#at)"/><text x="760.0" y="160.0" text-anchor="middle" class="bd">Views created: ~viewport + buffer</text><text x="760.0" y="180.0" text-anchor="middle" class="s">(about a dozen), not 10 000</text>
@@ -1669,27 +1670,27 @@ struct Counter: View {
     <figcaption><b>Figure 25.1 — Four ways to put pixels on a screen.</b> Native and React Native end in the platform's own widgets, so they automatically look and behave like the OS. Flutter and game engines draw their own widgets, so they look identical everywhere and must imitate platform behaviour. Electron and Tauri render HTML and CSS through a browser engine.</figcaption>
   </figure>
 
-  <h3>25.1 React Native</h3>
+  <h3 id="ch25.25-1-react-native" data-sec="ch25.25-1-react-native">25.1 React Native</h3>
   <ul>
     <li><strong>JavaScript engine.</strong> App code is bundled and run by <strong>Hermes</strong>, an engine designed for React Native that compiles JavaScript to bytecode at build time so start-up need not parse source. React Native 0.84 made Hermes V1 the default.</li>
     <li><strong>The New Architecture.</strong> The old asynchronous "bridge" serialised every message to JSON. Its replacement, <strong>JSI</strong>, lets JavaScript hold references to C++ objects and call them directly; <strong>TurboModules</strong> are native modules loaded lazily over JSI; <strong>Fabric</strong> is the renderer that builds a shadow tree in C++, lays it out with the Yoga flexbox engine and mounts real native views. Since React Native 0.82 the New Architecture is the only one.</li>
     <li><strong>Threads.</strong> JavaScript runs on its own thread; the UI thread mounts views. Heavy JavaScript blocks touch handling and state updates even though native scrolling continues, which is why animation libraries such as Reanimated run animation logic on the UI thread.</li>
   </ul>
 
-  <h3>25.2 Flutter</h3>
+  <h3 id="ch25.25-2-flutter" data-sec="ch25.25-2-flutter">25.2 Flutter</h3>
   <ul>
     <li>Dart code is compiled <strong>ahead of time</strong> to native ARM64 or x86-64 code for release builds (with a JIT and hot reload only in debug).</li>
     <li>Flutter does not use platform widgets. Its framework (widgets → elements → render objects) produces a layer tree, and its engine rasterises it with <strong>Impeller</strong> onto one GPU surface. Impeller compiles its shaders ahead of time, which removed the first-run "shader jank" of the older Skia path; it is the only renderer on iOS and the default on Android API 29+.</li>
     <li>Platform features (camera, Bluetooth, payments) are reached through <em>platform channels</em> or generated bindings to Kotlin/Swift code.</li>
   </ul>
 
-  <h3>25.3 Electron and Tauri on the desktop</h3>
+  <h3 id="ch25.25-3-electron-and-tauri-on-the-desktop" data-sec="ch25.25-3-electron-and-tauri-on-the-desktop">25.3 Electron and Tauri on the desktop</h3>
   <ul>
     <li><strong>Electron</strong> ships a full copy of Chromium plus Node.js with every app. VS Code, Slack, Discord and Microsoft Teams (earlier versions) are built this way. Each app has a main process (Node.js) and renderer processes (Chromium tabs); they talk over IPC. The cost is size (an installed app is usually well over 100 MB) and memory (each app runs its own browser).</li>
     <li><strong>Tauri</strong> uses the operating system's own webview (WebView2 on Windows, WKWebView on macOS, WebKitGTK on Linux) and a Rust backend, so installers can be a few megabytes. The trade-off is rendering differences between three browser engines.</li>
   </ul>
 
-  <h3>25.4 Choosing</h3>
+  <h3 id="ch25.25-4-choosing" data-sec="ch25.25-4-choosing">25.4 Choosing</h3>
   <table class="stack">
     <thead><tr><th></th><th>Native</th><th>React Native</th><th>Flutter</th><th>Kotlin Multiplatform</th><th>Electron / Tauri</th></tr></thead>
     <tbody>
@@ -1716,7 +1717,7 @@ struct Counter: View {
   <h2 class="ch">Concurrency and the main thread</h2>
   <p class="lead">One rule governs all client UI programming: only the main thread may touch the UI, and the main thread must never wait. Everything slow (network, disk, databases, image decoding, heavy computation) runs elsewhere and hands results back. Every modern platform language has built a concurrency model around this rule.</p>
 
-  <h3>26.1 Why the UI is single-threaded</h3>
+  <h3 id="ch26.26-1-why-the-ui-is-single-threaded" data-sec="ch26.26-1-why-the-ui-is-single-threaded">26.1 Why the UI is single-threaded</h3>
   <p>View trees are large mutable object graphs. Making every property thread-safe would require locks on every read and write, slowing every frame and inviting deadlocks. Instead, toolkits declare the UI <em>confined</em> to one thread and enforce it: Android throws <code>CalledFromWrongThreadException</code>, UIKit's Main Thread Checker reports violations, Swift's compiler rejects non-isolated access to <code>@MainActor</code> state.</p>
   <figure>
     <svg class="d" viewBox="0 0 900 300" role="img" aria-label="Correct versus wrong threading for a button that loads data: wrong, the main thread performs the network request and parsing for 800 milliseconds and the UI freezes; right, the main thread starts the work, a background thread or coroutine performs the request and parsing, and the result is posted back to the main thread, which updates the UI within a few milliseconds while frames continue.">
@@ -1725,7 +1726,7 @@ struct Counter: View {
     <figcaption><b>Figure 26.1 — The main thread starts work and receives results; it never performs the wait.</b> If the main thread is blocked for 5 seconds while the user is touching the screen, Android shows an "App Not Responding" (ANR) dialog. iOS's watchdog terminates apps that block the main thread for too long during launch and other critical transitions.</figcaption>
   </figure>
 
-  <h3>26.2 The same pattern in four languages</h3>
+  <h3 id="ch26.26-2-the-same-pattern-in-four-languages" data-sec="ch26.26-2-the-same-pattern-in-four-languages">26.2 The same pattern in four languages</h3>
   <pre><code>// Kotlin coroutines (Android): structured, lifecycle-scoped
 viewModelScope.launch {                       // starts on Dispatchers.Main
     val orders = withContext(Dispatchers.IO) { // suspends; the main thread is free
@@ -1750,7 +1751,7 @@ final parsed = await Isolate.run(() =&gt; parseHuge(raw)); // CPU work on anothe
 // JavaScript (React Native, Electron renderer): async I/O; CPU work in a worker
 const orders = await fetch(url).then(r =&gt; r.json());</code></pre>
 
-  <h3>26.3 Cancellation and lifecycles</h3>
+  <h3 id="ch26.26-3-cancellation-and-lifecycles" data-sec="ch26.26-3-cancellation-and-lifecycles">26.3 Cancellation and lifecycles</h3>
   <p>A request started by a screen should end when the screen goes away. Without that, a slow response arrives after the user has navigated elsewhere and updates a screen that no longer exists, leaks it, or overwrites newer data with older. Structured concurrency ties tasks to scopes: <code>viewModelScope</code> and <code>lifecycleScope</code> on Android, the <code>.task</code> modifier and task groups in SwiftUI, <code>AbortController</code> in JavaScript, <code>mounted</code> checks and cancellable operations in Flutter.</p>
   <div class="warn"><b>Races that only appear on real devices</b><p>Two requests for the same list fired by quick taps can return out of order, leaving the screen showing the older result. Keep only the latest request alive (cancel the previous one, or ignore results whose request ID is not the newest), and never mutate shared collections from several threads without a lock, an actor or a single-threaded dispatcher.</p></div>
 
@@ -1767,7 +1768,7 @@ const orders = await fetch(url).then(r =&gt; r.json());</code></pre>
   <h2 class="ch">Data on the device</h2>
   <p class="lead">Mobile apps live with unreliable networks and unpredictable termination, so most serious apps keep a local copy of their data. The choice of storage, and the way local and server data are reconciled, decides whether an app feels instant and trustworthy or slow and lossy.</p>
 
-  <h3>27.1 Where data can live</h3>
+  <h3 id="ch27.27-1-where-data-can-live" data-sec="ch27.27-1-where-data-can-live">27.1 Where data can live</h3>
   <table class="stack">
     <thead><tr><th>Kind of data</th><th>Android</th><th>Apple platforms</th><th>Cross-platform</th></tr></thead>
     <tbody>
@@ -1780,7 +1781,7 @@ const orders = await fetch(url).then(r =&gt; r.json());</code></pre>
   </table>
   <p><strong>SQLite</strong> is the most widely deployed database engine in the world and sits under almost every option above. It is a library inside the app process, not a server; it stores everything in one file, supports transactions, and in WAL mode lets readers proceed while one writer appends to the write-ahead log (the same idea as PostgreSQL's WAL, Book 4, Chapter 29). Schema changes between app versions require <strong>migrations</strong>; a missing migration crashes the app on update for every existing user.</p>
 
-  <h3>27.2 Offline-first architecture</h3>
+  <h3 id="ch27.27-2-offline-first-architecture" data-sec="ch27.27-2-offline-first-architecture">27.2 Offline-first architecture</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 340" role="img" aria-label="Offline-first data flow: the UI observes the local database and renders whatever it contains immediately; user actions write to the local database and to an outbox queue in the same transaction; a sync engine sends queued changes to the server when the network is available, with retries and idempotency keys, and pulls server changes since the last sync token back into the local database, which updates the UI automatically.">
       <rect x="20" y="40" width="170" height="80" rx="10" class="w"/><text x="105" y="74" text-anchor="middle" class="bd">UI</text><text x="105" y="94" text-anchor="middle" class="s">observes local data</text>
@@ -1817,14 +1818,14 @@ const orders = await fetch(url).then(r =&gt; r.json());</code></pre>
   <h2 class="ch">Networking from a device</h2>
   <p class="lead">Book 2 follows packets across the internet. Seen from a phone, the network has three extra properties: it changes underneath the app (Wi-Fi to cellular, tunnels, lifts), each use costs battery, and the OS enforces security rules on every connection.</p>
 
-  <h3>28.1 The client stack</h3>
+  <h3 id="ch28.28-1-the-client-stack" data-sec="ch28.28-1-the-client-stack">28.1 The client stack</h3>
   <ul>
     <li>Platform HTTP clients (<code>URLSession</code> on Apple platforms, OkHttp or Cronet on Android, Chromium's network stack in Electron) handle connection pooling, HTTP/2 and HTTP/3, TLS, caching and proxies. They are almost always better than raw sockets.</li>
     <li><strong>Security defaults.</strong> App Transport Security (iOS) and Android's network security configuration block plain-HTTP connections unless an exception is declared. Certificate pinning adds protection against intercepted TLS but breaks the app when certificates rotate unless backup pins are included; it should be a deliberate decision, not a copied snippet.</li>
     <li><strong>Path changes.</strong> When the device moves between networks, its IP address changes and TCP connections die; QUIC (HTTP/3) can migrate the connection (Book 2, Chapter 4). Apps should observe connectivity (<code>NWPathMonitor</code>, <code>ConnectivityManager</code>) to pause and resume sync, but must still treat every request as able to fail.</li>
   </ul>
 
-  <h3>28.2 Rules for requests from a phone</h3>
+  <h3 id="ch28.28-2-rules-for-requests-from-a-phone" data-sec="ch28.28-2-rules-for-requests-from-a-phone">28.2 Rules for requests from a phone</h3>
   <table class="stack">
     <thead><tr><th>Rule</th><th>Why</th></tr></thead>
     <tbody>
@@ -1837,7 +1838,7 @@ const orders = await fetch(url).then(r =&gt; r.json());</code></pre>
     </tbody>
   </table>
 
-  <h3>28.3 Images: the heaviest thing most apps load</h3>
+  <h3 id="ch28.28-3-images-the-heaviest-thing-most-apps-load" data-sec="ch28.28-3-images-the-heaviest-thing-most-apps-load">28.3 Images: the heaviest thing most apps load</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 250" role="img" aria-label="Image loading pipeline: check the memory cache of decoded bitmaps; if missing, check the disk cache of compressed files; if missing, download; decode on a background thread, downsampled to the size of the view rather than the full resolution; store in both caches; display on the main thread.">
       <rect x="20.0" y="40.0" width="160.0" height="70.0" rx="8" class="t"/><text x="100.0" y="70.0" text-anchor="middle" class="bd">Memory cache?</text><text x="100.0" y="90.0" text-anchor="middle" class="s">decoded bitmaps</text><line x1="181.0" y1="75.0" x2="195.0" y2="75.0" class="l" marker-end="url(#a)"/><rect x="196.0" y="40.0" width="160.0" height="70.0" rx="8" class="b"/><text x="276.0" y="70.0" text-anchor="middle" class="bd">Disk cache?</text><text x="276.0" y="90.0" text-anchor="middle" class="s">compressed files</text><line x1="357.0" y1="75.0" x2="371.0" y2="75.0" class="l" marker-end="url(#a)"/><rect x="372.0" y="40.0" width="160.0" height="70.0" rx="8" class="w"/><text x="452.0" y="70.0" text-anchor="middle" class="bd">Download</text><text x="452.0" y="90.0" text-anchor="middle" class="s">HTTP, cancellable</text><line x1="533.0" y1="75.0" x2="547.0" y2="75.0" class="l" marker-end="url(#a)"/><rect x="548.0" y="40.0" width="160.0" height="70.0" rx="8" class="h"/><text x="628.0" y="70.0" text-anchor="middle" class="bd">Decode, downsampled</text><text x="628.0" y="90.0" text-anchor="middle" class="s">background thread</text><line x1="709.0" y1="75.0" x2="723.0" y2="75.0" class="l" marker-end="url(#a)"/><rect x="724.0" y="40.0" width="160.0" height="70.0" rx="8" class="tf"/><text x="804.0" y="70.0" text-anchor="middle" class="wt bd">Display</text><text x="804.0" y="90.0" text-anchor="middle" class="wt">main thread</text><path d="M100,112 C100,190 780,190 780,112" class="lt" marker-end="url(#at)"/><text x="440.0" y="176.0" text-anchor="middle" class="s">hit: show immediately</text><text x="20.0" y="226.0" class="bd">4 000 × 3 000 decoded = 48 MB · decoded at 360 × 360 for a 120-pt avatar on a 3× screen ≈ 0.5 MB</text>
@@ -1859,7 +1860,7 @@ const orders = await fetch(url).then(r =&gt; r.json());</code></pre>
   <h2 class="ch">Performance, memory and battery</h2>
   <p class="lead">Users judge apps on four numbers they never see: how long the app takes to start, whether frames arrive on time, whether it crashes or freezes, and how much battery it drains. Each maps onto layers described earlier, and each has dedicated tools.</p>
 
-  <h3>29.1 Start-up</h3>
+  <h3 id="ch29.29-1-start-up" data-sec="ch29.29-1-start-up">29.1 Start-up</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 300" role="img" aria-label="Cold start timeline: the system creates the process and loads the runtime; the app's binary and libraries are loaded and linked; application initialisation code runs, often including SDK set-up; the first screen is created, laid out and drawn; the first frame is displayed; then content loads. Warm and hot starts skip the early phases.">
       <rect x="20.0" y="60.0" width="88.0" height="60.0" rx="4" class="w"/><text x="65.0" y="156.0" text-anchor="middle" class="s">Process + runtime</text><rect x="110.0" y="60.0" width="73.0" height="60.0" rx="4" class="b"/><text x="147.5" y="138.0" text-anchor="middle" class="s">Load + link binary</text><rect x="185.0" y="60.0" width="283.0" height="60.0" rx="4" class="hf"/><text x="327.5" y="95.0" text-anchor="middle" class="wt bd">App init (SDKs, DI)</text><rect x="470.0" y="60.0" width="163.0" height="60.0" rx="4" class="h"/><text x="552.5" y="95.0" text-anchor="middle" class="bd">First screen</text><rect x="635.0" y="60.0" width="28.0" height="60.0" rx="4" class="t"/><text x="650.0" y="156.0" text-anchor="middle" class="s">First frame</text><rect x="665.0" y="60.0" width="193.0" height="60.0" rx="4" class="b"/><text x="762.5" y="95.0" text-anchor="middle" class="bd">Content loads</text><line x1="20.0" y1="188.0" x2="665.0" y2="188.0" class="lt" marker-end="url(#at)"/><text x="20.0" y="206.0" class="s">time to initial display</text><line x1="20.0" y1="226.0" x2="860.0" y2="226.0" class="lh" marker-end="url(#ah)"/><text x="20.0" y="244.0" class="s">time to full display</text><text x="20.0" y="280.0" class="s">Illustrative cold start (milliseconds proportional). Warm starts skip the first two phases; hot starts skip all but the frame.</text><text x="20.0" y="36.0" class="bd">cold start</text>
@@ -1867,17 +1868,17 @@ const orders = await fetch(url).then(r =&gt; r.json());</code></pre>
     <figcaption><b>Figure 29.1 — A cold start.</b> A <em>cold</em> start creates the process from nothing; a <em>warm</em> start reuses the process but recreates the screen; a <em>hot</em> start only brings an existing screen to the front. Most cold-start time is spent in the app's own initialisation: analytics, crash reporting, dependency injection and feature-flag SDKs all initialising synchronously before the first frame. Deferring them, and on Android shipping baseline profiles, are the usual fixes.</figcaption>
   </figure>
 
-  <h3>29.2 Memory</h3>
+  <h3 id="ch29.29-2-memory" data-sec="ch29.29-2-memory">29.2 Memory</h3>
   <ul>
     <li><strong>Leaks</strong> keep objects alive after their screen has gone: listeners and callbacks never removed, static references to screens or contexts, retain cycles in Swift closures, timers not invalidated, subscriptions not cancelled. Each opening of the screen adds another copy until the OS kills the app.</li>
     <li><strong>Spikes</strong> come from loading everything at once: full-resolution images, entire tables or large JSON documents in memory.</li>
     <li><strong>Churn</strong> (allocating and discarding many objects per frame) does not grow memory but costs GC or reference-counting time, and shows up as periodic frame drops.</li>
   </ul>
 
-  <h3>29.3 Battery</h3>
+  <h3 id="ch29.29-3-battery" data-sec="ch29.29-3-battery">29.3 Battery</h3>
   <p>Energy problems are almost always one of four things: the CPU kept awake (busy loops, frequent timers, wake locks not released), the radio kept awake (polling, unbatched analytics), location requested at high accuracy too often, or the screen redrawn when nothing changed (animations running off-screen, continuous re-rendering). Both platforms attribute battery use per app in system settings, and stores flag apps with excessive wake-ups.</p>
 
-  <h3>29.4 Tools</h3>
+  <h3 id="ch29.29-4-tools" data-sec="ch29.29-4-tools">29.4 Tools</h3>
   <table class="stack">
     <thead><tr><th>Question</th><th>Android</th><th>Apple platforms</th><th>Cross-platform / desktop</th></tr></thead>
     <tbody>
@@ -1911,7 +1912,7 @@ const orders = await fetch(url).then(r =&gt; r.json());</code></pre>
     <figcaption><b>Figure 30.1 — Four release pipelines.</b> All share the same idea: a cryptographic signature proves who built the app and that it has not been modified, and a platform authority (store review, notarization, reputation systems) decides whether users can run it without warnings. Losing an Android upload key is recoverable with Play App Signing; leaking any signing key lets an attacker publish "updates" in the developer's name.</figcaption>
   </figure>
 
-  <h3>30.1 Updates</h3>
+  <h3 id="ch30.30-1-updates" data-sec="ch30.30-1-updates">30.1 Updates</h3>
   <ul>
     <li><strong>Store updates</strong> replace the whole app. Users update at different speeds, so servers must support several app versions at once: APIs need versioning and backward compatibility for months, and a "minimum supported version" check is the emergency brake.</li>
     <li><strong>Over-the-air updates</strong> (Expo EAS Update, other code-push services) replace only the JavaScript bundle and assets of React Native apps. Store policies permit this for interpreted code as long as the app's purpose does not change; native code changes always require a store release.</li>
@@ -1919,7 +1920,7 @@ const orders = await fetch(url).then(r =&gt; r.json());</code></pre>
     <li><strong>Staged rollouts and feature flags</strong> release to 1%, 5%, 20%… of users while crash rates are watched; server-controlled flags disable a broken feature without waiting for review.</li>
   </ul>
 
-  <h3>30.2 Crash reports and symbolication</h3>
+  <h3 id="ch30.30-2-crash-reports-and-symbolication" data-sec="ch30.30-2-crash-reports-and-symbolication">30.2 Crash reports and symbolication</h3>
   <p>Release builds are optimised and, on Android, obfuscated by R8; a raw crash trace shows addresses or renamed methods such as <code>a.b.c()</code>. Uploading the matching <strong>dSYM</strong> files (Apple), <strong>R8 mapping files</strong> (Android), source maps (JavaScript) or debug symbols (Flutter, native code) to the crash-reporting service turns them back into file names and line numbers. A release pipeline that does not archive these files makes production crashes nearly impossible to diagnose.</p>
 
   <div class="sum"><h4>Chapter summary</h4><ul>
@@ -1936,7 +1937,7 @@ const orders = await fetch(url).then(r =&gt; r.json());</code></pre>
   <h2 class="ch">Mobile apps</h2>
   <p class="lead">Mobile apps are archives with a strict internal layout, mandatory signatures and a single distribution channel per platform in most markets. The phone verifies, installs and often recompiles them, then runs each one in its own sandbox.</p>
 
-  <h3>31.1 Android: APK and AAB</h3>
+  <h3 id="ch31.31-1-android-apk-and-aab" data-sec="ch31.31-1-android-apk-and-aab">31.1 Android: APK and AAB</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 340" role="img" aria-label="An APK is a ZIP containing AndroidManifest.xml in binary XML, classes.dex files with Dalvik bytecode, resources.arsc and the res folder of compiled resources, an assets folder of raw files, lib folders with native .so libraries per CPU architecture, and signature data in META-INF and the APK Signing Block placed just before the ZIP central directory.">
       <rect x="20" y="20" width="560" height="300" rx="12" class="w"/>
@@ -1960,7 +1961,7 @@ const orders = await fetch(url).then(r =&gt; r.json());</code></pre>
     <figcaption><b>Figure 31.1 — Inside an APK.</b> Because the v2/v3 signature covers the ZIP contents and central directory as a whole, any modification to the file invalidates it. The Android Runtime (ART) combines an interpreter, a JIT and ahead-of-time compilation guided by profiles of how users actually run the app.</figcaption>
   </figure>
 
-  <h3>31.2 iOS: IPA</h3>
+  <h3 id="ch31.31-2-ios-ipa" data-sec="ch31.31-2-ios-ipa">31.2 iOS: IPA</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 290" role="img" aria-label="An IPA is a ZIP with a Payload folder containing the .app bundle: the arm64 Mach-O executable, Info.plist, Assets.car compiled asset catalogue, compiled storyboards, embedded frameworks, the embedded provisioning profile and the code signature. The App Store re-signs and encrypts the binary and thins the app for each device.">
       <rect x="20" y="20" width="520" height="250" rx="12" class="w"/>
@@ -2000,7 +2001,7 @@ const orders = await fetch(url).then(r =&gt; r.json());</code></pre>
   <h2 class="ch">Desktop platforms</h2>
   <p class="lead">Desktop apps run on more powerful hardware with fewer restrictions, but they face their own layers: a window system and compositor shared with every other app, many windows, keyboards and mice, menus, file systems the user browses directly, monitors of different densities, and long-running processes nobody suspends.</p>
 
-  <h3>32.1 Windows, compositors and display servers</h3>
+  <h3 id="ch32.32-1-windows-compositors-and-display-servers" data-sec="ch32.32-1-windows-compositors-and-display-servers">32.1 Windows, compositors and display servers</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 320" role="img" aria-label="Desktop composition: each application renders its windows into its own off-screen buffers using the GPU; the system compositor, the Desktop Window Manager on Windows, WindowServer on macOS or a Wayland compositor on Linux, combines all window buffers with shadows, transparency and animations into the final screen image; input events flow from the compositor to the application that owns the window under the pointer or with keyboard focus.">
       <rect x="20.0" y="20.0" width="200.0" height="80.0" rx="8" class="b"/><text x="120.0" y="56.0" text-anchor="middle" class="bd">Browser</text><text x="120.0" y="76.0" text-anchor="middle" class="s">renders own buffer (GPU)</text><line x1="221.0" y1="60.0" x2="358.0" y2="150.0" class="l" marker-end="url(#a)"/><rect x="20.0" y="116.0" width="200.0" height="80.0" rx="8" class="t"/><text x="120.0" y="152.0" text-anchor="middle" class="bd">IDE (Electron)</text><text x="120.0" y="172.0" text-anchor="middle" class="s">renders own buffer (GPU)</text><line x1="221.0" y1="156.0" x2="358.0" y2="150.0" class="l" marker-end="url(#a)"/><rect x="20.0" y="212.0" width="200.0" height="80.0" rx="8" class="h"/><text x="120.0" y="248.0" text-anchor="middle" class="bd">Mail (native)</text><text x="120.0" y="268.0" text-anchor="middle" class="s">renders own buffer (GPU)</text><line x1="221.0" y1="252.0" x2="358.0" y2="150.0" class="l" marker-end="url(#a)"/><rect x="360.0" y="80.0" width="230.0" height="150.0" rx="12" class="hf"/><text x="475.0" y="120.0" text-anchor="middle" class="wt t1">Compositor</text><text x="475.0" y="146.0" text-anchor="middle" class="wt">DWM · WindowServer</text><text x="475.0" y="166.0" text-anchor="middle" class="wt">Wayland compositor</text><text x="475.0" y="196.0" text-anchor="middle" class="wt">shadows, blur, animation</text><line x1="591.0" y1="155.0" x2="668.0" y2="155.0" class="l" marker-end="url(#a)"/><rect x="670.0" y="60.0" width="210.0" height="190.0" rx="10" class="w"/><rect x="690.0" y="80.0" width="120.0" height="80.0" rx="4" class="b"/><rect x="740.0" y="120.0" width="120.0" height="90.0" rx="4" class="t"/><rect x="700.0" y="170.0" width="110.0" height="60.0" rx="4" class="h"/><text x="775.0" y="272.0" text-anchor="middle" class="bd">screen</text><path d="M475,232 C475,300 120,300 120,262" class="lt" marker-end="url(#at)"/><text x="300.0" y="310.0" text-anchor="middle" class="s">input routed back to the focused / hovered window</text>
@@ -2008,7 +2009,7 @@ const orders = await fetch(url).then(r =&gt; r.json());</code></pre>
     <figcaption><b>Figure 32.1 — Every desktop is composited.</b> Applications no longer draw directly on the screen; they render into buffers and a compositor assembles the desktop. On Linux, the older X11 protocol (one server that every app can inspect, including other apps' keystrokes) is being replaced by <strong>Wayland</strong>, where the compositor is the display server and apps are isolated from each other, which is why screen recording and global hotkeys there go through explicit portals.</figcaption>
   </figure>
 
-  <h3>32.2 Native toolkits</h3>
+  <h3 id="ch32.32-2-native-toolkits" data-sec="ch32.32-2-native-toolkits">32.2 Native toolkits</h3>
   <table class="stack">
     <thead><tr><th>Platform</th><th>Lowest level</th><th>Common toolkits</th><th>Notes</th></tr></thead>
     <tbody>
@@ -2026,7 +2027,7 @@ while (GetMessage(&amp;msg, NULL, 0, 0) &gt; 0) {   // waits for input, paint, t
 }
 // WPF, WinUI, Electron and Qt on Windows all run a loop equivalent to this one.</code></pre>
 
-  <h3>32.3 What desktop apps must handle that phones hide</h3>
+  <h3 id="ch32.32-3-what-desktop-apps-must-handle-that-phones-h" data-sec="ch32.32-3-what-desktop-apps-must-handle-that-phones-h">32.3 What desktop apps must handle that phones hide</h3>
   <ul>
     <li><strong>High-DPI and multiple monitors.</strong> UI is laid out in device-independent units (points, DIPs) and scaled by 100%, 125%, 150%, 200%; a window dragged between monitors changes scale. Bitmaps need several resolutions.</li>
     <li><strong>Keyboard, mouse, menus and accessibility.</strong> Shortcuts, focus order, context menus, drag and drop, and screen-reader support are expected rather than optional.</li>
@@ -2047,7 +2048,7 @@ while (GetMessage(&amp;msg, NULL, 0, 0) &gt; 0) {   // waits for input, paint, t
   <h2 class="ch">Desktop applications</h2>
   <p class="lead">A desktop application is an executable plus resources, organised around an event loop that receives input from the operating system and draws into a window. Frameworks differ in how much of that machinery they bring with them, which decides their size, speed and look.</p>
 
-  <h3>33.1 How a GUI application works</h3>
+  <h3 id="ch33.33-1-how-a-gui-application-works" data-sec="ch33.33-1-how-a-gui-application-works">33.1 How a GUI application works</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 320" role="img" aria-label="Input from keyboard, mouse and touch goes to the operating system, which routes events to the focused window's message queue; the application's event loop takes each event, updates its state and redraws its window through a graphics API on the GPU; the system compositor combines all windows into the final frame for the display.">
       <rect x="20" y="40" width="130" height="90" rx="8" class="w"/><text x="85" y="70" text-anchor="middle" class="bd">Input</text><text x="85" y="90" text-anchor="middle" class="s">keyboard, mouse,</text><text x="85" y="106" text-anchor="middle" class="s">touch, pen</text>
@@ -2076,7 +2077,7 @@ while (GetMessageW(&amp;msg, NULL, 0, 0) &gt; 0) {   // waits for the next event
 
   <div class="note"><b>Framework families</b><p>Native toolkits and cross-platform desktop frameworks are covered in Chapter 32 and Chapter 25.</p></div>
 
-  <h3>33.2 What gets installed where</h3>
+  <h3 id="ch33.33-2-what-gets-installed-where" data-sec="ch33.33-2-what-gets-installed-where">33.2 What gets installed where</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 300" role="img" aria-label="Installed layouts: on Windows, files in Program Files, settings in AppData and the registry, a Start menu shortcut and an uninstall entry; on macOS, a single .app bundle folder containing Contents with Info.plist, the MacOS executable, Resources, Frameworks and the code signature; on Linux, binaries in /usr/bin, data in /usr/share and a .desktop launcher file.">
       <rect x="20" y="20" width="270" height="260" rx="10" class="w"/><text x="40" y="46" class="t1">Windows</text>
@@ -2121,7 +2122,7 @@ while (GetMessageW(&amp;msg, NULL, 0, 0) &gt; 0) {   // waits for the next event
   <h2 class="ch">Games</h2>
   <p class="lead">A game is a desktop or mobile application with an extreme real-time constraint: it must read input, simulate a world, and render a complete frame 60 or more times every second. Its files are therefore prepared ahead of time in exactly the form the GPU and the engine can use without conversion.</p>
 
-  <h3>34.1 The game loop and the frame budget</h3>
+  <h3 id="ch34.34-1-the-game-loop-and-the-frame-budget" data-sec="ch34.34-1-the-game-loop-and-the-frame-budget">34.1 The game loop and the frame budget</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 260" role="img" aria-label="A frame at 60 frames per second has a 16.7 millisecond budget: input is polled, the simulation advances physics and AI, the CPU builds and submits draw commands, and the GPU renders while the CPU starts the next frame; exceeding the budget causes a dropped frame and visible stutter.">
       <text x="20" y="30" class="t1">One frame at 60 fps = 16.7 ms</text>
@@ -2142,7 +2143,7 @@ while (GetMessageW(&amp;msg, NULL, 0, 0) &gt; 0) {   // waits for the next event
     <figcaption><b>Figure 34.1 — Real time leaves no slack.</b> A web request that takes 50 ms is fast; a frame that takes 50 ms is three dropped frames. This constraint explains almost every unusual choice in game file formats.</figcaption>
   </figure>
 
-  <h3>34.2 Cooking assets</h3>
+  <h3 id="ch34.34-2-cooking-assets" data-sec="ch34.34-2-cooking-assets">34.2 Cooking assets</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 290" role="img" aria-label="The asset pipeline: artists' source files such as PNG textures, FBX or glTF models, WAV audio and shader source are processed by the engine's cooker into platform-specific formats: GPU-compressed textures with mipmaps, optimised vertex buffers, compressed audio and compiled shader bytecode; these are packed into large archive files that the game streams at run time.">
       <rect x="20" y="30" width="200" height="230" rx="10" class="w"/><text x="120" y="56" text-anchor="middle" class="t1">Source assets</text>
@@ -2157,7 +2158,7 @@ while (GetMessageW(&amp;msg, NULL, 0, 0) &gt; 0) {   // waits for the next event
     <figcaption><b>Figure 34.2 — Assets are compiled, like code.</b> The cooked formats are faster to load because they need no decoding: the bytes are copied into GPU memory as they are. Large archives also turn thousands of small file opens into a few large sequential reads.</figcaption>
   </figure>
 
-  <h3>34.3 Why GPUs do not read PNG</h3>
+  <h3 id="ch34.34-3-why-gpus-do-not-read-png" data-sec="ch34.34-3-why-gpus-do-not-read-png">34.3 Why GPUs do not read PNG</h3>
   <figure>
     <svg class="d" viewBox="0 0 900 260" role="img" aria-label="A 4 by 4 block of pixels is 64 bytes uncompressed; block compression BC1 stores it as two endpoint colours plus sixteen 2-bit indices in 8 bytes, which the GPU decodes in hardware on every texture sample; a 4096 by 4096 texture drops from 64 MB to 8 MB.">
       <rect x="40" y="40" width="30" height="30" fill="rgb(11,93,99)" stroke="#fff" stroke-width=".8"/><rect x="70" y="40" width="30" height="30" fill="rgb(46,117,122)" stroke="#fff" stroke-width=".8"/><rect x="100" y="40" width="30" height="30" fill="rgb(82,141,145)" stroke="#fff" stroke-width=".8"/><rect x="130" y="40" width="30" height="30" fill="rgb(118,166,169)" stroke="#fff" stroke-width=".8"/><rect x="40" y="70" width="30" height="30" fill="rgb(46,117,122)" stroke="#fff" stroke-width=".8"/><rect x="70" y="70" width="30" height="30" fill="rgb(82,141,145)" stroke="#fff" stroke-width=".8"/><rect x="100" y="70" width="30" height="30" fill="rgb(118,166,169)" stroke="#fff" stroke-width=".8"/><rect x="130" y="70" width="30" height="30" fill="rgb(154,190,192)" stroke="#fff" stroke-width=".8"/><rect x="40" y="100" width="30" height="30" fill="rgb(82,141,145)" stroke="#fff" stroke-width=".8"/><rect x="70" y="100" width="30" height="30" fill="rgb(118,166,169)" stroke="#fff" stroke-width=".8"/><rect x="100" y="100" width="30" height="30" fill="rgb(154,190,192)" stroke="#fff" stroke-width=".8"/><rect x="130" y="100" width="30" height="30" fill="rgb(190,214,215)" stroke="#fff" stroke-width=".8"/><rect x="40" y="130" width="30" height="30" fill="rgb(118,166,169)" stroke="#fff" stroke-width=".8"/><rect x="70" y="130" width="30" height="30" fill="rgb(154,190,192)" stroke="#fff" stroke-width=".8"/><rect x="100" y="130" width="30" height="30" fill="rgb(190,214,215)" stroke="#fff" stroke-width=".8"/><rect x="130" y="130" width="30" height="30" fill="rgb(226,239,239)" stroke="#fff" stroke-width=".8"/><text x="100.0" y="24.0" text-anchor="middle" class="bd">4 × 4 pixels (RGBA8)</text><text x="100.0" y="180.0" text-anchor="middle" class="s">16 × 4 = 64 bytes</text><line x1="180" y1="100" x2="300" y2="100" class="lt" marker-end="url(#at)"/><text x="240.0" y="92.0" text-anchor="middle" class="s">BC1 encode</text><rect x="320" y="40" width="40" height="40" fill="rgb(11,93,99)"/><rect x="320" y="90" width="40" height="40" fill="rgb(226,239,239)" stroke="#b9c3c6"/><text x="370.0" y="64.0" class="s">colour 0 (16 bits)</text><text x="370.0" y="114.0" class="s">colour 1 (16 bits)</text><rect x="500" y="40" width="30" height="30" class="w"/><text x="515.0" y="60.0" text-anchor="middle" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">0</text><rect x="530" y="40" width="30" height="30" class="w"/><text x="545.0" y="60.0" text-anchor="middle" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">0</text><rect x="560" y="40" width="30" height="30" class="w"/><text x="575.0" y="60.0" text-anchor="middle" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">1</text><rect x="590" y="40" width="30" height="30" class="w"/><text x="605.0" y="60.0" text-anchor="middle" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">2</text><rect x="500" y="70" width="30" height="30" class="w"/><text x="515.0" y="90.0" text-anchor="middle" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">0</text><rect x="530" y="70" width="30" height="30" class="w"/><text x="545.0" y="90.0" text-anchor="middle" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">1</text><rect x="560" y="70" width="30" height="30" class="w"/><text x="575.0" y="90.0" text-anchor="middle" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">2</text><rect x="590" y="70" width="30" height="30" class="w"/><text x="605.0" y="90.0" text-anchor="middle" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">2</text><rect x="500" y="100" width="30" height="30" class="w"/><text x="515.0" y="120.0" text-anchor="middle" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">1</text><rect x="530" y="100" width="30" height="30" class="w"/><text x="545.0" y="120.0" text-anchor="middle" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">2</text><rect x="560" y="100" width="30" height="30" class="w"/><text x="575.0" y="120.0" text-anchor="middle" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">2</text><rect x="590" y="100" width="30" height="30" class="w"/><text x="605.0" y="120.0" text-anchor="middle" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">2</text><rect x="500" y="130" width="30" height="30" class="w"/><text x="515.0" y="150.0" text-anchor="middle" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">2</text><rect x="530" y="130" width="30" height="30" class="w"/><text x="545.0" y="150.0" text-anchor="middle" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">2</text><rect x="560" y="130" width="30" height="30" class="w"/><text x="575.0" y="150.0" text-anchor="middle" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">2</text><rect x="590" y="130" width="30" height="30" class="w"/><text x="605.0" y="150.0" text-anchor="middle" class="s" font-family="BookMono, DejaVu Sans Mono, monospace">3</text><text x="560.0" y="24.0" text-anchor="middle" class="bd">16 × 2-bit indices</text><text x="560.0" y="180.0" text-anchor="middle" class="s">= 8 bytes total, 8 : 1</text><text x="700.0" y="60.0" class="s">index 0, 1 = the endpoints</text><text x="700.0" y="78.0" class="s">2, 3 = blends between them</text><text x="700.0" y="110.0" class="s">the GPU decodes this in</text><text x="700.0" y="128.0" class="s">hardware on every sample</text><text x="150.0" y="212.0" text-anchor="end" class="s">4096² RGBA8</text><rect x="160" y="200" width="384" height="14" class="h"/><text x="550.0" y="212.0" class="s">64 MB (+⅓ with mipmaps)</text><text x="150.0" y="232.0" text-anchor="end" class="s">4096² BC7</text><rect x="160" y="220" width="96" height="14" class="t"/><text x="262.0" y="232.0" class="s">16 MB (+⅓ with mipmaps)</text><text x="150.0" y="252.0" text-anchor="end" class="s">4096² BC1</text><rect x="160" y="240" width="48" height="14" class="t"/><text x="214.0" y="252.0" class="s">8 MB (+⅓ with mipmaps)</text>
@@ -2165,14 +2166,14 @@ while (GetMessageW(&amp;msg, NULL, 0, 0) &gt; 0) {   // waits for the next event
     <figcaption><b>Figure 34.3 — Block compression.</b> PNG and JPEG must be fully decoded before use and expand to full size in memory. GPU formats (BC1–BC7 on PC and consoles, ASTC and ETC2 on mobile) stay compressed in video memory and are decoded by texture hardware during sampling. <em>Mipmaps</em>, pre-shrunk copies at half, quarter and smaller sizes, add one third to each texture but keep distant surfaces fast and sharp.</figcaption>
   </figure>
 
-  <h3>34.4 Code, shaders and engines</h3>
+  <h3 id="ch34.34-4-code-shaders-and-engines" data-sec="ch34.34-4-code-shaders-and-engines">34.4 Code, shaders and engines</h3>
   <ul>
     <li><strong>Engine and game code</strong> is native: Unreal is C++; Unity scripts are C# compiled to IL and, on consoles and iOS, translated to C++ by IL2CPP and compiled natively; Godot runs GDScript in its own VM or C# on .NET.</li>
     <li><strong>Shaders</strong> are small programs for the GPU. They are compiled to intermediate bytecode (DXIL for Direct3D 12, SPIR-V for Vulkan, Metal libraries for Apple) and then to the specific GPU's instructions by the driver. When that last step happens during play, players see "shader compilation stutter"; engines precompile pipelines on loading screens and cache them.</li>
     <li><strong>Graphics APIs</strong> (Direct3D 12, Vulkan, Metal) are how the CPU submits work to the GPU; the driver translates it for the hardware.</li>
   </ul>
 
-  <h3>34.5 Why games are 100 GB</h3>
+  <h3 id="ch34.34-5-why-games-are-100-gb" data-sec="ch34.34-5-why-games-are-100-gb">34.5 Why games are 100 GB</h3>
   <ul>
     <li>Textures at up to 4K resolution for thousands of materials, each with colour, normal, roughness maps and mip chains.</li>
     <li>Audio and voice in many languages, often lightly compressed so it decodes cheaply in real time.</li>
@@ -2191,7 +2192,7 @@ while (GetMessageW(&amp;msg, NULL, 0, 0) &gt; 0) {   // waits for the next event
 <!-- ================= CHAPTER 35 ================= -->
 <section class="chapter" id="ch35"><div class="wrap">
   <span class="chno">Part V · Chapter 35</span>
-  <h2 class="ch">One tap end to end</h2>
+  <h2 class="ch" data-sec="ch35.all">One tap end to end</h2>
   <p class="lead">This chapter follows a single action through every layer of the book: a user taps "Load orders" in a React Native app on an Android phone, the app fetches data from a server, and a list appears. Timings are illustrative orders of magnitude for a mid-range phone on a good connection.</p>
 
   <figure>
@@ -2218,7 +2219,7 @@ while (GetMessageW(&amp;msg, NULL, 0, 0) &gt; 0) {   // waits for the next event
   <h2 class="ch">Reviewing AI-generated app code</h2>
   <p class="lead">AI assistants produce app code that compiles and usually works in a demo on a fast phone. The problems they introduce are almost never syntax; they are layer problems: work on the wrong thread, memory held too long, lifecycles ignored, secrets shipped, permissions assumed. Each question below comes from a chapter of this book and can be checked in minutes.</p>
 
-  <h3>36.1 A review checklist by layer</h3>
+  <h3 id="ch36.36-1-a-review-checklist-by-layer" data-sec="ch36.36-1-a-review-checklist-by-layer">36.1 A review checklist by layer</h3>
   <table class="stack">
     <thead><tr><th>Layer</th><th>Question to ask of the code</th><th>Red flags</th><th>Chapter</th></tr></thead>
     <tbody>
@@ -2235,7 +2236,7 @@ while (GetMessageW(&amp;msg, NULL, 0, 0) &gt; 0) {   // waits for the next event
     </tbody>
   </table>
 
-  <h3>36.2 A typical generated component, reviewed</h3>
+  <h3 id="ch36.36-2-a-typical-generated-component-reviewed" data-sec="ch36.36-2-a-typical-generated-component-reviewed">36.2 A typical generated component, reviewed</h3>
   <pre><code>// As commonly generated: works in a demo
 export function Orders() {
   const [orders, setOrders] = useState([]);
@@ -2326,7 +2327,7 @@ export function Orders({ authToken }: { authToken: string }) {
 }</code></pre>
   <p>Every change maps to a layer: the secret moved to the server (Chapter 6), the request became cancellable and time-limited (Chapters 26 and 28), errors became visible states, the list became virtualised with stable keys (Chapter 24), and images go through a cache that decodes at display size (Chapter 28). Pagination and offline caching (Chapter 27) are the next steps for a production screen.</p>
 
-  <h3>36.3 Asking better questions of an assistant</h3>
+  <h3 id="ch36.36-3-asking-better-questions-of-an-assistant" data-sec="ch36.36-3-asking-better-questions-of-an-assistant">36.3 Asking better questions of an assistant</h3>
   <ul>
     <li>Name the layer constraints in the request: "run parsing off the main thread", "cancel on unmount", "virtualised list with stable keys", "no secrets in the client", "handle permission denial".</li>
     <li>Ask the assistant to explain which thread each part of its code runs on and what happens if the app is backgrounded or killed halfway through.</li>
@@ -2339,7 +2340,7 @@ export function Orders({ authToken }: { authToken: string }) {
 <section class="chapter" id="appx"><div class="wrap">
   <span class="chno">Appendix</span>
   <h2 class="ch">Reference tables</h2>
-  <h3>A.1 Numbers to know on a device</h3>
+  <h3 id="appx.a-1-numbers-to-know-on-a-device" data-sec="appx.a-1-numbers-to-know-on-a-device">A.1 Numbers to know on a device</h3>
   <table class="stack">
     <thead><tr><th>Quantity</th><th>Typical value</th><th>Why it matters</th></tr></thead>
     <tbody>
@@ -2355,7 +2356,7 @@ export function Orders({ authToken }: { authToken: string }) {
   </table>
 
   
-  <h3>A.2 Extension reference</h3>
+  <h3 id="appx.a-2-extension-reference" data-sec="appx.a-2-extension-reference">A.2 Extension reference</h3>
   <table class="stack">
     <thead><tr><th>Group</th><th>Extensions</th><th>What they are</th></tr></thead>
     <tbody>
@@ -2377,7 +2378,7 @@ export function Orders({ authToken }: { authToken: string }) {
   </table>
 
   
-  <h3>A.3 More magic numbers</h3>
+  <h3 id="appx.a-3-more-magic-numbers" data-sec="appx.a-3-more-magic-numbers">A.3 More magic numbers</h3>
   <table>
     <thead><tr><th>Format</th><th>Signature</th></tr></thead>
     <tbody>
@@ -2398,7 +2399,7 @@ export function Orders({ authToken }: { authToken: string }) {
   </table>
 
   
-  <h3>A.4 Tools for looking inside files</h3>
+  <h3 id="appx.a-4-tools-for-looking-inside-files" data-sec="appx.a-4-tools-for-looking-inside-files">A.4 Tools for looking inside files</h3>
   <table class="stack">
     <thead><tr><th>Need</th><th>Windows</th><th>Linux / macOS</th></tr></thead>
     <tbody>
@@ -2413,7 +2414,7 @@ export function Orders({ authToken }: { authToken: string }) {
   </table>
 
   
-  <h3>A.5 Glossary</h3>
+  <h3 id="appx.a-5-glossary" data-sec="appx.a-5-glossary">A.5 Glossary</h3>
   <table class="stack">
     <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
     <tbody>
