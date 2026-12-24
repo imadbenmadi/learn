@@ -1,0 +1,73 @@
+
+<!-- ================= CHAPTER 20 ================= -->
+<section class="chapter" id="ch20"><div class="wrap">
+  <span class="chno">Part IV · Designs worked end to end · Chapter 20</span>
+  <h2 class="ch">Notification system</h2>
+  <p class="pre"><b>Read first:</b> Chapters 9–11.</p>
+  <p class="lead">Almost every product sends notifications: email confirmations, SMS codes, mobile push, in-app alerts, webhooks to partners. A shared notification platform handles channels, templates, user preferences, delivery tracking, retries and limits, so product teams only say "notify user X of event Y". The design is a pipeline of queues with careful attention to duplicates, priorities and third-party limits.</p>
+
+  <h3>20.1 Requirements</h3>
+  <ul>
+    <li><b>Channels</b>: email, SMS, mobile push (APNs, FCM), in-app inbox, webhooks.</li>
+    <li><b>Types</b>: transactional (password reset, booking confirmation; must arrive within seconds), operational (invoice ready), marketing (campaigns to millions; must respect opt-outs and quiet hours).</li>
+    <li><b>Preferences</b>: per user, per category and channel; legal unsubscribe; quiet hours in the user's time zone.</li>
+    <li><b>Guarantees</b>: no duplicates for transactional messages; at most N marketing messages per user per day; full delivery status per message.</li>
+    <li><b>Scale</b>: 20 million transactional messages/day, campaigns of 5 million messages to be delivered within an hour.</li>
+  </ul>
+
+  <h3>20.2 Estimates</h3>
+  <p>20 million/day ≈ 230/s on average, peaks of perhaps 2,000/s. A campaign of 5 million in one hour adds ≈ 1,400/s. Providers impose their own limits (an SMS provider might allow 100 messages/s per sender; email providers throttle per domain and watch reputation), so the system must pace output per provider and keep priority traffic flowing while a campaign runs.</p>
+
+  <h3>20.3 API</h3>
+  <pre><code>POST /v1/notifications
+{ "idempotency_key": "booking-8812-confirmed",
+  "user_id": "u_381", "category": "booking", "priority": "high",
+  "template": "booking_confirmed", "data": { "clinic": "...", "starts_at": "..." },
+  "channels": ["push", "email"] }                       <span class="c"># optional; default from preferences</span>
+-&gt; 202 { "notification_id": "n_..." }
+GET /v1/notifications/{id}   -&gt; status per channel: queued | sent | delivered | failed | suppressed</code></pre>
+
+  <h3>20.4 Architecture</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 320" role="img" aria-label="Notification pipeline. Producers call the notification API, which checks the idempotency key, stores the request and enqueues it. The router loads user preferences and contact details, applies opt-outs, quiet hours and frequency caps, renders templates, and enqueues one message per channel into separate high and low priority queues per channel. Channel workers send through providers with per-provider rate limits and retries, then record status. Provider callbacks such as delivery receipts and bounces update status and suppression lists.">
+      {{NOTIFY}}
+    </svg>
+    <figcaption><b>Figure 20.1 — Notification pipeline.</b> Separate queues per channel and priority keep password resets flowing during a campaign.</figcaption>
+  </figure>
+  <ol>
+    <li><b>Intake</b>: the API validates, deduplicates by idempotency key (unique constraint), stores the notification and enqueues it. Internal services may also publish domain events that a subscriber turns into notifications, which keeps producers unaware of channels.</li>
+    <li><b>Routing</b>: load preferences and contact data; drop channels the user opted out of; defer non-urgent messages during quiet hours; apply frequency caps; render the template in the user's language; create one delivery task per channel.</li>
+    <li><b>Channel queues</b> separated by channel and priority: a slow SMS provider does not delay emails, and a marketing campaign in the low-priority queue never blocks password resets in the high-priority queue.</li>
+    <li><b>Workers</b> send through providers, paced by a per-provider rate limiter (Chapter 19), with retries and backoff for transient errors and failover to a secondary provider for critical channels.</li>
+    <li><b>Feedback</b>: providers report delivery, bounces, complaints and unsubscribes by webhook; the system updates message status and suppression lists (hard-bounced emails and invalid numbers are never retried).</li>
+  </ol>
+
+  <h3>20.5 Duplicates</h3>
+  <p>Duplicates arise from producer retries (solved by idempotency keys), queue redelivery (solved by recording a per-channel delivery id before sending and checking it), and provider timeouts where the message may or may not have been sent. The last case cannot be fully solved: retrying risks a duplicate, not retrying risks a loss. Providers that accept an idempotency key remove the ambiguity; otherwise transactional channels prefer the duplicate (two booking confirmations annoy, zero confuse) and one-time codes include enough context that a duplicate is harmless.</p>
+
+  <h3>20.6 Campaigns</h3>
+  <p>Campaigns are planned jobs, not five million API calls. The campaign service selects the audience in batches from the analytical store or user database (respecting opt-outs at selection time and again at send time), writes delivery tasks at a controlled rate into the low-priority queues, and tracks progress so a campaign can be paused or cancelled. Sending is spread to respect provider throughput and domain reputation, and quiet hours apply per recipient's time zone, which naturally spreads a global campaign.</p>
+
+  <h3>20.7 In-app inbox and push</h3>
+  <p>The in-app inbox is a per-user list of notifications (partitioned by user id, newest first, with read flags), read when the app opens and updated live over a WebSocket or SSE connection if the user is online (Chapter 21's connection layer). Push notifications need device tokens per user, refreshed by the app and removed when providers report them invalid; a user with three devices gets three pushes, so preference and deduplication logic operates on the user, not the device.</p>
+
+  <h3>20.8 Observability</h3>
+  <p>Per channel and provider: queue depth and age, send rate, error rate by error code, delivery and bounce rates, end-to-end latency from request to provider acceptance (the SLI for transactional messages: 99 % accepted by the provider within 30 s). A sudden drop in delivered emails for one domain usually means a reputation or blocking problem.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Intake with idempotency → routing with preferences, quiet hours and caps → per-channel, per-priority queues → rate-limited workers → provider feedback.</li>
+    <li>Separate queues by priority so campaigns never delay transactional messages.</li>
+    <li>Duplicates are prevented at every hop except ambiguous provider timeouts; choose duplicate over loss for transactional messages.</li>
+    <li>Campaigns are paced jobs with pause/cancel; suppression lists and preferences are checked at send time.</li>
+  </ul></div>
+  <div class="ex"><h4>Real-life exercises</h4><ol>
+    <li>Add WhatsApp as a channel. Which components change?</li>
+    <li>During a campaign, password-reset emails arrive after 15 minutes. Find the design flaw.</li>
+    <li>A clinic wants appointment reminders 24 hours and 2 hours before each appointment, cancelled if the appointment is cancelled. Design it.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>A new channel worker and provider adapter, a new queue (per priority), preference options and templates for the channel, contact data (WhatsApp opt-in is legally required), provider callback handling; intake and routing logic stay the same.</li>
+    <li>Transactional and campaign emails share one queue or one provider rate limit, so resets wait behind campaign messages. Separate queues by priority, reserve provider capacity for high priority (or use a separate provider/IP pool for transactional email).</li>
+    <li>Store reminders as scheduled rows (<code>reminders(appointment_id, due_at, kind, status)</code>) created with the appointment; a scheduler (Chapter 32) picks due rows and sends notifications with idempotency key appointment_id+kind; cancelling or moving the appointment updates or cancels its reminder rows in the same transaction.</li>
+  </ol></div>
+</div></section>

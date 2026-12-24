@@ -435,7 +435,95 @@ def _topo():
                 cls = 't' if (r == 0 or i == 3) else 'b'
                 o.append(box(x + 10 + z * 62, y + 24, 54, 60, cls, 5)); o.append(T(x + 37 + z * 62, y + 58, f'AZ{z + 1}', 's', 'middle'))
         if regions == 2: o.append(line(x + 100, 136, x + 100, 148, 'ld' if i == 2 else 'lt', 'a' if i == 2 else 'at'))
-        o.append(T(x + 100, 280, 'survives: ' + surv, 's', 'middle'))
+        o.append(T(x + 100, 268, 'survives: ' + surv, 's', 'middle'))
     o.append(T(450, 298, 'cost and complexity increase to the right', 's', 'middle'))
     return ''.join(o)
 R['TOPO'] = _topo()
+
+# ---------- Ch18 ----------
+def _snow():
+    o = []; x = 20; scale = 860 / 64
+    for bits, name, cls in ((1, 'sign', 'w'), (41, '41 bits: milliseconds since epoch (70 years)', 't'),
+                            (10, '10: machine', 'tf'), (12, '12: sequence', 'h')):
+        w = bits * scale; o.append(box(x, 30, w, 50, cls, 4))
+        if bits > 1: o.append(T(x + w / 2, 60, name, tc(cls, 'bd'), 'middle'))
+        x += w
+    o.append(T(20, 110, 'time first → ids sort by creation; 4,096 ids per ms per machine; no runtime coordination', 's'))
+    return ''.join(o)
+R['SNOWFLAKE'] = _snow()
+
+def _shortener():
+    o = []
+    o.append(card(20, 120, 110, 56, 'Visitors', [], 'w'))
+    o.append(card(170, 120, 120, 56, 'CDN / edge', ['302 cached 60 s'], 't'))
+    o.append(card(330, 120, 150, 56, 'Redirect service', ['in-memory LRU'], 'tf'))
+    o.append(card(530, 60, 140, 50, 'Distributed cache', [], 'b'))
+    o.append(card(530, 140, 140, 50, 'Key-value store', ['code → URL'], 'tf'))
+    o.append(card(330, 230, 150, 50, 'Click log', ['async events'], 'h'))
+    o.append(card(530, 230, 140, 50, 'Stream aggregation', [], 't'))
+    o.append(card(720, 230, 160, 50, 'Analytics store', ['stats API reads'], 'b'))
+    o.append(card(330, 20, 150, 50, 'Create API', ['code generation'], 't'))
+    o.append(card(720, 20, 160, 50, 'Owners', ['create links'], 'w'))
+    for a in ((130, 148, 168, 148), (290, 148, 328, 148), (480, 140, 528, 88), (480, 156, 528, 164)):
+        o.append(line(*a))
+    o.append(line(405, 176, 405, 228, 'lh', 'ah')); o.append(line(480, 255, 528, 255, 'lh', 'ah')); o.append(line(670, 255, 718, 255))
+    o.append(line(718, 45, 482, 45)); o.append(path('M480,60 L600,60 L600,138', 'l'))
+    return ''.join(o)
+R['SHORTENER'] = _shortener()
+
+# ---------- Ch19 ----------
+def _rldesigns():
+    o = []
+    for i, (t, note) in enumerate((('Central', 'exact, +1 RTT/request'), ('Local only', 'fast, uneven = wrong'), ('Hybrid', 'local decisions, sync every 200 ms'))):
+        x = 20 + i * 295
+        o.append(T(x + 130, 20, t, 'bd', 'middle'))
+        for g in range(3): o.append(card(x + g * 90, 40, 80, 44, f'GW {g + 1}', [], 'b' if i != 1 else 't'))
+        if i != 1:
+            o.append(card(x + 60, 160, 140, 50, 'Redis', ['token buckets'], 'tf'))
+            for g in range(3): o.append(line(x + 40 + g * 90, 84, x + 130, 158, 'l' if i == 0 else 'ld'))
+        else:
+            for g in range(3): o.append(T(x + 40 + g * 90, 104, 'limit/N', 's', 'middle'))
+        if i == 2:
+            for g in range(3): o.append(box(x + 10 + g * 90, 88, 60, 14, 't', 3))
+        o.append(T(x + 130, 245, note, 's', 'middle'))
+    return ''.join(o)
+R['RLDESIGNS'] = _rldesigns()
+
+# ---------- Ch20 ----------
+def _notify():
+    o = []
+    o.append(card(20, 130, 110, 56, 'Producers', ['services, events'], 'w'))
+    o.append(card(160, 130, 130, 56, 'Intake API', ['idempotency'], 't'))
+    o.append(card(320, 130, 140, 56, 'Router', ['prefs, caps, render'], 'tf'))
+    o.append(card(490, 130, 0.01, 0.01, '', [], 'w'))
+    chans = ['Email', 'SMS', 'Push', 'In-app']
+    for i, c in enumerate(chans):
+        y = 20 + i * 72
+        o.append(box(500, y, 46, 28, 'h', 3)); o.append(T(523, y + 19, 'high', 's', 'middle'))
+        o.append(box(500, y + 32, 46, 24, 'b', 3)); o.append(T(523, y + 49, 'low', 's', 'middle'))
+        o.append(card(580, y + 4, 130, 50, c + ' workers', ['rate-limited'], 't'))
+        o.append(line(460, 158, 498, y + 28)); o.append(line(546, y + 28, 578, y + 28))
+        o.append(line(710, y + 28, 748, y + 28))
+    o.append(card(750, 60, 130, 180, 'Providers', ['SES, Twilio,', 'APNs, FCM'], 'w'))
+    o.append(line(130, 158, 158, 158)); o.append(line(290, 158, 318, 158))
+    o.append(T(560, 315, 'callbacks: delivered, bounced, unsubscribed → status, suppression list', 's', 'middle'))
+    return ''.join(o)
+R['NOTIFY'] = _notify()
+
+# ---------- Ch21 ----------
+def _chat():
+    o = []
+    o.append(card(20, 40, 110, 50, 'Phone A', [], 'w')); o.append(card(20, 230, 110, 50, 'Laptop B', [], 'w'))
+    o.append(card(180, 40, 140, 50, 'Gateway 1', ['WebSockets'], 't')); o.append(card(180, 230, 140, 50, 'Gateway 7', ['WebSockets'], 't'))
+    o.append(card(400, 130, 150, 64, 'Chat service', ['dedupe, seq per conv'], 'tf'))
+    o.append(card(620, 40, 160, 50, 'Message store', ['by conversation, seq'], 'tf'))
+    o.append(card(620, 130, 160, 50, 'Session registry', ['user/device → gateway'], 'b'))
+    o.append(card(620, 230, 160, 50, 'Notification service', ['push if offline'], 'h'))
+    o.append(line(130, 65, 178, 65)); o.append(line(320, 75, 398, 145, 'lt', 'at')); o.append(T(330, 115, '1 send', 's'))
+    o.append(line(550, 145, 618, 70)); o.append(T(560, 95, '2 store', 's'))
+    o.append(line(550, 162, 618, 158)); o.append(T(560, 175, '3 lookup', 's'))
+    o.append(line(400, 180, 322, 245, 'lt', 'at')); o.append(T(330, 225, '4 deliver', 's'))
+    o.append(line(178, 255, 132, 255)); o.append(line(550, 185, 618, 248, 'lh', 'ah'))
+    o.append(path('M250,90 L250,105 L398,150', 'ld', 'a')); o.append(T(190, 115, 'ack seq', 's'))
+    return ''.join(o)
+R['CHAT'] = _chat()

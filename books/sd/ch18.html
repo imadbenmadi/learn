@@ -1,0 +1,84 @@
+
+<!-- ================= CHAPTER 18 ================= -->
+<section class="chapter" id="ch18"><div class="wrap">
+  <span class="chno">Part IV · Designs worked end to end · Chapter 18</span>
+  <h2 class="ch">URL shortener and unique ID generation</h2>
+  <p class="pre"><b>Read first:</b> Chapters 0–8. Every chapter of Part IV follows the method of Chapter 0: requirements, estimates, API, data, architecture, deep-dives, failures and evolution.</p>
+  <p class="lead">A URL shortener maps short codes (<code>sho.rt/x7Kp2Qa</code>) to long URLs and redirects visitors. It looks trivial, yet it contains three real problems: generating short unique identifiers at scale, serving a read-heavy workload with very low latency, and collecting click analytics without slowing redirects. The identifier techniques in this chapter apply to orders, invoices, files and messages in any system.</p>
+
+  <h3>18.1 Requirements</h3>
+  <ul>
+    <li><b>Functional</b>: create a short link for a long URL (optionally with a custom alias and expiry); redirect a short link to its target; show click statistics to the link owner; disable abusive links.</li>
+    <li><b>Non-functional</b>: redirect p99 under 50 ms at the edge; 99.99 % availability for redirects (broken links damage customers' campaigns); creation 99.9 %; links never change their target silently; codes not guessable in sequence for private links.</li>
+    <li><b>Out of scope</b>: link-in-bio pages, QR design tools.</li>
+  </ul>
+
+  <h3>18.2 Estimates</h3>
+  <p>Assume 100 million new links per month and a 100:1 read ratio: creation ≈ 40 per second average (peak ~200), redirects ≈ 4,000 per second average (peak ~20,000, much higher for a viral link). Each record (code, URL up to 2 KB, owner, timestamps) is about 500 bytes on average, so 50 GB per month, 6 TB over 10 years: large for one machine's RAM but modest for a partitioned key-value store. Ten years of links is 12 billion codes, which decides the code length.</p>
+
+  <h3>18.3 API</h3>
+  <pre><code>POST /v1/links  { long_url, custom_alias?, expires_at? }   -&gt; 201 { code, short_url }
+GET  /{code}                                             -&gt; 301/302 Location: long_url
+GET  /v1/links/{code}/stats?from=&amp;to=&amp;granularity=day     -&gt; { clicks: [...] }
+DELETE /v1/links/{code}                                  -&gt; disable</code></pre>
+  <p><b>301 (permanent)</b> lets browsers cache the redirect, saving traffic but hiding later clicks from analytics and preventing changes; <b>302 (temporary)</b> sends every click through the service. Most commercial shorteners use 302 (or 301 with short cache headers) because analytics is the product.</p>
+
+  <h3>18.4 Generating short codes</h3>
+  <p>With 62 characters (a–z, A–Z, 0–9), a code of length k gives 62<sup>k</sup> possibilities. The lab computes key spaces and collision expectations for random codes, measures collisions, and shows two coordinated schemes:</p>
+  {{F:idgen}}
+  <p><b>Random codes</b> need a uniqueness check on insert: with 6 characters (57 billion codes), 100 million links already produce about 88,000 expected collisions (the birthday effect: collisions appear around the square root of the space, not near its size); with 7 characters there are still 1,420 at 100 million. Each collision is detected by a conditional insert (<code>INSERT … IF NOT EXISTS</code>) and retried with a new code, which is cheap while the space is sparse. The measured 2,156 collisions for 2 million 5-character codes match the prediction (2,183), confirming the formula n²/2N. Random codes are unguessable, need no coordination, and are the simplest correct choice; use 7–8 characters.</p>
+  <p><b>Hashing the URL</b> (first characters of SHA-256) gives the same code for the same URL, which deduplicates, but truncated hashes collide like random codes (2,741 collisions in 300,000 URLs with 6 hex characters), and identical URLs from different users would share statistics, which is usually wrong.</p>
+  <p><b>Counter + base62</b> encodes an increasing number: 1, then <code>4c92</code> for one million, <code>ZCpdjxe</code> for 3.5 trillion. Codes are short and never collide, but the counter must be coordinated: a single database sequence is a bottleneck and a single point of failure; the usual fix is <b>range allocation</b>, where each application instance reserves a block of 10,000 numbers from a central counter (one write per block) and hands them out locally. Sequential codes are guessable (users can enumerate everyone's links), so they are often shuffled with a reversible permutation (a block cipher on the number, or a Feistel network) before encoding.</p>
+  <p><b>Snowflake-style ids</b> pack a millisecond timestamp (41 bits, 70 years), a machine id (10 bits, 1,024 machines) and a per-millisecond sequence (12 bits, 4,096 ids/ms/machine) into 64 bits. They need no coordination at runtime (only machine id assignment), sort by creation time, and encode to about 11 base62 characters, which is longer than needed for a shortener but ideal for orders, messages and events. UUIDv7 and ULID follow the same idea with 128 bits.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 140" role="img" aria-label="Layout of a 64-bit Snowflake id: 1 unused sign bit, 41 bits of milliseconds since a custom epoch, 10 bits of machine id, and 12 bits of sequence number within the millisecond.">
+      {{SNOWFLAKE}}
+    </svg>
+    <figcaption><b>Figure 18.1 — Snowflake id layout.</b> Time first, so ids sort by creation; machine id avoids coordination; sequence allows 4,096 ids per millisecond per machine.</figcaption>
+  </figure>
+  <div class="warn"><b>Common mistake</b><p>Using a timestamp-based id without handling clock moves. If a server's clock jumps backwards (NTP correction), a Snowflake generator could repeat ids; generators must refuse to issue ids until the clock passes the last used timestamp.</p></div>
+
+  <h3>18.5 Data model and storage</h3>
+  <p>The core table is a key-value mapping: <code>links(code PK, long_url, owner_id, created_at, expires_at, status)</code>. Access is almost entirely by code, so a partitioned key-value or wide-column store (DynamoDB, Cassandra) fits perfectly; a relational database also works for years at this scale (40 inserts/s and 6 TB fit a sharded or even a single large PostgreSQL with partitioning). Owners' link lists use a secondary table <code>links_by_owner(owner_id, created_at, code)</code>. Custom aliases go into the same code space, reserved with the same conditional insert.</p>
+
+  <h3>18.6 Architecture</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 300" role="img" aria-label="URL shortener architecture. Redirect requests hit the CDN or edge first; cached redirects are answered there. Misses go to the redirect service, which looks up the code in an in-memory cache and then the key-value store, returns the redirect, and emits a click event to a log asynchronously. A stream processor aggregates clicks into an analytics store that the stats API reads. Link creation goes through the API service, which generates the code and writes the key-value store.">
+      {{SHORTENER}}
+    </svg>
+    <figcaption><b>Figure 18.2 — URL shortener.</b> Redirects are a cached key lookup; analytics happens off the redirect path.</figcaption>
+  </figure>
+  <p>Redirects are served by a small, stateless service with an in-memory LRU cache of hot codes in front of a distributed cache and the store. With Zipf popularity (Chapter 6), a cache holding a small fraction of links serves most redirects. Hot links can be cached at the CDN for a short time (302 with <code>Cache-Control: max-age=60</code>), which absorbs viral spikes. The redirect path does only a lookup and a fire-and-forget click event; it never writes to the database synchronously.</p>
+
+  <h3>18.7 Click analytics</h3>
+  <p>Each redirect emits an event (code, timestamp, referrer, country from IP, device class) to a log. A stream processor aggregates counts per code per minute/hour/day into an analytical store (ClickHouse, BigQuery, or rollup tables), and the stats API reads aggregates. If the log is unavailable, the redirect still succeeds (the event is buffered locally or dropped and counted as a loss metric): analytics must never reduce redirect availability. Unique visitor counts use HyperLogLog sketches (Chapter 37) instead of storing every visitor.</p>
+
+  <h3>18.8 Abuse and safety</h3>
+  <p>Shorteners are used to disguise phishing and malware links. Creation checks target URLs against threat-intelligence lists and rate-limits creation per account and IP; a background scanner re-checks popular links; disabled links redirect to a warning page. Expiry and deletion are handled by status flags read on the redirect path, with cached entries invalidated by events.</p>
+
+  <h3>18.9 Failures and evolution</h3>
+  <ul>
+    <li>Store partition unavailable: cached codes still redirect; misses fail for that partition only; replicas take over.</li>
+    <li>Cache cluster lost: the store must absorb redirect traffic during warm-up; size it for this or warm caches from recent hot keys.</li>
+    <li>Global users: replicate the read-mostly link table to several regions and serve redirects from the nearest; writes go to one region and replicate within seconds (a just-created link may 404 briefly in a far region unless creation writes to the user's region first and others fall back to it on a miss).</li>
+  </ul>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Collisions appear near √N codes (88,000 expected for 100 M links in a 6-character space); use 7–8 random base62 characters with conditional inserts, or coordinated counters with range allocation.</li>
+    <li>Snowflake/UUIDv7-style ids sort by time and need no runtime coordination; guard against clock moves.</li>
+    <li>Redirects are a cached key lookup on a stateless service; 302 keeps analytics, CDN caching absorbs viral links.</li>
+    <li>Click analytics is asynchronous through a log and must never affect redirect availability.</li>
+  </ul></div>
+  <div class="ex"><h4>Real-life exercises</h4><ol>
+    <li>An invoicing system needs invoice numbers that are unique, increasing per company and without gaps (a legal requirement in Hungary and many countries). Can Snowflake ids do this? Design it.</li>
+    <li>A link receives 500,000 clicks in one minute after a celebrity posts it. Walk through what happens in the design.</li>
+    <li>Marketing wants to change the target of an existing short link used on printed posters. What does the choice of 301 vs 302 mean here?</li>
+    <li>Design the id for orders in an ERP that must be unique across 4 regions, sortable by time, and not reveal order volume.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>No: Snowflake ids are unique and increasing but have gaps and are global, not per company. Use a per-company counter row updated in the same transaction that creates the invoice (<code>UPDATE invoice_seq SET next = next + 1 WHERE company_id = ? RETURNING next</code>), serialising invoice creation per company (fine at human invoice rates); a cancelled invoice is kept with a cancellation document, not deleted, so there are no gaps.</li>
+    <li>First requests miss the CDN and hit the redirect service, which caches the code in memory after one store read; subsequent requests are served from the CDN edge (60 s cache) and in-memory caches; click events flood the log, which absorbs them; stream aggregation lags a little; the store sees almost no extra load.</li>
+    <li>With 301 many browsers cached the old target permanently, so the change will not reach them; with 302 every click asks the service, so the new target applies immediately. For editable links use 302 (or 301 with short max-age).</li>
+    <li>UUIDv7 or a Snowflake-style 64-bit id with a region/machine field: unique without coordination, time-sortable, and not a simple counter, so volume is hard to infer (the sequence bits reveal per-millisecond counts only). Show customers a separate, human-friendly order number if needed.</li>
+  </ol></div>
+</div></section>

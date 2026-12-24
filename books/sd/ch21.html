@@ -1,0 +1,72 @@
+
+<!-- ================= CHAPTER 21 ================= -->
+<section class="chapter" id="ch21"><div class="wrap">
+  <span class="chno">Part IV · Designs worked end to end · Chapter 21</span>
+  <h2 class="ch">Chat and real-time messaging</h2>
+  <p class="pre"><b>Read first:</b> Chapters 4, 8, 10 and 20. Book 2 explains WebSockets.</p>
+  <p class="lead">A chat system delivers messages between users in real time, stores history, shows presence and typing indicators, and works across phones and browsers that disconnect constantly. Its central problems are holding millions of long-lived connections, routing each message to the servers holding the recipients' connections, ordering messages, and synchronising devices that were offline.</p>
+
+  <h3>21.1 Requirements</h3>
+  <ul>
+    <li>One-to-one and group conversations (up to 1,000 members); text, images and files; delivery and read receipts; online presence; typing indicators.</li>
+    <li>Messages delivered within 500 ms when recipients are online; history available on all devices; offline devices catch up on reconnect; push notifications for offline users.</li>
+    <li>Messages are never lost once acknowledged to the sender; order within a conversation is consistent for all participants.</li>
+    <li>Scale: 50 million daily users, 10 million concurrently connected, 2 billion messages per day.</li>
+  </ul>
+
+  <h3>21.2 Estimates</h3>
+  <p>2 billion messages/day ≈ 23,000/s average, ~70,000/s peak. Messages of ~200 bytes with metadata: 400 GB/day, ~150 TB/year before replication. 10 million concurrent WebSocket connections at ~50,000–100,000 per server need 100–200 connection servers. Group messages multiply delivery work: a message to a 500-member group is one write and up to 500 deliveries.</p>
+
+  <h3>21.3 Architecture</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 330" role="img" aria-label="Chat architecture. Clients hold WebSocket connections to gateway servers. A session registry maps each user's devices to the gateway holding their connection. When a client sends a message, the gateway forwards it to the chat service, which assigns a sequence number per conversation, stores it in the message store partitioned by conversation and acknowledges the sender. The chat service looks up members and their gateways and publishes delivery events; gateways push to connected devices; offline members receive push notifications via the notification service.">
+      {{CHAT}}
+    </svg>
+    <figcaption><b>Figure 21.1 — Chat system.</b> Gateways hold connections; the chat service orders and stores; the registry tells where each recipient is connected.</figcaption>
+  </figure>
+  <ol>
+    <li><b>Connection gateways</b> terminate WebSockets (or MQTT for mobile efficiency). They hold no business logic; they authenticate the connection, register <code>user/device → gateway</code> in a session registry (Redis with TTL refreshed by heartbeats), and forward client frames.</li>
+    <li><b>Chat service</b> receives a message, checks membership, assigns the next <b>sequence number in the conversation</b>, stores it, and acknowledges the sender with the server id and sequence.</li>
+    <li><b>Fan-out</b>: for each member, look up connected devices in the registry and send the message to their gateways (through a per-gateway queue or pub/sub channel). Offline members get a push notification (Chapter 20).</li>
+    <li><b>Message store</b> partitioned by conversation id and sorted by sequence (Chapter 4's wide-column model), with time buckets for long conversations.</li>
+  </ol>
+
+  <h3>21.4 Ordering and idempotency</h3>
+  <p>Clients generate a <b>client message id</b> (UUID) for each message; retries after a lost acknowledgement reuse it, and the chat service deduplicates on (conversation, client id), so a resend never creates a duplicate message. The server-assigned <b>per-conversation sequence</b> defines the order everybody sees; clients display messages by sequence, not by local clock. Assigning sequences requires a single writer per conversation at a time: route all messages of a conversation to the same chat-service partition (consistent hashing on conversation id), or increment a counter atomically in the store. Global ordering across conversations is unnecessary.</p>
+
+  <h3>21.5 Sync for offline devices</h3>
+  <p>Each device remembers, per conversation, the last sequence it has. On reconnect it asks for conversations updated since its last sync (from a per-user <code>conversations_by_user</code> table ordered by last activity) and, for each, the messages after its last sequence. This makes delivery over the WebSocket a best-effort optimisation: if a pushed message is lost, the next sync fills the gap, because sequences reveal gaps. Delivery and read receipts are themselves small events (user, conversation, sequence) stored as "read up to sequence N", not one row per message.</p>
+
+  <h3>21.6 Group chats</h3>
+  <p>Small groups use the same fan-out on send. Large groups and channels (thousands of members, few senders) switch to fan-out on read: the message is stored once, online members are notified with a lightweight "conversation updated" signal, and clients fetch. Membership lists are cached at the chat service; membership changes are ordered events in the conversation itself ("Ana added Ben at seq 812"), so history visibility rules are clear.</p>
+
+  <h3>21.7 Presence and typing</h3>
+  <p>Presence is derived from connections: a device is online while its heartbeat refreshes its registry entry. Broadcasting every presence change to every contact is expensive (a user with 500 contacts going online creates 500 events), so systems publish presence only to users currently viewing that contact or conversation, and batch or debounce changes. Typing indicators are ephemeral: sent through gateways to current viewers only, never stored.</p>
+
+  <h3>21.8 Connection management at scale</h3>
+  <ul>
+    <li><b>Deploys and failures</b> drop connections; clients reconnect with jittered exponential backoff and resume by sync, so 1 million clients from a failed gateway do not reconnect in the same second (Chapter 11).</li>
+    <li><b>Load balancing</b> is per connection (Layer 4 or WebSocket-aware Layer 7); long-lived connections make balancing uneven over time, so gateways can ask some clients to reconnect elsewhere.</li>
+    <li><b>Memory per connection</b> (buffers, TLS state) decides servers needed; efficient event-loop servers (Netty, Go, Erlang/Elixir, Node) hold hundreds of thousands per machine.</li>
+  </ul>
+
+  <h3>21.9 Media and security</h3>
+  <p>Images and files are uploaded to object storage first (Chapter 13) and the message carries a reference. End-to-end encryption (the Signal protocol used by WhatsApp and Signal) encrypts messages on devices so the server stores only ciphertext; it changes the design substantially: the server cannot search, moderate or render previews, multi-device sync needs per-device keys, and backups need user-held keys.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Stateless-logic gateways hold WebSockets and register user/device → gateway; a chat service orders, stores and fans out.</li>
+    <li>Client message ids make sends idempotent; per-conversation server sequences define order.</li>
+    <li>Devices sync by "messages after my last sequence", so push delivery can be best effort and gaps are detectable.</li>
+    <li>Large groups switch to fan-out on read; presence goes only to interested viewers; reconnects are jittered.</li>
+  </ul></div>
+  <div class="ex"><h4>Real-life exercises</h4><ol>
+    <li>A user sends a message from a train; the app shows a spinner and the user taps "retry" twice. What ensures one message appears?</li>
+    <li>Design the "unread count" badge per conversation and in total for a user with 300 conversations.</li>
+    <li>A customer-support chat for an ERP must store transcripts for 5 years and allow agents to search them. Which parts of the design change?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>The client generated one client message id for the message and reuses it on retries; the chat service deduplicates on (conversation, client id) and returns the original sequence; the UI replaces the pending message with the acknowledged one.</li>
+    <li>Per user and conversation store "last read sequence"; unread = conversation's last sequence − last read (capped for display). The total is the sum over conversations, maintained incrementally in a per-user counter updated on new messages and on read events, and recomputed periodically to correct drift.</li>
+    <li>No end-to-end encryption (the company must access transcripts); messages also indexed into a search engine with tenant and permission filters; retention and deletion policies with legal holds; audit logs of who viewed transcripts; message store partitioned by tenant and conversation.</li>
+  </ol></div>
+</div></section>

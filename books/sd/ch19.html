@@ -1,0 +1,65 @@
+
+<!-- ================= CHAPTER 19 ================= -->
+<section class="chapter" id="ch19"><div class="wrap">
+  <span class="chno">Part IV · Designs worked end to end · Chapter 19</span>
+  <h2 class="ch">A distributed rate limiter service</h2>
+  <p class="pre"><b>Read first:</b> Chapter 11 (the algorithms and their measured behaviour).</p>
+  <p class="lead">Chapter 11 compared rate-limiting algorithms on one machine. Real APIs run on many gateway instances in several zones, and limits must hold across all of them: a tenant allowed 500 requests per second must not get 500 per instance. This chapter designs a shared rate-limiting service and the trade-off between exact global counting and low latency.</p>
+
+  <h3>19.1 Requirements</h3>
+  <ul>
+    <li>Limits per API key, per tenant, per user, per IP and per endpoint, configurable without deploys; several limits may apply to one request (tenant 500/s and user 20/s).</li>
+    <li>Decision latency under 1–2 ms at p99, because it is added to every request.</li>
+    <li>Accuracy: within a few percent of the configured limit; brief overshoot acceptable, systematic overshoot not.</li>
+    <li>Availability: if the limiter fails, traffic continues (fail open) except for limits protecting money (fail closed for SMS sending).</li>
+    <li>Scale: 200,000 requests per second across 50 gateway instances; 2 million distinct keys.</li>
+  </ul>
+
+  <h3>19.2 Design options</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 270" role="img" aria-label="Three designs. Central counter: every gateway calls a Redis cluster for each request, which runs an atomic token bucket script; exact but adds a network round trip. Local only: each gateway enforces limit divided by number of gateways; no network but inaccurate when traffic is uneven. Hybrid: gateways keep local token buckets and periodically synchronise usage with Redis, adjusting their local share; accurate within a short window and fast.">
+      {{RLDESIGNS}}
+    </svg>
+    <figcaption><b>Figure 19.1 — Central, local and hybrid limiting.</b> Accuracy costs latency; the hybrid design keeps most decisions local.</figcaption>
+  </figure>
+  <p><b>Central counters in Redis.</b> Each request runs an atomic script on Redis that refills and takes from the key's token bucket (or increments a sliding-window counter). Accurate and simple; costs a round trip (~0.3–1 ms within a zone) per request and 200,000 Redis operations per second, which a Redis Cluster with a few shards handles. Keys are partitioned by limit key, so one tenant's counter lives on one shard; an extremely hot key can become a hot shard.</p>
+  <pre><code><span class="c">-- token bucket in Redis (Lua), called with key, rate, burst, now_ms, cost</span>
+local b = redis.call('HMGET', KEYS[1], 'tokens', 'ts')
+local tokens = tonumber(b[1]) or tonumber(ARGV[2])
+local ts = tonumber(b[2]) or tonumber(ARGV[3])
+tokens = math.min(tonumber(ARGV[2]), tokens + (tonumber(ARGV[3]) - ts) * tonumber(ARGV[1]) / 1000)
+local ok = tokens &gt;= tonumber(ARGV[4])
+if ok then tokens = tokens - tonumber(ARGV[4]) end
+redis.call('HSET', KEYS[1], 'tokens', tokens, 'ts', ARGV[3])
+redis.call('PEXPIRE', KEYS[1], 60000)
+return ok and 1 or 0</code></pre>
+  <p>Time comes from the caller in this script; using Redis's own <code>TIME</code> avoids clock differences between gateways.</p>
+  <p><b>Local limits only.</b> Each of N gateways enforces limit/N locally. No network calls, but if a tenant's traffic is unevenly balanced (sticky connections, few clients), it is throttled while other gateways have unused allowance; and N changes with autoscaling.</p>
+  <p><b>Hybrid.</b> Gateways decide locally from a local bucket, and every 100–500 ms report usage per key to the central store and receive the global usage, adjusting their local share (for example in proportion to their recent traffic for that key). Decisions are fast; accuracy holds over a window of a second; the central store sees one update per key per gateway per sync interval instead of one per request. Large API platforms use variants of this.</p>
+
+  <h3>19.3 Configuration and identification</h3>
+  <p>Limits live in a configuration store (database plus a cached copy in each gateway, refreshed on change events), keyed by plan and overridden per customer. Each request is classified into limit keys after authentication (tenant, API key, user) and before routing; unauthenticated traffic is limited by IP and by endpoint. Responses carry <code>RateLimit-Limit</code>, <code>RateLimit-Remaining</code>, <code>RateLimit-Reset</code> and, on rejection, 429 with <code>Retry-After</code>.</p>
+
+  <h3>19.4 Failure behaviour</h3>
+  <p>If Redis is slow or unavailable, waiting would add latency to every request, so the limiter has a strict timeout (a few milliseconds) and falls back to local limits. Fail-open is right for general API protection (an outage of the limiter must not become an outage of the API); fail-closed or local-strict is right for cost-bearing limits. Circuit breakers (Chapter 14) prevent the limiter from hammering a struggling Redis.</p>
+
+  <h3>19.5 Quotas versus rate limits</h3>
+  <p>Monthly quotas ("100,000 API calls per month on the Basic plan") are a billing concept: they need durable, exact counts and are computed from usage events aggregated by a stream processor into the billing database, with soft warnings at 80 % and enforcement through a flag the gateway reads. Short-window rate limits are protective and can be approximate and in-memory. Mixing the two in one Redis counter makes both worse.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Distributed limits need shared state: central Redis counters are exact but add a round trip per request; local limits are fast but inaccurate; hybrid sync gives both within a window.</li>
+    <li>Atomic token-bucket scripts in Redis, partitioned by key; watch for hot keys.</li>
+    <li>Strict limiter timeouts; fail open for protection, fail closed for cost.</li>
+    <li>Quotas are billing data computed from usage events, not rate-limit counters.</li>
+  </ul></div>
+  <div class="ex"><h4>Real-life exercises</h4><ol>
+    <li>A tenant reports being throttled at 300 req/s although the limit is 500, with 10 gateways and local-only limiting. Explain.</li>
+    <li>Design limits for a public login endpoint to resist credential stuffing without locking out real users.</li>
+    <li>How should the limiter handle a request that costs 50× more than average (a bulk export)?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Each gateway allows 50/s; the tenant's traffic is concentrated on 6 gateways (connection reuse or client count), so at most 6 × 50 = 300/s is accepted. Use central or hybrid limiting so unused allowance on other gateways is shared.</li>
+    <li>Several limits together: per IP (e.g. 20 attempts/min, higher for known corporate NATs), per username (5 failures/15 min then step-up challenge such as CAPTCHA or delay, not hard lockout), global anomaly detection on failure rates, breached-password checks, and MFA. Return the same response for unknown and wrong-password users.</li>
+    <li>Use cost-based limiting: the token bucket takes 50 tokens for that request (or a separate limit for expensive endpoints), and run exports asynchronously with their own concurrency limits per tenant.</li>
+  </ol></div>
+</div></section>
