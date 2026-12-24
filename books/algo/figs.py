@@ -213,7 +213,7 @@ def _backtrack():
     for i, (c, cls) in enumerate(first):
         x = 80 + i * 210; o.append(card(x, 70, 120, 30, f'r1: col {c}', [], cls)); o.append(line(450, 40, x + 60, 68, 'l', None))
     o.append(T(80, 120, 'dead ends after a few rows (pruned)', 's'))
-    for i, (path, ok) in enumerate(((('r2: 4', 'r3: 1', 'r4: 3')), (('r2: 1', 'r3: 4', 'r4: 2')))):
+    for i, path in enumerate((('r2: 4', 'r3: 1', 'r4: 3'), ('r2: 1', 'r3: 4', 'r4: 2'))):
         x0 = 290 + i * 210
         for k, lab in enumerate(path):
             y = 120 + k * 40; o.append(card(x0, y, 120, 30, lab, [], 'tf' if k == 2 else 't'))
