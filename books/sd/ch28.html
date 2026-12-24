@@ -1,0 +1,63 @@
+
+<!-- ================= CHAPTER 28 ================= -->
+<section class="chapter" id="ch28"><div class="wrap">
+  <span class="chno">Part IV · Designs worked end to end · Chapter 28</span>
+  <h2 class="ch">E-commerce checkout and flash sales</h2>
+  <p class="pre"><b>Read first:</b> Chapters 6, 9, 10, 11 and 27.</p>
+  <p class="lead">A shop's checkout turns a cart into an order, reserves stock, takes payment and starts fulfilment. On an ordinary day this is a modest transactional workload. During a flash sale, tens of thousands of people try to buy the same few items in the same second, and every weakness appears: overselling, database hot rows, crashed pages and angry customers. A lab shows the classic overselling bug and its fix.</p>
+
+  <h3>28.1 Requirements</h3>
+  <ul>
+    <li>Browse catalogue, cart, checkout with address, shipping and payment, order confirmation, order status.</li>
+    <li>Never sell more units than exist (or a controlled, explicit overbooking); a cart does not reserve stock, checkout does, for a limited time.</li>
+    <li>Flash sale: 1,000 discounted units, 200,000 users at the start time, about 50,000 checkout attempts in the first minute.</li>
+  </ul>
+
+  <h3>28.2 Overselling</h3>
+  <p>The naïve code reads the stock, checks it, and writes the decrement as separate steps ("check then act"). The lab sends 2,000 concurrent buyers at 100 units in SQLite:</p>
+  {{F:oversell}}
+  <p>Check-then-act created 155 orders for 100 phones, and the stock counter ended at 64 instead of 0, because concurrent buyers read the same value and overwrote each other's decrements (lost updates). The atomic conditional update (<code>UPDATE stock SET qty = qty - 1 WHERE sku = ? AND qty &gt;= 1</code>, succeeding only if one row changed) created exactly 100 orders and left the counter at 0. The rule from Chapter 27 applies again: the check and the change must be one atomic operation in the store that owns the data.</p>
+
+  <h3>28.3 Reservations</h3>
+  <p>Checkout reserves stock rather than decrementing it permanently: a reservation row (sku, quantity, order id, expires_at) is created atomically with the availability check; payment success converts it into a sale; payment failure or expiry (10–15 minutes) releases it. Available stock = on hand − active reservations. A background job (or the order saga, Chapter 9) releases expired reservations. This prevents both overselling and stock locked forever by abandoned checkouts.</p>
+
+  <h3>28.4 Ordinary-day architecture</h3>
+  <p>Catalogue and product pages are read-heavy and served from caches and the CDN (Chapter 6), with search from a search index (Chapter 12). Cart data lives in a key-value store keyed by user or session. Checkout runs the order saga: create order (PENDING) → reserve stock → authorise payment → confirm → emit OrderPlaced for fulfilment, email and analytics. Prices and stock shown on pages may be slightly stale; checkout re-reads authoritative values and tells the user if anything changed.</p>
+
+  <h3>28.5 Flash-sale architecture</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 300" role="img" aria-label="Flash sale design. The sale page is static and served by the CDN with a countdown. At the start time, users request a purchase token from an admission service that rate-limits and puts excess users in a virtual waiting room. Admitted users reserve a unit through the inventory service, which decrements a counter in Redis atomically, split into buckets to avoid a single hot key. Successful reservations are written to a queue; order workers create orders and payments at a controlled rate in the database. Unpaid reservations expire and return units to the counter.">
+      {{FLASH}}
+    </svg>
+    <figcaption><b>Figure 28.1 — Flash sale.</b> Absorb the crowd at the edge, admit at a controlled rate, decide stock atomically in memory, and process orders behind a queue.</figcaption>
+  </figure>
+  <ol>
+    <li><b>Static sale page</b> on the CDN, including the countdown; no database calls for the 200,000 visitors.</li>
+    <li><b>Admission</b>: when the sale opens, clients request a purchase slot; a rate limiter admits a number the back-end can serve (say 2,000/s) and places others in a <b>virtual waiting room</b> (Chapter 30) with a queue position, instead of letting them hammer refresh.</li>
+    <li><b>Atomic stock decision in memory</b>: a Redis counter (or Lua script) decrements stock only if positive. One counter for one SKU becomes a hot key at tens of thousands of operations per second, so stock is split into <b>buckets</b> (10 counters of 100 units on different shards); a request tries a random bucket, then others. When all buckets are empty the sale is sold out and the page switches to "sold out" from a flag, ending traffic quickly.</li>
+    <li><b>Queue to orders</b>: a successful reservation is recorded (with an idempotency key per user and sale, enforcing "one per customer") and enqueued; order workers create orders and start payment at the rate the database and payment provider can sustain. The user sees "reserved, complete payment within 10 minutes".</li>
+    <li><b>Expiry</b>: unpaid reservations are released back to the counters, which may make units briefly available again.</li>
+    <li><b>Consistency check</b>: after the sale, a reconciliation compares Redis counters, reservations and orders; Redis is the fast gate, but the database remains the source of truth for orders.</li>
+  </ol>
+  <div class="key"><b>Key idea</b><p>A flash sale is mostly a load-shaping problem: 200,000 people, 1,000 units. Answer most of them cheaply and early ("waiting room", "sold out"), and let only as many requests through to the transactional core as there are units to sell and capacity to process.</p></div>
+
+  <h3>28.6 Bots and fairness</h3>
+  <p>Limited sales attract bots. Defences: login required with account age or purchase history, one unit per account and payment card, CAPTCHA or proof-of-work at admission, randomised admission from the waiting room at the start (instead of pure first-come, which rewards bots with the fastest scripts), and fraud checks after reservation.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Check-then-act oversold (155 orders for 100 units, counter 64); an atomic conditional update sold exactly 100.</li>
+    <li>Checkout reserves with expiry; payment converts; expiry releases.</li>
+    <li>Flash sales: static CDN page, admission control and waiting room, atomic bucketed counters in memory, queued order creation, reconciliation.</li>
+    <li>Fairness and bot defences are part of the design.</li>
+  </ul></div>
+  <div class="ex"><h4>Real-life exercises</h4><ol>
+    <li>Why split one SKU's counter into buckets, and what happens near sell-out when most buckets are empty?</li>
+    <li>A B2B ERP allows sales reps to promise stock that is being manufactured. How does the stock model change?</li>
+    <li>The payment provider allows 300 authorisations/s. The sale admits 2,000 reservations/s. What happens and is it acceptable?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>One key lives on one shard and is processed serially, capping throughput; buckets spread load over shards. Near sell-out, requests hit empty buckets and must try others, adding latency; a "remaining buckets" set or a sold-out flag avoids repeated misses, and a final sweep consolidates remaining units.</li>
+    <li>Availability becomes time-phased: available-to-promise = on hand + planned production by date − reservations and orders by date. Reservations reference a date or supply lot; the check is still atomic per SKU (and date bucket).</li>
+    <li>Reservations queue up; order workers start payments at 300/s, so the last of 1,000 users waits about 3–4 s longer, acceptable; but if reservations expire before payment starts, expiry must be measured from the payment step, and the queue must not exceed what can be paid within the window.</li>
+  </ol></div>
+</div></section>

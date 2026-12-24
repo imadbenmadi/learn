@@ -583,7 +583,7 @@ R['SYNC'] = seq(['Laptop', 'Metadata service', 'Block storage', 'Phone'], [
     ('note', 1, 'journal seq 5121'),
     (1, 3, 'notify: namespace changed', 'lh'),
     (3, 1, 'entries after cursor 5120', 'l'),
-    (3, 2, 'download h4, h7 only', 'lt')], 340)
+    (3, 2, 'download h4, h7 only', 'lt')], 380)
 
 # ---------- Ch25 ----------
 def _video():
@@ -596,3 +596,69 @@ def _video():
     o.append(T(20, 280, 'each segment × rendition is an idempotent job; a 1-hour video ≈ 5,400 jobs', 's'))
     return ''.join(o)
 R['VIDEO'] = _video()
+
+# ---------- Ch26 ----------
+def _geogrid():
+    o = []; x0, y0, cs = 250, 20, 80
+    for r in range(3):
+        for c in range(5):
+            cls = 't' if (1 <= c <= 3) else 'w'
+            if r == 1 and c == 2: cls = 'tf'
+            o.append(box(x0 + c * cs, y0 + r * cs, cs, cs, cls, 0))
+    random_pts = [(270, 40, 0), (340, 70, 1), (370, 130, 1), (395, 175, 1), (430, 105, 1), (455, 140, 1), (520, 60, 1), (560, 190, 1), (600, 120, 0), (640, 50, 0), (300, 200, 0), (470, 225, 1)]
+    for x, y, inside in random_pts:
+        o.append(f'<circle cx="{x}" cy="{y}" r="6" class="{"h" if inside else "b"}"/>')
+    o.append(f'<circle cx="450" cy="120" r="8" class="hf"/>'); o.append(T(462, 124, 'rider', 'wt bd'))
+    o.append(T(250, 270, 'shaded: rider cell + 8 neighbours = search block', 's'))
+    o.append(T(700, 70, 'orange: candidates', 's')); o.append(T(700, 90, 'grey: ignored', 's'))
+    o.append(T(700, 110, 'then exact distance', 's'))
+    return ''.join(o)
+R['GEOGRID'] = _geogrid()
+
+R['DISPATCH'] = seq(['Rider app', 'Trip service', 'Dispatcher', 'Location svc', 'Driver app'], [
+    (0, 1, 'request trip', 'l'),
+    (1, 2, 'trip REQUESTED', 'lt'),
+    (2, 3, 'available near cell', 'l'),
+    (3, 2, '12 candidates', 'lt'),
+    ('note', 2, 'rank by ETA'),
+    (2, 4, 'offer (15 s)', 'lh'),
+    (4, 2, 'accept', 'lt'),
+    ('note', 2, 'driver AVAILABLE→ASSIGNED (conditional)'),
+    (2, 1, 'trip ACCEPTED', 'lt'),
+    (1, 0, 'driver on the way', 'lt')], 420, x0=80, x1=820)
+
+# ---------- Ch27 ----------
+R['PAYFLOW'] = seq(['Client', 'Payment service', 'Provider', 'Ledger'], [
+    (0, 1, 'create intent (Idempotency-Key)', 'l'),
+    (1, 2, 'authorise 40.00 (same key)', 'lt'),
+    (2, 0, '3-D Secure challenge', 'lh'),
+    (2, 1, 'AUTHORISED', 'lt'),
+    (1, 2, 'capture', 'lt'),
+    (1, 3, 'post balanced entries', 'lt'),
+    (2, 1, 'webhooks (repeated, unordered)', 'ld'),
+    ('note', 3, 'daily: reconcile vs settlement file')], 360)
+
+# ---------- Ch28 ----------
+def _flash():
+    s, xs, w = flow([('200k users', ['static page'], 'w'), ('CDN', ['countdown'], 't'), ('Admission', ['rate limit'], 'h'),
+                     ('Stock buckets', ['Redis, atomic'], 'tf'), ('Queue', ['reservations'], 'h'), ('Order workers', ['DB + payment'], 't')], 40, 70)
+    o = [s]
+    o.append(card(xs[2], 150, w, 54, 'Waiting room', ['position in line'], 'b')); o.append(line(xs[2] + w / 2, 110, xs[2] + w / 2, 148, 'ld'))
+    for k in range(4): o.append(box(xs[3] + 8 + k * (w - 16) / 4, 150, (w - 16) / 4 - 4, 30, 't', 3))
+    o.append(T(xs[3] + w / 2, 200, '10 × 100 units', 's', 'middle'))
+    o.append(card(xs[5], 150, w, 54, 'Database', ['source of truth'], 'tf')); o.append(line(xs[5] + w / 2, 110, xs[5] + w / 2, 148))
+    o.append(T(20, 260, 'most users are answered at the edge; only sellable units reach the transactional core', 's'))
+    return ''.join(o)
+R['FLASH'] = _flash()
+
+# ---------- Ch29 ----------
+def _onsale():
+    s, xs, w = flow([('500k fans', [], 'w'), ('Virtual queue', ['admit in batches'], 'h'), ('Seat map', ['cached / pushed'], 't'),
+                     ('Hold service', ['conditional update'], 'tf'), ('Payment', ['8 min hold'], 't')], 40, 70)
+    o = [s]
+    for k, sec in enumerate(('A', 'B', 'C', 'D')):
+        o.append(card(xs[3] - 60 + k * 70, 160, 62, 44, f'sect {sec}', [], 'b'))
+        o.append(line(xs[3] + w / 2, 110, xs[3] - 29 + k * 70, 158, 'l', None))
+    o.append(T(xs[3] - 60, 230, 'seat rows partitioned by event + section', 's'))
+    return ''.join(o)
+R['ONSALE'] = _onsale()

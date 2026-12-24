@@ -1,0 +1,68 @@
+
+<!-- ================= CHAPTER 26 ================= -->
+<section class="chapter" id="ch26"><div class="wrap">
+  <span class="chno">Part IV · Designs worked end to end · Chapter 26</span>
+  <h2 class="ch">Ride-hailing and location services</h2>
+  <p class="pre"><b>Read first:</b> Chapters 8, 9 and 21.</p>
+  <p class="lead">A ride-hailing service matches riders with nearby drivers in seconds, tracks moving vehicles, computes prices and routes, and handles a trip's lifecycle reliably. The same building blocks serve food delivery, field-service dispatch, logistics and "find the nearest clinic". The central technical problem is indexing millions of constantly moving points so that "who is near here?" is fast.</p>
+
+  <h3>26.1 Requirements and estimates</h3>
+  <ul>
+    <li>Riders request a trip; the system finds nearby available drivers, offers the trip to one at a time (or a few), and confirms within seconds; both see each other's live location; trip state, pricing, payment and rating follow.</li>
+    <li>1 million active drivers sending a location every 4 seconds = 250,000 location updates per second; 50,000 ride requests per minute at peak (~830/s).</li>
+    <li>Matching must never assign one driver to two trips; location data is short-lived (seconds) but trip records are durable.</li>
+  </ul>
+
+  <h3>26.2 Geospatial indexing</h3>
+  <p>A database index on latitude and longitude separately cannot answer "within 2 km" efficiently. Geospatial indexes map two-dimensional positions to cells: <b>geohash</b> interleaves the bits of latitude and longitude and encodes them in base32, so nearby points usually share a prefix and each extra character subdivides the cell; Google's <b>S2</b> and Uber's <b>H3</b> (hexagons) are alternatives with more uniform cells. The lab encodes Budapest's Keleti station and simulates 20,000 drivers:</p>
+  {{F:geohash}}
+  <p>At 6 characters a cell is about 1.2 × 0.6 km. To find drivers near a rider, the service looks up the rider's cell and its 8 neighbours (points just across a cell border are close even when prefixes differ), which examined 901 of 20,000 drivers and found the true nearest driver at 7 m. Choosing the precision is a trade-off: too coarse returns many candidates to filter, too fine needs more cells to cover the search radius. Systems often search at increasing radii until enough candidates are found.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 280" role="img" aria-label="A grid of geohash cells around a rider. The rider's cell and its eight neighbours form the search block; drivers inside the block are candidates and their exact distance is computed; drivers outside are ignored. A driver just across the border of the rider's cell is still found because neighbouring cells are included.">
+      {{GEOGRID}}
+    </svg>
+    <figcaption><b>Figure 26.1 — Nearby search with cells.</b> Query the rider's cell plus its eight neighbours, then compute exact distances for the candidates.</figcaption>
+  </figure>
+
+  <h3>26.3 Location ingestion</h3>
+  <p>Driver apps send location updates over a persistent connection to gateway servers (Chapter 21). Updates go to the <b>location service</b>, which keeps the latest position of each driver in memory, indexed by cell: for each cell, the set of available drivers; for each driver, current cell and timestamp. Redis supports this with geospatial commands (<code>GEOADD</code>, <code>GEOSEARCH</code>) or sorted sets keyed by cell. The index is partitioned by region (city) and cell, so 250,000 updates per second spread over many nodes. Positions older than ~30 s are treated as stale. The latest position is ephemeral state; the history of positions during trips is appended to a log for billing, safety and analytics.</p>
+
+  <h3>26.4 Matching and dispatch</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 430" role="img" aria-label="Dispatch flow. The rider requests a trip; the trip service creates the trip in state REQUESTED; the dispatcher queries the location service for nearby available drivers, ranks them by estimated pickup time, and offers the trip to the best driver with a 15-second timeout. When the driver accepts, the dispatcher atomically changes the driver from available to assigned and the trip to ACCEPTED in a single conditional update; if the driver declines or times out, the next candidate is offered.">
+      {{DISPATCH}}
+    </svg>
+    <figcaption><b>Figure 26.2 — Dispatch.</b> Candidates come from the location index; assignment is an atomic conditional state change.</figcaption>
+  </figure>
+  <p>The dispatcher ranks candidates by <b>estimated time of arrival</b> using a routing engine (road network, traffic), not straight-line distance, since a driver across a river may be close but far by road. It offers the trip to the best driver; if not accepted within a timeout, it moves to the next. The critical invariant, one driver per trip and one trip per driver, is enforced by a conditional update on the driver's state (<code>UPDATE drivers SET state='ASSIGNED', trip_id=? WHERE id=? AND state='AVAILABLE'</code>) or a lock with fencing (Chapter 9). Dispatch for a city is often handled by one partition (a city or region owner), which makes the decision serial per area and avoids distributed races; batched matching (collect requests for 1–2 seconds, then solve an assignment problem) improves global efficiency.</p>
+
+  <h3>26.5 Trip lifecycle</h3>
+  <p>A trip is a state machine: REQUESTED → ACCEPTED → DRIVER_ARRIVED → IN_PROGRESS → COMPLETED (or CANCELLED at defined points), stored durably in a relational or strongly consistent store, with every transition an idempotent command and an event (outbox, Chapter 9) consumed by pricing, payments, notifications and analytics. Payment is captured after completion using a pre-authorised amount (Chapter 27).</p>
+
+  <h3>26.6 Pricing and surge</h3>
+  <p>Prices depend on distance, time and demand. Surge pricing compares demand (requests) and supply (available drivers) per area over the last minutes, computed by a stream processor per cell group; the price quoted to the rider is stored with the request and honoured for a short time, so it does not change between quote and confirmation.</p>
+
+  <h3>26.7 Failure handling</h3>
+  <ul>
+    <li>A location node fails: drivers re-send positions within seconds and the index rebuilds itself; ephemeral state needs no backup.</li>
+    <li>Driver app disconnects mid-trip: the trip continues; the app reconnects and resyncs trip state; location gaps are interpolated for billing.</li>
+    <li>Dispatch partition fails: another instance takes over the city's partition (lease with fencing) and resumes from durable trip states.</li>
+  </ul>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Geohash, S2 and H3 map positions to cells; search the rider's cell plus neighbours, then compute exact distances (901 of 20,000 drivers examined, true nearest found).</li>
+    <li>Latest locations are in-memory, partitioned by area, refreshed every few seconds; trip location history goes to a log.</li>
+    <li>Dispatch ranks by ETA, offers with timeouts, and assigns with an atomic conditional update; per-city partitions serialise decisions.</li>
+    <li>Trips are durable state machines emitting events; surge pricing is a stream computation; quoted prices are stored.</li>
+  </ul></div>
+  <div class="ex"><h4>Real-life exercises</h4><ol>
+    <li>Design "find the 5 nearest pharmacies open now" for a health app with 30,000 pharmacies. Is Redis geospatial needed?</li>
+    <li>Two dispatchers offered the same driver two trips and the driver accepted both. What invariant failed and how should it be enforced?</li>
+    <li>A delivery company wants to dispatch 2,000 couriers in one city with batched assignment every 2 seconds. What does batching gain and cost?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>No: 30,000 static points fit easily in PostgreSQL with PostGIS (GiST index, <code>ORDER BY location &lt;-&gt; point LIMIT 5</code>) or an in-memory index loaded at start; filter "open now" by stored opening hours in the pharmacy's time zone. Redis geo is for high-rate moving points.</li>
+    <li>"A driver holds at most one trip" was checked outside a transaction (check-then-act). Assign with an atomic conditional update on the driver's state (or a single dispatcher partition per city); the second acceptance fails and that trip is re-offered.</li>
+    <li>Gains: better global matches (minimising total pickup time instead of greedy per request), fewer conflicts. Costs: up to 2 s extra latency, a more complex optimisation step, and the need to finish each batch within its window.</li>
+  </ol></div>
+</div></section>

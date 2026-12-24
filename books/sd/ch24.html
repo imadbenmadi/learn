@@ -26,7 +26,7 @@ chunks(hash, size, storage_key, refcount)</code></pre>
 
   <h3>24.4 Sync protocol</h3>
   <figure>
-    <svg class="d" viewBox="0 0 900 320" role="img" aria-label="Sync between two devices. The laptop edits a file, computes chunk hashes, asks the metadata service which chunks are missing, uploads them to block storage, then commits a new version with its base version. The metadata service appends to the namespace journal and notifies subscribed devices. The phone, notified, requests journal entries after its cursor, downloads the new chunk list and fetches only chunks it lacks.">
+    <svg class="d" viewBox="0 0 900 390" role="img" aria-label="Sync between two devices. The laptop edits a file, computes chunk hashes, asks the metadata service which chunks are missing, uploads them to block storage, then commits a new version with its base version. The metadata service appends to the namespace journal and notifies subscribed devices. The phone, notified, requests journal entries after its cursor, downloads the new chunk list and fetches only chunks it lacks.">
       {{SYNC}}
     </svg>
     <figcaption><b>Figure 24.1 — Sync protocol.</b> Content moves as chunks; metadata moves as ordered journal entries; devices keep a cursor.</figcaption>

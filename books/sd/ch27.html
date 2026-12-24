@@ -1,0 +1,73 @@
+
+<!-- ================= CHAPTER 27 ================= -->
+<section class="chapter" id="ch27"><div class="wrap">
+  <span class="chno">Part IV · Designs worked end to end · Chapter 27</span>
+  <h2 class="ch">Payments and the double-entry ledger</h2>
+  <p class="pre"><b>Read first:</b> Chapters 3 and 9. Book 2 explains card payments, 3-D Secure and payment providers.</p>
+  <p class="lead">Money systems have the strictest requirements in this book: no payment may be lost or duplicated, balances must always be explainable, and every number must reconcile with banks and providers. They achieve this not with exotic technology but with discipline: idempotency everywhere, an append-only double-entry ledger, explicit state machines and daily reconciliation. A lab builds a small ledger in SQLite and attacks it with retries and concurrency.</p>
+
+  <h3>27.1 Requirements</h3>
+  <ul>
+    <li>Accept payments by card and bank transfer through external providers; hold balances (wallets, marketplace sellers); pay out; refund; report.</li>
+    <li>Exactly-once effect for every money movement; no negative balances where not allowed; full audit history; amounts exact to the minor unit; multi-currency.</li>
+    <li>Availability: accepting a payment can tolerate brief degradation, but correctness never.</li>
+  </ul>
+
+  <h3>27.2 The payment flow</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 370" role="img" aria-label="Card payment flow. The client creates a payment intent with an idempotency key; the payment service stores it as CREATED and calls the provider to authorise the amount; the provider may require 3-D Secure, which the client completes; the provider returns authorised; later the payment service captures it. Provider webhooks report final statuses, and a reconciliation job compares the internal ledger with the provider's settlement file daily.">
+      {{PAYFLOW}}
+    </svg>
+    <figcaption><b>Figure 27.1 — Payment flow.</b> Intent, authorisation, capture and settlement are separate steps; webhooks and reconciliation close the loop.</figcaption>
+  </figure>
+  <p>A payment is a state machine: CREATED → REQUIRES_ACTION (3-D Secure) → AUTHORISED → CAPTURED → SETTLED, with FAILED, CANCELLED and REFUNDED branches. Each transition is driven by a provider response or webhook, recorded with the provider's reference, and idempotent: webhooks arrive more than once and out of order, so handlers check the current state and ignore transitions that do not apply. Timeouts are the dangerous case: if the authorisation call times out, the payment's real status is unknown; the system marks it PENDING and queries the provider (by the idempotency key it sent) instead of retrying blindly with a new key.</p>
+
+  <h3>27.3 Double-entry bookkeeping</h3>
+  <p>Every money movement is a <b>transaction</b> made of <b>entries</b> on accounts, whose amounts sum to zero: money is never created or destroyed, only moved. A customer paying 40.00 to a shop through the platform:</p>
+  <pre><code>transaction t81 (payment p9, 2027-01-12T10:15Z)
+  customer_card_clearing   -40.00
+  shop_payable             +38.80
+  platform_fees            +1.20          <span class="c"># sum = 0</span></code></pre>
+  <p>Account balances are the sum of their entries (cached in a balance table updated in the same database transaction). Entries are never updated or deleted; corrections are new reversing transactions. This gives a complete audit trail and a strong invariant that can be checked at any time: the sum of all entries is zero, and each transaction balances.</p>
+
+  <h3>27.4 Lab: retries, concurrency and reconciliation</h3>
+  <p>The lab implements a ledger with SQLite: transfers are recorded as balanced entries inside a transaction, guarded by an idempotency key (unique constraint) and a conditional balance update that refuses overdrafts. It then retries a payment three times, fires 200 concurrent 1.00 transfers from an account holding 50.00 across 8 threads, and reconciles:</p>
+  {{F:ledger}}
+  <p>The retries produced one payment; the 200 concurrent transfers produced exactly 50 successes and a balance of exactly zero, never negative; and the reconciliation found the ledger balanced with cached balances equal to opening balances plus entries. Each guarantee comes from a database feature, not from application logic racing with itself: the unique idempotency key makes retries safe, and the conditional update (<code>UPDATE balances SET amount = amount - :x WHERE account = :a AND amount &gt;= :x</code>, checking that one row changed) makes the overdraft check and the debit a single atomic step.</p>
+
+  <h3>27.5 Architecture</h3>
+  <ul>
+    <li><b>Payment service</b>: intents, provider integration, state machines, webhooks; talks to providers through adapters so a second provider can be added for redundancy or cost.</li>
+    <li><b>Ledger service</b>: the single writer of entries, with a narrow API (post a balanced transaction with an idempotency key; query balances and history); a relational database with serializable or carefully designed transactions; partitioned by account group only when necessary, because cross-partition transfers would need sagas.</li>
+    <li><b>Outbox events</b> (PaymentCaptured, PayoutSent) feed notifications, accounting exports and analytics.</li>
+    <li><b>Reconciliation</b>: daily comparison of ledger entries with provider settlement reports and bank statements; differences become cases for investigation. Many real incidents are caught here: a webhook never received, a refund made manually in the provider dashboard, a currency rounding difference.</li>
+  </ul>
+
+  <h3>27.6 Money details</h3>
+  <ul>
+    <li>Amounts as integers in minor units (or exact decimals) with a currency code; never floats. Currencies have different minor units (HUF and JPY usually 0 decimals in practice, USD 2, some 3).</li>
+    <li>Rounding rules are business rules: fees rounded per transaction or per settlement, with the remainder assigned explicitly.</li>
+    <li>Foreign exchange: record the rate and both amounts on the transaction; FX gains and losses are their own accounts.</li>
+    <li>Holds and pending funds: an authorised but uncaptured amount is a hold (available balance vs ledger balance), with expiry.</li>
+  </ul>
+
+  <h3>27.7 Security and compliance</h3>
+  <p>Card data never touches the system's servers: provider-hosted fields or SDKs tokenise cards, keeping the system mostly outside PCI DSS scope. Payouts to new bank accounts require extra verification (fraud risk), and every manual adjustment in the ledger requires two-person approval and is audited.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Payments are state machines driven by idempotent provider calls and webhooks; timeouts mean "unknown", resolved by querying, not by new attempts.</li>
+    <li>Double-entry: balanced, append-only entries; balances derived; corrections by reversing transactions.</li>
+    <li>The lab: 3 retries → 1 payment; 200 concurrent debits of a 50.00 balance → 50 successes, balance 0.00; ledger reconciled.</li>
+    <li>Idempotency keys and conditional updates make the database enforce correctness; reconciliation with providers and banks catches the rest.</li>
+  </ul></div>
+  <div class="ex"><h4>Real-life exercises</h4><ol>
+    <li>Write the ledger entries for a 40.00 refund of payment p9 in 27.3, where the platform keeps its fee.</li>
+    <li>A webhook "payment succeeded" arrives, then 2 seconds later "payment failed" for the same payment. What should the system do?</li>
+    <li>An ERP needs customer credit balances (prepayments) used across invoices. Design the data model using ledger ideas.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>If the platform keeps its fee, the shop bears the whole refund: customer_card_clearing +40.00, shop_payable −40.00 (sum 0). If the fee is refunded too: customer_card_clearing +40.00, shop_payable −38.80, platform_fees −1.20. Either way it is a new transaction referencing p9; the original entries stay untouched.</li>
+    <li>Do not overwrite blindly; events can arrive out of order. Fetch the current status from the provider's API (source of truth), apply only valid transitions of the state machine, and alert on contradictions; record both webhooks.</li>
+    <li>Accounts per customer (customer_credit), entries for prepayments (+), applications to invoices (−, with invoice reference), refunds; balance = sum of entries, cached; conditional update to prevent applying more credit than available; full history for audits.</li>
+  </ol></div>
+</div></section>

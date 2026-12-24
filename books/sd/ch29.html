@@ -1,0 +1,70 @@
+
+<!-- ================= CHAPTER 29 ================= -->
+<section class="chapter" id="ch29"><div class="wrap">
+  <span class="chno">Part IV · Designs worked end to end · Chapter 29</span>
+  <h2 class="ch">Ticket, seat and appointment booking</h2>
+  <p class="pre"><b>Read first:</b> Chapters 9 and 28.</p>
+  <p class="lead">Booking systems sell specific, unique items: seat 14F on a flight, seat C12 at a concert, the 10:30 slot with Dr. Nagy, room 305 on 12 March. Unlike stock counts, each item can be sold exactly once, users choose among them visually, and holds must expire. The same design serves cinemas, airlines, hotels, sports venues and clinics.</p>
+
+  <h3>29.1 Requirements</h3>
+  <ul>
+    <li>Show availability (seat map or calendar); hold selected items for a few minutes while the user pays; confirm or release.</li>
+    <li>Never double-book; holds expire automatically; cancellations return items.</li>
+    <li>Concert on-sale: 50,000 seats, 500,000 users at the opening minute. Clinic booking: thousands of slots per day per clinic, modest traffic, strict correctness and reminders.</li>
+  </ul>
+
+  <h3>29.2 Data model</h3>
+  <pre><code>events(event_id, venue_id, starts_at, ...)
+seats(event_id, seat_id, section, row, number, price_tier,
+      status,               <span class="c">-- AVAILABLE | HELD | SOLD</span>
+      hold_id, hold_expires_at, order_id, version)
+holds(hold_id, user_id, event_id, expires_at, status)
+PRIMARY KEY (event_id, seat_id)</code></pre>
+  <p>Holding seats is a conditional update on all requested seats in one transaction:</p>
+  <pre><code>UPDATE seats
+   SET status = 'HELD', hold_id = :h, hold_expires_at = now() + interval '8 minutes'
+ WHERE event_id = :e AND seat_id = ANY(:seats)
+   AND (status = 'AVAILABLE' OR (status = 'HELD' AND hold_expires_at &lt; now()));
+<span class="c">-- succeed only if the number of updated rows equals the number requested; otherwise roll back</span></code></pre>
+  <p>Treating an expired hold as available in the condition means expiry needs no precise background job: a sweeper still releases expired holds for display, but correctness never depends on it. Appointment slots use the same model with <code>(doctor_id, slot_start)</code> as the key, or a unique constraint on active bookings per slot.</p>
+
+  <h3>29.3 Availability display</h3>
+  <p>Seat maps are read far more than seats are booked. The map is served from a cache refreshed every second or two, or pushed as deltas over a WebSocket to viewers of the event; displayed availability may be slightly stale, and the conditional hold is the real check ("sorry, someone just took C12, choose another"). For calendars, availability is computed from working hours, existing bookings and rules (buffer times, appointment types), cached per day and invalidated on booking changes.</p>
+
+  <h3>29.4 The on-sale crowd</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 260" role="img" aria-label="On-sale design for a concert. Users wait in a virtual queue before the sale; the queue admits users in batches at a rate the booking service can handle. Admitted users get a signed token valid for a limited time and see the seat map from a cache. Holds are conditional updates in the seat database partitioned by event and section. Payment follows; expired holds return seats.">
+      {{ONSALE}}
+    </svg>
+    <figcaption><b>Figure 29.1 — On-sale.</b> A virtual queue admits users at a sustainable rate; seats are claimed with conditional holds partitioned by event section.</figcaption>
+  </figure>
+  <p>Popular on-sales combine the waiting room of Chapter 30 with partitioning of the seat inventory by event and section, so holds for different sections proceed in parallel and no single row or partition is hot. "Best available" requests (let the system choose) are served by a seat-allocation service that keeps per-section availability in memory and proposes seats, then claims them with the same conditional update.</p>
+
+  <h3>29.5 Expiry, payments and the edge cases</h3>
+  <ul>
+    <li><b>Payment completes after hold expiry</b>: the confirmation must check the hold is still owned (<code>WHERE hold_id = :h</code>); if the seat was re-held by someone else, the payment is refunded automatically, and the hold duration plus payment timeout are tuned so this is rare.</li>
+    <li><b>Partial availability</b>: a group of 4 seats together; the transaction claims all or none.</li>
+    <li><b>Overbooking</b> (airlines, some hotels) is a deliberate business policy: sell up to capacity × (1 + expected no-show rate) and manage denied boarding; it is modelled explicitly, not as a race condition.</li>
+    <li><b>Time zones</b> for appointments: store slots as UTC instants plus the clinic's time zone; generate slots from rules in local time (daylight-saving transitions create missing or duplicated local hours).</li>
+  </ul>
+
+  <h3>29.6 Clinic appointment system</h3>
+  <p>For clinics, the scale is small and the domain richer: doctors' schedules with exceptions, appointment types with different durations, rooms and equipment as additional resources (a booking may need doctor + room + device simultaneously, claimed in one transaction), reminders (Chapter 20), waiting lists that offer freed slots to the next patient, and audit trails (Chapter 16). A single relational database with good constraints handles thousands of clinics; the design effort goes into the scheduling rules and their correctness under concurrency.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Unique items are claimed with conditional updates on all requested items in one transaction; expired holds count as available in the condition.</li>
+    <li>Availability displays are cached or pushed and may be stale; the conditional claim is the truth.</li>
+    <li>On-sales use waiting rooms and partition inventory by event section; confirmations check hold ownership.</li>
+    <li>Appointments add rules, multi-resource bookings, time zones, reminders and audit.</li>
+  </ul></div>
+  <div class="ex"><h4>Real-life exercises</h4><ol>
+    <li>A user selects seats C11–C14; between display and click, C13 was sold. What should the API return and the UI do?</li>
+    <li>Design a waiting list for a fully booked doctor: when a slot is cancelled, the first three people on the list are notified and the first to accept gets it.</li>
+    <li>Why is a background job that releases expired holds not enough on its own?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>The transaction updates 3 rows instead of 4 and rolls back; the API returns 409 with the unavailable seat ids; the UI refreshes the map, highlights C13 as taken and suggests alternatives (C15–C18).</li>
+    <li>On cancellation, create an offer record (slot, candidates, expires in 30 min) and notify the first three; accepting runs a conditional booking of the slot (<code>WHERE status = 'OFFERED' AND offer_id = ?</code>); the first success wins, others get "already taken"; if nobody accepts, offer to the next three.</li>
+    <li>If the job is delayed or down, expired holds would block seats; and between expiry and the job's run, the seat would be unavailable. Including the expiry condition in the claim update makes correctness independent of the job, which then only cleans up for display.</li>
+  </ol></div>
+</div></section>
