@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Under the Hood · Learning Library</title>
+<style>
+  :root { --ink:#1c2526; --mut:#5d6b6e; --line:#dfe5e6; --teal:#0f5c63; --teal2:#e3eff0; --or:#b5532a; --or2:#fbece6; --bg:#ffffff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.5; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 30px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: var(--mut); margin: 0 0 24px; }
+  .bar { height: 10px; background: var(--teal2); border-radius: 6px; overflow: hidden; }
+  .bar > div { height: 100%; background: var(--teal); width: 0; transition: width .3s; }
+  .stats { display: flex; flex-wrap: wrap; gap: 18px; margin: 10px 0 26px; color: var(--mut); font-size: 14px; }
+  .stats b { color: var(--ink); }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  button, .btn { font: inherit; font-size: 13px; border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 7px; cursor: pointer; text-decoration: none; }
+  button:hover, .btn:hover { border-color: var(--teal); }
+  .book { display: grid; grid-template-columns: 44px 1fr auto; gap: 14px; align-items: start; padding: 16px 0; border-top: 1px solid var(--line); }
+  .num { width: 44px; height: 44px; border-radius: 10px; background: var(--teal2); color: var(--teal); font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .book.done .num { background: var(--teal); color: #fff; }
+  .book.reading .num { background: var(--or2); color: var(--or); }
+  .book.planned { opacity: .55; }
+  .title { font-weight: 650; font-size: 16px; }
+  .about { color: var(--mut); font-size: 14px; margin: 2px 0 8px; }
+  .links { display: flex; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+  .links a { color: var(--teal); text-decoration: none; border-bottom: 1px solid var(--teal2); }
+  .meta { font-size: 12px; color: var(--mut); margin-top: 6px; }
+  select { font: inherit; font-size: 13px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 7px; background: #fff; }
+  .note { margin-top: 30px; font-size: 13px; color: var(--mut); border-top: 1px solid var(--line); padding-top: 14px; }
+  @media (max-width: 640px) { .book { grid-template-columns: 36px 1fr; } .book select { grid-column: 2; } .num { width: 36px; height: 36px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Under the Hood · Learning Library</h1>
+  <p class="sub">A book series on how software, systems, data and AI really work. Read in order; mark each book as it progresses.</p>
+  <div class="bar"><div id="fill"></div></div>
+  <div class="stats" id="stats"></div>
+  <div class="tools">
+    <button id="export">Export progress</button>
+    <button id="import">Import progress</button>
+    <input type="file" id="file" accept="application/json" hidden>
+    <button id="reset">Reset</button>
+  </div>
+  <div id="list"></div>
+  <p class="note">Progress is saved in this browser (localStorage) and survives refreshes and restarts. To move it to another device or browser, use Export on one and Import on the other.</p>
+</div>
+<script src="books.js"></script>
+<script>
+const KEY = "uth-progress-v1";
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+const save = (p) => { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) { alert("This browser blocks local storage; use Export to keep progress."); } };
+let progress = load();
+const today = () => new Date().toISOString().slice(0, 10);
+
+function render() {
+  const list = document.getElementById("list"); list.innerHTML = "";
+  let done = 0, reading = 0, pagesDone = 0, pagesAll = 0;
+  for (const b of BOOKS) {
+    const st = progress[b.n] || { status: "todo" };
+    pagesAll += b.pages;
+    if (st.status === "done") { done++; pagesDone += b.pages; }
+    if (st.status === "reading") reading++;
+    const row = document.createElement("div");
+    row.className = "book " + (st.status === "done" ? "done" : st.status === "reading" ? "reading" : "");
+    const base = "books/" + b.dir + "/";
+    const when = st.status === "done" && st.date ? "Finished " + st.date : st.status === "reading" && st.date ? "Started " + st.date : "";
+    row.innerHTML = `
+      <div class="num">${b.n}</div>
+      <div>
+        <div class="title">Book ${b.n} · ${b.title}</div>
+        <div class="about">${b.about}</div>
+        <div class="links"><a href="${base}index.html">Read online</a><a href="${base}book.pdf">PDF</a><span style="color:var(--mut)">~${b.pages} pages</span></div>
+        <div class="meta">${when}</div>
+      </div>
+      <select aria-label="Status of book ${b.n}">
+        <option value="todo">Not started</option>
+        <option value="reading">Reading</option>
+        <option value="done">Finished</option>
+      </select>`;
+    const sel = row.querySelector("select"); sel.value = st.status;
+    sel.addEventListener("change", () => {
+      progress[b.n] = { status: sel.value, date: sel.value === "todo" ? null : today() };
+      save(progress); render();
+    });
+    list.appendChild(row);
+  }
+  for (const b of PLANNED) {
+    const row = document.createElement("div"); row.className = "book planned";
+    row.innerHTML = `<div class="num">${b.n}</div><div><div class="title">Book ${b.n} · ${b.title}</div><div class="about">${b.about}</div><div class="meta">Being written</div></div>`;
+    list.appendChild(row);
+  }
+  document.getElementById("fill").style.width = (100 * pagesDone / pagesAll).toFixed(1) + "%";
+  document.getElementById("stats").innerHTML =
+    `<span>Finished <b>${done} / ${BOOKS.length}</b> books</span><span>Reading <b>${reading}</b></span>` +
+    `<span><b>${pagesDone.toLocaleString()}</b> of ${pagesAll.toLocaleString()} pages</span>`;
+}
+
+document.getElementById("export").onclick = () => {
+  const blob = new Blob([JSON.stringify(progress, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = "under-the-hood-progress-" + today() + ".json"; a.click(); URL.revokeObjectURL(a.href);
+};
+document.getElementById("import").onclick = () => document.getElementById("file").click();
+document.getElementById("file").onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const data = JSON.parse(await f.text()); if (typeof data !== "object" || Array.isArray(data)) throw 0; progress = data; save(progress); render(); }
+  catch (err) { alert("That file is not a progress export."); }
+  e.target.value = "";
+};
+document.getElementById("reset").onclick = () => { if (confirm("Clear all progress in this browser?")) { progress = {}; save(progress); render(); } };
+render();
+</script>
+</body>
+</html>
