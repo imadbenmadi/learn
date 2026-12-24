@@ -1,0 +1,83 @@
+
+<!-- ================= CHAPTER 25 ================= -->
+<section class="chapter" id="ch25"><div class="wrap">
+  <span class="chno">Part III · Algorithms · Chapter 25</span>
+  <h2 class="ch">Bits and randomised algorithms</h2>
+  <p class="pre"><b>Read first:</b> Chapters 9 and 16.</p>
+  <p class="lead">Two families of techniques complete the toolbox. Bit manipulation packs sets and flags into machine words and makes some operations dramatically cheaper. Randomised algorithms use random choices to get simple, fast algorithms with excellent expected behaviour: random pivots, skip lists, sampling and shuffling. Both appear inside libraries and systems constantly.</p>
+
+  <h3>25.1 Bit operations</h3>
+  <table class="stack">
+    <tr><th>Operation</th><th>Java / JavaScript</th><th>Use</th></tr>
+    <tr><td>Test bit k</td><td><code>(x &gt;&gt; k) &amp; 1</code></td><td>is permission k set?</td></tr>
+    <tr><td>Set / clear / toggle bit k</td><td><code>x | (1 &lt;&lt; k)</code>, <code>x &amp; ~(1 &lt;&lt; k)</code>, <code>x ^ (1 &lt;&lt; k)</code></td><td>flags, bitsets</td></tr>
+    <tr><td>Lowest set bit</td><td><code>x &amp; -x</code></td><td>Fenwick trees, iterating subsets</td></tr>
+    <tr><td>Is power of two</td><td><code>x &gt; 0 &amp;&amp; (x &amp; (x - 1)) == 0</code></td><td>table sizes (Chapter 9's <code>h &amp; (len - 1)</code>)</td></tr>
+    <tr><td>Count set bits</td><td><code>Integer.bitCount(x)</code>; JS: loop or table</td><td>set sizes, Hamming distance</td></tr>
+    <tr><td>Unsigned shift</td><td><code>&gt;&gt;&gt;</code></td><td>midpoints without overflow, hashing</td></tr>
+  </table>
+  <p>In JavaScript, bitwise operators convert numbers to 32-bit signed integers; use <code>&gt;&gt;&gt; 0</code> to get an unsigned value, and BigInt for wider masks.</p>
+  <div class="lang">Java</div>
+  <pre><code>enum Perm { READ, WRITE, DELETE, APPROVE }
+int mask = 0;
+mask |= 1 &lt;&lt; Perm.READ.ordinal(); mask |= 1 &lt;&lt; Perm.APPROVE.ordinal();
+boolean canApprove = (mask &amp; (1 &lt;&lt; Perm.APPROVE.ordinal())) != 0;
+<span class="c">// idiomatic and type-safe: java.util.EnumSet uses exactly such a bit vector internally</span>
+var perms = java.util.EnumSet.of(Perm.READ, Perm.APPROVE);</code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>const items = ['A', 'B', 'C'];
+for (let m = 0; m &lt; 1 &lt;&lt; items.length; m++)          <span class="c">// all 2^n subsets as bit masks</span>
+  console.log(items.filter((_, i) =&gt; (m &gt;&gt; i) &amp; 1).join('') || '∅');</code></pre>
+  <p>Bitsets (<code>java.util.BitSet</code>, typed arrays of 32-bit words) store a boolean per element in one bit, and set operations (union, intersection) process 32 or 64 elements per instruction. Bloom filters (Book 12, Chapter 37) and database bitmap indexes are built on them; DP over subsets (for up to about 20 items) uses masks as states.</p>
+
+  <h3>25.2 Randomisation: why it helps</h3>
+  <ul>
+    <li><b>Defeating bad inputs</b>: quicksort with a random pivot has expected O(n log n) on every input; no fixed input triggers the worst case (Chapter 16's lab). Randomised hash seeds defeat hash flooding (Chapter 9).</li>
+    <li><b>Simplicity</b>: skip lists achieve balanced-tree performance without rotations.</li>
+    <li><b>Sampling</b>: estimating properties of huge data from a small random sample.</li>
+  </ul>
+  <p>Two kinds: <b>Las Vegas</b> algorithms are always correct, with random running time (randomised quicksort); <b>Monte Carlo</b> algorithms have bounded running time and a small probability of a wrong answer (Miller–Rabin primality testing, Bloom filters, HyperLogLog).</p>
+
+  <h3>25.3 Fair shuffling</h3>
+  <p>The Fisher–Yates shuffle produces each of the n! orders with equal probability in O(n): for i from n − 1 down to 1, swap a[i] with a random a[j], 0 ≤ j ≤ i. The popular <code>array.sort(() =&gt; Math.random() - 0.5)</code> is biased (and violates the comparator contract) and must not be used for anything that needs fairness, such as random draws or A/B assignment.</p>
+  <div class="lang">Java</div>
+  <pre><code>static void shuffle(int[] a, java.util.random.RandomGenerator rnd) {
+    for (int i = a.length - 1; i &gt; 0; i--) { int j = rnd.nextInt(i + 1); int t = a[i]; a[i] = a[j]; a[j] = t; }
+}
+<span class="c">// library: java.util.Collections.shuffle(list, rnd)</span></code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>function shuffle(a) {
+  for (let i = a.length - 1; i &gt; 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}</code></pre>
+  <p>Security-sensitive randomness (tokens, passwords, lotteries) must use cryptographic generators: <code>java.security.SecureRandom</code>, <code>crypto.getRandomValues</code> or <code>crypto.randomInt</code>; <code>Math.random</code> and <code>java.util.Random</code> are predictable (Book 6).</p>
+
+  <h3>25.4 Reservoir sampling</h3>
+  <p>Choose k items uniformly at random from a stream of unknown length in one pass with O(k) memory: keep the first k; for the i-th item (i &gt; k), replace a random reservoir slot with probability k/i. Each item ends up in the sample with probability k/n. Used for sampling logs, traces (Book 12, Chapter 15) and large tables.</p>
+
+  <h3>25.5 Skip lists</h3>
+  <p>A skip list is a sorted linked list with extra "express lanes": each node is promoted to the next level with probability ½, so level k has about n/2<sup>k</sup> nodes. Search starts at the top level and drops down, giving expected O(log n) search, insert and delete without any rebalancing. Java's <code>ConcurrentSkipListMap</code> uses skip lists because they are easier to make lock-free than balanced trees; Redis implements its sorted sets (leaderboards, Book 12, Chapter 37) with a skip list plus a hash table.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 220" role="img" aria-label="A skip list with three levels over sorted keys 3, 7, 12, 19, 25, 31, 40. Level 0 links all keys; level 1 links 7, 19, 31; level 2 links 19 only. Searching for 25 starts at the top level at 19, drops down, moves to 31 which is too far, drops again and reaches 25.">
+      {{SKIP}}
+    </svg>
+    <figcaption><b>Figure 25.1 — Skip list.</b> Random promotion builds express lanes; search moves right, then down.</figcaption>
+  </figure>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Bit operations implement flags, bitsets, power-of-two tables and subset enumeration; JavaScript bitwise works on 32-bit integers.</li>
+    <li>Las Vegas (always correct) vs Monte Carlo (probably correct) randomised algorithms; randomisation defeats adversarial inputs.</li>
+    <li>Fisher–Yates is the only correct simple shuffle; use cryptographic randomness for security.</li>
+    <li>Reservoir sampling picks k items from a stream; skip lists give expected O(log n) ordered maps (ConcurrentSkipListMap, Redis sorted sets).</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Count the set bits of a 32-bit integer in JavaScript without a loop over all 32 bits.</li>
+    <li>Pick one random line from a 50 GB log file in one pass with O(1) memory.</li>
+    <li>Why is <code>sort(() =&gt; Math.random() - 0.5)</code> not a uniform shuffle?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Kernighan's method: <code>let c = 0; while (x) { x &amp;= x - 1; c++; }</code> loops once per set bit (clearing the lowest each time); or the parallel bit-count with masks 0x55555555, 0x33333333, 0x0f0f0f0f.</li>
+    <li>Reservoir sampling with k = 1: keep the i-th line with probability 1/i; at the end each line has probability 1/n.</li>
+    <li>Sorting algorithms assume a consistent comparator; random answers make the result depend on the algorithm's comparison pattern, so some orders are much more likely than others (and engines may even terminate early). Fisher–Yates assigns exactly equal probability.</li>
+  </ol></div>
+</div></section>

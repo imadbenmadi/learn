@@ -1,0 +1,96 @@
+
+<!-- ================= CHAPTER 24 ================= -->
+<section class="chapter" id="ch24"><div class="wrap">
+  <span class="chno">Part III · Algorithms · Chapter 24</span>
+  <h2 class="ch">String algorithms</h2>
+  <p class="pre"><b>Read first:</b> Chapters 9, 13 and 22.</p>
+  <p class="lead">Text is everywhere: logs, documents, product names, DNA, source code. This chapter covers the string facts that cause bugs (immutability and encodings), substring search from the naive method to KMP and rolling hashes (with a lab on adversarial input), and the related techniques used in search engines and diff tools.</p>
+
+  <h3>24.1 Strings in Java and JavaScript</h3>
+  <ul>
+    <li>Strings are <b>immutable</b> in both languages: every "modification" creates a new string. Building a large string by repeated <code>+=</code> in a loop can be O(n²) in Java; use <code>StringBuilder</code> (V8 uses rope structures that make <code>+=</code> cheap until the string is flattened, but <code>array.join</code> is still the clear idiom).</li>
+    <li>Both use <b>UTF-16 code units</b>: <code>length</code> counts units, not characters. Emoji and some scripts use two units (a surrogate pair), so <code>"😀".length</code> is 2; iterate with <code>for (const ch of s)</code> in JavaScript or <code>s.codePoints()</code> in Java when characters matter.</li>
+    <li><b>Comparison and normalisation</b>: "é" can be one code point or "e" plus a combining accent; normalise (NFC) before comparing user input. Sorting names needs locale rules (<code>Collator</code> in Java, <code>localeCompare</code>/<code>Intl.Collator</code> in JavaScript): Hungarian orders "cs" after "c" as a separate letter.</li>
+    <li><code>substring</code> copies in modern Java (O(length)); slicing in loops adds hidden linear costs.</li>
+  </ul>
+
+  <h3>24.2 Naive substring search</h3>
+  <p>Try every starting position i and compare the pattern character by character: O(n·m) in the worst case for text length n and pattern length m, but usually fast on natural text because mismatches happen on the first or second character.</p>
+  <div class="lang">Java</div>
+  <pre><code>static int naiveSearch(String text, String pat) {
+    for (int i = 0; i + pat.length() &lt;= text.length(); i++) {
+        int j = 0;
+        while (j &lt; pat.length() &amp;&amp; text.charAt(i + j) == pat.charAt(j)) j++;
+        if (j == pat.length()) return i;
+    }
+    return -1;
+}</code></pre>
+
+  <h3>24.3 Knuth–Morris–Pratt</h3>
+  <p>KMP never moves backward in the text. It precomputes, for each prefix of the pattern, the length of the longest proper prefix that is also a suffix (the "failure" or LPS table). On a mismatch after matching j characters, the pattern shifts so that this border aligns, reusing what is already known. Total time O(n + m).</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 220" role="img" aria-label="KMP shift. Text ...ABABAC... and pattern ABABAB; after matching ABABA a mismatch occurs. The longest proper prefix of ABABA that is also its suffix is ABA (length 3), so the pattern shifts by 2 and comparison continues at the same text position, without re-reading matched characters.">
+      {{KMP}}
+    </svg>
+    <figcaption><b>Figure 24.1 — KMP's failure function.</b> On a mismatch, the pattern jumps to its longest border; the text pointer never moves back.</figcaption>
+  </figure>
+  <div class="lang">JavaScript</div>
+  <pre><code>function kmpSearch(text, pat) {
+  const lps = new Int32Array(pat.length);          <span class="c">// lps[i] = longest proper prefix of pat[0..i] that is also a suffix</span>
+  for (let i = 1, len = 0; i &lt; pat.length;) {
+    if (pat[i] === pat[len]) lps[i++] = ++len;
+    else if (len) len = lps[len - 1];
+    else lps[i++] = 0;
+  }
+  for (let i = 0, j = 0; i &lt; text.length;) {
+    if (text[i] === pat[j]) { i++; j++; if (j === pat.length) return i - j; }
+    else if (j) j = lps[j - 1];                    <span class="c">// shift pattern, keep i</span>
+    else i++;
+  }
+  return -1;
+}</code></pre>
+  <p>The lab counts character comparisons for both algorithms on English-like text and on an adversarial input (a million "a" characters followed by "b", searching for 999 "a" then "b"):</p>
+  {{F:strings}}
+  <p>On normal text, both made the same 1.6 million comparisons (about one per character), because mismatches occur at once. On the adversarial input, the naive search made 999 million comparisons (n·m) and KMP 2 million (about 2n): 500 times fewer. Library functions (<code>String.indexOf</code>, <code>includes</code>) use heuristics that are fast on typical text; when patterns or texts come from users or attackers (search boxes, log filters, WAF rules), worst-case guarantees matter.</p>
+
+  <h3>24.4 Rolling hash (Rabin–Karp)</h3>
+  <p>Compute a hash of each window of length m in O(1) from the previous window's hash (remove the outgoing character, add the incoming one); compare actual strings only when hashes match. Expected O(n + m). Its real strength is searching for many patterns at once (plagiarism detection, finding duplicated code blocks) and content-defined chunking in file sync and backup systems (Book 12, Chapter 24), where a rolling hash picks chunk boundaries.</p>
+  <div class="lang">Java</div>
+  <pre><code>static int rabinKarp(String text, String pat) {
+    final long B = 256, M = 1_000_000_007L;
+    int m = pat.length(), n = text.length(); if (m &gt; n) return -1;
+    long hp = 0, ht = 0, pow = 1;
+    for (int i = 0; i &lt; m; i++) { hp = (hp * B + pat.charAt(i)) % M; ht = (ht * B + text.charAt(i)) % M; if (i &gt; 0) pow = pow * B % M; }
+    for (int i = 0; ; i++) {
+        if (hp == ht &amp;&amp; text.regionMatches(i, pat, 0, m)) return i;    <span class="c">// verify on hash match</span>
+        if (i + m == n) return -1;
+        ht = (ht - text.charAt(i) * pow % M + M) % M;                 <span class="c">// remove outgoing char</span>
+        ht = (ht * B + text.charAt(i + m)) % M;                         <span class="c">// add incoming char</span>
+    }
+}</code></pre>
+
+  <h3>24.5 Beyond single-pattern search</h3>
+  <ul>
+    <li><b>Aho–Corasick</b>: a trie of many patterns with failure links (KMP generalised): finds all occurrences of thousands of keywords in one pass (spam filters, intrusion detection, profanity filters).</li>
+    <li><b>Inverted indexes</b> (Book 12, Chapter 12): for searching many documents, index the words once instead of scanning texts.</li>
+    <li><b>Suffix arrays</b>: sorted array of all suffixes; any substring query becomes a binary search; used in bioinformatics and compression (Burrows–Wheeler in bzip2).</li>
+    <li><b>Regular expressions</b>: backtracking engines (Java, JavaScript) can take exponential time on patterns like <code>(a+)+$</code> against "aaaa…b" (ReDoS); avoid nested quantifiers on user input or use linear-time engines (RE2).</li>
+  </ul>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Strings are immutable UTF-16 in both languages: watch concatenation costs, surrogate pairs, normalisation and locale collation.</li>
+    <li>Naive search is O(nm) worst case; KMP is O(n + m) using the failure table: 999 million vs 2 million comparisons on adversarial input.</li>
+    <li>Rolling hashes give Rabin–Karp and content-defined chunking; Aho–Corasick handles many patterns; inverted indexes and suffix arrays scale to many documents.</li>
+    <li>Backtracking regex engines can be exponential: beware user-controlled patterns and inputs.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Compute the KMP failure table for "ABABAC".</li>
+    <li>Why is <code>"😀".length === 2</code> in JavaScript, and how do you count user-visible characters?</li>
+    <li>Find whether a string is a rotation of another (e.g. "erpwat" of "waterp") in linear time.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>A:0, AB:0, ABA:1, ABAB:2, ABABA:3, ABABAC:0 → [0, 0, 1, 2, 3, 0].</li>
+    <li>JavaScript strings are sequences of UTF-16 code units and the emoji is outside the Basic Multilingual Plane, so it is a surrogate pair of two units. Count code points with <code>[...s].length</code>; for user-perceived characters (grapheme clusters such as flags or accented letters with combining marks) use <code>Intl.Segmenter</code>.</li>
+    <li>b is a rotation of a if they have equal length and b occurs in a + a; search with KMP in O(n).</li>
+  </ol></div>
+</div></section>

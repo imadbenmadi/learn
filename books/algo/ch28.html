@@ -1,0 +1,81 @@
+
+<!-- ================= CHAPTER 28 ================= -->
+<section class="chapter" id="ch28"><div class="wrap">
+  <span class="chno">Part IV · Practice · Chapter 28</span>
+  <h2 class="ch">A method for solving problems</h2>
+  <p class="pre"><b>Read first:</b> the whole book.</p>
+  <p class="lead">Knowing many algorithms is not the same as knowing which one a new problem needs. This chapter gives a repeatable method for approaching an unfamiliar algorithmic problem, a map from problem signals to techniques, and a study plan for building fluency in both Java and JavaScript.</p>
+
+  <h3>28.1 The method</h3>
+  <ol>
+    <li><b>Understand</b>: restate the problem; write inputs, outputs and constraints; work two or three small examples by hand, including edge cases (empty, one element, duplicates, negative numbers, very large values).</li>
+    <li><b>Size the input</b>: the constraints suggest the target complexity (table below).</li>
+    <li><b>Brute force first</b>: write the obvious solution and its complexity; it is a correctness reference for testing and often reveals the structure.</li>
+    <li><b>Find the bottleneck</b>: what is repeated? Repeated lookups → hash map; repeated range sums → prefix sums; repeated subproblems → DP; repeated minimum extraction → heap; searching sorted data → binary search.</li>
+    <li><b>Choose structures and algorithm</b>, then state time and space complexity.</li>
+    <li><b>Implement cleanly</b> with good names and invariants (Chapter 1).</li>
+    <li><b>Test</b>: hand examples, edge cases, and random comparison against brute force.</li>
+  </ol>
+  <table class="stack">
+    <tr><th>Input size n</th><th>Feasible complexity (about 10<sup>8</sup> simple steps/s)</th><th>Typical techniques</th></tr>
+    <tr><td>≤ 10–12</td><td>O(n!)</td><td>permutations, brute force</td></tr>
+    <tr><td>≤ 20–25</td><td>O(2<sup>n</sup>), O(n² 2<sup>n</sup>)</td><td>subsets, bitmask DP, backtracking</td></tr>
+    <tr><td>≤ 500</td><td>O(n³)</td><td>Floyd-Warshall, interval DP</td></tr>
+    <tr><td>≤ 5,000–10,000</td><td>O(n²)</td><td>pair DP, simple nested loops</td></tr>
+    <tr><td>≤ 10<sup>6</sup></td><td>O(n log n)</td><td>sorting, heaps, binary search, balanced trees</td></tr>
+    <tr><td>≤ 10<sup>8</sup></td><td>O(n)</td><td>hashing, two pointers, sliding windows, prefix sums, BFS/DFS</td></tr>
+    <tr><td>larger</td><td>O(log n), O(1) per query, or streaming</td><td>indexes, precomputation, sketches</td></tr>
+  </table>
+
+  <h3>28.2 Signals and techniques</h3>
+  <table class="stack">
+    <tr><th>Signal in the problem</th><th>Technique to consider</th></tr>
+    <tr><td>"Have I seen this before?", counts, pairs with a sum</td><td>Hash map / set</td></tr>
+    <tr><td>Sorted input, or "minimum value such that…"</td><td>Binary search (on the array or on the answer)</td></tr>
+    <tr><td>Contiguous subarray or substring with a condition</td><td>Sliding window, prefix sums</td></tr>
+    <tr><td>Pairs in sorted data, merging, in-place rearranging</td><td>Two pointers</td></tr>
+    <tr><td>k largest/smallest, repeatedly the next best item</td><td>Heap</td></tr>
+    <tr><td>Nesting, matching brackets, "next greater"</td><td>Stack, monotonic stack</td></tr>
+    <tr><td>Relationships, dependencies, networks, grids</td><td>Graph: BFS, DFS, topological sort, Dijkstra, union-find</td></tr>
+    <tr><td>All combinations or arrangements with constraints</td><td>Backtracking with pruning</td></tr>
+    <tr><td>Optimal value or number of ways over choices, with repeated subproblems</td><td>Dynamic programming</td></tr>
+    <tr><td>Locally best choice provably leads to global best</td><td>Greedy (prove it)</td></tr>
+    <tr><td>Prefix queries on strings</td><td>Trie, sorting + binary search</td></tr>
+    <tr><td>Known NP-hard shape with large input</td><td>Heuristics, approximation, solvers</td></tr>
+  </table>
+
+  <h3>28.3 Writing the same solution in Java and JavaScript</h3>
+  <p>Keeping a solution in both languages is a good way to learn Java coming from JavaScript. Points that usually need attention when translating:</p>
+  <ul>
+    <li>Integer division and overflow (use <code>long</code> for sums and products in Java; check the 2<sup>53</sup> limit in JavaScript or use BigInt).</li>
+    <li>Collections: <code>Map</code>/<code>Set</code> ↔ <code>HashMap</code>/<code>HashSet</code>; JavaScript has no built-in heap, TreeMap or deque, Java has all three.</li>
+    <li>Keys: records with automatic equals/hashCode in Java; encoded strings or numbers for composite keys in JavaScript.</li>
+    <li>Sorting: numeric comparators in JavaScript; <code>Integer.compare</code> or comparator combinators in Java.</li>
+    <li>Recursion depth limits in both; iterative versions for deep inputs.</li>
+  </ul>
+
+  <h3>28.4 A study plan</h3>
+  <ol>
+    <li><b>Weeks 1–2</b>: Part I. For every loop written at work, state its complexity. Run the doubling experiment on a piece of real code.</li>
+    <li><b>Weeks 3–6</b>: Part II. Implement each structure from scratch in Java, then in JavaScript, then use the library version; write tests against the library.</li>
+    <li><b>Weeks 7–12</b>: Part III. For each chapter, solve 8–10 problems on a practice site, first in JavaScript (known), then in Java (to learn the language), timing each attempt.</li>
+    <li><b>Ongoing</b>: Part IV. When reading framework or database documentation, identify the structures behind features; when fixing performance bugs, name the complexity before and after.</li>
+  </ol>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Understand, size, brute force, find the bottleneck, choose, implement, test against brute force.</li>
+    <li>Input size suggests the target complexity; problem signals suggest techniques.</li>
+    <li>Translating between Java and JavaScript highlights integer, collection, key and comparator differences.</li>
+    <li>Practise in both languages, implementing first, then using libraries; connect problems to real systems.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Apply the method to: "given a day's 1,440 per-minute order counts, find the 60-minute period with the most orders".</li>
+    <li>Apply the method to: "given 200,000 customer records, find all pairs whose names differ by at most one character".</li>
+    <li>Pick a slow function from a codebase, measure it with doubling experiments, identify its complexity and propose a better one.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>n = 1,440: anything works, but the signal "contiguous window" gives a fixed-size sliding window sum: O(n), one pass, keep the best start index.</li>
+    <li>Brute force compares 2 × 10<sup>10</sup> pairs: too slow. Bottleneck: candidate generation. Group names by length (only lengths differing by ≤ 1 can match) and use deletion keys: for each name, generate all variants with one character deleted and hash them; two names within one edit share a key (verify with edit distance). O(total characters × average length).</li>
+    <li>Open-ended: typical outcome is a hidden O(n²) (lookups in lists, nested loops, repeated sorting) replaced by hashing or sorting plus a single pass, with the improvement verified by the same doubling experiment.</li>
+  </ol></div>
+</div></section>

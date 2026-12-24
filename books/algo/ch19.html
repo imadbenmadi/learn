@@ -1,0 +1,128 @@
+
+<!-- ================= CHAPTER 19 ================= -->
+<section class="chapter" id="ch19"><div class="wrap">
+  <span class="chno">Part III · Algorithms · Chapter 19</span>
+  <h2 class="ch">Graph traversal: BFS, DFS and topological sort</h2>
+  <p class="pre"><b>Read first:</b> Chapters 8 and 14.</p>
+  <p class="lead">Breadth-first search and depth-first search visit every vertex reachable from a start vertex in O(V + E) time. Almost every graph algorithm is built on one of them: shortest paths in unweighted graphs, connected components, cycle detection, dependency ordering. This chapter implements both in Java and JavaScript and applies them to real tasks such as build ordering and finding the fewest steps in a grid.</p>
+
+  <h3>19.1 Breadth-first search</h3>
+  <p>BFS explores the graph in layers: first the start, then all its neighbours, then their unvisited neighbours, using a queue. Because it reaches every vertex through the fewest possible edges first, BFS computes <b>shortest paths in unweighted graphs</b>.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 260" role="img" aria-label="BFS and DFS on the same graph. BFS from vertex A visits in layers: distance 0 is A, distance 1 is B and C, distance 2 is D, E and F. DFS from A goes deep first: A, B, D, then backtracks to B and goes to E, then back to A, C and F.">
+      {{BFSDFS}}
+    </svg>
+    <figcaption><b>Figure 19.1 — BFS layers and DFS depth.</b> BFS uses a queue and finds fewest-edge paths; DFS uses a stack (or recursion) and follows one path as far as possible.</figcaption>
+  </figure>
+  <div class="lang">Java</div>
+  <pre><code>static int[] bfsDistances(List&lt;List&lt;Integer&gt;&gt; adj, int start) {
+    int[] dist = new int[adj.size()];
+    java.util.Arrays.fill(dist, -1);
+    var queue = new java.util.ArrayDeque&lt;Integer&gt;();
+    dist[start] = 0; queue.add(start);
+    while (!queue.isEmpty()) {
+        int v = queue.poll();
+        for (int u : adj.get(v)) if (dist[u] == -1) { dist[u] = dist[v] + 1; queue.add(u); }   <span class="c">// mark when enqueued</span>
+    }
+    return dist;                                                   <span class="c">// -1 = unreachable</span>
+}</code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>function bfsDistances(adj, start) {
+  const dist = new Array(adj.length).fill(-1), queue = [start]; let head = 0;   <span class="c">// head index: no shift()</span>
+  dist[start] = 0;
+  while (head &lt; queue.length) {
+    const v = queue[head++];
+    for (const u of adj[v]) if (dist[u] === -1) { dist[u] = dist[v] + 1; queue.push(u); }
+  }
+  return dist;
+}</code></pre>
+  <p>Each vertex is enqueued once and each edge examined once (twice for undirected): O(V + E). Marking vertices when they are enqueued (not when dequeued) prevents duplicates in the queue. To reconstruct the path, store each vertex's parent and walk back from the target. Grids are graphs with implicit edges (up, down, left, right); the lab in Chapter 20 runs BFS on a 300 × 300 grid.</p>
+
+  <h3>19.2 Depth-first search</h3>
+  <p>DFS follows edges as deep as possible before backtracking, naturally written with recursion (or an explicit stack, Chapter 15). It is the basis of cycle detection, topological sorting, finding connected components, and exploring mazes and game trees.</p>
+  <div class="lang">Java</div>
+  <pre><code>static int countComponents(List&lt;List&lt;Integer&gt;&gt; adj) {        <span class="c">// undirected graph</span>
+    boolean[] seen = new boolean[adj.size()]; int components = 0;
+    for (int s = 0; s &lt; adj.size(); s++) {
+        if (seen[s]) continue;
+        components++;
+        var stack = new java.util.ArrayDeque&lt;Integer&gt;(); stack.push(s); seen[s] = true;
+        while (!stack.isEmpty()) {
+            int v = stack.pop();
+            for (int u : adj.get(v)) if (!seen[u]) { seen[u] = true; stack.push(u); }
+        }
+    }
+    return components;
+}</code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>function hasCycleDirected(adj) {                    <span class="c">// colours: 0 = new, 1 = on the current path, 2 = done</span>
+  const state = new Uint8Array(adj.length);
+  const visit = (v) =&gt; {
+    state[v] = 1;
+    for (const u of adj[v]) {
+      if (state[u] === 1) return true;              <span class="c">// back edge to the current path: cycle</span>
+      if (state[u] === 0 &amp;&amp; visit(u)) return true;
+    }
+    state[v] = 2; return false;
+  };
+  for (let v = 0; v &lt; adj.length; v++) if (state[v] === 0 &amp;&amp; visit(v)) return true;
+  return false;
+}</code></pre>
+
+  <h3>19.3 Topological sort</h3>
+  <p>In a DAG of dependencies (task B requires A), a <b>topological order</b> lists every task after all its prerequisites: build systems (compile modules in order), package managers, spreadsheet recalculation, database migrations, course prerequisites, ERP production orders requiring sub-assemblies. <b>Kahn's algorithm</b> repeatedly takes a vertex with no remaining incoming edges:</p>
+  <div class="lang">Java</div>
+  <pre><code>static List&lt;Integer&gt; topoOrder(List&lt;List&lt;Integer&gt;&gt; adj) {
+    int n = adj.size(); int[] indegree = new int[n];
+    for (var edges : adj) for (int u : edges) indegree[u]++;
+    var ready = new java.util.ArrayDeque&lt;Integer&gt;();
+    for (int v = 0; v &lt; n; v++) if (indegree[v] == 0) ready.add(v);
+    var order = new ArrayList&lt;Integer&gt;();
+    while (!ready.isEmpty()) {
+        int v = ready.poll(); order.add(v);
+        for (int u : adj.get(v)) if (--indegree[u] == 0) ready.add(u);
+    }
+    if (order.size() &lt; n) throw new IllegalStateException("cycle in dependencies");
+    return order;
+}</code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>function topoOrder(tasks, deps) {                   <span class="c">// deps: [before, after] pairs of names</span>
+  const out = new Map(tasks.map(t =&gt; [t, []])), indeg = new Map(tasks.map(t =&gt; [t, 0]));
+  for (const [a, b] of deps) { out.get(a).push(b); indeg.set(b, indeg.get(b) + 1); }
+  const ready = tasks.filter(t =&gt; indeg.get(t) === 0), order = [];
+  while (ready.length) {
+    const t = ready.shift(); order.push(t);            <span class="c">// fine for small inputs; use a head index for large ones</span>
+    for (const u of out.get(t)) { indeg.set(u, indeg.get(u) - 1); if (indeg.get(u) === 0) ready.push(u); }
+  }
+  if (order.length &lt; tasks.length) throw new Error('cycle');
+  return order;
+}
+topoOrder(['db', 'api', 'web', 'auth'], [['db', 'api'], ['auth', 'api'], ['api', 'web']]);  <span class="c">// ['db','auth','api','web']</span></code></pre>
+  <p>O(V + E). If some vertices never reach indegree 0, they are part of a cycle: the dependencies are impossible, which is exactly the error a build tool reports. Processing ready tasks in parallel "waves" gives the minimum number of sequential stages (critical path scheduling).</p>
+
+  <h3>19.4 Choosing BFS or DFS</h3>
+  <table class="stack">
+    <tr><th>Need</th><th>Use</th></tr>
+    <tr><td>Fewest edges from a source (unweighted shortest path)</td><td>BFS</td></tr>
+    <tr><td>Reachability, components, flood fill</td><td>either (DFS is simpler, BFS avoids deep recursion)</td></tr>
+    <tr><td>Cycle detection in directed graphs, topological order by finishing times</td><td>DFS (or Kahn's BFS-like algorithm)</td></tr>
+    <tr><td>Exploring a huge or infinite state space level by level</td><td>BFS with a visited set (or iterative deepening DFS for low memory)</td></tr>
+    <tr><td>Weighted shortest paths</td><td>Dijkstra, Chapter 20 (BFS is wrong when edges have different weights)</td></tr>
+  </table>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>BFS (queue) visits in layers and gives unweighted shortest paths in O(V + E); mark vertices when enqueued.</li>
+    <li>DFS (stack or recursion) finds components and detects cycles with three colours.</li>
+    <li>Topological sort (Kahn) orders dependencies in O(V + E) and detects impossible cyclic dependencies.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>In a maze grid, find the minimum number of moves from start to exit, and the path itself.</li>
+    <li>A spreadsheet has formulas referencing other cells. How do you determine a recalculation order and detect circular references?</li>
+    <li>Count islands (connected groups of land cells) in a grid of 0/1 values.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>BFS from the start over open cells, storing <code>parent[cell]</code> when a cell is first reached; when the exit is dequeued (or reached), its distance is the minimum; follow parents back to the start and reverse to get the path.</li>
+    <li>Build a graph with an edge from each referenced cell to the formula cell; topologically sort (Kahn); cells never reaching indegree 0 form circular references to report; recalculate in the topological order (only cells downstream of a change, found by BFS/DFS from the changed cell).</li>
+    <li>For each land cell not yet seen, increment the count and flood-fill its island with BFS or DFS over the four neighbours, marking cells seen. O(rows × columns).</li>
+  </ol></div>
+</div></section>

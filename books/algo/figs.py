@@ -205,3 +205,141 @@ def _graphrep():
     o.append(T(560, 240, 'O(V²) memory, O(1) edge test', 's')); o.append(T(360, 240, 'O(V + E) memory', 's'))
     return ''.join(o)
 R['GRAPHREP'] = _graphrep()
+
+def _backtrack():
+    o = []
+    o.append(card(400, 10, 100, 30, 'empty', [], 'w'))
+    first = [(1, 'h'), (2, 't'), (3, 't'), (4, 'h')]
+    for i, (c, cls) in enumerate(first):
+        x = 80 + i * 210; o.append(card(x, 70, 120, 30, f'r1: col {c}', [], cls)); o.append(line(450, 40, x + 60, 68, 'l', None))
+    o.append(T(80, 120, 'dead ends after a few rows (pruned)', 's'))
+    for i, (path, ok) in enumerate(((('r2: 4', 'r3: 1', 'r4: 3')), (('r2: 1', 'r3: 4', 'r4: 2')))):
+        x0 = 290 + i * 210
+        for k, lab in enumerate(path):
+            y = 120 + k * 40; o.append(card(x0, y, 120, 30, lab, [], 'tf' if k == 2 else 't'))
+            o.append(line(x0 + 60, y - 10, x0 + 60, y, 'l', None))
+    o.append(T(290, 245, 'solutions: 2-4-1-3 and 3-1-4-2', 's'))
+    for x in (80, 710): o.append(T(x + 60, 115, '✗', 'bd', 'middle'))
+    return ''.join(o)
+R['BACKTRACK'] = _backtrack()
+
+def _partition():
+    o = []
+    before = [7, 2, 9, 4, 3, 8, 5]; after = [2, 4, 3, 5, 7, 9, 8]
+    o.append(T(20, 32, 'before', 's')); o.append(T(20, 82, 'after', 's'))
+    for i, v in enumerate(before):
+        x = 90 + i * 50; o.append(box(x, 14, 46, 28, 'hf' if v == 5 else 'b', 3)); o.append(T(x + 23, 33, str(v), tc('hf' if v == 5 else 'b', 'bd'), 'middle'))
+    for i, v in enumerate(after):
+        x = 90 + i * 50; cls = 'hf' if v == 5 else ('t' if v < 5 else 'b')
+        o.append(box(x, 64, 46, 28, cls, 3)); o.append(T(x + 23, 83, str(v), tc(cls, 'bd'), 'middle'))
+    o.append(T(90, 112, '< pivot', 's')); o.append(T(290, 112, 'pivot in final place', 's'))
+    o.append(T(520, 30, 'balanced pivots: log n levels', 'bd'))
+    for lvl in range(4):
+        n = 2 ** lvl; w = 320 / n
+        for k in range(n): o.append(box(520 + k * w, 42 + lvl * 22, w - 3, 16, 't', 2))
+    o.append(T(520, 150, 'min/max pivots: n levels', 'bd'))
+    for lvl in range(6): o.append(box(520 + lvl * 10, 160 + lvl * 13, 320 - lvl * 10, 10, 'h', 2))
+    return ''.join(o)
+R['PARTITION'] = _partition()
+
+def _firsttrue():
+    o = []
+    for i in range(12):
+        x = 90 + i * 60; t = i >= 7
+        o.append(box(x, 50, 56, 40, 'tf' if t else 'b', 4)); o.append(T(x + 28, 75, 'T' if t else 'F', tc('tf' if t else 'b', 'bd'), 'middle')); o.append(T(x + 28, 40, str(i), 's', 'middle'))
+    o.append(T(20, 75, 'pred(i)', 's'))
+    o.append(line(90 + 7 * 60 + 28, 140, 90 + 7 * 60 + 28, 94, 'lh', 'ah')); o.append(T(90 + 7 * 60 + 28, 160, 'answer: first true = 7', 's', 'middle'))
+    o.append(T(90, 120, 'lo moves right past F, hi moves left onto T, until lo == hi', 's'))
+    return ''.join(o)
+R['FIRSTTRUE'] = _firsttrue()
+
+def _window():
+    o = []; s = 'abcabcbb'
+    for i, c in enumerate(s):
+        x = 90 + i * 70; inw = 3 <= i <= 5
+        o.append(box(x, 50, 64, 44, 't' if inw else 'b', 4)); o.append(T(x + 32, 78, c, 'bd', 'middle')); o.append(T(x + 32, 40, str(i), 's', 'middle'))
+    o.append(box(90 + 3 * 70 - 4, 46, 3 * 70 + 2, 52, 'dash', 6))
+    o.append(T(90 + 3 * 70, 125, 'left', 's')); o.append(line(90 + 3 * 70 + 10, 112, 90 + 3 * 70 + 10, 98, 'lt', 'at'))
+    o.append(T(90 + 5 * 70 + 40, 125, 'right', 's')); o.append(line(90 + 5 * 70 + 50, 112, 90 + 5 * 70 + 50, 98, 'lt', 'at'))
+    o.append(T(90, 170, 'right adds a char; on a repeat, left jumps past its previous position; best length 3 ("abc")', 's'))
+    return ''.join(o)
+R['WINDOW'] = _window()
+
+def _bfsdfs():
+    pos = {'A': (130, 40), 'B': (70, 120), 'C': (190, 120), 'D': (40, 200), 'E': (110, 200), 'F': (220, 200)}
+    E = [('A', 'B'), ('A', 'C'), ('B', 'D'), ('B', 'E'), ('C', 'F')]
+    o = []
+    for off, title, order in ((0, 'BFS: layers 0 | 1 | 2', ['A', 'B', 'C', 'D', 'E', 'F']), (450, 'DFS: deep first', ['A', 'B', 'D', 'E', 'C', 'F'])):
+        o.append(T(off + 130, 18, title, 'bd', 'middle'))
+        for a, b in E: o.append(line(off + pos[a][0], pos[a][1] + 16, off + pos[b][0], pos[b][1] - 16, 'l', None))
+        for k, (x, y) in pos.items():
+            o.append(f'<circle cx="{off + x}" cy="{y}" r="17" class="t"/>'); o.append(T(off + x, y + 5, k, 'bd', 'middle'))
+            o.append(T(off + x + 20, y - 12, str(order.index(k) + 1), 's'))
+        o.append(T(off + 260, 120, ' → '.join(order), 's'))
+    return ''.join(o)
+R['BFSDFS'] = _bfsdfs()
+
+def _mst():
+    pos = {0: (80, 60), 1: (250, 40), 2: (420, 70), 3: (100, 200), 4: (270, 180), 5: (440, 210)}
+    edges = [(0, 1, 4, 1), (1, 2, 2, 1), (0, 3, 1, 1), (3, 4, 3, 1), (4, 5, 6, 1), (1, 4, 7, 0), (2, 5, 9, 0), (2, 4, 8, 0), (0, 4, 5, 0)]
+    o = []
+    for u, v, w, inmst in edges:
+        (x1, y1), (x2, y2) = pos[u], pos[v]
+        o.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" class="{"lt" if inmst else "ld"}" style="{"stroke-width:4" if inmst else ""}"/>')
+        o.append(T((x1 + x2) / 2 + 6, (y1 + y2) / 2 - 4, str(w), 'bd'))
+    for k, (x, y) in pos.items(): o.append(f'<circle cx="{x}" cy="{y}" r="16" class="tf"/>'); o.append(T(x, y + 5, str(k), 'wt bd', 'middle'))
+    o.append(T(530, 60, 'Kruskal: sort edges 1,2,3,4,5,6,…', 's')); o.append(T(530, 85, 'take edge unless endpoints already connected', 's'))
+    o.append(T(530, 110, '(union-find); skip 5 (0–4 would close a cycle)', 's')); o.append(T(530, 150, 'MST = 1 + 2 + 3 + 4 + 6 = 16', 'bd'))
+    return ''.join(o)
+R['MST'] = _mst()
+
+def _intervals():
+    o = []; x0, sc = 60, 55
+    meetings = [(0, 3, 1), (1, 4, 0), (3, 6, 1), (2, 10, 0), (5, 8, 0), (6, 9, 1), (9, 12, 1)]
+    for k, (s, e, pick) in enumerate(meetings):
+        y = 20 + k * 26; o.append(box(x0 + s * sc, y, (e - s) * sc - 3, 20, 'tf' if pick else 'b', 4)); o.append(T(x0 + s * sc + 6, y + 15, f'{s}–{e}', tc('tf' if pick else 'b', 's')))
+    for t in range(0, 13, 3): o.append(T(x0 + t * sc, 210, str(t), 's', 'middle'))
+    o.append(T(x0 + 13 * sc - 40, 60, 'earliest end first:', 's')); o.append(T(x0 + 13 * sc - 40, 80, '4 meetings', 'bd'))
+    return ''.join(o)
+R['INTERVALS'] = _intervals()
+
+def _kmp():
+    o = []; text = 'XABABACX'; pat1 = 'ABABAB'; pat2 = 'ABABAB'
+    for i, c in enumerate(text): x = 90 + i * 56; o.append(box(x, 20, 52, 34, 'b', 3)); o.append(T(x + 26, 42, c, 'bd', 'middle'))
+    o.append(T(20, 42, 'text', 's'))
+    for i, c in enumerate(pat1):
+        x = 90 + (i + 1) * 56; cls = 'h' if i == 5 else 't'; o.append(box(x, 70, 52, 34, cls, 3)); o.append(T(x + 26, 92, c, 'bd', 'middle'))
+    o.append(T(20, 92, 'try 1', 's')); o.append(T(90 + 7 * 56 + 6, 92, 'mismatch at C', 's'))
+    for i, c in enumerate(pat2):
+        x = 90 + (i + 3) * 56; cls = 'tf' if i < 3 else 't'; o.append(box(x, 125, 52, 34, cls, 3)); o.append(T(x + 26, 147, c, tc(cls, 'bd'), 'middle'))
+    o.append(T(20, 147, 'shift', 's'))
+    o.append(T(90, 195, 'border of ABABA is ABA (length 3): shift by 2, keep comparing at the same text position', 's'))
+    return ''.join(o)
+R['KMP'] = _kmp()
+
+def _skip():
+    o = []; keys = [3, 7, 12, 19, 25, 31, 40]; lv = {3: 0, 7: 1, 12: 0, 19: 2, 25: 0, 31: 1, 40: 0}
+    for i, k in enumerate(keys):
+        x = 150 + i * 95
+        for l in range(lv[k] + 1):
+            y = 170 - l * 55; o.append(box(x, y, 50, 30, 'tf' if k == 25 else 't', 3)); o.append(T(x + 25, y + 20, str(k), tc('tf' if k == 25 else 't', 'bd'), 'middle'))
+    for l in range(3):
+        y = 170 - l * 55; o.append(box(40, y, 60, 30, 'w', 3)); o.append(T(70, y + 20, f'L{l}', 's', 'middle'))
+        prev = 100
+        for i, k in enumerate(keys):
+            if lv[k] >= l: x = 150 + i * 95; o.append(line(prev, y + 15, x - 2, y + 15, 'l')); prev = x + 50
+    o.append(T(40, 215, 'search 25: L2 to 19, next (end) too far → down; L1: 31 too far → down; L0: 25 found', 's'))
+    return ''.join(o)
+R['SKIP'] = _skip()
+
+def _pnp():
+    o = []
+    o.append(f'<ellipse cx="330" cy="115" rx="300" ry="100" class="b"/>'); o.append(T(80, 60, 'NP', 'bd'))
+    o.append(f'<ellipse cx="230" cy="125" rx="140" ry="65" class="t"/>'); o.append(T(230, 105, 'P', 'bd', 'middle'))
+    o.append(T(230, 128, 'sorting, shortest paths,', 's', 'middle')); o.append(T(230, 146, 'MST, matching', 's', 'middle'))
+    o.append(f'<ellipse cx="560" cy="115" rx="80" ry="60" class="h"/>'); o.append(T(560, 105, 'NP-complete', 'bd', 'middle'))
+    o.append(T(560, 125, 'SAT, TSP (decision),', 's', 'middle')); o.append(T(560, 142, 'colouring', 's', 'middle'))
+    o.append(T(680, 50, 'NP-hard: NP-complete and', 's')); o.append(T(680, 68, 'harder (optimisation versions)', 's'))
+    o.append(line(675, 72, 620, 95, 'l'))
+    return ''.join(o)
+R['PNP'] = _pnp()

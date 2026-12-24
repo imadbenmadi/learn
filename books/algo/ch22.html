@@ -1,0 +1,92 @@
+
+<!-- ================= CHAPTER 22 ================= -->
+<section class="chapter" id="ch22"><div class="wrap">
+  <span class="chno">Part III · Algorithms · Chapter 22</span>
+  <h2 class="ch">Dynamic programming II: classic problems</h2>
+  <p class="pre"><b>Read first:</b> Chapter 21.</p>
+  <p class="lead">A handful of classic DP problems cover most patterns met in practice: choosing items under a budget (knapsack), comparing sequences (edit distance, longest common subsequence), paths in grids, and intervals. Each is worked through with state, transition and complexity, in Java and JavaScript, together with the real systems that use it.</p>
+
+  <h3>22.1 0/1 knapsack</h3>
+  <p>Given items with weights and values and a capacity W, choose a subset with maximum value and total weight ≤ W (budget allocation, cargo loading, choosing projects under a budget). State: dp[w] = best value with capacity w using the items considered so far. Transition for each item (weight wt, value v), iterating capacities downward so each item is used at most once: dp[w] = max(dp[w], dp[w − wt] + v). Complexity O(n·W) time, O(W) space.</p>
+  <div class="lang">Java</div>
+  <pre><code>static int knapsack(int[] wt, int[] val, int W) {
+    int[] dp = new int[W + 1];
+    for (int i = 0; i &lt; wt.length; i++)
+        for (int w = W; w &gt;= wt[i]; w--)                  <span class="c">// downward: item i used at most once</span>
+            dp[w] = Math.max(dp[w], dp[w - wt[i]] + val[i]);
+    return dp[W];
+}</code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>function knapsack(wt, val, W) {
+  const dp = new Array(W + 1).fill(0);
+  wt.forEach((w0, i) =&gt; { for (let w = W; w &gt;= w0; w--) dp[w] = Math.max(dp[w], dp[w - w0] + val[i]); });
+  return dp[W];
+}</code></pre>
+  <p>O(n·W) is <b>pseudo-polynomial</b>: polynomial in the numeric value W, exponential in the number of bits needed to write W. Knapsack is NP-hard in general (Chapter 26); DP works when W is modest (capacities in kilograms, budgets in thousands of euros), not when weights are arbitrary large numbers.</p>
+
+  <h3>22.2 Edit distance</h3>
+  <p>The minimum number of insertions, deletions and substitutions turning string a into b: spelling correction, fuzzy matching of customer names ("Kovács" vs "Kovacs"), DNA alignment, diff tools. State: d[i][j] = edit distance between the first i characters of a and the first j of b. Transition: if a[i−1] = b[j−1], d[i][j] = d[i−1][j−1]; otherwise 1 + min of d[i−1][j] (delete), d[i][j−1] (insert), d[i−1][j−1] (substitute). Base: d[i][0] = i, d[0][j] = j. O(|a|·|b|) time.</p>
+  <div class="lang">Java</div>
+  <pre><code>static int editDistance(String a, String b) {
+    int[] prev = new int[b.length() + 1], cur = new int[b.length() + 1];
+    for (int j = 0; j &lt;= b.length(); j++) prev[j] = j;
+    for (int i = 1; i &lt;= a.length(); i++) {
+        cur[0] = i;
+        for (int j = 1; j &lt;= b.length(); j++)
+            cur[j] = a.charAt(i - 1) == b.charAt(j - 1) ? prev[j - 1]
+                   : 1 + Math.min(prev[j - 1], Math.min(prev[j], cur[j - 1]));
+        int[] t = prev; prev = cur; cur = t;                <span class="c">// keep two rows: O(|b|) space</span>
+    }
+    return prev[b.length()];
+}</code></pre>
+  <p>The lab of Chapter 21 printed the full table for "KOVACS" and "KOVAX": the answer 2 (substitute C→X, delete S) is in the bottom-right cell, and walking back through the cells that produced each minimum reconstructs the edits. Diff tools use the closely related longest common subsequence.</p>
+
+  <h3>22.3 Longest common subsequence</h3>
+  <p>The longest sequence of characters (or lines) appearing in both inputs in order, not necessarily contiguously. State L[i][j] for prefixes; if a[i−1] = b[j−1], L[i][j] = L[i−1][j−1] + 1, else max(L[i−1][j], L[i][j−1]). O(n·m). <code>git diff</code> and text comparison tools compute line-level variants (Myers' algorithm is a faster method for similar inputs).</p>
+  <div class="lang">JavaScript</div>
+  <pre><code>function lcs(a, b) {
+  const L = Array.from({ length: a.length + 1 }, () =&gt; new Array(b.length + 1).fill(0));
+  for (let i = 1; i &lt;= a.length; i++)
+    for (let j = 1; j &lt;= b.length; j++)
+      L[i][j] = a[i - 1] === b[j - 1] ? L[i - 1][j - 1] + 1 : Math.max(L[i - 1][j], L[i][j - 1]);
+  let i = a.length, j = b.length, out = [];          <span class="c">// walk back to reconstruct</span>
+  while (i &amp;&amp; j) { if (a[i - 1] === b[j - 1]) { out.push(a[i - 1]); i--; j--; } else if (L[i - 1][j] &gt;= L[i][j - 1]) i--; else j--; }
+  return out.reverse();
+}</code></pre>
+
+  <h3>22.4 Grid paths</h3>
+  <p>Minimum-cost path from the top-left to the bottom-right of a grid moving only right or down: dp[r][c] = cost[r][c] + min(dp[r−1][c], dp[r][c−1]). Counting paths uses the sum instead of the minimum. O(rows × columns). (With moves in all four directions the dependency order disappears and the problem becomes a shortest-path problem: Dijkstra, Chapter 20.)</p>
+
+  <h3>22.5 Longest increasing subsequence</h3>
+  <p>The longest subsequence of strictly increasing values (trends in prices, version ordering). The O(n²) DP sets dp[i] = 1 + max dp[j] over j &lt; i with a[j] &lt; a[i]. A cleverer O(n log n) method keeps, for each length, the smallest possible tail value, and uses binary search (Chapter 17) to place each element:</p>
+  <div class="lang">Java</div>
+  <pre><code>static int lisLength(int[] a) {
+    int[] tails = new int[a.length]; int len = 0;
+    for (int x : a) {
+        int i = java.util.Arrays.binarySearch(tails, 0, len, x);
+        if (i &lt; 0) i = -(i + 1);                        <span class="c">// insertion point = lower bound</span>
+        tails[i] = x;
+        if (i == len) len++;
+    }
+    return len;
+}</code></pre>
+
+  <h3>22.6 Interval DP</h3>
+  <p>Some problems are solved over intervals [i, j] by trying every split point k: optimal order of matrix multiplications, optimal binary search trees, merging piles at minimum cost. dp[i][j] = min over k of dp[i][k] + dp[k+1][j] + cost(i, k, j), computed by increasing interval length: O(n³).</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>0/1 knapsack: O(n·W) with a one-dimensional table iterated downward; pseudo-polynomial.</li>
+    <li>Edit distance and LCS compare sequences in O(n·m); two rows suffice for the value; walking back reconstructs edits.</li>
+    <li>Grid DP for right/down paths; LIS in O(n log n) with tails and binary search; interval DP in O(n³).</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>A marketing budget of €50,000 can fund campaigns with given costs (multiples of €1,000) and expected returns. Formulate the DP.</li>
+    <li>Use edit distance to suggest the closest product name to a misspelled search term among 5,000 products. Is computing all distances acceptable?</li>
+    <li>Why must the knapsack's inner loop go downward when using a one-dimensional table?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>0/1 knapsack in units of €1,000: W = 50, weights = costs/1000, values = returns; dp over capacities 0..50; O(n × 50). Store choices to list the selected campaigns.</li>
+    <li>5,000 × (word length ~10 × 10) ≈ 500,000 cell updates per search: a few milliseconds, acceptable. For larger catalogues, prune with length differences, a trie walk with bounded edits (Chapter 13) or an index such as n-gram search.</li>
+    <li>Going downward, dp[w − wt] still holds the value from before item i was considered, so the item is counted at most once. Going upward would reuse the updated dp[w − wt], allowing the same item many times (that is the unbounded knapsack).</li>
+  </ol></div>
+</div></section>

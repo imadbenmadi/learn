@@ -1,0 +1,76 @@
+
+<!-- ================= CHAPTER 23 ================= -->
+<section class="chapter" id="ch23"><div class="wrap">
+  <span class="chno">Part III · Algorithms · Chapter 23</span>
+  <h2 class="ch">Greedy algorithms</h2>
+  <p class="pre"><b>Read first:</b> Chapters 16, 20 and 21.</p>
+  <p class="lead">A greedy algorithm builds a solution by making the locally best choice at each step and never reconsidering. When it works, it is simple and fast; when it does not, it silently returns wrong answers (Chapter 21's coin example). This chapter shows classic greedy algorithms, the two standard proof techniques that justify them, and how to recognise problems where greed fails.</p>
+
+  <h3>23.1 Interval scheduling</h3>
+  <p>Given meetings with start and end times, schedule the maximum number in one room without overlap. The greedy rule that works: repeatedly pick the meeting that <b>ends earliest</b> among those compatible with the chosen ones. Sorting by end time gives O(n log n).</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 230" role="img" aria-label="Interval scheduling on a timeline. Seven meetings are drawn as bars. Choosing by earliest end time selects meetings ending at 3, 6, 9 and 12 (four meetings, highlighted). Choosing by earliest start would pick a long meeting from 0 to 10 first and fit only two.">
+      {{INTERVALS}}
+    </svg>
+    <figcaption><b>Figure 23.1 — Earliest end first.</b> Finishing early leaves the most room for the rest.</figcaption>
+  </figure>
+  <div class="lang">Java</div>
+  <pre><code>record Meeting(int start, int end) { }
+static java.util.List&lt;Meeting&gt; maxMeetings(java.util.List&lt;Meeting&gt; ms) {
+    var sorted = new java.util.ArrayList&lt;&gt;(ms);
+    sorted.sort(java.util.Comparator.comparingInt(Meeting::end));
+    var chosen = new java.util.ArrayList&lt;Meeting&gt;(); int freeAt = Integer.MIN_VALUE;
+    for (Meeting m : sorted) if (m.start() &gt;= freeAt) { chosen.add(m); freeAt = m.end(); }
+    return chosen;
+}</code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>function minRooms(meetings) {                 <span class="c">// how many rooms for all meetings? sweep over sorted events</span>
+  const events = meetings.flatMap(([s, e]) =&gt; [[s, 1], [e, -1]]).sort((a, b) =&gt; a[0] - b[0] || a[1] - b[1]);
+  let cur = 0, best = 0;
+  for (const [, d] of events) { cur += d; best = Math.max(best, cur); }   <span class="c">// ends sort before starts at equal times</span>
+  return best;
+}</code></pre>
+
+  <h3>23.2 Proving a greedy choice</h3>
+  <ul>
+    <li><b>Greedy stays ahead</b>: show that after each step, the greedy solution is at least as good as any other solution's corresponding step. For interval scheduling: the k-th meeting chosen by greedy ends no later than the k-th meeting of any optimal schedule (by induction), so greedy can always fit at least as many.</li>
+    <li><b>Exchange argument</b>: take any optimal solution that differs from the greedy one; swap in the greedy choice without making it worse; repeat until it equals the greedy solution. Used to prove Kruskal (Chapter 20) and Huffman coding.</li>
+  </ul>
+  <p>Without such an argument, a greedy algorithm is a heuristic: maybe good, never guaranteed.</p>
+
+  <h3>23.3 More greedy algorithms that are correct</h3>
+  <ul>
+    <li><b>Dijkstra</b> (Chapter 20): always finalise the closest vertex.</li>
+    <li><b>Kruskal and Prim</b> (Chapter 20): always add the cheapest safe edge.</li>
+    <li><b>Huffman coding</b>: repeatedly merge the two least frequent symbols; produces optimal prefix codes (used inside DEFLATE in ZIP, gzip and PNG).</li>
+    <li><b>Fractional knapsack</b>: when items can be split, take items by decreasing value per weight.</li>
+    <li><b>Scheduling to minimise maximum lateness</b>: process jobs in order of deadline.</li>
+    <li><b>Coin change for canonical systems</b>: for euro or forint denominations, largest-coin-first is optimal (it fails for arbitrary systems such as {1, 7, 10}).</li>
+  </ul>
+
+  <h3>23.4 When greedy fails</h3>
+  <ul>
+    <li>0/1 knapsack: taking the best value per weight first can leave capacity unused (items cannot be split); DP is required (Chapter 22).</li>
+    <li>Arbitrary coin systems (Chapter 21).</li>
+    <li>Travelling salesman: always visiting the nearest unvisited city (nearest neighbour) gives tours typically 15–25 % longer than optimal on random instances; useful as a starting point for improvement (Chapter 26).</li>
+    <li>Shortest paths with negative edges.</li>
+  </ul>
+  <p>A quick test before trusting a greedy idea: try to construct a small counterexample by hand or with a brute-force comparison on random small inputs (property-based testing).</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Greedy makes the locally best choice without backtracking; fast when correct.</li>
+    <li>Interval scheduling by earliest end; room counting by sweeping sorted start/end events.</li>
+    <li>Prove greedy with "stays ahead" or exchange arguments; otherwise treat it as a heuristic.</li>
+    <li>Correct greedy: Dijkstra, Kruskal/Prim, Huffman, fractional knapsack, deadline scheduling, canonical coins. Fails: 0/1 knapsack, arbitrary coins, TSP.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Show that "pick the shortest meeting first" is not optimal for interval scheduling.</li>
+    <li>Jobs with durations must all be done on one machine; minimise the average completion time. What greedy order works and why?</li>
+    <li>Give a counterexample where greedy by value/weight fails for 0/1 knapsack.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Meetings [0, 10), [9, 12), [11, 20): the shortest is [9, 12), which overlaps both others, giving 1 meeting; earliest-end picks [0, 10) and [11, 20), giving 2.</li>
+    <li>Shortest job first. Exchange argument: if a longer job precedes a shorter adjacent one, swapping them reduces the completion time of the first position by the difference and leaves others unchanged, so any order with an inversion can be improved.</li>
+    <li>Capacity 10; items A (weight 6, value 8, ratio 1.33), B (5, 5), C (5, 5). Greedy takes A, then nothing fits: value 8. Optimal: B + C = 10.</li>
+  </ol></div>
+</div></section>

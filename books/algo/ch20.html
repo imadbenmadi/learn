@@ -1,0 +1,102 @@
+
+<!-- ================= CHAPTER 20 ================= -->
+<section class="chapter" id="ch20"><div class="wrap">
+  <span class="chno">Part III · Algorithms · Chapter 20</span>
+  <h2 class="ch">Shortest paths and spanning trees</h2>
+  <p class="pre"><b>Read first:</b> Chapters 12, 14 and 19.</p>
+  <p class="lead">When edges have weights (travel time, cost, latency), the fewest edges is no longer the best path. This chapter covers Dijkstra's algorithm with a priority queue, A* search with heuristics, Bellman-Ford for negative weights, Floyd-Warshall for all pairs, and minimum spanning trees with Kruskal's and Prim's algorithms, with a lab comparing BFS, Dijkstra and A* on a city grid.</p>
+
+  <h3>20.1 Dijkstra's algorithm</h3>
+  <p>For non-negative weights, Dijkstra grows a set of vertices whose shortest distance is final. It repeatedly takes the unfinished vertex with the smallest tentative distance (from a min-heap), finalises it, and <b>relaxes</b> its edges: if going through it gives a neighbour a shorter distance, update the neighbour. The greedy choice is correct because, with non-negative weights, no later path can reach the closest unfinished vertex more cheaply.</p>
+  <div class="lang">Java</div>
+  <pre><code>record Edge(int to, int w) { }
+static long[] dijkstra(List&lt;List&lt;Edge&gt;&gt; adj, int src) {
+    long[] dist = new long[adj.size()];
+    java.util.Arrays.fill(dist, Long.MAX_VALUE); dist[src] = 0;
+    var pq = new java.util.PriorityQueue&lt;long[]&gt;(java.util.Comparator.comparingLong(e -&gt; e[0]));   <span class="c">// {dist, vertex}</span>
+    pq.add(new long[]{0, src});
+    while (!pq.isEmpty()) {
+        long[] top = pq.poll(); int v = (int) top[1];
+        if (top[0] &gt; dist[v]) continue;                    <span class="c">// stale entry (lazy deletion)</span>
+        for (Edge e : adj.get(v)) {
+            long nd = dist[v] + e.w();
+            if (nd &lt; dist[e.to()]) { dist[e.to()] = nd; pq.add(new long[]{nd, e.to()}); }   <span class="c">// relax</span>
+        }
+    }
+    return dist;
+}</code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>function dijkstra(adj, src) {                           <span class="c">// adj[v] = [[to, weight], ...]</span>
+  const dist = new Array(adj.length).fill(Infinity); dist[src] = 0;
+  const pq = new MinHeap((a, b) =&gt; a[0] &lt; b[0]);       <span class="c">// heap from Chapter 12</span>
+  pq.push([0, src]);
+  while (pq.size) {
+    const [d, v] = pq.pop();
+    if (d &gt; dist[v]) continue;
+    for (const [u, w] of adj[v]) if (d + w &lt; dist[u]) { dist[u] = d + w; pq.push([dist[u], u]); }
+  }
+  return dist;
+}</code></pre>
+  <p>Complexity with a binary heap: O((V + E) log V). Negative weights break the greedy argument (a later negative edge could shorten a finalised path); use Bellman-Ford there.</p>
+
+  <h3>20.2 A* search</h3>
+  <p>A* is Dijkstra with a <b>heuristic</b> h(v) estimating the remaining distance to the target; it orders the queue by dist(v) + h(v), so it explores toward the goal first. If h never overestimates (admissible) and is consistent, A* still returns optimal paths. The better the estimate, the fewer vertices explored; a straight-line distance on a road map is a classic admissible heuristic.</p>
+
+  <h3>20.3 Lab: a city grid</h3>
+  <p>A 300 × 300 grid city, 20 % of cells blocked, entering a cell costs 1–9 minutes; find the route from one corner to the opposite corner:</p>
+  {{F:graph}}
+  <p>BFS found the route with fewest steps (598) but ignores travel times. Dijkstra found the fastest route (2,087 minutes) after exploring almost the whole grid (71,867 cells), because the target is at the far corner. A* with the Manhattan distance times the minimum cell cost (1) is admissible and returned the same optimal route, but the heuristic was so weak compared with the average cost (5) that it explored just as much. Multiplying the heuristic by 5 made it inadmissible: A* explored only 982 cells and finished more than 30 times faster, but its route took 2,379 minutes, 14 % worse. This is the real trade-off in routing systems: admissible heuristics guarantee optimality; aggressive ones buy speed with quality. Production route planners go further with preprocessing (contraction hierarchies, landmarks) to answer continent-scale queries in milliseconds.</p>
+
+  <h3>20.4 Bellman-Ford and Floyd-Warshall</h3>
+  <ul>
+    <li><b>Bellman-Ford</b> relaxes every edge V − 1 times: O(V·E). It handles negative weights and detects negative cycles (if a V-th round still improves a distance). Uses: currency arbitrage detection (log of exchange rates), some routing protocols (distance-vector).</li>
+    <li><b>Floyd-Warshall</b> computes shortest paths between all pairs with three nested loops over an V × V matrix: O(V³), simple and fine for a few hundred vertices (distances between all warehouses, all offices).</li>
+  </ul>
+  <div class="lang">JavaScript</div>
+  <pre><code>function floydWarshall(d) {                     <span class="c">// d: V x V matrix, Infinity where no edge, 0 on diagonal</span>
+  const V = d.length;
+  for (let k = 0; k &lt; V; k++)                   <span class="c">// allow paths through vertices 0..k</span>
+    for (let i = 0; i &lt; V; i++)
+      for (let j = 0; j &lt; V; j++)
+        if (d[i][k] + d[k][j] &lt; d[i][j]) d[i][j] = d[i][k] + d[k][j];
+  return d;
+}</code></pre>
+
+  <h3>20.5 Minimum spanning trees</h3>
+  <p>A <b>minimum spanning tree (MST)</b> connects all vertices of a weighted undirected graph with the minimum total edge weight: the cheapest way to lay cables or pipes connecting sites, or to cluster points (remove the most expensive MST edges).</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 250" role="img" aria-label="A weighted graph of six sites with edges of weights 1 to 9. Kruskal's algorithm takes edges in increasing weight order, adding an edge unless both endpoints are already connected; chosen edges of weights 1, 2, 3, 4 and 6 form the minimum spanning tree with total weight 16, drawn in bold.">
+      {{MST}}
+    </svg>
+    <figcaption><b>Figure 20.1 — Minimum spanning tree.</b> Kruskal adds the cheapest edge that does not create a cycle.</figcaption>
+  </figure>
+  <ul>
+    <li><b>Kruskal</b>: sort edges by weight; add each edge whose endpoints are in different components (checked with union-find, Chapter 14). O(E log E).</li>
+    <li><b>Prim</b>: grow one tree from a start vertex, always adding the cheapest edge leaving the tree (a min-heap of edges). O(E log V); better for dense graphs given as adjacency lists.</li>
+  </ul>
+  <div class="lang">Java</div>
+  <pre><code>static long kruskal(int n, int[][] edges) {            <span class="c">// edges: {u, v, w}</span>
+    java.util.Arrays.sort(edges, java.util.Comparator.comparingInt(e -&gt; e[2]));
+    UnionFind uf = new UnionFind(n); long total = 0; int used = 0;
+    for (int[] e : edges)
+        if (uf.union(e[0], e[1])) { total += e[2]; if (++used == n - 1) break; }
+    return used == n - 1 ? total : -1;                   <span class="c">// -1: graph not connected</span>
+}</code></pre>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Dijkstra with a heap: O((V + E) log V), non-negative weights, lazy deletion of stale heap entries.</li>
+    <li>A* adds a heuristic: admissible keeps optimality; on the grid a weak admissible heuristic saved nothing, an inadmissible ×5 heuristic was over 30× faster with a 14 % longer route.</li>
+    <li>Bellman-Ford handles negative weights and detects negative cycles (O(VE)); Floyd-Warshall gives all pairs in O(V³).</li>
+    <li>MSTs connect everything at minimum cost: Kruskal with union-find, Prim with a heap.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Why does Dijkstra fail with the edges A→B (2), A→C (5), C→B (−4)?</li>
+    <li>A delivery company wants travel times between its 150 depots. Which algorithm and why?</li>
+    <li>How would you find the cheapest flight route allowing at most 2 stops?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Dijkstra finalises B with distance 2 before exploring C; the path A→C→B costs 1, but B is already final and is never updated. Bellman-Ford finds 1.</li>
+    <li>Floyd-Warshall on 150 vertices: 150³ ≈ 3.4 million steps, trivial; or Dijkstra from each depot if the road graph is large and sparse (150 × road-graph Dijkstra).</li>
+    <li>Bellman-Ford limited to 3 rounds of relaxation (edges used ≤ stops + 1), copying distances each round so a round uses only the previous round's values; or BFS by number of stops with cost pruning.</li>
+  </ol></div>
+</div></section>

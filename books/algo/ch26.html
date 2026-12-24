@@ -1,0 +1,57 @@
+
+<!-- ================= CHAPTER 26 ================= -->
+<section class="chapter" id="ch26"><div class="wrap">
+  <span class="chno">Part III · Algorithms · Chapter 26</span>
+  <h2 class="ch">P, NP and hard problems</h2>
+  <p class="pre"><b>Read first:</b> Chapters 2, 15, 22 and 23.</p>
+  <p class="lead">Some problems have no known efficient algorithm: scheduling with many constraints, optimal routing of delivery vans, packing, timetabling. Complexity theory explains why, and practical engineering knows what to do anyway: solve small instances exactly, use approximation algorithms with guarantees, heuristics that work well in practice, or specialised solvers. A lab shows factorial growth against a fast heuristic on the travelling salesman problem.</p>
+
+  <h3>26.1 P and NP</h3>
+  <ul>
+    <li><b>P</b>: decision problems solvable in polynomial time (O(n<sup>k</sup>) for some fixed k): sorting, shortest paths, minimum spanning trees, matching.</li>
+    <li><b>NP</b>: decision problems where a proposed solution ("certificate") can be <i>checked</i> in polynomial time: "is there a delivery route shorter than 500 km?" (check a given route by adding up its length), "can this timetable satisfy all constraints?"</li>
+    <li><b>NP-complete</b>: the hardest problems in NP: every NP problem reduces to them in polynomial time. If any one had a polynomial algorithm, all of NP would (P = NP), which is the most famous open question in computer science; almost all experts believe P ≠ NP.</li>
+    <li><b>NP-hard</b>: at least as hard as NP-complete problems (includes optimisation versions such as "find the shortest route").</li>
+  </ul>
+  <p>Well-known NP-complete or NP-hard problems in business software: travelling salesman and vehicle routing, 0/1 knapsack (with large numbers), bin packing (fitting parcels into trucks), job-shop scheduling, graph colouring (exam timetables, register allocation), set cover (choosing the fewest warehouses to cover all regions), Boolean satisfiability (SAT).</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 230" role="img" aria-label="Diagram of complexity classes assuming P is not equal to NP. NP is a large region; P is a smaller region inside it containing sorting, shortest paths and spanning trees. NP-complete problems such as SAT, travelling salesman decision and graph colouring sit on the far edge of NP. NP-hard extends beyond NP to include optimisation versions.">
+      {{PNP}}
+    </svg>
+    <figcaption><b>Figure 26.1 — P, NP, NP-complete and NP-hard</b> (assuming P ≠ NP).</figcaption>
+  </figure>
+
+  <h3>26.2 What exponential growth means in practice</h3>
+  {{F:tsp}}
+  <p>Exact brute force checks (n − 1)! tours: 40 million for 12 cities took 14–20 seconds in JavaScript on this machine. Each additional city multiplies the work: 15 cities would take about half a day, 20 cities about two thousand years, 25 cities ten billion years. Faster hardware does not help: a computer a thousand times faster handles only two or three more cities. Meanwhile, a nearest-neighbour tour improved by 2-opt (repeatedly reversing a segment whenever that removes crossing edges) found the optimal tour for every instance here in a fraction of a millisecond. On larger instances such heuristics typically land within a few percent of optimal, without guarantee.</p>
+
+  <h3>26.3 What to do with a hard problem</h3>
+  <ol>
+    <li><b>Check the size.</b> Exponential algorithms are fine for small n: subsets of 20 items (10<sup>6</sup>) are trivial; DP over subsets (Held–Karp) solves TSP exactly in O(n² 2<sup>n</sup>) for n up to about 20–25.</li>
+    <li><b>Exploit structure.</b> Special cases are often polynomial: knapsack with small capacities (DP, Chapter 22), scheduling on one machine (greedy, Chapter 23), 2-SAT, bipartite matching.</li>
+    <li><b>Approximation algorithms</b> with proven bounds: greedy set cover is within a factor ln n of optimal; for metric TSP, a tour from the minimum spanning tree is at most twice optimal (Christofides: 1.5 times).</li>
+    <li><b>Heuristics and local search</b>: greedy construction followed by improvement (2-opt, simulated annealing, tabu search, genetic algorithms); no guarantee, but excellent practical results and adjustable run time.</li>
+    <li><b>Solvers</b>: formulate the problem for a mixed-integer programming solver, a constraint programming solver or a SAT solver (OR-Tools, OptaPlanner/Timefold for Java, Gurobi, CP-SAT). These combine clever search, pruning and decades of engineering, and often solve real instances of "impossible" problems optimally or near-optimally. For vehicle routing, rostering and timetabling in business software, using a solver is usually the right first move.</li>
+  </ol>
+  <div class="key"><b>Key idea</b><p>NP-hard means "no algorithm is known that is fast on every instance", not "impossible". Real instances have structure, sizes are limited, and near-optimal answers are usually enough. Recognising NP-hardness tells the engineer to stop searching for a perfect polynomial algorithm and choose among exact-small, approximate, heuristic or solver approaches.</p></div>
+
+  <h3>26.4 Reductions in practice</h3>
+  <p>Showing that a new problem is hard means reducing a known hard problem to it: if a fast algorithm for the new problem would solve the known one, the new one is at least as hard. The practical habit is the reverse: recognise that a business problem <i>is</i> a known problem in disguise. "Assign exams to time slots so no student has two at once" is graph colouring; "choose the fewest courier depots so every district is within 30 minutes" is set cover; "fill trucks with parcels" is bin packing.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>P: solvable in polynomial time; NP: verifiable in polynomial time; NP-complete: hardest in NP; NP-hard: at least as hard.</li>
+    <li>Brute-force TSP: 40 million tours for 12 cities in seconds; 20 cities would take thousands of years; a heuristic found the optimum instantly here.</li>
+    <li>Strategies: exact for small sizes, exploit special structure, approximation with guarantees, heuristics with local search, and industrial solvers.</li>
+    <li>Recognise disguised classics: colouring, set cover, bin packing, routing, knapsack.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>An exam office must schedule 400 exams into the fewest time slots without conflicts for any student. Which classic problem is this, and how would you approach it?</li>
+    <li>Why does a computer 1,000 times faster add fewer than three cities to brute-force TSP?</li>
+    <li>Give a 2-approximation idea for vertex cover (choose the fewest vertices touching every edge).</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Graph colouring: exams are vertices, an edge joins exams sharing a student, slots are colours. Use a greedy colouring heuristic ordered by degree (DSatur), improve with local search, or use a constraint/MIP solver with additional rules (rooms, gaps between exams).</li>
+    <li>Work grows by a factor of about n per extra city: from 12 to 15 cities multiplies work by 12 × 13 × 14 ≈ 2,200, which already exceeds a 1,000× speed-up.</li>
+    <li>Repeatedly pick any uncovered edge and add both its endpoints to the cover. The chosen edges share no endpoints, and any cover must include at least one endpoint of each, so the result is at most twice the optimum.</li>
+  </ol></div>
+</div></section>

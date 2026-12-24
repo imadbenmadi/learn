@@ -1,0 +1,78 @@
+
+<!-- ================= CHAPTER 27 ================= -->
+<section class="chapter" id="ch27"><div class="wrap">
+  <span class="chno">Part IV · Practice · Chapter 27</span>
+  <h2 class="ch">Algorithms inside real systems</h2>
+  <p class="pre"><b>Read first:</b> Parts I–III. Books 4, 5 and 12 describe the systems mentioned here.</p>
+  <p class="lead">The structures and algorithms of this book are not interview puzzles; they run inside every database, cache, browser, framework and operating system used daily. Recognising them explains the performance characteristics of those systems and helps choose and configure them. This chapter maps the book's content to the systems a backend and frontend developer works with.</p>
+
+  <h3>27.1 Databases</h3>
+  <table class="stack">
+    <tr><th>Database feature</th><th>Algorithm or structure</th><th>Chapter</th></tr>
+    <tr><td>Index lookups, range scans, ORDER BY with LIMIT</td><td>B+ trees</td><td>11</td></tr>
+    <tr><td>Hash indexes, hash joins, GROUP BY</td><td>Hash tables</td><td>9</td></tr>
+    <tr><td>ORDER BY without an index, sort-merge joins</td><td>External merge sort, k-way merge with heaps</td><td>12, 16</td></tr>
+    <tr><td>Nested-loop join vs hash join vs merge join</td><td>O(n·m) vs O(n + m) vs sorted merge (two pointers)</td><td>3, 9, 18</td></tr>
+    <tr><td>Query planner choosing join order</td><td>Dynamic programming over subsets of tables</td><td>21, 25</td></tr>
+    <tr><td>LSM-tree storage (Cassandra, RocksDB)</td><td>Sorted runs, merging, Bloom filters per file</td><td>12, 25</td></tr>
+    <tr><td>Full-text search</td><td>Inverted indexes, tries for prefixes</td><td>13, 24</td></tr>
+    <tr><td>Geospatial queries</td><td>R-trees, geohash cells</td><td>11, Book 12 Ch. 26</td></tr>
+  </table>
+  <p>Reading an <code>EXPLAIN</code> plan is reading algorithm choices: "Seq Scan" is O(n), "Index Scan" O(log n + k), "Hash Join" builds a hash table on the smaller input, "Sort" with "external merge Disk" means the sort did not fit in memory.</p>
+
+  <h3>27.2 Caches, queues and rate limiters</h3>
+  <ul>
+    <li><b>LRU caches</b>: hash map + doubly linked list (Chapter 7); Caffeine (Java) adds a frequency sketch (Count-Min) for admission.</li>
+    <li><b>Rate limiters</b>: token buckets, sliding windows with deques or counters (Chapter 18; Book 12, Chapter 11).</li>
+    <li><b>Schedulers and timers</b>: heaps keyed by due time; timing wheels (circular arrays of buckets) for millions of timers (Chapter 8 and 12).</li>
+    <li><b>Consistent hashing</b>: sorted ring of hashes searched with binary search (Chapter 17; Book 12, Chapter 8).</li>
+    <li><b>Leaderboards</b>: Redis sorted sets = skip list + hash table (Chapter 25).</li>
+  </ul>
+
+  <h3>27.3 Language runtimes and frameworks</h3>
+  <ul>
+    <li><b>Garbage collectors</b> traverse object graphs (graph search from roots, Chapter 19) and use generational heuristics.</li>
+    <li><b>Java collections</b>: ArrayList (dynamic array), HashMap (chaining with tree bins), TreeMap (red-black tree), PriorityQueue (binary heap), ArrayDeque (ring buffer), <code>Arrays.sort</code> (dual-pivot quicksort for primitives, TimSort for objects).</li>
+    <li><b>V8</b>: hidden classes and inline caches, TimSort for <code>Array.prototype.sort</code>, hash tables with insertion order for Map/Set, ropes for string concatenation.</li>
+    <li><b>Angular</b>: change detection walks the component tree (tree traversal); <code>@for</code> with <code>track</code> lets the framework match list items by key (hash map) instead of re-rendering; dependency injection resolves a graph of providers and reports cycles (topological ordering, Chapter 19).</li>
+    <li><b>Build tools and package managers</b> (Gradle, Maven, npm): dependency graphs, topological sort, cycle detection, version resolution (a constraint satisfaction problem, Chapter 26).</li>
+  </ul>
+
+  <h3>27.4 Networks and distributed systems</h3>
+  <ul>
+    <li>Routing protocols: Dijkstra (OSPF) and Bellman-Ford (distance vector) (Chapter 20).</li>
+    <li>Merkle trees (hash trees) for comparing replicas and in Git (trees of content hashes).</li>
+    <li>Rolling hashes for content-defined chunking in sync and backup tools (Chapter 24).</li>
+    <li>Probabilistic sketches (HyperLogLog, Count-Min) for metrics at scale (Book 12, Chapter 37).</li>
+    <li>Consensus and leader election: not covered here (Book 5), but built on careful state machines.</li>
+  </ul>
+
+  <h3>27.5 Everyday performance bugs, by chapter</h3>
+  <table class="stack">
+    <tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr>
+    <tr><td>Import of 50,000 rows takes 20 minutes</td><td><code>list.contains</code> or <code>includes</code> in a loop: O(n²)</td><td>HashSet/Set (Chapter 9)</td></tr>
+    <tr><td>Page slow only for big customers</td><td>N+1 queries or nested loops over orders × items</td><td>Batch and join (Chapters 3, 9; Book 13, Ch. 13)</td></tr>
+    <tr><td>Queue processing slows as backlog grows</td><td><code>shift()</code> on arrays or <code>remove(0)</code> on ArrayList</td><td>Head index or ArrayDeque (Chapter 8)</td></tr>
+    <tr><td>Report sorting freezes the server</td><td>Sorting inside a loop; comparator doing database calls</td><td>Sort once, precompute keys (Chapter 16)</td></tr>
+    <tr><td>Stack overflow on deep data</td><td>Recursion over long chains</td><td>Explicit stack (Chapters 4, 15)</td></tr>
+    <tr><td>Search box hangs on some input</td><td>Catastrophic regex backtracking</td><td>Safe patterns or linear engines (Chapter 24)</td></tr>
+    <tr><td>Memory explodes with millions of numbers</td><td>Boxed collections</td><td>Primitive arrays (Chapter 5)</td></tr>
+  </table>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Databases are built from B+ trees, hash tables, external sorts, DP planners, LSM merges and Bloom filters.</li>
+    <li>Caches, limiters, schedulers and leaderboards use linked lists, deques, heaps, rings and skip lists.</li>
+    <li>Runtimes and frameworks rely on the same structures: knowing them explains their performance.</li>
+    <li>Most real performance bugs are a hidden O(n²) or a wrong structure; this book's chapters map directly to their fixes.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Explain why <code>SELECT * FROM orders ORDER BY created_at DESC LIMIT 20</code> is fast with an index and slow without one, in terms of algorithms.</li>
+    <li>An Angular list of 5,000 rows re-renders completely on every update. Which algorithmic idea does <code>track item.id</code> apply?</li>
+    <li>Which data structure would you use to implement "show the 50 most recent notifications per user" in memory?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>With a B+ tree on created_at, the database walks to the end of the index and reads 20 entries in order: O(log n + 20). Without it, it must read all n rows and sort (or use a top-k heap): O(n log n) or O(n log 20), plus reading every row from disk.</li>
+    <li>Matching old and new items by key with a hash map, so unchanged items keep their DOM nodes and only differences are applied (a diff over keyed lists), instead of comparing by position or recreating everything.</li>
+    <li>A ring buffer (circular array) of capacity 50 per user, or a deque bounded at 50: O(1) insert, oldest dropped automatically, recent-first iteration.</li>
+  </ol></div>
+</div></section>

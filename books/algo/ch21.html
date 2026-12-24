@@ -1,0 +1,95 @@
+
+<!-- ================= CHAPTER 21 ================= -->
+<section class="chapter" id="ch21"><div class="wrap">
+  <span class="chno">Part III · Algorithms · Chapter 21</span>
+  <h2 class="ch">Dynamic programming I: the method</h2>
+  <p class="pre"><b>Read first:</b> Chapters 4 and 15.</p>
+  <p class="lead">Dynamic programming (DP) solves problems whose recursive solution recomputes the same subproblems many times. By storing each subproblem's answer once (memoisation) or computing subproblems in order (tabulation), it turns exponential algorithms into polynomial ones. This chapter explains when DP applies, the step-by-step method for designing a DP, and measures the difference on Fibonacci numbers.</p>
+
+  <h3>21.1 Overlapping subproblems</h3>
+  <p>The recursive definition fib(n) = fib(n−1) + fib(n−2) calls fib(n−2) twice, fib(n−3) three times, and so on: the call tree grows exponentially although there are only n distinct subproblems. The lab counts calls:</p>
+  {{F:dp}}
+  <p>The naive recursion made 29.9 million calls for fib(35) (the count grows by a factor of about 1.618 per step), while the memoised version made 69 calls and the loop 35 steps. The first table of the lab is the essence of DP; the second part is used in Chapter 22.</p>
+
+  <h3>21.2 Two ways to implement</h3>
+  <div class="lang">Java</div>
+  <pre><code><span class="c">// Top-down: recursion + memo table</span>
+static long fibMemo(int n, long[] memo) {
+    if (n &lt; 2) return n;
+    if (memo[n] != 0) return memo[n];
+    return memo[n] = fibMemo(n - 1, memo) + fibMemo(n - 2, memo);
+}
+<span class="c">// Bottom-up: fill a table in dependency order; here only the last two values are needed</span>
+static long fibTab(int n) {
+    long a = 0, b = 1;
+    for (int i = 0; i &lt; n; i++) { long t = a + b; a = b; b = t; }
+    return a;
+}</code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>const fibMemo = (n, memo = new Map()) =&gt; {
+  if (n &lt; 2) return n;
+  if (!memo.has(n)) memo.set(n, fibMemo(n - 1, memo) + fibMemo(n - 2, memo));
+  return memo.get(n);
+};
+const fibTab = (n) =&gt; { let a = 0, b = 1; for (let i = 0; i &lt; n; i++) [a, b] = [b, a + b]; return a; };</code></pre>
+  <p><b>Top-down</b> (memoisation) keeps the recursive structure and computes only needed subproblems, but uses recursion depth (Chapter 4's limits). <b>Bottom-up</b> (tabulation) needs an explicit order, avoids recursion, and often allows keeping only the last row or two (space optimisation).</p>
+
+  <h3>21.3 The design method</h3>
+  <ol>
+    <li><b>Define the state</b>: what parameters identify a subproblem? (dp[i] = best answer for the first i items; dp[i][j] = answer for prefixes of lengths i and j.)</li>
+    <li><b>Write the transition</b> (recurrence): how a state's answer follows from smaller states, usually by considering the last decision.</li>
+    <li><b>Base cases</b>: the smallest states, answered directly.</li>
+    <li><b>Order</b>: compute states after the states they depend on.</li>
+    <li><b>Answer</b>: which state holds the final result; reconstruct the choices if needed by storing decisions or walking back.</li>
+    <li><b>Complexity</b> = number of states × work per transition.</li>
+  </ol>
+
+  <h3>21.4 Worked example: minimum coins</h3>
+  <p>Pay an amount with the fewest coins from given denominations (for example 1, 7, 10). Greedy (largest coin first) fails: for 14, greedy gives 10 + 1 + 1 + 1 + 1 (5 coins) while 7 + 7 needs 2.</p>
+  <ul>
+    <li>State: dp[a] = fewest coins to make amount a.</li>
+    <li>Transition: the last coin is some c ≤ a, so dp[a] = 1 + min over c of dp[a − c].</li>
+    <li>Base: dp[0] = 0; unreachable amounts are ∞.</li>
+    <li>Order: a from 1 to the target. Complexity: O(amount × number of coins).</li>
+  </ul>
+  <div class="lang">Java</div>
+  <pre><code>static int minCoins(int[] coins, int amount) {
+    int[] dp = new int[amount + 1];
+    java.util.Arrays.fill(dp, Integer.MAX_VALUE); dp[0] = 0;
+    for (int a = 1; a &lt;= amount; a++)
+        for (int c : coins)
+            if (c &lt;= a &amp;&amp; dp[a - c] != Integer.MAX_VALUE) dp[a] = Math.min(dp[a], dp[a - c] + 1);
+    return dp[amount] == Integer.MAX_VALUE ? -1 : dp[amount];
+}
+<span class="c">// minCoins(new int[]{1, 7, 10}, 14) == 2</span></code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>function minCoins(coins, amount) {
+  const dp = new Array(amount + 1).fill(Infinity); dp[0] = 0;
+  for (let a = 1; a &lt;= amount; a++) for (const c of coins) if (c &lt;= a) dp[a] = Math.min(dp[a], dp[a - c] + 1);
+  return dp[amount] === Infinity ? -1 : dp[amount];
+}</code></pre>
+
+  <h3>21.5 Recognising DP problems</h3>
+  <ul>
+    <li>The question asks for an optimum (minimum cost, maximum value), a count (number of ways), or feasibility (is it possible) over choices.</li>
+    <li>A brute-force recursion exists, and its subproblems repeat (the same parameters appear many times).</li>
+    <li><b>Optimal substructure</b>: an optimal solution is built from optimal solutions of subproblems (true for shortest paths and knapsack; false for "longest simple path", which is why that problem is hard).</li>
+  </ul>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>DP stores answers to repeated subproblems: fib(35) took 29.9 million naive calls, 69 memoised calls, 35 loop steps.</li>
+    <li>Top-down memoisation keeps recursion; bottom-up tabulation needs an order and allows space savings.</li>
+    <li>Method: state, transition, base cases, order, answer, complexity = states × transition cost.</li>
+    <li>Minimum coins shows a DP where greedy fails; DP needs overlapping subproblems and optimal substructure.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Count the ways to climb n stairs taking 1 or 2 steps at a time. State, transition, complexity.</li>
+    <li>Modify minCoins to also return which coins were used.</li>
+    <li>Count the ways to make an amount with given coins where order does not matter (1+2 and 2+1 are the same).</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>dp[i] = ways to reach step i; dp[i] = dp[i−1] + dp[i−2], dp[0] = dp[1] = 1; O(n) time, O(1) space with two variables (it is Fibonacci shifted by one).</li>
+    <li>Store <code>choice[a]</code> = the coin that achieved the minimum; then from <code>a = amount</code> repeatedly output <code>choice[a]</code> and subtract it until 0.</li>
+    <li>Loop over coins in the outer loop and amounts in the inner loop: <code>ways[0] = 1; for c in coins: for a from c to amount: ways[a] += ways[a − c]</code>. Coins outer ensures each combination is counted once (in a fixed coin order).</li>
+  </ol></div>
+</div></section>

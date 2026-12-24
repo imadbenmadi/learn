@@ -1,0 +1,100 @@
+
+<!-- ================= APPENDICES ================= -->
+<section class="chapter" id="appx"><div class="wrap">
+  <span class="chno">Appendix A</span>
+  <h2 class="ch">Complexity cheat sheet</h2>
+  <h3>A.1 Data structures</h3>
+  <table class="stack">
+    <tr><th>Structure</th><th>Access</th><th>Search</th><th>Insert</th><th>Delete</th><th>Notes</th></tr>
+    <tr><td>Array</td><td>O(1)</td><td>O(n); O(log n) sorted</td><td>O(n)</td><td>O(n)</td><td>contiguous, cache-friendly</td></tr>
+    <tr><td>Dynamic array</td><td>O(1)</td><td>O(n)</td><td>O(1) amortised at end</td><td>O(1) at end</td><td>ArrayList, JS Array</td></tr>
+    <tr><td>Linked list</td><td>O(n)</td><td>O(n)</td><td>O(1) at known node</td><td>O(1) at known node (doubly)</td><td>pointer chasing</td></tr>
+    <tr><td>Stack / queue / deque</td><td>ends only</td><td>-</td><td>O(1)</td><td>O(1)</td><td>ArrayDeque, ring buffer</td></tr>
+    <tr><td>Hash table</td><td>-</td><td>O(1) avg</td><td>O(1) avg</td><td>O(1) avg</td><td>O(n) worst; tree bins O(log n)</td></tr>
+    <tr><td>BST (unbalanced)</td><td>-</td><td>O(h), up to O(n)</td><td>O(h)</td><td>O(h)</td><td>sorted input degrades</td></tr>
+    <tr><td>Balanced BST</td><td>-</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>TreeMap; range queries</td></tr>
+    <tr><td>B+ tree</td><td>-</td><td>O(log<sub>m</sub> n) pages</td><td>same</td><td>same</td><td>database indexes</td></tr>
+    <tr><td>Binary heap</td><td>min O(1)</td><td>O(n)</td><td>O(log n)</td><td>min O(log n)</td><td>heapify O(n)</td></tr>
+    <tr><td>Trie</td><td>-</td><td>O(L)</td><td>O(L)</td><td>O(L)</td><td>prefix queries</td></tr>
+    <tr><td>Union-find</td><td>-</td><td>find ≈ O(1)</td><td>union ≈ O(1)</td><td>-</td><td>α(n) amortised</td></tr>
+    <tr><td>Skip list</td><td>-</td><td>O(log n) expected</td><td>O(log n) exp.</td><td>O(log n) exp.</td><td>ConcurrentSkipListMap, Redis</td></tr>
+  </table>
+  <h3>A.2 Algorithms</h3>
+  <table class="stack">
+    <tr><th>Algorithm</th><th>Time</th><th>Space</th><th>Notes</th></tr>
+    <tr><td>Binary search</td><td>O(log n)</td><td>O(1)</td><td>sorted data, monotonic predicates</td></tr>
+    <tr><td>Insertion sort</td><td>O(n²); O(n) sorted</td><td>O(1)</td><td>stable, small inputs</td></tr>
+    <tr><td>Merge sort</td><td>O(n log n)</td><td>O(n)</td><td>stable, external sorting</td></tr>
+    <tr><td>Quicksort</td><td>O(n log n) expected; O(n²) worst</td><td>O(log n)</td><td>random pivots</td></tr>
+    <tr><td>Heapsort</td><td>O(n log n)</td><td>O(1)</td><td>not stable</td></tr>
+    <tr><td>Counting / radix sort</td><td>O(n + k) / O(d(n + b))</td><td>O(n + k)</td><td>integer keys</td></tr>
+    <tr><td>BFS / DFS</td><td>O(V + E)</td><td>O(V)</td><td>unweighted shortest paths / cycles</td></tr>
+    <tr><td>Topological sort</td><td>O(V + E)</td><td>O(V)</td><td>DAGs</td></tr>
+    <tr><td>Dijkstra (binary heap)</td><td>O((V + E) log V)</td><td>O(V)</td><td>non-negative weights</td></tr>
+    <tr><td>Bellman-Ford</td><td>O(VE)</td><td>O(V)</td><td>negative weights</td></tr>
+    <tr><td>Floyd-Warshall</td><td>O(V³)</td><td>O(V²)</td><td>all pairs</td></tr>
+    <tr><td>Kruskal / Prim</td><td>O(E log E) / O(E log V)</td><td>O(V + E)</td><td>MST</td></tr>
+    <tr><td>KMP</td><td>O(n + m)</td><td>O(m)</td><td>substring search</td></tr>
+    <tr><td>Edit distance / LCS</td><td>O(nm)</td><td>O(min(n, m))</td><td>two rows</td></tr>
+    <tr><td>0/1 knapsack</td><td>O(nW)</td><td>O(W)</td><td>pseudo-polynomial</td></tr>
+  </table>
+  <h3>A.3 Recurrences</h3>
+  <table class="stack">
+    <tr><th>Recurrence</th><th>Solution</th><th>Example</th></tr>
+    <tr><td>T(n) = T(n/2) + O(1)</td><td>O(log n)</td><td>binary search</td></tr>
+    <tr><td>T(n) = T(n − 1) + O(1)</td><td>O(n)</td><td>linear recursion</td></tr>
+    <tr><td>T(n) = T(n − 1) + O(n)</td><td>O(n²)</td><td>quicksort worst case</td></tr>
+    <tr><td>T(n) = 2T(n/2) + O(1)</td><td>O(n)</td><td>tree traversal, recursive sum</td></tr>
+    <tr><td>T(n) = 2T(n/2) + O(n)</td><td>O(n log n)</td><td>merge sort</td></tr>
+    <tr><td>T(n) = 2T(n − 1) + O(1)</td><td>O(2<sup>n</sup>)</td><td>naive subsets, Tower of Hanoi</td></tr>
+  </table>
+</div></section>
+
+<section class="chapter" id="appxb"><div class="wrap">
+  <span class="chno">Appendix B</span>
+  <h2 class="ch">Java and JavaScript collections side by side</h2>
+  <table class="stack">
+    <tr><th>Task</th><th>Java</th><th>JavaScript</th></tr>
+    <tr><td>Dynamic array</td><td><code>List&lt;T&gt; a = new ArrayList&lt;&gt;(); a.add(x); a.get(i); a.size()</code></td><td><code>const a = []; a.push(x); a[i]; a.length</code></td></tr>
+    <tr><td>Fixed numeric array</td><td><code>int[] a = new int[n];</code></td><td><code>new Int32Array(n)</code>, <code>new Float64Array(n)</code></td></tr>
+    <tr><td>Map</td><td><code>Map&lt;K,V&gt; m = new HashMap&lt;&gt;(); m.put(k, v); m.getOrDefault(k, d); m.merge(k, 1, Integer::sum)</code></td><td><code>const m = new Map(); m.set(k, v); m.get(k) ?? d</code></td></tr>
+    <tr><td>Set</td><td><code>Set&lt;T&gt; s = new HashSet&lt;&gt;(); s.add(x); s.contains(x)</code></td><td><code>const s = new Set(); s.add(x); s.has(x)</code></td></tr>
+    <tr><td>Sorted map</td><td><code>TreeMap: floorKey, ceilingKey, subMap, firstKey</code></td><td>sorted array + binary search, or a library</td></tr>
+    <tr><td>Stack</td><td><code>Deque&lt;T&gt; st = new ArrayDeque&lt;&gt;(); st.push(x); st.pop(); st.peek()</code></td><td><code>st.push(x); st.pop(); st.at(-1)</code></td></tr>
+    <tr><td>Queue</td><td><code>Deque&lt;T&gt; q = new ArrayDeque&lt;&gt;(); q.offer(x); q.poll()</code></td><td>array + head index, or a ring buffer class</td></tr>
+    <tr><td>Priority queue</td><td><code>new PriorityQueue&lt;&gt;(Comparator.comparingInt(T::key))</code></td><td>own MinHeap class (Chapter 12)</td></tr>
+    <tr><td>Sort numbers</td><td><code>Arrays.sort(a)</code>; objects: <code>list.sort(Comparator.comparing(...))</code></td><td><code>a.sort((x, y) =&gt; x - y)</code></td></tr>
+    <tr><td>Binary search</td><td><code>Arrays.binarySearch(a, x)</code> (negative = −insertionPoint − 1)</td><td>write firstTrue (Chapter 17)</td></tr>
+    <tr><td>Fill / copy</td><td><code>Arrays.fill(a, v); Arrays.copyOf(a, n)</code></td><td><code>a.fill(v); a.slice()</code></td></tr>
+    <tr><td>String builder</td><td><code>StringBuilder sb; sb.append(x); sb.toString()</code></td><td><code>parts.push(x); parts.join('')</code></td></tr>
+    <tr><td>Big integers</td><td><code>BigInteger</code>, <code>BigDecimal</code> for money</td><td><code>BigInt</code> (<code>10n</code>); decimal libraries for money</td></tr>
+  </table>
+</div></section>
+
+<section class="chapter" id="appxc"><div class="wrap">
+  <span class="chno">Appendix C</span>
+  <h2 class="ch">Glossary</h2>
+  <table class="stack">
+    <tr><th>Term</th><th>Definition</th></tr>
+    <tr><td>Amortised cost</td><td>Total cost of any sequence of operations divided by their number.</td></tr>
+    <tr><td>Asymptotic notation</td><td>O (upper bound), Ω (lower bound), Θ (tight bound) on growth for large n.</td></tr>
+    <tr><td>Backtracking</td><td>Building solutions step by step and undoing steps that cannot lead to a valid result.</td></tr>
+    <tr><td>Boxing</td><td>Wrapping a primitive value in an object (int → Integer) to store it in generic collections.</td></tr>
+    <tr><td>Cache locality</td><td>Accessing memory near recently accessed memory, which CPUs serve fast.</td></tr>
+    <tr><td>DAG</td><td>Directed acyclic graph; admits a topological order.</td></tr>
+    <tr><td>Dynamic programming</td><td>Solving overlapping subproblems once and reusing their answers.</td></tr>
+    <tr><td>Greedy algorithm</td><td>Making the locally best choice at each step without revisiting it.</td></tr>
+    <tr><td>Heap property</td><td>Every parent is ≤ (min-heap) or ≥ (max-heap) its children.</td></tr>
+    <tr><td>Heuristic</td><td>A rule that usually gives good results quickly, without a guarantee.</td></tr>
+    <tr><td>Invariant</td><td>A condition that remains true throughout a loop or for a data structure.</td></tr>
+    <tr><td>Load factor</td><td>Entries per bucket in a hash table.</td></tr>
+    <tr><td>Master theorem</td><td>Solution of T(n) = aT(n/b) + f(n) by comparing f(n) with n<sup>log<sub>b</sub> a</sup>.</td></tr>
+    <tr><td>Memoisation</td><td>Caching results of function calls by their arguments.</td></tr>
+    <tr><td>NP-complete</td><td>Hardest problems in NP: verifiable fast, no known fast solution.</td></tr>
+    <tr><td>Pseudo-polynomial</td><td>Polynomial in a numeric input value, exponential in its bit length.</td></tr>
+    <tr><td>Recurrence</td><td>Equation expressing T(n) through T on smaller inputs.</td></tr>
+    <tr><td>Stable sort</td><td>Sort that preserves the relative order of equal keys.</td></tr>
+    <tr><td>Topological order</td><td>Ordering of a DAG's vertices with every edge pointing forward.</td></tr>
+    <tr><td>Union-find</td><td>Structure for merging sets and finding set representatives in near-constant time.</td></tr>
+  </table>
+</div></section>
