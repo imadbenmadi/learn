@@ -13,10 +13,10 @@ def _bigo():
     o = [axes(70, 20, 860, 270, 'n', 'operations')]
     xs = [i / 10 for i in range(0, 61)]
     def curve(f, cls):
-        pts = [(70 + x / 6 * 790, 270 - min(f(x), 1000) / 1000 * 250) for x in xs]
+        pts = [(70 + x / 6 * 790, 270 - min(f(x), 200) / 200 * 250) for x in xs if f(x) <= 200 or x == xs[-1]]
         return poly(pts, cls)
     o.append(curve(lambda n: 28 * n * n, 'lh')); o.append(curve(lambda n: 3 * n * n + 5 * n + 20, 'lt')); o.append(curve(lambda n: 3 * n * n, 'ld'))
-    o.append(T(270, 50, 'c·g(n) = 28n²', 's')); o.append(T(700, 70, 'f(n) = 3n² + 5n + 20', 's')); o.append(T(760, 160, '3n²', 's'))
+    o.append(T(300, 40, 'c·g(n) = 28n²', 's')); o.append(T(560, 110, 'f(n) = 3n² + 5n + 20', 's')); o.append(T(700, 175, '3n²', 's'))
     o.append(line(70 + 1 / 6 * 790, 20, 70 + 1 / 6 * 790, 270, 'ld', None)); o.append(T(70 + 1 / 6 * 790 + 4, 262, 'n₀ = 1', 's'))
     return ''.join(o)
 R['BIGO'] = _bigo()
@@ -75,11 +75,11 @@ def _arraymem():
 R['ARRAYMEM'] = _arraymem()
 
 def _linked():
-    o = []; o.append(T(20, 30, 'singly', 'bd'))
+    o = []; o.append(T(20, 37, 'singly', 'bd'))
     for i, v in enumerate([7, 3, 9]):
         x = 120 + i * 180; o.append(box(x, 15, 60, 34, 't', 4)); o.append(T(x + 30, 37, str(v), 'bd', 'middle'))
         o.append(box(x + 60, 15, 34, 34, 'b', 4)); o.append(line(x + 80, 32, x + 178, 32))
-    o.append(T(660, 37, 'null', 's')); o.append(T(70, 37, 'head →', 's', 'middle'))
+    o.append(T(660, 37, 'null', 's')); o.append(T(112, 37, 'head →', 's', 'end'))
     o.append(T(20, 140, 'doubly', 'bd'))
     labels = ['head', '7', '3', '9', 'tail']
     for i, v in enumerate(labels):

@@ -1,0 +1,90 @@
+
+<!-- ================= CHAPTER 18 ================= -->
+<section class="chapter" id="ch18"><div class="wrap">
+  <span class="chno">Part III · Algorithms · Chapter 18</span>
+  <h2 class="ch">Two pointers, sliding windows and prefix sums</h2>
+  <p class="pre"><b>Read first:</b> Chapters 3, 6 and 8.</p>
+  <p class="lead">Many problems on arrays and strings that look like they need nested loops (O(n²)) can be solved in a single pass (O(n)) by maintaining a little state while scanning: two indices moving toward each other, a window that grows and shrinks, or running totals. These patterns appear constantly in data processing: moving averages, rate limits, deduplication, merging sorted data.</p>
+
+  <h3>18.1 Two pointers on sorted data</h3>
+  <p>Find two numbers in a sorted array that sum to a target: start with one index at each end; if the sum is too small, move the left index right; if too large, move the right index left. Each step discards one element for good, so O(n).</p>
+  <div class="lang">Java</div>
+  <pre><code>static int[] pairWithSum(int[] sorted, int target) {
+    int i = 0, j = sorted.length - 1;
+    while (i &lt; j) {
+        long s = (long) sorted[i] + sorted[j];
+        if (s == target) return new int[]{i, j};
+        if (s &lt; target) i++; else j--;
+    }
+    return null;
+}</code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>function pairWithSum(sorted, target) {
+  let i = 0, j = sorted.length - 1;
+  while (i &lt; j) { const s = sorted[i] + sorted[j]; if (s === target) return [i, j]; if (s &lt; target) i++; else j--; }
+  return null;
+}</code></pre>
+  <p>Other two-pointer uses: merging two sorted lists (one pointer each), removing duplicates in place (a read and a write pointer), reversing in place, partitioning (Chapter 16), and fast/slow pointers on linked lists (Chapter 7).</p>
+
+  <h3>18.2 Sliding windows</h3>
+  <p>A window [left, right] moves over the data; when the right end advances, the new element is added to the window's state; when the left end advances, the leaving element is removed. Each element enters and leaves once: O(n).</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 210" role="img" aria-label="A sliding window over a sequence of characters a b c a b c b b. The window grows by moving right and shrinks by moving left whenever a repeated character enters, so that it always contains distinct characters. The longest such window has length 3.">
+      {{WINDOW}}
+    </svg>
+    <figcaption><b>Figure 18.1 — A variable-size sliding window.</b> The right edge explores, the left edge restores the condition.</figcaption>
+  </figure>
+  <p><b>Fixed size</b>: moving average of the last k values, maximum sales in any 7-day period. <b>Variable size</b>: longest substring without repeated characters, shortest subarray with sum ≥ S, the requests within the last 60 seconds (a sliding-log rate limiter, Book 12, Chapter 11).</p>
+  <div class="lang">Java</div>
+  <pre><code>static int longestDistinctRun(String s) {          <span class="c">// longest substring with no repeated character</span>
+    java.util.Map&lt;Character, Integer&gt; last = new java.util.HashMap&lt;&gt;();
+    int best = 0, left = 0;
+    for (int right = 0; right &lt; s.length(); right++) {
+        Integer prev = last.put(s.charAt(right), right);
+        if (prev != null &amp;&amp; prev &gt;= left) left = prev + 1;     <span class="c">// shrink past the repeat</span>
+        best = Math.max(best, right - left + 1);
+    }
+    return best;
+}</code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>function maxWindowSums(values, k) {               <span class="c">// sum of every window of size k, O(n)</span>
+  const out = []; let sum = 0;
+  for (let i = 0; i &lt; values.length; i++) {
+    sum += values[i];
+    if (i &gt;= k) sum -= values[i - k];             <span class="c">// element leaving the window</span>
+    if (i &gt;= k - 1) out.push(sum);
+  }
+  return out;
+}</code></pre>
+  <p>Sliding-window maximum (not just sum) uses a <b>monotonic deque</b> of indices whose values decrease: the front is the window's maximum; new elements pop smaller ones from the back; indices leaving the window pop from the front. O(n) total (Chapter 8).</p>
+
+  <h3>18.3 Prefix sums</h3>
+  <p>Precompute P[i] = a[0] + … + a[i−1] (with P[0] = 0) in O(n); then the sum of any range a[l..r] is P[r+1] − P[l] in O(1). The idea extends to 2D (sum of any rectangle in a grid or image), to counts (how many orders in a date range by day buckets), and to "number of subarrays summing to k" (count earlier prefixes equal to P − k with a hash map, O(n)).</p>
+  <div class="lang">Java</div>
+  <pre><code>long[] P = new long[a.length + 1];
+for (int i = 0; i &lt; a.length; i++) P[i + 1] = P[i] + a[i];
+long rangeSum(int l, int r) { return P[r + 1] - P[l]; }       <span class="c">// inclusive l..r</span></code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>function countSubarraysWithSum(a, k) {
+  const seen = new Map([[0, 1]]); let prefix = 0, count = 0;
+  for (const x of a) { prefix += x; count += seen.get(prefix - k) ?? 0; seen.set(prefix, (seen.get(prefix) ?? 0) + 1); }
+  return count;
+}</code></pre>
+  <p>The reverse tool, the <b>difference array</b>, applies "add v to every element in [l, r]" in O(1) by adding v at l and subtracting it at r + 1, then recovers the final values with one prefix-sum pass: useful for overlapping bookings (how many rooms are occupied each day) and range updates in batch.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Two pointers on sorted data replace pair loops; read/write pointers transform arrays in place.</li>
+    <li>Sliding windows maintain state incrementally: fixed windows for moving aggregates, variable windows for longest/shortest constraints; monotonic deques give window maxima.</li>
+    <li>Prefix sums answer range sums in O(1) after O(n); with a hash map they count subarrays with a given sum; difference arrays batch range updates.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Given hotel bookings as (checkIn, checkOut) day numbers, compute the maximum number of rooms occupied on any day in O(n + D).</li>
+    <li>Find the shortest contiguous subarray of positive numbers whose sum is at least S in O(n).</li>
+    <li>Merge two sorted arrays of customers by id, keeping duplicates once.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Difference array over days: for each booking add 1 at checkIn and subtract 1 at checkOut (the departure day is free); a prefix sum gives occupancy per day; take the maximum.</li>
+    <li>Sliding window: advance right adding values; while the sum ≥ S, record right − left + 1 and subtract a[left++]. Each index enters and leaves once. Positivity guarantees that shrinking only decreases the sum.</li>
+    <li>Two pointers i, j: append the smaller id and advance its pointer; on equal ids append once and advance both; append the remainder of the unfinished array. O(n + m).</li>
+  </ol></div>
+</div></section>

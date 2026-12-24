@@ -1,0 +1,135 @@
+
+<!-- ================= CHAPTER 16 ================= -->
+<section class="chapter" id="ch16"><div class="wrap">
+  <span class="chno">Part III · Algorithms · Chapter 16</span>
+  <h2 class="ch">Sorting</h2>
+  <p class="pre"><b>Read first:</b> Chapters 3, 4 and 12.</p>
+  <p class="lead">Sorting is the most studied problem in computer science because so much depends on it: binary search, deduplication, grouping, merging, ranking, database indexes and joins. This chapter implements the important algorithms in both languages, derives their complexity, explains stability and the n log n lower bound, and runs five sorts on random, sorted and reversed input to show best and worst cases in practice.</p>
+
+  <h3>16.1 Insertion sort: simple, and good for small or nearly sorted data</h3>
+  <p>Grow a sorted prefix: take the next element and shift larger elements right until its place is found. Worst and average O(n²) (each element may shift past all before it), best O(n) on sorted input, in place, stable. Library sorts use it for small subarrays (fewer than about 16–32 elements).</p>
+  <div class="lang">Java</div>
+  <pre><code>static void insertionSort(int[] a) {
+    for (int i = 1; i &lt; a.length; i++) {
+        int x = a[i], j = i - 1;
+        while (j &gt;= 0 &amp;&amp; a[j] &gt; x) { a[j + 1] = a[j]; j--; }    <span class="c">// shift larger elements right</span>
+        a[j + 1] = x;
+    }
+}</code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>function insertionSort(a) {
+  for (let i = 1; i &lt; a.length; i++) {
+    const x = a[i]; let j = i - 1;
+    while (j &gt;= 0 &amp;&amp; a[j] &gt; x) { a[j + 1] = a[j]; j--; }
+    a[j + 1] = x;
+  }
+}</code></pre>
+
+  <h3>16.2 Merge sort: guaranteed n log n, stable</h3>
+  <p>Split in half, sort each half recursively, merge the two sorted halves by repeatedly taking the smaller head. T(n) = 2T(n/2) + Θ(n) = Θ(n log n) in every case (Chapter 4's recursion tree), stable, but needs O(n) extra memory. It is the natural algorithm for linked lists and external sorting of data larger than memory.</p>
+  <div class="lang">Java</div>
+  <pre><code>static void mergeSort(int[] a, int[] tmp, int lo, int hi) {        <span class="c">// sorts a[lo..hi)</span>
+    if (hi - lo &lt; 2) return;
+    int mid = (lo + hi) &gt;&gt;&gt; 1;
+    mergeSort(a, tmp, lo, mid); mergeSort(a, tmp, mid, hi);
+    int i = lo, j = mid, k = lo;
+    while (i &lt; mid &amp;&amp; j &lt; hi) tmp[k++] = a[j] &lt; a[i] ? a[j++] : a[i++];   <span class="c">// ties take left: stable</span>
+    while (i &lt; mid) tmp[k++] = a[i++];
+    while (j &lt; hi) tmp[k++] = a[j++];
+    System.arraycopy(tmp, lo, a, lo, hi - lo);
+}</code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>function mergeSort(a, tmp = new Array(a.length), lo = 0, hi = a.length) {
+  if (hi - lo &lt; 2) return a;
+  const mid = (lo + hi) &gt;&gt;&gt; 1;
+  mergeSort(a, tmp, lo, mid); mergeSort(a, tmp, mid, hi);
+  let i = lo, j = mid, k = lo;
+  while (i &lt; mid &amp;&amp; j &lt; hi) tmp[k++] = a[j] &lt; a[i] ? a[j++] : a[i++];
+  while (i &lt; mid) tmp[k++] = a[i++]; while (j &lt; hi) tmp[k++] = a[j++];
+  for (k = lo; k &lt; hi; k++) a[k] = tmp[k];
+  return a;
+}</code></pre>
+
+  <h3>16.3 Quicksort: fastest in practice, with a dangerous worst case</h3>
+  <p>Choose a pivot, partition the array so smaller elements come before it and larger after, then sort both sides recursively. If pivots split evenly, T(n) = 2T(n/2) + Θ(n) = Θ(n log n); if a pivot is always the minimum or maximum (first-element pivot on sorted input), T(n) = T(n − 1) + Θ(n) = Θ(n²). Random pivots or median-of-three make the bad case vanishingly unlikely; in-place partitioning and sequential memory access make quicksort typically the fastest comparison sort.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 250" role="img" aria-label="Partitioning around a pivot. Array 7 2 9 4 3 8 5 with pivot 5. After partitioning: elements smaller than 5 (2, 4, 3) on the left, the pivot 5 in its final position, and larger elements (7, 9, 8) on the right. Below, two recursion shapes: balanced splits give log n levels; always picking the minimum as pivot gives n levels.">
+      {{PARTITION}}
+    </svg>
+    <figcaption><b>Figure 16.1 — Partition, and why the pivot matters.</b> Balanced splits give log n levels; extreme pivots give n.</figcaption>
+  </figure>
+  <div class="lang">Java</div>
+  <pre><code>static void quickSort(int[] a, int lo, int hi, java.util.Random rnd) {   <span class="c">// sorts a[lo..hi]</span>
+    while (lo &lt; hi) {
+        int r = lo + rnd.nextInt(hi - lo + 1);
+        int t = a[lo]; a[lo] = a[r]; a[r] = t;                  <span class="c">// random pivot moved to the front</span>
+        int p = a[lo], i = lo + 1;
+        for (int j = lo + 1; j &lt;= hi; j++)                       <span class="c">// Lomuto-style partition</span>
+            if (a[j] &lt; p) { t = a[i]; a[i] = a[j]; a[j] = t; i++; }
+        t = a[lo]; a[lo] = a[i - 1]; a[i - 1] = t;              <span class="c">// pivot to its final place i-1</span>
+        if (i - 1 - lo &lt; hi - i + 1) { quickSort(a, lo, i - 2, rnd); lo = i; }   <span class="c">// recurse on smaller side</span>
+        else { quickSort(a, i, hi, rnd); hi = i - 2; }
+    }
+}</code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>function quickSort(a, lo = 0, hi = a.length - 1) {
+  while (lo &lt; hi) {
+    const r = lo + Math.floor(Math.random() * (hi - lo + 1));
+    [a[lo], a[r]] = [a[r], a[lo]];
+    const p = a[lo]; let i = lo + 1;
+    for (let j = lo + 1; j &lt;= hi; j++) if (a[j] &lt; p) { [a[i], a[j]] = [a[j], a[i]]; i++; }
+    [a[lo], a[i - 1]] = [a[i - 1], a[lo]];
+    if (i - 1 - lo &lt; hi - i + 1) { quickSort(a, lo, i - 2); lo = i; } else { quickSort(a, i, hi); hi = i - 2; }
+  }
+  return a;
+}</code></pre>
+  <p>Recursing on the smaller side and looping on the larger keeps the stack depth O(log n) even in bad cases. Many equal keys degrade this two-way partition; three-way partitioning (smaller, equal, larger) fixes it.</p>
+
+  <h3>16.4 Heapsort</h3>
+  <p>Heapify the array (O(n)), then repeatedly swap the maximum to the end and sift down (Chapter 12): Θ(n log n) worst case, in place, but not stable and cache-unfriendly, so slower than quicksort in practice. Introsort (used by C++ <code>std::sort</code>) runs quicksort and switches to heapsort if recursion gets too deep, combining speed with a guaranteed bound.</p>
+
+  <h3>16.5 Measured: five sorts, three input shapes</h3>
+  {{F:sorting}}
+  <p>The numbers confirm each analysis. Insertion sort made 100 million comparisons on random input and 200 million on reversed input (n²/2), but only 20,000 on sorted input (n − 1). Merge sort was steady (0.14–0.26 million comparisons, close to n log<sub>2</sub> n ≈ 286,000). Quicksort with a first-element pivot was fine on random data but collapsed to 200 million comparisons on sorted and reversed input; with random pivots it stayed at about 0.35 million everywhere. The built-in <code>Array.prototype.sort</code> (V8 uses TimSort) matched merge sort on random data and needed only n comparisons on sorted and reversed input, because TimSort detects existing runs (ascending, or strictly descending runs that it reverses) and merges them.</p>
+
+  <h3>16.6 Stability and comparators</h3>
+  <p>A sort is <b>stable</b> if equal keys keep their original relative order. Stability allows sorting by several keys in passes (sort by name, then stable-sort by department gives departments with names in order) and keeps UI lists predictable. Java's <code>Arrays.sort</code> for objects and <code>List.sort</code> use TimSort (stable); for primitives it uses dual-pivot quicksort (not stable, which does not matter for primitives). JavaScript's <code>Array.prototype.sort</code> has been required to be stable since ES2019. Comparators must be consistent (if a &lt; b and b &lt; c then a &lt; c) or sorts may throw ("Comparison method violates its general contract!" in Java) or produce wrong orders; <code>(a, b) =&gt; a - b</code> overflows for large integers in Java (use <code>Integer.compare</code>) and must never return random values in JavaScript (a classic broken "shuffle").</p>
+  <div class="lang">Java</div>
+  <pre><code>employees.sort(Comparator.comparing(Employee::department)
+                         .thenComparing(Employee::salary, Comparator.reverseOrder())
+                         .thenComparing(Employee::name));</code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>employees.sort((a, b) =&gt; a.department.localeCompare(b.department)
+                      || b.salary - a.salary
+                      || a.name.localeCompare(b.name, 'hu'));      <span class="c">// locale-aware for Hungarian names</span></code></pre>
+
+  <h3>16.7 The n log n lower bound and linear-time sorts</h3>
+  <p>Any sort that only compares elements needs Ω(n log n) comparisons in the worst case: there are n! possible orders, each comparison has two outcomes, so a decision tree distinguishing all orders has height at least log<sub>2</sub>(n!) ≈ n log<sub>2</sub> n − 1.44n. Sorts that look at key values directly can beat it for suitable keys:</p>
+  <ul>
+    <li><b>Counting sort</b>: integer keys in a small range k: count occurrences, then output: O(n + k), stable.</li>
+    <li><b>Radix sort</b>: sort by digits (or bytes) from least significant, each pass a stable counting sort: O(d·(n + b)) for d digits in base b; excellent for fixed-width integers and strings.</li>
+    <li><b>Bucket sort</b>: uniformly distributed values into n buckets: O(n) expected.</li>
+  </ul>
+
+  <h3>16.8 Which sort to use</h3>
+  <p>Almost always the library sort: it is tuned, stable where it matters, and adaptive to existing order. Write a custom sort only for special keys (counting or radix sort for small integer ranges), for external data (merge sort over files), or for partial needs (top-k with a heap, Chapter 12, or quickselect for the k-th element).</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Insertion sort: O(n²), O(n) on sorted data, used for small runs. Merge sort: Θ(n log n) always, stable, O(n) memory. Quicksort: Θ(n log n) expected, Θ(n²) with bad pivots, fastest in practice with random pivots. Heapsort: Θ(n log n), in place, unstable.</li>
+    <li>Measured: first-pivot quicksort went from 0.35 M to 200 M comparisons on sorted input; TimSort needed only n on sorted and reversed input.</li>
+    <li>Stability matters for multi-key sorts; comparators must be consistent and overflow-free.</li>
+    <li>Comparison sorts need Ω(n log n); counting, radix and bucket sorts can be linear for suitable keys; prefer library sorts.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Sort 10 million ages (0–120) in O(n). Write the idea in Java.</li>
+    <li>Why is <code>(a, b) -&gt; a - b</code> a dangerous comparator in Java for arbitrary ints?</li>
+    <li>Prove that log<sub>2</sub>(n!) = Θ(n log n).</li>
+    <li>Which algorithm would you use to sort a 200 GB log file on a machine with 16 GB of memory?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Counting sort: <code>int[] count = new int[121]; for (int a : ages) count[a]++; int k = 0; for (int v = 0; v &lt;= 120; v++) while (count[v]-- &gt; 0) ages[k++] = v;</code> O(n + 121).</li>
+    <li>The subtraction overflows when the operands have opposite signs and large magnitudes (e.g. <code>Integer.MIN_VALUE - 1</code> becomes positive), giving wrong orders. Use <code>Integer.compare(a, b)</code>.</li>
+    <li>Upper bound: n! ≤ n<sup>n</sup>, so log n! ≤ n log n. Lower bound: the largest n/2 factors are each ≥ n/2, so n! ≥ (n/2)<sup>n/2</sup> and log n! ≥ (n/2) log(n/2) = Ω(n log n).</li>
+    <li>External merge sort: read chunks of ~12 GB, sort each in memory, write sorted runs (17 runs), then k-way merge the runs with a heap (Chapter 12) streaming through the files.</li>
+  </ol></div>
+</div></section>

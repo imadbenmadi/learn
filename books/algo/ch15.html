@@ -1,0 +1,117 @@
+
+<!-- ================= CHAPTER 15 ================= -->
+<section class="chapter" id="ch15"><div class="wrap">
+  <span class="chno">Part III · Algorithms · Chapter 15</span>
+  <h2 class="ch">Recursion and backtracking</h2>
+  <p class="pre"><b>Read first:</b> Chapter 4.</p>
+  <p class="lead">Recursion solves a problem by solving smaller instances of the same problem. Backtracking extends it to search: build a solution step by step, and undo the last step when it cannot lead to a valid result. This chapter shows how to design recursive functions, how to convert recursion to iteration, and how to enumerate subsets, permutations and constrained solutions efficiently with pruning.</p>
+
+  <h3>15.1 Designing a recursive function</h3>
+  <ol>
+    <li>Define precisely what the function returns for an input (the "contract").</li>
+    <li>Handle the base cases directly.</li>
+    <li>Assume the function works for smaller inputs (the inductive hypothesis) and combine those results.</li>
+    <li>Ensure every call moves toward a base case (Chapter 1's decreasing measure).</li>
+  </ol>
+  <div class="lang">Java</div>
+  <pre><code>static long power(long base, int exp) {        <span class="c">// fast exponentiation: O(log exp) multiplications</span>
+    if (exp == 0) return 1;
+    long half = power(base, exp / 2);
+    return exp % 2 == 0 ? half * half : half * half * base;
+}</code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>const power = (base, exp) =&gt; {
+  if (exp === 0) return 1n;
+  const half = power(base, exp &gt;&gt; 1);
+  return exp % 2 === 0 ? half * half : half * half * base;   <span class="c">// BigInt avoids precision loss</span>
+};
+power(3n, 40);   <span class="c">// 12157665459056928801n</span></code></pre>
+  <p>Recurrence T(n) = T(n/2) + O(1) = O(log n), versus O(n) for repeated multiplication: the same idea underlies modular exponentiation in cryptography (Book 6).</p>
+
+  <h3>15.2 From recursion to iteration</h3>
+  <p>When depth could exceed the stack limit (Chapter 4 measured about 10,000–12,000 frames), recursion is rewritten with an explicit stack holding what each call would have held. For example, depth-first traversal of a deep tree or a file system:</p>
+  <div class="lang">Java</div>
+  <pre><code>static long totalSize(java.nio.file.Path root) throws java.io.IOException {
+    long total = 0;
+    var stack = new java.util.ArrayDeque&lt;java.nio.file.Path&gt;(); stack.push(root);
+    while (!stack.isEmpty()) {
+        var p = stack.pop();
+        if (java.nio.file.Files.isDirectory(p))
+            try (var children = java.nio.file.Files.list(p)) { children.forEach(stack::push); }
+        else total += java.nio.file.Files.size(p);
+    }
+    return total;
+}</code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>function sumTree(root) {                     <span class="c">// node = { value, children: [] }</span>
+  let total = 0; const stack = [root];
+  while (stack.length) { const n = stack.pop(); total += n.value; stack.push(...n.children); }
+  return total;
+}</code></pre>
+
+  <h3>15.3 Enumerating subsets and permutations</h3>
+  <p>A set of n items has 2<sup>n</sup> subsets and n! orderings; generating them is inherently exponential, but the code pattern is simple: at each step choose, recurse, un-choose.</p>
+  <div class="lang">Java</div>
+  <pre><code>static void subsets(int[] items, int i, java.util.Deque&lt;Integer&gt; chosen, java.util.List&lt;java.util.List&lt;Integer&gt;&gt; out) {
+    if (i == items.length) { out.add(new java.util.ArrayList&lt;&gt;(chosen)); return; }
+    subsets(items, i + 1, chosen, out);                    <span class="c">// exclude items[i]</span>
+    chosen.addLast(items[i]);                              <span class="c">// include items[i]</span>
+    subsets(items, i + 1, chosen, out);
+    chosen.removeLast();                                   <span class="c">// undo (backtrack)</span>
+}</code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>function permutations(items) {
+  const out = [], used = new Array(items.length).fill(false), cur = [];
+  (function go() {
+    if (cur.length === items.length) { out.push([...cur]); return; }
+    for (let i = 0; i &lt; items.length; i++) {
+      if (used[i]) continue;
+      used[i] = true; cur.push(items[i]);                <span class="c">// choose</span>
+      go();                                              <span class="c">// explore</span>
+      cur.pop(); used[i] = false;                        <span class="c">// un-choose</span>
+    }
+  })();
+  return out;
+}</code></pre>
+  <figure>
+    <svg class="d" viewBox="0 0 900 250" role="img" aria-label="Backtracking search tree for placing queens on a 4 by 4 board. From the empty board, the queen in row 1 can go in columns 1 to 4. Many branches are cut early when a new queen would attack an existing one, shown as crossed nodes. Only two complete placements survive: columns 2, 4, 1, 3 and 3, 1, 4, 2.">
+      {{BACKTRACK}}
+    </svg>
+    <figcaption><b>Figure 15.1 — Backtracking with pruning.</b> Branches that already violate a constraint are abandoned without exploring their subtrees.</figcaption>
+  </figure>
+
+  <h3>15.4 Backtracking with pruning</h3>
+  <p>Constraint problems (N-queens, Sudoku, scheduling people to shifts with rules, finding product bundles within a budget) search the space of partial solutions and <b>prune</b> as soon as a partial solution violates a constraint. Pruning does not change the worst-case exponential bound but often reduces real search by orders of magnitude. Good pruning comes from: checking constraints incrementally, choosing the most constrained variable first, ordering choices with the most promising first, and bounding (if even the best completion cannot beat the best solution found, stop: <b>branch and bound</b>).</p>
+  <div class="lang">JavaScript</div>
+  <pre><code>function nQueens(n) {
+  const cols = new Set(), d1 = new Set(), d2 = new Set(), placed = [], solutions = [];
+  (function row(r) {
+    if (r === n) { solutions.push([...placed]); return; }
+    for (let c = 0; c &lt; n; c++) {
+      if (cols.has(c) || d1.has(r - c) || d2.has(r + c)) continue;     <span class="c">// prune: attacked square</span>
+      cols.add(c); d1.add(r - c); d2.add(r + c); placed.push(c);
+      row(r + 1);
+      cols.delete(c); d1.delete(r - c); d2.delete(r + c); placed.pop();
+    }
+  })(0);
+  return solutions;
+}
+nQueens(8).length;   <span class="c">// 92</span></code></pre>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Design recursion by contract, base cases, trust in smaller calls, and a decreasing measure.</li>
+    <li>Fast exponentiation shows how halving recursion gives O(log n).</li>
+    <li>Replace deep recursion with an explicit stack.</li>
+    <li>Subsets (2<sup>n</sup>) and permutations (n!) use choose–explore–un-choose; backtracking prunes invalid partial solutions; branch and bound prunes by cost.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Generate all combinations of k items from n (n choose k) with backtracking; what is the output size?</li>
+    <li>A shop wants all product bundles under €100 from 25 products. Why might pruning matter, and how would you prune?</li>
+    <li>Convert a recursive in-order traversal of a binary tree to an iterative one.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Recurse with a start index: for i from start to n−1, choose item i, recurse with start i + 1, un-choose; stop when k items are chosen (prune when the remaining items are fewer than needed). Output size C(n, k) = n!/(k!(n−k)!).</li>
+    <li>2<sup>25</sup> ≈ 33 million subsets. Sort products by price and stop extending a bundle when its price plus the next (cheapest remaining) product exceeds €100; all later products are at least as expensive, so the whole branch is skipped.</li>
+    <li>Use a stack: start at the root; push left children until null; pop a node, visit it, then move to its right child and repeat pushing left children; stop when the stack is empty and the current node is null.</li>
+  </ol></div>
+</div></section>
