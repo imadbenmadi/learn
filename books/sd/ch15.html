@@ -1,0 +1,79 @@
+
+<!-- ================= CHAPTER 15 ================= -->
+<section class="chapter" id="ch15"><div class="wrap">
+  <span class="chno">Part III · Operating real systems · Chapter 15</span>
+  <h2 class="ch">Observability and capacity planning</h2>
+  <p class="pre"><b>Read first:</b> Chapters 2 and 14. Book 9 shows Prometheus and Grafana on Kubernetes.</p>
+  <p class="lead">A system that cannot be observed cannot be operated: problems are found by users, and fixes are guesses. Observability means being able to answer new questions about the system's behaviour from its outputs, without shipping new code. This chapter covers the three signal types (metrics, logs, traces), what to measure, how to alert, how to load-test, and how to plan capacity.</p>
+
+  <h3>15.1 Metrics, logs and traces</h3>
+  <table class="stack">
+    <tr><th>Signal</th><th>What it is</th><th>Strength</th><th>Cost driver</th></tr>
+    <tr><td><b>Metrics</b></td><td>Numeric time series with labels: request count, latency histogram, queue depth</td><td>Cheap to store and query over long periods; ideal for dashboards and alerts</td><td>Number of distinct label combinations (cardinality)</td></tr>
+    <tr><td><b>Logs</b></td><td>Timestamped records of events, ideally structured (JSON) with request and user ids</td><td>Full detail of individual events and errors</td><td>Volume (GB/day); indexing</td></tr>
+    <tr><td><b>Traces</b></td><td>The path of one request across services: a tree of spans with timings</td><td>Shows where time goes and which dependency failed in a distributed request</td><td>Number of spans; usually sampled</td></tr>
+  </table>
+  <p>The signals are linked by identifiers: every log line carries the trace id; metrics can carry exemplars pointing to traces. OpenTelemetry has become the standard for producing all three from application code and sending them to any backend (Prometheus, Grafana Loki/Tempo, Elastic, Datadog, cloud services).</p>
+
+  <h3>15.2 What to measure</h3>
+  <ul>
+    <li><b>RED</b> for every service and endpoint: <b>R</b>ate (requests per second), <b>E</b>rrors (failed requests per second), <b>D</b>uration (latency histogram).</li>
+    <li><b>USE</b> for every resource: <b>U</b>tilisation, <b>S</b>aturation (queue length, waiting), <b>E</b>rrors, for CPU, memory, disk, network, connection pools, thread pools.</li>
+    <li><b>The four golden signals</b>: latency, traffic, errors, saturation.</li>
+    <li><b>Business metrics</b>: orders per minute, payments succeeded, sign-ups, messages delivered. A drop in orders per minute often detects problems that technical metrics miss.</li>
+    <li><b>Queues and pipelines</b>: lag, age of oldest message, processing rate, dead-letter count.</li>
+  </ul>
+  <p>Latency is recorded as histograms, not averages, so percentiles can be computed across instances. Averages hide the tail: the load balancer lab (Chapter 5) had a reasonable median and a two-minute p99.</p>
+  <div class="warn"><b>Common mistake</b><p>Putting user ids, request ids or URLs with ids into metric labels. Each distinct value creates a new time series; a million users means a million series and a monitoring system that runs out of memory. High-cardinality data belongs in logs and traces.</p></div>
+
+  <h3>15.3 Logs that help</h3>
+  <p>Structured logs (one JSON object per event) with consistent fields (timestamp, level, service, version, trace_id, tenant_id, user_id where allowed, event name, duration, error class) can be filtered and aggregated. Log what decisions were made and why (which rule rejected an order), not every function entry. Never log secrets, passwords, tokens, full card numbers or unnecessary personal data; mask fields at the logging layer. Volume is controlled by levels, sampling of repetitive success logs, and retention tiers (hot for 7–14 days, archive for compliance).</p>
+
+  <h3>15.4 Distributed tracing</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 230" role="img" aria-label="A trace waterfall for a checkout request of 420 milliseconds: the gateway span contains the checkout service span, which calls the cart service (20 ms), the pricing service (35 ms), the inventory service (40 ms) in parallel with the fraud service (180 ms), then the payment service (150 ms). The fraud and payment spans dominate the total.">
+      {{TRACE}}
+    </svg>
+    <figcaption><b>Figure 15.1 — A trace waterfall.</b> Spans show where the time goes; here the fraud check and payment dominate.</figcaption>
+  </figure>
+  <p>Each service creates spans for incoming requests and outgoing calls and propagates the trace context (W3C <code>traceparent</code> header) to the next service, including through message queues (the context travels in message headers). Sampling keeps costs down: head sampling decides at the start (keep 1 %), tail sampling decides after the request completes (keep all errors and slow requests, 1 % of the rest), which is more useful but needs a collector that buffers spans.</p>
+
+  <h3>15.5 Alerting</h3>
+  <p>Alerts wake people up, so they must be few and actionable. The best practice is to alert on <b>symptoms</b> that users feel (SLO burn) rather than on causes (CPU 80 %). <b>Burn-rate alerts</b> fire when the error budget is being consumed too fast: for a 99.9 % monthly SLO, a burn rate of 14.4 over one hour consumes 2 % of the monthly budget in that hour and pages immediately; a burn rate of 1 over three days opens a ticket. Combining a long and a short window avoids both slow detection and alerts that keep firing after recovery. Cause-based signals (disk filling, certificate expiring in 14 days) become tickets, not pages. Every alert links to a <b>runbook</b> describing how to diagnose and mitigate.</p>
+
+  <h3>15.6 Dashboards</h3>
+  <p>A useful dashboard per service shows, top to bottom: SLO status and error budget; RED metrics per endpoint; dependency latency and error rates; saturation of pools and queues; deploy markers on all graphs (changes cause most incidents). A top-level dashboard shows business flows end to end. Dashboards are kept in version control like code.</p>
+
+  <h3>15.7 Load testing</h3>
+  <p>Capacity numbers from Chapter 1 are estimates; load tests measure. A load test replays realistic traffic (mix of endpoints, data distribution, think time) with tools such as k6, Gatling, Locust or JMeter against a production-like environment, increasing load until the SLO breaks. Results give the maximum sustainable throughput per instance, the bottleneck resource, and the shape of the latency curve near saturation. Types: <b>load</b> (expected peak), <b>stress</b> (beyond peak, to find the breaking point and failure behaviour), <b>soak</b> (hours at normal load, to find leaks), <b>spike</b> (sudden jumps, to test autoscaling and queues). Test data must be realistic in size: a query that is fast on 10,000 rows may be slow on 100 million.</p>
+
+  <h3>15.8 Capacity planning</h3>
+  <p>Capacity planning combines measured capacity per unit with a forecast of demand:</p>
+  <ol>
+    <li>Measure the current peak (per hour, per minute) and growth trend; add known events (marketing campaigns, seasonal peaks, new customers onboarding).</li>
+    <li>Divide forecast peak by safe capacity per unit (measured maximum × target utilisation, e.g. 60 %), then add N+1 redundancy per failure domain.</li>
+    <li>Identify components that do not scale by adding instances (single database primary, a partition, a third-party rate limit) and plan their changes months ahead.</li>
+    <li>Re-check after each major release, because performance changes with code.</li>
+  </ol>
+  <p>Autoscaling handles daily variation but not everything: scaling takes minutes, databases rarely autoscale writes, and autoscaling must have upper limits to prevent runaway cost and lower limits to absorb sudden spikes.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Metrics for trends and alerts, logs for event detail, traces for request paths; linked by trace ids; OpenTelemetry for instrumentation.</li>
+    <li>Measure RED per endpoint, USE per resource, business metrics, and queue lag; record latency as histograms; keep metric labels low-cardinality.</li>
+    <li>Structured logs without secrets; tail-sampled traces keep errors and slow requests.</li>
+    <li>Page on SLO burn rate, ticket on causes; every alert has a runbook.</li>
+    <li>Load, stress, soak and spike tests measure capacity; plan for forecast peak at target utilisation with N+1 redundancy and long-lead items.</li>
+  </ul></div>
+  <div class="ex"><h4>Real-life exercises</h4><ol>
+    <li>Design the metrics for a background job system that processes invoices.</li>
+    <li>A team gets 40 pages a week, mostly "CPU above 85 %". Redesign their alerting.</li>
+    <li>Users report that "sometimes the app is slow" but dashboards show average latency of 90 ms. What would you look at?</li>
+    <li>An API handles 1,500 req/s at peak today with 6 instances; a load test shows each instance sustains 600 req/s before p99 exceeds the SLO. Traffic grows 8 % per month. When must capacity be added, and how much?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Jobs enqueued/started/succeeded/failed per second by job type; processing duration histogram; queue depth and age of the oldest job; retries and dead-letter count; worker utilisation and concurrency; business metric: invoices generated per hour vs expected; SLI: share of invoices generated within 1 hour of request.</li>
+    <li>Replace CPU pages with SLO burn-rate pages on user-facing availability and latency; turn CPU into a capacity ticket or dashboard signal; delete alerts that never led to action; add runbooks.</li>
+    <li>Latency percentiles (p95, p99) per endpoint and per instance, traces of the slowest requests (tail sampling), outlier instances, dependency latency, garbage-collection pauses, and correlation with deploys or batch jobs.</li>
+    <li>Safe capacity at 60 % target: 6 × 600 × 0.6 = 2,160 req/s; with N+1, plan on 5 instances' worth = 1,800 req/s. Peak 1,500 × 1.08<sup>n</sup> reaches 1,800 after about 2.4 months, so add instances within two months; at 12 months peak ≈ 3,770 req/s needs ⌈3,770 / 360⌉ + 1 = 12 instances, and the database behind them must be checked too.</li>
+  </ol></div>
+</div></section>

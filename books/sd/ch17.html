@@ -1,0 +1,83 @@
+
+<!-- ================= CHAPTER 17 ================= -->
+<section class="chapter" id="ch17"><div class="wrap">
+  <span class="chno">Part III · Operating real systems · Chapter 17</span>
+  <h2 class="ch">Deployment, multi-region, disaster recovery and cost</h2>
+  <p class="pre"><b>Read first:</b> Chapters 2, 7 and 14. Books 8 and 9 cover cloud services, Docker and Kubernetes.</p>
+  <p class="lead">Where and how a system runs determines what failures it survives and what it costs. This chapter covers the ladder of deployment topologies from one zone to many regions, cell-based architecture, backup and disaster recovery strategies with their RPO and RTO, and treating cost as a design requirement.</p>
+
+  <h3>17.1 Failure domains</h3>
+  <p>Clouds are organised in <b>regions</b> (geographic areas, e.g. Frankfurt) containing several <b>availability zones</b> (separate data centres with independent power and networking, a few kilometres apart, connected with low latency, ~1 ms). Machines fail daily, racks and zones occasionally, entire regions rarely but memorably. Each design decides which of these it survives.</p>
+
+  <h3>17.2 The topology ladder</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 300" role="img" aria-label="Four deployment topologies in increasing cost and resilience. Single zone: everything in one data centre, survives instance failures only. Multi-zone: instances and database replicas spread over three zones in one region, survives a zone failure; the standard for production. Multi-region active-passive: a second region with replicated data on standby, survives a region failure with minutes of downtime. Multi-region active-active: users served from several regions simultaneously with data replicated both ways, survives region failure with little impact but needs conflict handling.">
+      {{TOPO}}
+    </svg>
+    <figcaption><b>Figure 17.1 — The topology ladder.</b> Each step survives a larger failure and costs more in money and complexity.</figcaption>
+  </figure>
+  <table class="stack">
+    <tr><th>Topology</th><th>Survives</th><th>Typical RTO / RPO</th><th>Cost and complexity</th></tr>
+    <tr><td>Single zone</td><td>Instance failures</td><td>Hours (rebuild) / last backup</td><td>Lowest; acceptable for dev, internal tools</td></tr>
+    <tr><td>Multi-zone, one region</td><td>Zone failure</td><td>Seconds–minutes / 0 with synchronous replicas</td><td>Standard production baseline; small extra cost (cross-zone traffic, replicas)</td></tr>
+    <tr><td>Backup and restore to another region</td><td>Region loss (slowly)</td><td>Hours–a day / backup interval</td><td>Cheap; infrastructure as code to rebuild</td></tr>
+    <tr><td>Pilot light / warm standby</td><td>Region loss</td><td>Minutes–an hour / seconds (async replication)</td><td>Moderate: replicated data, minimal or scaled-down compute in the second region</td></tr>
+    <tr><td>Active-active multi-region</td><td>Region loss with little impact; also lower latency for global users</td><td>Near zero / near zero for partitioned data</td><td>Highest: data replication in both directions, conflict handling, double capacity, complex testing</td></tr>
+  </table>
+  <div class="key"><b>Key idea</b><p>Multi-zone in one region is the right default for most production systems. Multi-region is justified by a real requirement (regulators, contractual availability, global latency, or a business that cannot stop for hours) and must be tested regularly, because an untested failover usually fails.</p></div>
+
+  <h3>17.3 Multi-region data</h3>
+  <p>The difficult part of multi-region is data, not servers. Options: one primary region for writes with asynchronous replicas elsewhere (reads local, writes travel; on failover, recent writes may be lost); <b>partitioning users by home region</b> (each user's data lives in one region and is replicated to another for DR; most requests are local; cross-region interactions are explicit); globally distributed databases with consensus (Spanner, CockroachDB, YugabyteDB) that place replicas and leaders near users, paying cross-region latency on writes that need global agreement; or multi-leader with conflict resolution for data that tolerates it. Data residency laws (EU data stays in the EU) often decide the placement.</p>
+
+  <h3>17.4 Cells</h3>
+  <p><b>Cell-based architecture</b> splits the whole system into independent copies (cells), each serving a subset of customers with its own services and databases, behind a thin routing layer that maps each customer to a cell. A bad deploy, a poison request or overload affects only one cell's customers; deploys roll out cell by cell; scaling means adding cells. Large SaaS and cloud providers use cells to limit the "blast radius" of failures. The routing layer and the cell-assignment data must be extremely simple and reliable, because they are shared.</p>
+
+  <h3>17.5 Backups and restore</h3>
+  <p>Replication is not backup: a bad migration or a malicious delete is replicated instantly. Backups protect against logical errors and attacks:</p>
+  <ul>
+    <li><b>Full snapshots</b> daily plus <b>continuous log archiving</b> (WAL/binlog to object storage) allow point-in-time recovery to any second within the retention window.</li>
+    <li>Backups are stored in another region and another account, immutable (object lock) for ransomware protection.</li>
+    <li>The <b>3-2-1 rule</b>: three copies, two media types, one off-site.</li>
+    <li><b>Restores are tested</b> regularly and timed: an untested backup is a hope, and the measured restore time is the real RTO. A 5 TB database restoring at 200 MB/s takes about 7 hours before logs are replayed.</li>
+  </ul>
+
+  <h3>17.6 Disaster recovery plans</h3>
+  <p>A DR plan documents scenarios (region outage, data corruption, ransomware, loss of a critical vendor, loss of key staff access), the decision criteria to fail over, the runbook steps, communication, and how to fail back. Failover is a business decision with costs (possible data loss with asynchronous replication), so the criteria and authority are defined in advance. Game days rehearse it.</p>
+
+  <h3>17.7 Deployment strategies</h3>
+  <ul>
+    <li><b>Rolling</b>: replace instances gradually; cheap; both versions serve traffic simultaneously, so they must be compatible.</li>
+    <li><b>Blue-green</b>: run the new version alongside the old, switch traffic at once, switch back instantly if needed; double capacity during the switch.</li>
+    <li><b>Canary</b>: send a small share of traffic to the new version, compare metrics automatically, expand or roll back (Chapter 14).</li>
+    <li><b>Infrastructure as code</b> (Terraform, Pulumi, CloudFormation, Helm/Kustomize) and <b>GitOps</b> make environments reproducible and changes reviewable.</li>
+  </ul>
+
+  <h3>17.8 Cost as a requirement</h3>
+  <p>Cost is a non-functional requirement like latency. Designers estimate it (Chapter 1), choose architectures with it in mind and measure it continuously:</p>
+  <ul>
+    <li><b>Unit economics</b>: cost per order, per active user, per GB processed; tracked over time and per tenant.</li>
+    <li><b>Biggest levers</b>: right-sizing instances, autoscaling, reserved or committed-use discounts for the baseline and spot/preemptible capacity for interruptible batch work, storage lifecycle (Chapter 13), CDN hit ratio and compression to cut egress, fewer cross-zone and cross-region transfers, managed services where they replace staff time.</li>
+    <li><b>Hidden costs</b>: observability volume, idle non-production environments, NAT gateway traffic, many small managed databases, logs kept forever.</li>
+    <li><b>Simplicity saves</b>: a monolith on a few instances with one database often costs a fraction of a microservice platform with its own clusters, meshes and pipelines, and needs fewer people.</li>
+  </ul>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Failure domains: instance, rack, zone, region; designs state which they survive.</li>
+    <li>Multi-zone is the production default; multi-region (backup-restore, warm standby, active-active) only for real requirements, and tested.</li>
+    <li>Multi-region data: primary region, users partitioned by home region, consensus databases, or multi-leader with conflicts; residency laws matter.</li>
+    <li>Cells limit blast radius; backups (snapshots + log archiving, off-site, immutable, restore-tested) protect against logical failures that replication copies.</li>
+    <li>Rolling, blue-green and canary deploys with infrastructure as code; cost per unit is a tracked requirement.</li>
+  </ul></div>
+  <div class="ex"><h4>Real-life exercises</h4><ol>
+    <li>A B2B ERP for Hungarian companies has an SLA of 99.9 % and must keep data in the EU. Choose a topology and justify.</li>
+    <li>A database of 2 TB is backed up nightly. A bug deleted a table at 15:42. What can be recovered, and what would allow recovering to 15:41?</li>
+    <li>Describe a warm-standby DR setup for a booking platform and the failover steps.</li>
+    <li>A startup's cloud bill doubled in three months while traffic grew 20 %. Where would you look?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Multi-zone in one EU region (e.g. Frankfurt) with synchronous/quorum database replication across zones, automatic failover, and backups plus log archives replicated to a second EU region with an infrastructure-as-code rebuild plan (RTO hours). 99.9 % allows 43 min/month, which multi-zone meets; active-active multi-region is not justified.</li>
+    <li>With nightly backups only, the state of last night: today's changes until 15:42 are lost for that table (unless reconstructed from logs or other systems). Continuous WAL archiving with point-in-time recovery would allow restoring to 15:41 (usually into a separate instance, then copying the table back).</li>
+    <li>Primary region runs everything; database replicates asynchronously to the standby region; object storage replicated; standby region has the infrastructure deployed at minimal size. Failover: declare disaster per criteria, stop writes to the old primary if reachable (fencing), promote the standby database, scale up services, switch DNS/global load balancer, verify, communicate, reconcile writes lost in the replication gap.</li>
+    <li>Cost breakdown by service and tag: data transfer (egress, NAT, cross-zone), log and metrics volume, oversized or idle instances and non-production environments, unattached volumes and old snapshots, managed database tiers, autoscaling without upper limits, storage without lifecycle rules.</li>
+  </ol></div>
+</div></section>

@@ -1,0 +1,84 @@
+
+<!-- ================= CHAPTER 14 ================= -->
+<section class="chapter" id="ch14"><div class="wrap">
+  <span class="chno">Part III · Operating real systems · Chapter 14</span>
+  <h2 class="ch">Reliability patterns</h2>
+  <p class="pre"><b>Read first:</b> Chapters 2, 5 and 11.</p>
+  <p class="lead">Every component eventually fails, slows down or returns garbage. Reliable systems are not built from reliable parts; they are built so that the failure of a part stays contained. This chapter collects the patterns that do this: timeouts, circuit breakers, bulkheads, fallbacks, hedged requests, graceful degradation, idempotent recovery, and the practice of testing failure deliberately.</p>
+
+  <h3>14.1 How failures spread</h3>
+  <p>The typical large outage does not start with a crash; it starts with something becoming <i>slow</i>. A database query that usually takes 5 ms takes 2 s. Callers wait; their threads and connections fill up (Little's law: in-flight requests = rate × latency, so latency × 400 means in-flight × 400); their own callers wait in turn; health checks time out; load balancers mark instances unhealthy; traffic concentrates on the remaining ones, which then fail. A slow dependency is more dangerous than a dead one, because a dead one fails fast.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 230" role="img" aria-label="Cascading failure. A slow database causes the orders service threads to fill up waiting, which makes the API gateway's connections to orders fill up, which makes the gateway slow for all routes, including routes that do not use the database. Bulkheads and timeouts at each boundary stop the spread.">
+      {{CASCADE}}
+    </svg>
+    <figcaption><b>Figure 14.1 — A cascade.</b> Slowness propagates upstream through exhausted resources until unrelated features fail too.</figcaption>
+  </figure>
+
+  <h3>14.2 Timeouts</h3>
+  <p>Every remote call has a timeout, chosen from the dependency's latency distribution: a little above its p99 under normal load (if p99 is 80 ms, 150–250 ms), not a round number like 30 s. Connection timeouts (establishing TCP/TLS) are short; request timeouts depend on the operation. Timeouts must nest: if the edge gives a request 1 s, internal calls must fit inside it, which is what deadline propagation (Chapter 3) does automatically.</p>
+
+  <h3>14.3 Circuit breakers</h3>
+  <p>A <b>circuit breaker</b> wraps calls to a dependency and tracks failures. In the <i>closed</i> state calls pass through. When the failure rate over a window exceeds a threshold (say 50 % of at least 20 calls), it <i>opens</i>: calls fail immediately without touching the dependency, giving it time to recover and freeing the caller's resources. After a cool-down it goes <i>half-open</i> and lets a few trial calls through; success closes it, failure reopens it.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 220" role="img" aria-label="Circuit breaker state machine. Closed: calls pass; when the failure rate exceeds the threshold it moves to Open. Open: calls fail fast; after a cool-down period it moves to Half-open. Half-open: a few trial calls; if they succeed it returns to Closed, if they fail it returns to Open.">
+      {{BREAKER}}
+    </svg>
+    <figcaption><b>Figure 14.2 — Circuit breaker states.</b> Failing fast protects the caller and gives the dependency room to recover.</figcaption>
+  </figure>
+  <p>A breaker is useful only with a <b>fallback</b>: a cached value, a default, a degraded response, or a clear error the client can handle. Breakers are configured per dependency (and sometimes per endpoint), and their state changes are logged and alerted, because an open breaker is a user-visible degradation.</p>
+
+  <h3>14.4 Bulkheads</h3>
+  <p>Ships are divided into watertight compartments so one leak does not sink the ship. In software, <b>bulkheads</b> give each dependency or each class of work its own limited pool of resources: a separate thread pool or concurrency limit per downstream service, separate connection pools, separate worker queues for heavy reports and interactive requests, separate clusters for internal batch jobs and customer traffic, cell-based architecture for whole customer groups (Chapter 17). When one compartment is full, others keep working.</p>
+
+  <h3>14.5 Fallbacks and graceful degradation</h3>
+  <ul>
+    <li><b>Stale data</b>: serve the last known value from a cache with a "last updated" note.</li>
+    <li><b>Defaults</b>: a generic recommendation list, standard shipping estimate, default settings.</li>
+    <li><b>Reduced function</b>: read-only mode when the write path fails; disable expensive features (search suggestions, personalisation) under load via feature flags.</li>
+    <li><b>Queue for later</b>: accept the request and complete it when the dependency returns (Chapter 2's asynchronous payment).</li>
+  </ul>
+  <p>Fallbacks must be exercised regularly; a fallback path that never runs is probably broken when it is finally needed.</p>
+
+  <h3>14.6 Hedged requests and tail latency</h3>
+  <p>In a request that fans out to 100 servers, even if each is slow only 1 % of the time, 63 % of requests hit at least one slow server (1 − 0.99<sup>100</sup>). <b>Hedged requests</b> send the same idempotent request to a second replica if the first has not answered within, say, the 95th-percentile latency, and use whichever answers first; this cuts tail latency at the cost of a few percent extra load. Related techniques: tied requests (the replicas cancel each other when one starts), and keeping fan-out small.</p>
+
+  <h3>14.7 Health, self-healing and redundancy</h3>
+  <p>Orchestrators (Kubernetes, auto-scaling groups) restart crashed processes and replace unhealthy machines automatically. Redundancy across failure domains (instances across zones, replicas across racks) is the base of availability (Chapter 2). Redundancy needs capacity: if three zones each run at 70 % and one fails, the other two must absorb 105 % each. The <b>N+1</b> or <b>N+2</b> rule sizes capacity so the loss of one or two units still meets the SLO.</p>
+
+  <h3>14.8 Safe change: deploys and configuration</h3>
+  <p>Most outages are caused by changes. Reliability therefore depends on how change is made:</p>
+  <ul>
+    <li><b>Progressive delivery</b>: canary releases to 1 %, then 10 %, then 50 % of traffic, with automatic comparison of error rate and latency between canary and baseline and automatic rollback.</li>
+    <li><b>Feature flags</b> separate deploying code from enabling behaviour, allow instant disable, and allow gradual rollout by tenant.</li>
+    <li><b>Configuration is code</b>: reviewed, versioned, validated, and rolled out progressively like binaries; global configuration pushes are a classic cause of worldwide outages.</li>
+    <li><b>Backward-compatible changes</b>: database migrations with expand and contract (Chapter 4), API versions (Chapter 3), message schemas with compatibility checks (Chapter 10).</li>
+    <li><b>Fast rollback</b> rehearsed and automated; a rollback that requires a database restore is not fast.</li>
+  </ul>
+
+  <h3>14.9 Testing failure</h3>
+  <p><b>Chaos engineering</b> injects failures deliberately (kill instances, add latency to a dependency, drop packets, fill disks, expire certificates in staging) to verify that the system behaves as designed. It starts small, in staging, with a hypothesis ("if the recommendations service adds 2 s of latency, checkout p99 stays under 500 ms") and a way to stop. <b>Game days</b> rehearse incident response for big scenarios such as a region failover. Load tests at expected peak plus margin (Chapter 15) find capacity limits before users do.</p>
+
+  <h3>14.10 Incidents and learning</h3>
+  <p>When things fail, a clear incident process limits damage: an incident commander, a communication channel, status updates to users, mitigation before root cause (roll back first, investigate later). Afterwards, a <b>blameless postmortem</b> records the timeline, impact, contributing factors and action items that change the system, not the people. Repeated small fixes from postmortems are how reliability actually improves over years.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Slow dependencies cause cascades by exhausting threads and connections; fail fast instead.</li>
+    <li>Timeouts slightly above dependency p99, nested deadlines, circuit breakers with fallbacks.</li>
+    <li>Bulkheads isolate resource pools per dependency, per workload, per customer cell.</li>
+    <li>Fan-out amplifies tail latency (63 % of requests hit a slow server at 100-way fan-out with 1 % slow); hedging cuts it.</li>
+    <li>Most outages come from change: canaries, feature flags, config as code, compatible migrations, fast rollback; test failure deliberately and learn blamelessly.</li>
+  </ul></div>
+  <div class="ex"><h4>Real-life exercises</h4><ol>
+    <li>A gateway uses one shared pool of 200 connections for all backend services. The reporting service becomes slow and the whole API fails. Explain and redesign.</li>
+    <li>Choose timeout values for calls to a pricing service with p50 12 ms, p99 60 ms, p99.9 400 ms, inside a request with a 500 ms budget.</li>
+    <li>A product page calls a reviews service that is down. Describe the behaviour with and without a circuit breaker and fallback.</li>
+    <li>Write a chaos experiment for an ERP's invoice generation that depends on an external tax service.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Slow reporting calls held connections until the shared pool was exhausted, so calls to healthy services had no connections: no bulkhead. Give each backend its own pool or concurrency limit (reporting perhaps 20), timeouts per backend, and a circuit breaker on reporting; run heavy reports asynchronously.</li>
+    <li>Timeout ≈ 100–150 ms (above p99, accepting failure of the rare 400 ms tail), with one hedged or retried attempt if the remaining deadline allows; fall back to a cached price for display (never for charging) if both fail.</li>
+    <li>Without: every page waits for the reviews timeout (or forever), page latency rises, threads fill, pages fail. With: after the threshold the breaker opens, calls fail instantly, the page renders without reviews (or with cached rating), and the breaker probes periodically until the service returns.</li>
+    <li>Hypothesis: "If the tax service returns errors or 3 s latency, invoice generation queues the affected invoices and retries; no invoice is created with a wrong tax and no user request waits more than 1 s." Inject latency and 500s in staging with a fault-injection proxy; measure queued invoices, retries, user latency; abort if errors exceed a threshold; verify reconciliation after recovery.</li>
+  </ol></div>
+</div></section>

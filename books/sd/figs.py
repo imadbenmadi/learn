@@ -361,3 +361,81 @@ R['UPLOAD'] = seq(['Client', 'API', 'Object storage', 'Worker'], [
     ('note', 3, 'check type, size, malware; thumbnails'),
     (3, 1, 'mark AVAILABLE', 'lt'),
     ('note', 2, 'lifecycle: abort uploads > 7 days')], 340)
+
+# ---------- Ch14 ----------
+def _cascade():
+    s, xs, w = flow([('Clients', ['all routes'], 'w'), ('API gateway', ['shared pool full'], 'h'),
+                     ('Orders service', ['threads waiting'], 'h'), ('Database', ['2 s queries'], 'hf')], 50, 70, x0=40, gap=60, total=820)
+    o = [s]
+    o.append(card(xs[2], 150, w, 50, 'Catalogue service', ['healthy but unreachable'], 'b'))
+    o.append(line(xs[1] + w / 2, 120, xs[2] - 2, 175, 'ld'))
+    o.append(T(40, 30, 'slowness propagates upstream ←', 'bd'))
+    o.append(T(40, 220, 'fix: timeouts and bulkheads at each boundary, breaker on the slow dependency', 's'))
+    return ''.join(o)
+R['CASCADE'] = _cascade()
+
+def _breaker():
+    o = []
+    o.append(card(60, 70, 200, 70, 'Closed', ['calls pass, count failures'], 't'))
+    o.append(card(620, 70, 200, 70, 'Open', ['fail fast, no calls'], 'hf'))
+    o.append(card(340, 160, 200, 50, 'Half-open', ['few trial calls'], 'b'))
+    o.append(path('M260,90 C380,40 500,40 618,90', 'lh', 'ah')); o.append(T(440, 40, 'failure rate > threshold', 's', 'middle'))
+    o.append(path('M720,140 C720,185 640,185 542,185', 'l')); o.append(T(700, 200, 'after cool-down', 's'))
+    o.append(path('M340,185 C200,185 160,175 160,142', 'lt', 'at')); o.append(T(170, 200, 'trials succeed', 's'))
+    o.append(path('M540,170 C600,150 620,140 640,142', 'lh', 'ah')); o.append(T(560, 150, 'fail', 's'))
+    return ''.join(o)
+R['BREAKER'] = _breaker()
+
+# ---------- Ch15 ----------
+def _trace():
+    o = []; x0, sc = 200, 1.55
+    spans = [('gateway', 0, 420, 0), ('checkout', 5, 410, 1), ('cart', 10, 20, 2), ('pricing', 32, 35, 2),
+             ('inventory', 70, 40, 2), ('fraud', 70, 180, 2), ('payment', 255, 150, 2)]
+    for i, (n, st, d, lvl) in enumerate(spans):
+        y = 20 + i * 28
+        o.append(T(30 + lvl * 14, y + 15, n, 's'))
+        o.append(box(x0 + st * sc, y + 3, d * sc, 18, 'hf' if n in ('fraud', 'payment') else ('tf' if lvl < 2 else 't'), 3))
+        o.append(T(x0 + (st + d) * sc + 6, y + 16, f'{d} ms', 's'))
+    for ms in (0, 100, 200, 300, 400):
+        o.append(T(x0 + ms * sc, 222, f'{ms} ms', 's', 'middle'))
+    return ''.join(o)
+R['TRACE'] = _trace()
+
+# ---------- Ch16 ----------
+def _trust():
+    o = []
+    zones = [(10, 'Internet', 'w'), (190, 'Edge', 'b'), (390, 'Application zone', 'b'), (650, 'Data zone', 'b')]
+    widths = [160, 180, 240, 240]
+    for (x, n, c), w in zip(zones, widths):
+        o.append(box(x, 10, w, 200, 'dash', 10)); o.append(T(x + w / 2, 30, n, 'bd', 'middle'))
+    o.append(card(25, 60, 130, 44, 'Users', [], 'w')); o.append(card(25, 130, 130, 44, 'Attackers', [], 'h'))
+    o.append(card(205, 60, 150, 110, 'CDN / WAF', ['TLS, DDoS, rate limits'], 't'))
+    o.append(card(405, 50, 210, 50, 'Gateway', ['verify tokens'], 't'))
+    o.append(card(405, 120, 210, 50, 'Services', ['check permissions, mTLS'], 't'))
+    o.append(card(665, 45, 210, 40, 'Databases', [], 'tf')); o.append(card(665, 95, 210, 40, 'Object storage', [], 'tf'))
+    o.append(card(665, 145, 210, 40, 'Secrets manager / KMS', [], 'tf'))
+    o.append(line(155, 82, 203, 100)); o.append(line(155, 152, 203, 130, 'lh', 'ah'))
+    o.append(line(355, 100, 403, 75)); o.append(line(510, 100, 510, 118)); o.append(line(615, 145, 663, 65)); o.append(line(615, 145, 663, 115)); o.append(line(615, 150, 663, 165))
+    o.append(card(405, 220, 210, 34, 'Third parties via egress control', [], 'w')); o.append(line(510, 170, 510, 218, 'ld'))
+    return ''.join(o)
+R['TRUST'] = _trust()
+
+# ---------- Ch17 ----------
+def _topo():
+    o = []
+    cols = [('Single zone', 1, 1, 'instances only'), ('Multi-zone', 1, 3, 'zone failure'),
+            ('Active-passive', 2, 3, 'region, minutes'), ('Active-active', 2, 3, 'region, ~no impact')]
+    for i, (n, regions, zones, surv) in enumerate(cols):
+        x = 15 + i * 222
+        o.append(T(x + 100, 22, n, 'bd', 'middle'))
+        for r in range(regions):
+            y = 40 + r * 110
+            o.append(box(x, y, 200, 96, 'dash', 8)); o.append(T(x + 8, y + 14, f'region {r + 1}', 's'))
+            for z in range(zones):
+                cls = 't' if (r == 0 or i == 3) else 'b'
+                o.append(box(x + 10 + z * 62, y + 24, 54, 60, cls, 5)); o.append(T(x + 37 + z * 62, y + 58, f'AZ{z + 1}', 's', 'middle'))
+        if regions == 2: o.append(line(x + 100, 136, x + 100, 148, 'ld' if i == 2 else 'lt', 'a' if i == 2 else 'at'))
+        o.append(T(x + 100, 280, 'survives: ' + surv, 's', 'middle'))
+    o.append(T(450, 298, 'cost and complexity increase to the right', 's', 'middle'))
+    return ''.join(o)
+R['TOPO'] = _topo()

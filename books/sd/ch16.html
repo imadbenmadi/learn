@@ -1,0 +1,86 @@
+
+<!-- ================= CHAPTER 16 ================= -->
+<section class="chapter" id="ch16"><div class="wrap">
+  <span class="chno">Part III · Operating real systems · Chapter 16</span>
+  <h2 class="ch">Security and multi-tenancy by design</h2>
+  <p class="pre"><b>Read first:</b> Chapters 3 and 4. Book 7 explains cryptography, TLS, OAuth/OIDC and common attacks in depth.</p>
+  <p class="lead">Security is a property of the architecture, not a feature added at the end: where trust boundaries are, how identities are verified, how data is separated between customers and how secrets are handled are design decisions. This chapter gives the system-level view: threat modelling, authentication and authorisation architecture, protecting data, isolating tenants, and auditing.</p>
+
+  <h3>16.1 Threat modelling</h3>
+  <p>A short threat model during design finds most serious problems cheaply. Draw the data flows and trust boundaries (internet → edge, edge → services, services → databases, the company → third parties), then ask for each boundary what could go wrong. The STRIDE list helps: <b>S</b>poofing (pretending to be someone), <b>T</b>ampering (changing data), <b>R</b>epudiation (denying an action), <b>I</b>nformation disclosure, <b>D</b>enial of service, <b>E</b>levation of privilege. Each threat gets a mitigation or an explicit acceptance.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 260" role="img" aria-label="Trust boundaries in a typical web system: the public internet with users and attackers; the edge with WAF, TLS termination and rate limits; the application zone with the API gateway verifying tokens and services checking permissions; the data zone with databases, object storage and the secrets manager reachable only from services; and third parties such as payment and email providers reached through egress controls.">
+      {{TRUST}}
+    </svg>
+    <figcaption><b>Figure 16.1 — Trust boundaries.</b> Every arrow crossing a dashed line needs authentication, authorisation, validation and encryption.</figcaption>
+  </figure>
+
+  <h3>16.2 Authentication architecture</h3>
+  <p>Users authenticate with an <b>identity provider</b> (Keycloak, Auth0, Entra ID, Cognito, or the company's own) using OpenID Connect; the application receives tokens instead of handling passwords itself. Common arrangements:</p>
+  <ul>
+    <li><b>Web apps</b>: a server-side session cookie (HttpOnly, Secure, SameSite) after the OIDC login; the session store maps to user and tokens. Simple revocation, no tokens in the browser.</li>
+    <li><b>Mobile and SPA clients</b>: OAuth 2.0 authorization code flow with PKCE; short-lived access tokens (5–15 minutes) and refresh tokens with rotation.</li>
+    <li><b>Service to service</b>: mutual TLS (often via a service mesh) proving service identity, plus signed tokens carrying the end user's identity when needed; or OAuth client credentials for machine clients.</li>
+    <li><b>Partners and integrations</b>: API keys stored hashed, scoped, rotatable and rate-limited, or OAuth clients per partner.</li>
+  </ul>
+  <p>Access tokens are verified at the gateway (signature, expiry, audience) and the verified identity is passed to services, which still check permissions themselves.</p>
+
+  <h3>16.3 Authorisation</h3>
+  <p>Authentication says who; authorisation says what they may do. Models: <b>RBAC</b> (roles such as accountant, warehouse clerk), <b>ABAC</b> (rules over attributes: department, tenant, document owner, time), and <b>ReBAC</b> (relationship-based: user is member of group that owns folder; Google's Zanzibar and its open-source descendants such as OpenFGA and SpiceDB). Design rules:</p>
+  <ul>
+    <li>Check permissions on the server for every request and every object, not only by hiding buttons. The most common API vulnerability is broken object-level authorisation: <code>GET /invoices/123</code> returns another customer's invoice because only authentication was checked.</li>
+    <li>Centralise policy definitions (a policy service or library) so rules are consistent and auditable; evaluate close to the data.</li>
+    <li>Deny by default; least privilege for users, services and database accounts.</li>
+  </ul>
+
+  <h3>16.4 Protecting data</h3>
+  <ul>
+    <li><b>In transit</b>: TLS everywhere, including inside the network (zero-trust assumption that the internal network is not safe).</li>
+    <li><b>At rest</b>: disk and database encryption (usually provided by the platform); for sensitive fields (national ids, health data), application-level encryption with keys in a KMS, so database administrators and backups do not expose plaintext. Envelope encryption: data encrypted with a data key, the data key encrypted with a master key in the KMS.</li>
+    <li><b>Secrets</b>: in a secrets manager (Vault, cloud secret managers), injected at runtime, rotated, never in code, images, logs or tickets. Leaked credentials (Book 7) are among the most common breach causes.</li>
+    <li><b>Minimisation</b>: collect and keep only what is needed; tokenise card numbers through the payment provider so the system never stores them (reducing PCI DSS scope); pseudonymise data for analytics.</li>
+    <li><b>Deletion</b>: GDPR's right to erasure requires knowing where personal data lives, including derived stores, logs and backups (crypto-shredding, deleting a user's encryption key, makes backup copies unreadable).</li>
+  </ul>
+
+  <h3>16.5 Multi-tenant isolation</h3>
+  <p>In software serving many organisations, the worst possible bug is one tenant seeing another's data. Isolation must hold at every layer:</p>
+  <table class="stack">
+    <tr><th>Layer</th><th>Mechanism</th></tr>
+    <tr><td>Identity</td><td>Tenant id in the verified token; never from a request parameter the client controls</td></tr>
+    <tr><td>Data access</td><td>Mandatory tenant filter in the data-access layer; PostgreSQL row-level security as a second line; separate schemas or databases for strong isolation</td></tr>
+    <tr><td>Caches and search</td><td>Tenant id in every cache key and every search query filter</td></tr>
+    <tr><td>Files</td><td>Tenant prefix in object keys and signed URLs scoped to one object</td></tr>
+    <tr><td>Resources</td><td>Per-tenant rate limits, quotas and job queues (noisy-neighbour protection)</td></tr>
+    <tr><td>Keys</td><td>Per-tenant encryption keys for regulated customers</td></tr>
+  </table>
+  <p>Automated tests that try to access other tenants' objects through every endpoint catch regressions that code review misses.</p>
+
+  <h3>16.6 Edge protection</h3>
+  <p>The edge absorbs volumetric attacks (CDN and cloud DDoS protection), filters common injection patterns (WAF), enforces rate limits (Chapter 11) and bot protection on sensitive flows (login, sign-up, password reset). Login endpoints need protection against credential stuffing: rate limits per account and per IP, breached-password checks, multi-factor authentication, and alerting on unusual patterns.</p>
+
+  <h3>16.7 Audit trails</h3>
+  <p>Regulated systems (finance, health, ERP) must answer "who did what, when, from where". An audit log records security-relevant and business-relevant actions (login, permission change, record viewed, field changed with old and new values) in an append-only store that application users cannot modify, with retention matching legal requirements. Audit logs are separate from debug logs: they are part of the product, queried by administrators and auditors.</p>
+
+  <h3>16.8 Supply chain and infrastructure</h3>
+  <p>Dependencies and build pipelines are part of the attack surface: pin and scan dependencies, sign build artefacts, restrict who can deploy, require reviews for infrastructure changes, keep production access just-in-time and logged. Network segmentation limits what a compromised service can reach: databases accept connections only from their services; outbound internet access is restricted to known destinations.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Threat-model data flows and trust boundaries with STRIDE during design.</li>
+    <li>Delegate authentication to an identity provider (OIDC); sessions for web, PKCE and short tokens for apps, mTLS for services.</li>
+    <li>Authorise every object on the server; deny by default; centralise policy; least privilege.</li>
+    <li>Encrypt in transit and at rest, manage secrets in a vault, minimise and tokenise sensitive data, plan for deletion.</li>
+    <li>Tenant isolation at every layer, tested automatically; audit trails as an append-only product feature.</li>
+  </ul></div>
+  <div class="ex"><h4>Real-life exercises</h4><ol>
+    <li>An endpoint <code>GET /api/reports/{id}</code> checks only that the user is logged in. Describe the attack and the fix.</li>
+    <li>Design how a multi-tenant ERP ensures a background job processing tenant A never writes into tenant B's data.</li>
+    <li>A developer proposes storing customers' bank IBANs in plain text "because the database is encrypted". Respond.</li>
+    <li>List the audit events an appointment-booking system for clinics should record.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Any logged-in user can enumerate ids and read other users' or tenants' reports (broken object-level authorisation). Fix: load the report with a tenant and permission check (<code>WHERE id = ? AND tenant_id = :token_tenant</code> plus ownership/role check), return 404 for objects the user may not see, use non-guessable ids as defence in depth, and add tests.</li>
+    <li>Jobs carry the tenant id in their payload, set it as the execution context at start; the data-access layer requires a tenant context and adds the filter automatically; row-level security in the database uses a session variable set per transaction; queues or job types are per tenant or include tenant in partition keys; tests verify cross-tenant writes fail.</li>
+    <li>Disk encryption protects against stolen disks, not against SQL injection, overly broad database access, leaked backups or insiders with query access. Encrypt IBANs at the application level with a KMS-managed key, restrict who can decrypt, mask them in UIs and logs, and audit access.</li>
+    <li>Login and failed logins; booking created, changed, cancelled (by whom, for which patient, old and new slot); patient record viewed and edited; permission and role changes; exports of patient data; configuration changes to schedules; administrative impersonation sessions.</li>
+  </ol></div>
+</div></section>
