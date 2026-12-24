@@ -1,0 +1,102 @@
+
+<!-- ================= CHAPTER 7 ================= -->
+<section class="chapter" id="ch7"><div class="wrap">
+  <span class="chno">Part II · Data structures · Chapter 7</span>
+  <h2 class="ch">Linked lists</h2>
+  <p class="pre"><b>Read first:</b> Chapter 6.</p>
+  <p class="lead">A linked list stores elements in separate nodes, each pointing to the next. It makes insertion and removal at a known position O(1), at the cost of losing O(1) indexing and cache friendliness. Linked lists are less useful in application code than textbooks suggest, but they are essential building blocks (LRU caches, hash table buckets, free lists, adjacency lists) and the clearest introduction to pointer-based structures.</p>
+
+  <h3>7.1 Singly and doubly linked lists</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 230" role="img" aria-label="Top: a singly linked list with head pointing to node 7, which points to 3, which points to 9, which points to null. Bottom: a doubly linked list with sentinel head and tail nodes; each node has next and previous pointers. Inserting a node between 3 and 9 changes four pointers.">
+      {{LINKED}}
+    </svg>
+    <figcaption><b>Figure 7.1 — Singly and doubly linked lists.</b> Nodes are scattered in memory; links define the order.</figcaption>
+  </figure>
+  <div class="lang">Java</div>
+  <pre><code>public class LinkedIntList {
+    private static final class Node { int value; Node next; Node(int v, Node n) { value = v; next = n; } }
+    private Node head; private int size;
+
+    public void addFirst(int v) { head = new Node(v, head); size++; }        <span class="c">// O(1)</span>
+    public boolean remove(int v) {                                           <span class="c">// O(n) to find, O(1) to unlink</span>
+        Node dummy = new Node(0, head), p = dummy;
+        while (p.next != null &amp;&amp; p.next.value != v) p = p.next;
+        if (p.next == null) return false;
+        p.next = p.next.next; head = dummy.next; size--; return true;
+    }
+    public void reverse() {                                                  <span class="c">// O(n), O(1) extra space</span>
+        Node prev = null, cur = head;
+        while (cur != null) { Node next = cur.next; cur.next = prev; prev = cur; cur = next; }
+        head = prev;
+    }
+}</code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>class LinkedList {
+  head = null; size = 0;
+  addFirst(value) { this.head = { value, next: this.head }; this.size++; }
+  remove(value) {
+    const dummy = { next: this.head }; let p = dummy;
+    while (p.next &amp;&amp; p.next.value !== value) p = p.next;
+    if (!p.next) return false;
+    p.next = p.next.next; this.head = dummy.next; this.size--; return true;
+  }
+  reverse() { let prev = null, cur = this.head;
+    while (cur) { const next = cur.next; cur.next = prev; prev = cur; cur = next; }
+    this.head = prev; }
+}</code></pre>
+  <p>The <b>dummy (sentinel) node</b> removes the special case of deleting the head: every real node then has a predecessor. Doubly linked lists keep <code>prev</code> pointers too, allowing O(1) removal of a node given only a reference to it, and traversal in both directions.</p>
+
+  <h3>7.2 Costs compared with arrays</h3>
+  <table class="stack">
+    <tr><th>Operation</th><th>Array / dynamic array</th><th>Linked list</th></tr>
+    <tr><td>Access by index</td><td>O(1)</td><td>O(n)</td></tr>
+    <tr><td>Insert / remove at front</td><td>O(n)</td><td>O(1)</td></tr>
+    <tr><td>Insert / remove at end</td><td>O(1) amortised</td><td>O(1) with a tail pointer (removal needs doubly linked)</td></tr>
+    <tr><td>Insert / remove given a node reference</td><td>O(n)</td><td>O(1) (doubly linked)</td></tr>
+    <tr><td>Scan all elements</td><td>O(n), cache-friendly</td><td>O(n), cache-hostile (3× slower in Chapter 5's lab)</td></tr>
+    <tr><td>Memory per element</td><td>the element</td><td>element + 1–2 pointers + object header</td></tr>
+  </table>
+  <p>In practice, Java's <code>LinkedList</code> is rarely the right choice: <code>ArrayList</code> wins for indexed access and scanning, <code>ArrayDeque</code> for queues. Linked lists win when nodes are referenced from elsewhere and must be moved or removed in O(1), which is exactly the LRU cache.</p>
+
+  <h3>7.3 The LRU cache: hash map + doubly linked list</h3>
+  <p>A least-recently-used cache needs O(1) lookup by key and O(1) "move to most recent" and "evict least recent". A hash map from key to node gives the lookup; a doubly linked list ordered by recency gives the moves and evictions (Book 12, Chapter 6, measures LRU hit ratios). Java's <code>LinkedHashMap</code> with access order implements it directly; JavaScript's <code>Map</code> preserves insertion order, so deleting and re-inserting a key moves it to the end:</p>
+  <div class="lang">Java</div>
+  <pre><code>class LruCache&lt;K, V&gt; extends java.util.LinkedHashMap&lt;K, V&gt; {
+    private final int capacity;
+    LruCache(int capacity) { super(16, 0.75f, true); this.capacity = capacity; }   <span class="c">// true = access order</span>
+    @Override protected boolean removeEldestEntry(java.util.Map.Entry&lt;K, V&gt; e) { return size() &gt; capacity; }
+}</code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>class LruCache {
+  constructor(capacity) { this.capacity = capacity; this.map = new Map(); }
+  get(k) { if (!this.map.has(k)) return undefined; const v = this.map.get(k);
+           this.map.delete(k); this.map.set(k, v); return v; }                  <span class="c">// move to most recent</span>
+  set(k, v) { this.map.delete(k); this.map.set(k, v);
+              if (this.map.size &gt; this.capacity) this.map.delete(this.map.keys().next().value); }  <span class="c">// evict oldest</span>
+}</code></pre>
+
+  <h3>7.4 Classic techniques</h3>
+  <ul>
+    <li><b>Fast and slow pointers</b>: one moves two steps, the other one; they meet if there is a cycle (Floyd's algorithm), and the slow one is at the middle when the fast one reaches the end.</li>
+    <li><b>Merging two sorted lists</b> in O(n + m) by relinking nodes (the merge step of merge sort on lists).</li>
+    <li><b>In-place reversal</b> (shown above), used in many list problems.</li>
+  </ul>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Nodes linked by pointers: O(1) insert/remove at known positions, O(n) indexing, poor cache behaviour.</li>
+    <li>Sentinel nodes remove head special cases; doubly linked lists allow O(1) removal of a referenced node.</li>
+    <li>Prefer ArrayList/ArrayDeque in application code; linked lists shine inside structures such as LRU caches.</li>
+    <li>Techniques: fast/slow pointers, merging, reversal.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Find the middle node of a singly linked list in one pass.</li>
+    <li>Detect whether a linked list has a cycle using O(1) extra memory.</li>
+    <li>Why does the JavaScript LRU above run in O(1) per operation?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Two pointers from the head: slow moves one node, fast moves two; when fast reaches the end (null or last node), slow is at the middle.</li>
+    <li>Floyd's tortoise and hare: if fast ever equals slow, there is a cycle; if fast reaches null, there is none. O(n) time, O(1) space.</li>
+    <li><code>Map</code> lookups, deletions and insertions are O(1) on average, and the oldest key is the first in iteration order, obtained with <code>keys().next()</code> in O(1); V8's Map is a hash table with an insertion-ordered entry list.</li>
+  </ol></div>
+</div></section>

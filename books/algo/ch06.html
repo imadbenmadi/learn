@@ -1,0 +1,100 @@
+
+<!-- ================= CHAPTER 6 ================= -->
+<section class="chapter" id="ch6"><div class="wrap">
+  <span class="chno">Part II · Data structures · Chapter 6</span>
+  <h2 class="ch">Arrays and dynamic arrays</h2>
+  <p class="pre"><b>Read first:</b> Chapter 5.</p>
+  <p class="lead">The array is the most important data structure: a contiguous block of equally sized slots, addressed by index in constant time. Almost every other structure is built on arrays (hash tables, heaps, dynamic arrays, adjacency lists, matrices). This chapter explains why indexing is O(1), what insertion and deletion cost, and implements a dynamic array in both languages.</p>
+
+  <h3>6.1 Why indexing is O(1)</h3>
+  <p>The elements of an array of type T start at address <i>base</i>; element i lives at <i>base + i × size(T)</i>. Computing that address is one multiplication and one addition regardless of i or n, so <code>a[i]</code> is O(1): "random access". Scanning in index order is also the most cache-friendly access pattern (Chapter 5).</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 200" role="img" aria-label="An int array in memory: eight 4-byte slots starting at address 1000, holding values 7, 3, 9, 1, 4, 8, 2, 6. Element i is at address 1000 plus 4 times i; for example a[5] is at 1020. Inserting at index 2 requires shifting elements 2 to 7 one slot to the right.">
+      {{ARRAYMEM}}
+    </svg>
+    <figcaption><b>Figure 6.1 — Array layout.</b> Address arithmetic gives O(1) access; inserting in the middle shifts everything after it.</figcaption>
+  </figure>
+
+  <h3>6.2 Costs of array operations</h3>
+  <table class="stack">
+    <tr><th>Operation</th><th>Cost</th><th>Why</th></tr>
+    <tr><td>Read or write a[i]</td><td>O(1)</td><td>address arithmetic</td></tr>
+    <tr><td>Append at the end (dynamic array)</td><td>O(1) amortised</td><td>occasional doubling (Chapter 5)</td></tr>
+    <tr><td>Insert or delete at index i</td><td>O(n − i)</td><td>elements after i shift by one</td></tr>
+    <tr><td>Insert or delete at the front</td><td>O(n)</td><td>everything shifts</td></tr>
+    <tr><td>Search for a value (unsorted)</td><td>O(n)</td><td>must look at each element</td></tr>
+    <tr><td>Search in a sorted array</td><td>O(log n)</td><td>binary search (Chapter 17)</td></tr>
+  </table>
+
+  <h3>6.3 A dynamic array from scratch</h3>
+  <div class="lang">Java</div>
+  <pre><code>public class IntList {
+    private int[] data = new int[4];
+    private int size = 0;
+
+    public void add(int x) {
+        if (size == data.length) data = java.util.Arrays.copyOf(data, data.length * 2);   <span class="c">// O(n), rare</span>
+        data[size++] = x;
+    }
+    public int get(int i) { checkIndex(i); return data[i]; }
+    public void insert(int i, int x) {                     <span class="c">// O(n - i)</span>
+        if (i &lt; 0 || i &gt; size) throw new IndexOutOfBoundsException(i);
+        if (size == data.length) data = java.util.Arrays.copyOf(data, data.length * 2);
+        System.arraycopy(data, i, data, i + 1, size - i);  <span class="c">// shift right</span>
+        data[i] = x; size++;
+    }
+    public int removeAt(int i) {
+        checkIndex(i);
+        int x = data[i];
+        System.arraycopy(data, i + 1, data, i, size - i - 1);   <span class="c">// shift left</span>
+        size--; return x;
+    }
+    public int size() { return size; }
+    private void checkIndex(int i) { if (i &lt; 0 || i &gt;= size) throw new IndexOutOfBoundsException(i); }
+}</code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>class IntList {
+  #data = new Int32Array(4); #size = 0;
+  add(x) {
+    if (this.#size === this.#data.length) { const d = new Int32Array(this.#data.length * 2); d.set(this.#data); this.#data = d; }
+    this.#data[this.#size++] = x;
+  }
+  get(i) { if (i &lt; 0 || i &gt;= this.#size) throw new RangeError(String(i)); return this.#data[i]; }
+  insert(i, x) {
+    if (i &lt; 0 || i &gt; this.#size) throw new RangeError(String(i));
+    if (this.#size === this.#data.length) { const d = new Int32Array(this.#data.length * 2); d.set(this.#data); this.#data = d; }
+    this.#data.copyWithin(i + 1, i, this.#size); this.#data[i] = x; this.#size++;
+  }
+  removeAt(i) { const x = this.get(i); this.#data.copyWithin(i, i + 1, this.#size); this.#size--; return x; }
+  get size() { return this.#size; }
+}</code></pre>
+  <p>Both versions store primitives contiguously (<code>int[]</code>, <code>Int32Array</code>), which is what makes them fast (Chapter 5). The library classes <code>ArrayList</code> and <code>Array</code> work the same way for objects.</p>
+
+  <h3>6.4 Two-dimensional arrays</h3>
+  <p>A matrix of R rows and C columns can be an array of arrays (<code>int[R][C]</code>, rows separately allocated) or one flat array where cell (r, c) is at <code>r × C + c</code>. The flat layout is contiguous and is how images, game boards and numerical matrices are usually stored; iterating row by row (inner loop over columns) follows memory order and is much faster than column by column for large matrices.</p>
+
+  <h3>6.5 Useful array techniques</h3>
+  <ul>
+    <li><b>Swap-remove</b>: when order does not matter, delete element i in O(1) by moving the last element into slot i.</li>
+    <li><b>In-place reversal</b> with two indices moving toward each other (Chapter 18).</li>
+    <li><b>Prefix sums</b> answer "sum of a[i..j]" in O(1) after O(n) preparation (Chapter 18).</li>
+    <li><b>Counting arrays</b>: for small integer keys (ages, scores 0–100, characters), an array of counts replaces a hash map and enables counting sort (Chapter 16).</li>
+  </ul>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Arrays give O(1) access by address arithmetic and are the most cache-friendly structure.</li>
+    <li>Appends are O(1) amortised in dynamic arrays; inserts and deletes in the middle or front are O(n).</li>
+    <li>A dynamic array is a fixed array plus a size and doubling; Java and JS implementations are nearly identical.</li>
+    <li>Flat 2D arrays, swap-remove, prefix sums and counting arrays are everyday techniques.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Rotate an array of n elements right by k positions in O(n) time and O(1) extra space.</li>
+    <li>A program removes all even numbers from an ArrayList by calling <code>remove(i)</code> in a loop. Complexity? Write an O(n) version.</li>
+    <li>In a flat array for a 1000 × 1000 image, which index holds pixel (row 3, column 7)?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Reverse the whole array, then reverse the first k mod n elements, then the rest. Each reversal is O(n) with O(1) extra space.</li>
+    <li>Each <code>remove(i)</code> shifts the remainder: O(n²) worst case. O(n): keep a write index <code>w = 0</code>; for each element, if odd, copy it to <code>a[w++]</code>; finally truncate to w (or use <code>removeIf</code> / <code>filter</code>, which do this internally).</li>
+    <li>3 × 1000 + 7 = 3007.</li>
+  </ol></div>
+</div></section>

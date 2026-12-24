@@ -1,0 +1,90 @@
+
+<!-- ================= CHAPTER 4 ================= -->
+<section class="chapter" id="ch4"><div class="wrap">
+  <span class="chno">Part I · Complexity · Chapter 4</span>
+  <h2 class="ch">Recursion, recurrences and the master theorem</h2>
+  <p class="pre"><b>Read first:</b> Chapters 2 and 3.</p>
+  <p class="lead">A recursive algorithm's running time is described by a <b>recurrence</b>: an equation that expresses T(n) in terms of T on smaller inputs. This chapter shows how to write recurrences from code and solve them by three methods (unrolling, recursion trees and the master theorem), covers the stack space recursion uses, and measures how deep recursion can go in Java and JavaScript.</p>
+
+  <h3>4.1 From code to recurrence</h3>
+  <p>For a recursive function, count: the number of recursive calls, the size of each subproblem, and the work done outside the calls.</p>
+  <div class="lang">Java</div>
+  <pre><code>static long sum(int[] a, int lo, int hi) {           <span class="c">// sum of a[lo..hi)</span>
+    if (hi - lo == 0) return 0;
+    if (hi - lo == 1) return a[lo];
+    int mid = (lo + hi) &gt;&gt;&gt; 1;
+    return sum(a, lo, mid) + sum(a, mid, hi);        <span class="c">// two calls on halves, O(1) extra work</span>
+}</code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>function sum(a, lo = 0, hi = a.length) {
+  if (hi - lo === 0) return 0;
+  if (hi - lo === 1) return a[lo];
+  const mid = (lo + hi) &gt;&gt;&gt; 1;
+  return sum(a, lo, mid) + sum(a, mid, hi);
+}</code></pre>
+  <p>Recurrence: T(n) = 2T(n/2) + c, with T(1) = c. Merge sort is T(n) = 2T(n/2) + cn (merging costs linear time); binary search is T(n) = T(n/2) + c; the naive Fibonacci is T(n) = T(n−1) + T(n−2) + c.</p>
+
+  <h3>4.2 Method 1: unrolling (substitution)</h3>
+  <p>Expand the recurrence a few times, spot the pattern, and sum. For binary search, T(n) = T(n/2) + c:</p>
+  <pre><code>T(n) = T(n/2) + c
+     = T(n/4) + c + c
+     = T(n/8) + 3c
+     = T(n/2^k) + k·c            after k steps
+<span class="c">stop when n/2^k = 1, i.e. k = log₂ n:</span>
+T(n) = T(1) + c·log₂ n = Θ(log n)</code></pre>
+  <p>For a linear recursion such as <code>sumRec(n) = n + sumRec(n − 1)</code>: T(n) = T(n−1) + c = T(n−2) + 2c = … = T(0) + n·c = Θ(n).</p>
+
+  <h3>4.3 Method 2: the recursion tree</h3>
+  <p>Draw the calls as a tree, write the non-recursive work at each node, sum each level, then sum the levels. For merge sort, T(n) = 2T(n/2) + cn:</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 300" role="img" aria-label="Recursion tree for merge sort. The root does cn work. Level 1 has two nodes of cn/2 each, total cn. Level 2 has four nodes of cn/4, total cn. Each level totals cn, and there are log2 n levels until subproblems have size 1, so the total is cn log2 n.">
+      {{RECTREE}}
+    </svg>
+    <figcaption><b>Figure 4.1 — Recursion tree for T(n) = 2T(n/2) + cn.</b> Every level costs cn and there are log<sub>2</sub> n levels: Θ(n log n).</figcaption>
+  </figure>
+  <p>Level k has 2<sup>k</sup> nodes, each with a subproblem of size n/2<sup>k</sup> costing c·n/2<sup>k</sup>: the level total is cn. The tree has log<sub>2</sub> n levels before subproblems reach size 1, so T(n) = cn·log<sub>2</sub> n + (leaves) = Θ(n log n).</p>
+  <p>The same method shows why the naive Fibonacci is exponential: each call makes two more, the tree for fib(n) has height n and about φ<sup>n</sup> nodes (φ ≈ 1.618). Chapter 21's lab counts 29.9 million calls for fib(35).</p>
+
+  <h3>4.4 Method 3: the master theorem</h3>
+  <p>For divide-and-conquer recurrences of the form <b>T(n) = a·T(n/b) + f(n)</b> (a ≥ 1 subproblems, each of size n/b, plus f(n) work to divide and combine), compare f(n) with n<sup>log<sub>b</sub> a</sup>, the total work at the leaves:</p>
+  <table class="stack">
+    <tr><th>Case</th><th>Condition</th><th>Result</th><th>Intuition</th></tr>
+    <tr><td>1</td><td>f(n) = O(n<sup>log<sub>b</sub> a − ε</sup>) for some ε &gt; 0</td><td>T(n) = Θ(n<sup>log<sub>b</sub> a</sup>)</td><td>leaves dominate</td></tr>
+    <tr><td>2</td><td>f(n) = Θ(n<sup>log<sub>b</sub> a</sup>)</td><td>T(n) = Θ(n<sup>log<sub>b</sub> a</sup> log n)</td><td>every level costs the same</td></tr>
+    <tr><td>3</td><td>f(n) = Ω(n<sup>log<sub>b</sub> a + ε</sup>) and a·f(n/b) ≤ k·f(n) for some k &lt; 1</td><td>T(n) = Θ(f(n))</td><td>root dominates</td></tr>
+  </table>
+  <p>Worked examples, each step written out:</p>
+  <ul>
+    <li><b>Merge sort</b>: a = 2, b = 2, f(n) = n. log<sub>2</sub> 2 = 1, so n<sup>1</sup> = n = f(n): case 2, Θ(n log n).</li>
+    <li><b>Binary search</b>: a = 1, b = 2, f(n) = 1. log<sub>2</sub> 1 = 0, n<sup>0</sup> = 1 = f(n): case 2, Θ(log n).</li>
+    <li><b>Recursive sum</b> (4.1): a = 2, b = 2, f(n) = 1. n<sup>log<sub>2</sub> 2</sup> = n, and f(n) = 1 = O(n<sup>1−ε</sup>): case 1, Θ(n).</li>
+    <li><b>Karatsuba multiplication</b>: a = 3, b = 2, f(n) = n. log<sub>2</sub> 3 ≈ 1.585, f(n) = n = O(n<sup>1.585−ε</sup>): case 1, Θ(n<sup>1.585</sup>), faster than the schoolbook Θ(n²).</li>
+    <li><b>T(n) = 2T(n/2) + n²</b>: n<sup>1</sup> vs n²; f dominates and 2(n/2)² = n²/2 ≤ ½n²: case 3, Θ(n²).</li>
+  </ul>
+  <p>The master theorem does not apply to recurrences like T(n) = T(n−1) + c (subproblem size n − 1, not n/b) or uneven splits; use unrolling or a recursion tree there.</p>
+
+  <h3>4.5 Space: the call stack</h3>
+  <p>Each active call occupies a stack frame (parameters, locals, return address). Recursion depth therefore costs O(depth) memory, and runtimes limit depth:</p>
+  {{F:depth}}
+  <p>Both runtimes overflowed after roughly ten to thirteen thousand nested calls of a tiny function (the exact number depends on frame size and stack size settings such as Java's <code>-Xss</code>). A linear recursion over a million elements fails in both; the loop version works. Divide-and-conquer recursion is safe because its depth is only log<sub>2</sub> n (about 30 for a billion elements). Neither Java nor V8 performs tail-call optimisation, so tail-recursive code still uses one frame per call; deep linear recursions should be rewritten as loops or with an explicit stack (Chapter 15).</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Write recurrences from code: number of calls, subproblem sizes, extra work.</li>
+    <li>Unrolling solves simple recurrences (binary search Θ(log n), linear recursion Θ(n)).</li>
+    <li>Recursion trees sum work per level (merge sort: cn per level × log n levels).</li>
+    <li>Master theorem for T(n) = aT(n/b) + f(n): compare f(n) with n<sup>log<sub>b</sub> a</sup> (leaves, balanced, root).</li>
+    <li>Recursion uses O(depth) stack; Java and Node overflowed around 10,700 and 12,600 frames; neither optimises tail calls.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Solve with the master theorem: (a) T(n) = 4T(n/2) + n; (b) T(n) = 4T(n/2) + n²; (c) T(n) = T(n/2) + n.</li>
+    <li>Solve by unrolling: T(n) = T(n−1) + n.</li>
+    <li>A recursive function makes 3 calls on n/3 and does O(1) work. Complexity?</li>
+    <li>Why is recursive quicksort safe from stack overflow with random pivots, but not with "first element" pivots on sorted input (unless the implementation recurses on the smaller side)?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>(a) n<sup>log<sub>2</sub> 4</sup> = n², f = n is smaller: case 1, Θ(n²). (b) f = n² equals n²: case 2, Θ(n² log n). (c) n<sup>0</sup> = 1, f = n larger, regularity 1·(n/2) ≤ ½n: case 3, Θ(n).</li>
+    <li>T(n) = n + (n−1) + … + 1 + T(0) = n(n+1)/2 = Θ(n²).</li>
+    <li>a = 3, b = 3, f = 1: n<sup>log<sub>3</sub> 3</sup> = n, case 1, Θ(n).</li>
+    <li>Random pivots give expected depth O(log n). On sorted input a first-element pivot splits into sizes 0 and n−1, so recursion depth becomes n and overflows for large arrays; recursing on the smaller part and looping on the larger bounds depth by log n, as the sorting lab's implementation does.</li>
+  </ol></div>
+</div></section>

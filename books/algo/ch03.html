@@ -1,0 +1,93 @@
+
+<!-- ================= CHAPTER 3 ================= -->
+<section class="chapter" id="ch3"><div class="wrap">
+  <span class="chno">Part I · Complexity · Chapter 3</span>
+  <h2 class="ch">Loops, logarithms and growth in practice</h2>
+  <p class="pre"><b>Read first:</b> Chapter 2.</p>
+  <p class="lead">Most complexity analysis is analysis of loops: how many times does each body run? This chapter works through the loop patterns that appear again and again (simple, nested, dependent, halving, doubling), reviews logarithms, shows how to analyse code that calls library functions, and then checks the theory against measured running times in Java.</p>
+
+  <h3>3.1 Pattern 1: a simple loop</h3>
+  <div class="lang">Java</div>
+  <pre><code>for (int i = 0; i &lt; n; i++) { total += a[i]; }      <span class="c">// body runs n times → Θ(n)</span>
+for (int i = 0; i &lt; n; i += 2) { ... }               <span class="c">// n/2 times → still Θ(n)</span>
+for (int i = 0; i &lt; 100; i++) { ... }                 <span class="c">// 100 times regardless of n → Θ(1)</span></code></pre>
+
+  <h3>3.2 Pattern 2: independent nested loops</h3>
+  <div class="lang">JavaScript</div>
+  <pre><code>for (let i = 0; i &lt; n; i++)
+  for (let j = 0; j &lt; m; j++)
+    grid[i][j] = 0;                                    <span class="c">// n·m times → Θ(n·m); Θ(n²) if m = n</span></code></pre>
+
+  <h3>3.3 Pattern 3: dependent nested loops</h3>
+  <p>When the inner loop's range depends on the outer index, add up the iterations:</p>
+  <div class="lang">Java</div>
+  <pre><code>for (int i = 0; i &lt; n; i++)
+    for (int j = i + 1; j &lt; n; j++)                   <span class="c">// all pairs i &lt; j</span>
+        if (a[i] == a[j]) duplicates++;</code></pre>
+  <p>The inner body runs (n − 1) + (n − 2) + … + 1 + 0 times. Using the arithmetic series 1 + 2 + … + k = k(k + 1)/2, the total is (n − 1)n/2 = n²/2 − n/2 = Θ(n²). Halving the work by skipping symmetric pairs does not change the class; it changes the constant.</p>
+  <p>Writing it out for n = 5 makes the counting concrete:</p>
+  <table class="stack">
+    <tr><th>i</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>total</th></tr>
+    <tr><td>inner iterations (n − 1 − i)</td><td>4</td><td>3</td><td>2</td><td>1</td><td>0</td><td>10 = 5·4/2</td></tr>
+  </table>
+
+  <h3>3.4 Logarithms in one section</h3>
+  <p>log<sub>2</sub> n is the power to which 2 must be raised to get n: log<sub>2</sub> 1024 = 10 because 2<sup>10</sup> = 1024. Equivalently, <b>log<sub>2</sub> n is how many times n can be halved before reaching 1</b>, which is why logarithms appear whenever an algorithm halves its problem. Useful facts: log(ab) = log a + log b; log(a<sup>k</sup>) = k log a; log<sub>2</sub> 10<sup>6</sup> ≈ 20; log<sub>2</sub> 10<sup>9</sup> ≈ 30. A logarithm grows so slowly that O(log n) is practically constant for any data that fits in a computer.</p>
+
+  <h3>3.5 Pattern 4: halving and doubling loops</h3>
+  <div class="lang">JavaScript</div>
+  <pre><code>for (let size = n; size &gt; 1; size = Math.floor(size / 2)) { ... }   <span class="c">// ⌊log₂ n⌋ iterations</span>
+for (let i = 1; i &lt; n; i *= 2) { ... }                               <span class="c">// ⌈log₂ n⌉ iterations</span></code></pre>
+  <p>After k iterations the variable is n/2<sup>k</sup> (or 2<sup>k</sup>); the loop ends when this crosses 1 (or n), so k ≈ log<sub>2</sub> n. Binary search (Chapter 17) is exactly this pattern.</p>
+
+  <h3>3.6 Pattern 5: nested loop with halving inside</h3>
+  <div class="lang">Java</div>
+  <pre><code>for (int i = 0; i &lt; n; i++)                 <span class="c">// n times</span>
+    for (int j = 1; j &lt; n; j *= 2)          <span class="c">// log n times</span>
+        work();                              <span class="c">// total Θ(n log n)</span></code></pre>
+  <p>A subtler case: when the outer loop doubles and the inner loop runs up to the outer variable, the total is 1 + 2 + 4 + … + n ≈ 2n = Θ(n), because a geometric series is dominated by its last term:</p>
+  <pre><code>for (int size = 1; size &lt;= n; size *= 2)
+    for (int j = 0; j &lt; size; j++) work();    <span class="c">// 1 + 2 + 4 + … + n &lt; 2n → Θ(n), not Θ(n log n)</span></code></pre>
+
+  <h3>3.7 Library calls are not free</h3>
+  <p>A single line can hide a loop. Analysing real code means knowing the cost of the library calls inside loops:</p>
+  <table class="stack">
+    <tr><th>Call</th><th>Cost</th><th>Hidden trap</th></tr>
+    <tr><td><code>list.contains(x)</code> (ArrayList), <code>array.includes(x)</code></td><td>O(n)</td><td>inside a loop gives O(n²); use a HashSet/Set</td></tr>
+    <tr><td><code>array.indexOf</code>, <code>list.remove(0)</code>, <code>array.shift()</code></td><td>O(n)</td><td>removing from the front shifts all elements</td></tr>
+    <tr><td><code>str1 + str2</code> in a loop (Java), repeated <code>+=</code> on strings</td><td>O(length) per concatenation</td><td>building a long string by repeated concatenation is O(n²) in Java; use StringBuilder (V8 optimises with ropes)</td></tr>
+    <tr><td><code>Arrays.sort</code>, <code>array.sort</code></td><td>O(n log n)</td><td>sorting inside a loop</td></tr>
+    <tr><td><code>[...array]</code>, <code>array.slice()</code>, <code>new ArrayList&lt;&gt;(list)</code></td><td>O(n)</td><td>copying in every recursive call</td></tr>
+    <tr><td><code>map.get(k)</code> (HashMap/Map)</td><td>O(1) average</td><td>O(n) or O(log n) with bad hashing (Chapter 9)</td></tr>
+  </table>
+  <div class="lang">JavaScript</div>
+  <pre><code><span class="c">// O(n·m): includes() scans the whole array for every order</span>
+const vipOrders = orders.filter(o =&gt; vipIds.includes(o.customerId));
+<span class="c">// O(n + m): build a Set once, then O(1) lookups</span>
+const vip = new Set(vipIds);
+const vipOrders2 = orders.filter(o =&gt; vip.has(o.customerId));</code></pre>
+
+  <h3>3.8 Checking theory against measurement</h3>
+  <p>If T(n) = Θ(f(n)), then doubling n multiplies the time by f(2n)/f(n): 2 for linear, slightly more than 2 for n log n, 4 for quadratic. The lab measures three functions in Java (summing an array, sorting a copy, counting inversions with two nested loops) at doubling sizes, taking the best of seven runs after warm-up:</p>
+  {{F:growth}}
+  <p>The ratios match the theory: the linear sum doubles (1.96–2.26), sorting grows by slightly more than 2 (2.01–2.12, the extra log factor), and the nested loop quadruples (3.92–4.05). The absolute numbers are just as instructive: summing 16.8 million integers takes 2.7 ms, while the quadratic loop needs 535 ms for only 64,000 elements; at a million elements it would need about 2 minutes, and at 16.8 million about 10 hours. The <b>doubling experiment</b> is a practical way to discover the complexity of any code whose analysis is unclear: time it at n, 2n, 4n and look at the ratios.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Simple loops are Θ(n); independent nested loops multiply; dependent nested loops sum (all pairs = n(n−1)/2 = Θ(n²)).</li>
+    <li>Halving or doubling loops run log n times; a doubling outer loop with inner work up to it totals Θ(n) (geometric series).</li>
+    <li>Library calls hide loops: contains/includes, shift/remove(0), string concatenation, copying, sorting.</li>
+    <li>Measured ratios when doubling n: 2.0 (linear), ~2.1 (n log n), 4.0 (quadratic), as predicted; use doubling experiments on unknown code.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Give the complexity: <code>for (i = 1; i &lt; n; i *= 3) for (j = 0; j &lt; n; j++) work();</code></li>
+    <li>Give the complexity: <code>for (i = 0; i &lt; n; i++) for (j = 0; j &lt; i * i; j++) work();</code></li>
+    <li>Why is <code>while (queue.length) { const x = queue.shift(); … }</code> O(n²) for a large queue in JavaScript, and how is it fixed?</li>
+    <li>Code takes 0.2 s, 0.8 s and 3.3 s for n = 1,000, 2,000 and 4,000. What is its likely complexity and the expected time at n = 16,000?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>The outer loop runs log<sub>3</sub> n times, the inner n times: Θ(n log n).</li>
+    <li>Inner iterations sum 0² + 1² + … + (n−1)² = (n−1)n(2n−1)/6 = Θ(n³).</li>
+    <li><code>shift()</code> removes the first element and moves all others (O(n) each), so n removals cost O(n²). Use a head index (<code>const x = q[head++]</code>), as in the graph lab, or a ring-buffer deque (Chapter 8).</li>
+    <li>Ratios of about 4 per doubling: quadratic. Two more doublings: 3.3 × 16 ≈ 53 s.</li>
+  </ol></div>
+</div></section>

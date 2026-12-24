@@ -1,0 +1,117 @@
+
+<!-- ================= CHAPTER 9 ================= -->
+<section class="chapter" id="ch9"><div class="wrap">
+  <span class="chno">Part II · Data structures · Chapter 9</span>
+  <h2 class="ch">Hash tables</h2>
+  <p class="pre"><b>Read first:</b> Chapters 5–7.</p>
+  <p class="lead">Hash tables (HashMap, HashSet, JavaScript Map, Set and objects) give average O(1) insertion, lookup and deletion by key, which makes them the most used structure after the array. This chapter explains how they work inside (hash functions, buckets, collisions, load factor, resizing), implements one in both languages, and measures what happens when hashing goes wrong.</p>
+
+  <h3>9.1 The idea</h3>
+  <p>A hash function turns a key into an integer; taking it modulo the table size gives a bucket index in an array. If keys spread evenly over buckets and the number of buckets grows with the number of keys, each bucket holds a constant number of keys on average, so operations are O(1) on average.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 260" role="img" aria-label="Hash table with separate chaining. Keys apple, kiwi, plum and fig are hashed; hash modulo 8 gives bucket indexes 3, 6, 3 and 0. Bucket 3 holds a chain with apple and plum (a collision). Lookup of plum hashes to bucket 3 and walks the short chain comparing keys with equals.">
+      {{HASH}}
+    </svg>
+    <figcaption><b>Figure 9.1 — Separate chaining.</b> Keys hash to buckets; colliding keys share a bucket and are compared with equals.</figcaption>
+  </figure>
+
+  <h3>9.2 Collisions</h3>
+  <p>Different keys can land in the same bucket (by the pigeonhole principle, collisions are unavoidable). Two strategies:</p>
+  <ul>
+    <li><b>Separate chaining</b>: each bucket holds a list of entries. Java's <code>HashMap</code> uses chains and converts a long chain (more than 8 entries) into a balanced tree when keys are <code>Comparable</code>, bounding the worst case at O(log n).</li>
+    <li><b>Open addressing</b>: all entries live in the array; on collision, probe other slots (linear probing: next slot; quadratic probing; double hashing). Cache-friendly; deletions need "tombstones". V8's internal hash tables and many high-performance maps use open addressing.</li>
+  </ul>
+
+  <h3>9.3 Load factor and resizing</h3>
+  <p>The <b>load factor</b> α = entries / buckets. Expected chain length is about α, so lookups cost O(1 + α). Java's HashMap resizes (doubles the bucket array and rehashes all entries) when α exceeds 0.75; open addressing needs lower load factors because probe sequences lengthen sharply as the table fills. Resizing is O(n) but happens geometrically, so inserts are O(1) amortised (Chapter 5).</p>
+
+  <h3>9.4 Implementation</h3>
+  <div class="lang">Java</div>
+  <pre><code>public class ChainedMap&lt;K, V&gt; {
+    private static final class Entry&lt;K, V&gt; { final K key; V value; Entry&lt;K, V&gt; next;
+        Entry(K k, V v, Entry&lt;K, V&gt; n) { key = k; value = v; next = n; } }
+    private Entry&lt;K, V&gt;[] table = newTable(16);
+    private int size;
+
+    private int index(Object key, int len) {
+        int h = key.hashCode();
+        h ^= (h &gt;&gt;&gt; 16);                        <span class="c">// mix high bits into low bits (as java.util.HashMap does)</span>
+        return h &amp; (len - 1);                   <span class="c">// len is a power of two: same as h mod len</span>
+    }
+    public V get(K key) {
+        for (Entry&lt;K, V&gt; e = table[index(key, table.length)]; e != null; e = e.next)
+            if (e.key.equals(key)) return e.value;
+        return null;
+    }
+    public void put(K key, V value) {
+        int i = index(key, table.length);
+        for (Entry&lt;K, V&gt; e = table[i]; e != null; e = e.next)
+            if (e.key.equals(key)) { e.value = value; return; }
+        table[i] = new Entry&lt;&gt;(key, value, table[i]);
+        if (++size &gt; table.length * 3 / 4) resize();
+    }
+    private void resize() {
+        Entry&lt;K, V&gt;[] old = table; table = newTable(old.length * 2);
+        for (Entry&lt;K, V&gt; head : old)
+            for (Entry&lt;K, V&gt; e = head; e != null; e = e.next) {
+                int i = index(e.key, table.length);
+                table[i] = new Entry&lt;&gt;(e.key, e.value, table[i]);
+            }
+    }
+    @SuppressWarnings("unchecked") private static &lt;K, V&gt; Entry&lt;K, V&gt;[] newTable(int n) { return (Entry&lt;K, V&gt;[]) new Entry[n]; }
+}</code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>class StringMap {                                    <span class="c">// open addressing with linear probing, string keys</span>
+  #keys = new Array(16); #vals = new Array(16); #size = 0;
+  static #hash(s) { let h = 2166136261;              <span class="c">// FNV-1a 32-bit</span>
+    for (let i = 0; i &lt; s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h &gt;&gt;&gt; 0; }
+  #slot(key) { const n = this.#keys.length; let i = StringMap.#hash(key) &amp; (n - 1);
+    while (this.#keys[i] !== undefined &amp;&amp; this.#keys[i] !== key) i = (i + 1) &amp; (n - 1);   <span class="c">// probe</span>
+    return i; }
+  get(key) { return this.#vals[this.#slot(key)]; }
+  set(key, value) {
+    const i = this.#slot(key);
+    if (this.#keys[i] === undefined) { this.#keys[i] = key; this.#size++; }
+    this.#vals[i] = value;
+    if (this.#size &gt; this.#keys.length / 2) this.#grow();           <span class="c">// keep load factor ≤ 0.5</span>
+  }
+  #grow() { const ks = this.#keys, vs = this.#vals;
+    this.#keys = new Array(ks.length * 2); this.#vals = new Array(ks.length * 2); this.#size = 0;
+    ks.forEach((k, i) =&gt; { if (k !== undefined) this.set(k, vs[i]); }); }
+}</code></pre>
+
+  <h3>9.5 When hashing goes wrong</h3>
+  <p>Average O(1) assumes the hash function spreads keys evenly. If every key has the same hash, all entries share one bucket and each operation scans it: O(n), making n insertions O(n²). The lab inserts and looks up 20,000 keys in <code>java.util.HashMap</code> with three key types:</p>
+  {{F:hashdemo}}
+  <p>With spread hashes: 4 ms. With a constant <code>hashCode</code>: 2 seconds, about 500 times slower, because every operation walks a list of up to 20,000 entries. When the colliding keys are also <code>Comparable</code>, Java's treeified buckets turn the walk into a tree search (O(log n)): 69 ms, slower than good hashing but far from catastrophic. This is not only a coding bug: attackers who know a hash function can send many colliding keys (HTTP parameters, JSON fields) to exhaust a server's CPU ("hash flooding"). Defences are randomised hash seeds (used by V8, Python and others for strings) and tree bins (Java).</p>
+  <div class="warn"><b>Common mistake</b><p>Overriding <code>equals</code> without <code>hashCode</code> in Java (two equal objects then land in different buckets and lookups fail), or using mutable fields in a key's hash (the key becomes unfindable after mutation). Records and immutable keys avoid both.</p></div>
+
+  <h3>9.6 JavaScript objects, Map and Set</h3>
+  <p>Use <code>Map</code> and <code>Set</code> for dynamic keys: they accept any key type, preserve insertion order, have a <code>size</code>, and are optimised for frequent additions and deletions. Plain objects are optimised for fixed shapes (V8 hidden classes); used as large dynamic dictionaries they fall back to slower dictionary mode, convert keys to strings, and risk prototype keys like <code>__proto__</code>. Composite keys must be encoded (<code>`${x},${y}`</code> or <code>x * W + y</code>) because Maps compare objects by reference.</p>
+
+  <h3>9.7 Applications</h3>
+  <ul>
+    <li>Counting frequencies, grouping, deduplication: O(n) instead of sorting or nested loops.</li>
+    <li>Two-sum and similar "have I seen the complement?" problems in O(n).</li>
+    <li>Indexes in memory (id → object), caches (Chapter 7's LRU), memoisation (Chapter 21).</li>
+    <li>Joining two lists by key in O(n + m) instead of O(n·m) (a hash join, as databases do).</li>
+  </ul>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Hash → bucket index; average O(1) operations when hashes spread and the load factor stays bounded.</li>
+    <li>Chaining (Java HashMap, treeified chains) or open addressing (probing, tombstones).</li>
+    <li>Resizing doubles and rehashes: O(1) amortised inserts.</li>
+    <li>Constant hashes made 20,000 operations take 2 s instead of 4 ms; tree bins cut it to 69 ms; randomised seeds defend against hash flooding.</li>
+    <li>Use Map/Set in JavaScript for dynamic keys; implement equals and hashCode together in Java.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Given an array and a target, return indices of two numbers adding to the target in O(n), in both languages.</li>
+    <li>Group anagrams ("tea", "eat", "ate"…) in O(total characters × log k) or better.</li>
+    <li>A record <code>Point(int x, int y)</code> uses <code>hashCode = x + y</code>. Which points collide, and why is this bad for a grid?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Java: <code>Map&lt;Integer,Integer&gt; seen = new HashMap&lt;&gt;(); for (int i = 0; i &lt; a.length; i++) { Integer j = seen.get(target - a[i]); if (j != null) return new int[]{j, i}; seen.put(a[i], i); } return null;</code>. JS: <code>const seen = new Map(); for (let i = 0; i &lt; a.length; i++) { if (seen.has(target - a[i])) return [seen.get(target - a[i]), i]; seen.set(a[i], i); }</code></li>
+    <li>Key each word by its sorted letters (or by a 26-count signature for O(length)) in a map from key to list of words; return the map's values.</li>
+    <li>All points on the same anti-diagonal (x + y constant) collide: (0,5), (1,4), (2,3)… On an n × n grid, keys concentrate into 2n − 1 hash values, so chains grow to length n. Records generate a good combination automatically (like 31·x + y).</li>
+  </ol></div>
+</div></section>

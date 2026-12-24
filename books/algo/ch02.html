@@ -1,0 +1,91 @@
+
+<!-- ================= CHAPTER 2 ================= -->
+<section class="chapter" id="ch2"><div class="wrap">
+  <span class="chno">Part I · Complexity · Chapter 2</span>
+  <h2 class="ch">Counting operations and Big-O</h2>
+  <p class="pre"><b>Read first:</b> Chapter 1. Basic algebra (powers, logarithms) is enough; logarithms are reviewed in Chapter 3.</p>
+  <p class="lead">Complexity analysis predicts how the running time or memory of an algorithm grows as the input grows, independent of the machine and language. The method is simple: count the basic operations as a function of the input size n, then keep only the term that dominates for large n. This chapter explains the method step by step and defines Big-O, Big-Omega and Big-Theta precisely.</p>
+
+  <h3>2.1 Why count instead of time</h3>
+  <p>Timing a program measures one machine, one language, one input. Counting <b>basic operations</b> (comparisons, arithmetic, assignments, array accesses: anything that takes a constant amount of time) gives a function T(n) that describes the algorithm itself. Its growth rate decides what happens when data grows from a thousand to a million records, which is the question that matters in practice.</p>
+
+  <h3>2.2 Counting, step by step</h3>
+  <p>Count the operations of <code>indexOfMax</code> from Chapter 1 for an array of length n:</p>
+  <table class="stack">
+    <tr><th>Statement</th><th>Times executed</th><th>Cost</th></tr>
+    <tr><td><code>if (a.length == 0)</code></td><td>1</td><td>c<sub>1</sub></td></tr>
+    <tr><td><code>m = 0</code></td><td>1</td><td>c<sub>2</sub></td></tr>
+    <tr><td>loop test <code>i &lt; a.length</code></td><td>n (n − 1 true, 1 false)</td><td>c<sub>3</sub></td></tr>
+    <tr><td>comparison <code>a[i] &gt; a[m]</code></td><td>n − 1</td><td>c<sub>4</sub></td></tr>
+    <tr><td>assignment <code>m = i</code></td><td>between 0 and n − 1</td><td>c<sub>5</sub></td></tr>
+    <tr><td><code>i++</code></td><td>n − 1</td><td>c<sub>6</sub></td></tr>
+  </table>
+  <p>T(n) = c<sub>1</sub> + c<sub>2</sub> + c<sub>3</sub>·n + (c<sub>4</sub> + c<sub>6</sub>)(n − 1) + c<sub>5</sub>·k, where 0 ≤ k ≤ n − 1 depends on the input. In the worst case (increasing array, k = n − 1), T(n) = a·n + b for some constants a and b. Whatever the constants are on a given machine, the time grows <b>linearly</b> with n.</p>
+
+  <h3>2.3 Asymptotic notation</h3>
+  <p>The exact constants depend on the machine and compiler and are rarely worth computing. Asymptotic notation keeps the growth rate:</p>
+  <ul>
+    <li><b>Big-O (upper bound)</b>: f(n) = O(g(n)) if there exist constants c &gt; 0 and n<sub>0</sub> such that f(n) ≤ c·g(n) for all n ≥ n<sub>0</sub>. "f grows no faster than g."</li>
+    <li><b>Big-Omega (lower bound)</b>: f(n) = Ω(g(n)) if f(n) ≥ c·g(n) for all n ≥ n<sub>0</sub>. "f grows at least as fast as g."</li>
+    <li><b>Big-Theta (tight bound)</b>: f(n) = Θ(g(n)) if both hold. "f grows exactly like g, up to constants."</li>
+  </ul>
+  <p>Example: f(n) = 3n² + 5n + 20. For n ≥ 1, 3n² + 5n + 20 ≤ 3n² + 5n² + 20n² = 28n², so f(n) = O(n²) with c = 28, n<sub>0</sub> = 1. Also f(n) ≥ 3n², so f(n) = Ω(n²); therefore f(n) = Θ(n²). In everyday engineering language, "O(n²)" usually means Θ(n²), the tight bound.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 300" role="img" aria-label="Big-O illustrated. The curve f(n) = 3n squared plus 5n plus 20 lies below the curve 28 n squared for all n greater than or equal to 1, and above 3 n squared. Before n0 the relation may not hold; after n0 f is sandwiched between the two multiples of n squared, so f is Theta of n squared.">
+      {{BIGO}}
+    </svg>
+    <figcaption><b>Figure 2.1 — Big-O, Omega and Theta.</b> After n<sub>0</sub>, f(n) stays between two constant multiples of g(n).</figcaption>
+  </figure>
+
+  <h3>2.4 Simplification rules</h3>
+  <ol>
+    <li><b>Drop constant factors</b>: 5n = O(n); 0.001n² = O(n²).</li>
+    <li><b>Keep the dominant term</b>: n² + 1000n + 10<sup>6</sup> = O(n²); n log n + n = O(n log n).</li>
+    <li><b>Sequential parts add</b>: O(f) followed by O(g) is O(f + g) = O(max(f, g)).</li>
+    <li><b>Nested parts multiply</b>: a loop of n iterations doing O(g) work each is O(n·g).</li>
+    <li><b>Logarithm bases do not matter</b>: log<sub>2</sub> n = log<sub>10</sub> n / log<sub>10</sub> 2, a constant factor, so O(log n) needs no base.</li>
+    <li><b>Several inputs keep their own variables</b>: comparing every customer with every product is O(c·p), not O(n²).</li>
+  </ol>
+
+  <h3>2.5 The common growth classes</h3>
+  <table class="stack">
+    <tr><th>Class</th><th>Name</th><th>Typical example</th><th>n = 10<sup>6</sup>: operations</th></tr>
+    <tr><td>O(1)</td><td>constant</td><td>array access, hash map lookup (average)</td><td>1</td></tr>
+    <tr><td>O(log n)</td><td>logarithmic</td><td>binary search, balanced tree lookup</td><td>~20</td></tr>
+    <tr><td>O(n)</td><td>linear</td><td>scanning a list, summing</td><td>10<sup>6</sup></td></tr>
+    <tr><td>O(n log n)</td><td>linearithmic</td><td>merge sort, efficient sorting</td><td>~2 × 10<sup>7</sup></td></tr>
+    <tr><td>O(n²)</td><td>quadratic</td><td>comparing all pairs, insertion sort</td><td>10<sup>12</sup></td></tr>
+    <tr><td>O(n³)</td><td>cubic</td><td>naive matrix multiplication, Floyd–Warshall</td><td>10<sup>18</sup></td></tr>
+    <tr><td>O(2<sup>n</sup>)</td><td>exponential</td><td>all subsets</td><td>astronomical</td></tr>
+    <tr><td>O(n!)</td><td>factorial</td><td>all orderings (brute-force travelling salesman)</td><td>astronomical</td></tr>
+  </table>
+  <figure>
+    <svg class="d" viewBox="0 0 900 300" role="img" aria-label="Growth curves of log n, n, n log n, n squared and 2 to the n for n from 1 to 30, plotted on the same axes. The exponential curve leaves the chart almost immediately, n squared rises steeply, n log n and n stay low, and log n is almost flat.">
+      {{CURVES}}
+    </svg>
+    <figcaption><b>Figure 2.2 — Growth classes.</b> Differences between classes dwarf any constant factor once n is moderately large.</figcaption>
+  </figure>
+  <p>At roughly 10<sup>8</sup>–10<sup>9</sup> simple operations per second, an O(n log n) algorithm sorts a million items in tens of milliseconds, while an O(n²) one needs about 10<sup>12</sup> operations: many minutes. This is why the growth class matters more than micro-optimisation.</p>
+
+  <h3>2.6 Best, worst and average case</h3>
+  <p>The same algorithm can behave differently on different inputs of the same size. <b>Worst case</b> is the maximum over all inputs of size n (a guarantee); <b>best case</b> the minimum (rarely useful); <b>average case</b> the expected value under a stated input distribution (random order, uniform keys). Insertion sort is Θ(n) on sorted input, Θ(n²) worst and average. Quicksort is Θ(n log n) on average but Θ(n²) in the worst case with a naive pivot, which Chapter 16's lab triggers with sorted input. Unless stated otherwise, complexity claims mean the worst case.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Count basic operations as a function T(n) of input size; the growth rate predicts scaling independently of hardware.</li>
+    <li>O is an upper bound, Ω a lower bound, Θ both; prove with constants c and n<sub>0</sub>.</li>
+    <li>Drop constants and lower-order terms; add sequential parts, multiply nested parts; log bases do not matter; keep separate variables for separate inputs.</li>
+    <li>Know the classes from O(1) to O(n!) and what they mean at n = 10<sup>6</sup>; state worst, best or average case explicitly.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Prove that 5n + 3 = O(n) by giving c and n<sub>0</sub>, and that n² ≠ O(n).</li>
+    <li>Simplify: (a) 4n log n + 2n² + 7; (b) n<sup>3</sup>/1000 + 10<sup>6</sup> n²; (c) log(n²) + log n.</li>
+    <li>A function compares each of c customers with each of p promotions, then sorts the customers. What is its complexity?</li>
+    <li>An O(n²) algorithm takes 1 s for n = 10,000. Estimate the time for n = 100,000. And for an O(n log n) algorithm taking 1 s at n = 10<sup>6</sup>, estimate n = 10<sup>7</sup>.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>For n ≥ 1, 5n + 3 ≤ 5n + 3n = 8n, so c = 8, n<sub>0</sub> = 1. If n² ≤ c·n for all large n, then n ≤ c for all large n, impossible; so n² is not O(n).</li>
+    <li>(a) O(n²); (b) O(n³): for n &gt; 10<sup>9</sup> the cubic term dominates, however large the constant on n²; (c) log(n²) = 2 log n, so O(log n).</li>
+    <li>O(c·p + c log c): comparisons plus sorting; neither term can be dropped without knowing whether p exceeds log c.</li>
+    <li>10× n with quadratic growth: 100× time, about 100 s. n log n: 10 × (log 10<sup>7</sup> / log 10<sup>6</sup>) = 10 × 7/6 ≈ 11.7 s.</li>
+  </ol></div>
+</div></section>

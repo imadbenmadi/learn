@@ -1,0 +1,108 @@
+
+<!-- ================= CHAPTER 8 ================= -->
+<section class="chapter" id="ch8"><div class="wrap">
+  <span class="chno">Part II · Data structures · Chapter 8</span>
+  <h2 class="ch">Stacks, queues and deques</h2>
+  <p class="pre"><b>Read first:</b> Chapters 6 and 7.</p>
+  <p class="lead">Stacks and queues restrict access to the ends of a sequence, and that restriction is exactly what many algorithms need: undo history and expression parsing use stacks (last in, first out), task processing and breadth-first search use queues (first in, first out). This chapter implements both efficiently, including the ring buffer, and shows the classic problems they solve.</p>
+
+  <h3>8.1 Stack</h3>
+  <p>Operations: <code>push</code>, <code>pop</code>, <code>peek</code>, all O(1). A dynamic array with operations at its end is the ideal implementation. In Java use <code>ArrayDeque</code> (not the legacy synchronised <code>Stack</code> class); in JavaScript a plain array with <code>push</code>/<code>pop</code>.</p>
+  <div class="lang">Java</div>
+  <pre><code>static boolean balanced(String s) {                    <span class="c">// "([]{})" → true, "(]" → false</span>
+    java.util.ArrayDeque&lt;Character&gt; stack = new java.util.ArrayDeque&lt;&gt;();
+    for (char c : s.toCharArray()) {
+        switch (c) {
+            case '(', '[', '{' -&gt; stack.push(c);
+            case ')' -&gt; { if (stack.isEmpty() || stack.pop() != '(') return false; }
+            case ']' -&gt; { if (stack.isEmpty() || stack.pop() != '[') return false; }
+            case '}' -&gt; { if (stack.isEmpty() || stack.pop() != '{') return false; }
+            default -&gt; { }
+        }
+    }
+    return stack.isEmpty();
+}</code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>function balanced(s) {
+  const pairs = { ')': '(', ']': '[', '}': '{' }, stack = [];
+  for (const c of s) {
+    if ('([{'.includes(c)) stack.push(c);
+    else if (c in pairs &amp;&amp; stack.pop() !== pairs[c]) return false;
+  }
+  return stack.length === 0;
+}</code></pre>
+  <p>Other stack uses: the call stack itself (Chapter 4), converting recursion to iteration (Chapter 15), undo/redo, evaluating expressions, depth-first search (Chapter 19), and the <b>monotonic stack</b> pattern ("next greater element" for each item in O(n) total, because each element is pushed and popped once).</p>
+
+  <h3>8.2 Queue</h3>
+  <p>Operations: <code>enqueue</code> at the back, <code>dequeue</code> at the front, both should be O(1). A plain array with removal at index 0 is O(n) per dequeue (JavaScript's <code>shift()</code> trap from Chapter 3). Two efficient implementations:</p>
+  <ul>
+    <li><b>Ring buffer (circular array)</b>: a fixed array with head and tail indices that wrap around modulo the capacity; grows by doubling when full. This is how <code>ArrayDeque</code> works.</li>
+    <li><b>Linked list</b> with head and tail pointers.</li>
+  </ul>
+  <figure>
+    <svg class="d" viewBox="0 0 900 230" role="img" aria-label="A ring buffer of capacity 8 drawn as a circle of slots. Head points to slot 6 and tail to slot 2; elements occupy slots 6, 7, 0 and 1, wrapping around the end of the underlying array. Enqueue writes at tail and advances it; dequeue reads at head and advances it; indices wrap with modulo 8.">
+      {{RING}}
+    </svg>
+    <figcaption><b>Figure 8.1 — Ring buffer.</b> Head and tail chase each other around a fixed array; no element ever moves.</figcaption>
+  </figure>
+  <div class="lang">Java</div>
+  <pre><code>public class IntRingQueue {
+    private int[] buf = new int[8];
+    private int head = 0, size = 0;                         <span class="c">// tail = (head + size) % capacity</span>
+    public void enqueue(int x) {
+        if (size == buf.length) grow();
+        buf[(head + size) % buf.length] = x; size++;
+    }
+    public int dequeue() {
+        if (size == 0) throw new java.util.NoSuchElementException();
+        int x = buf[head]; head = (head + 1) % buf.length; size--; return x;
+    }
+    private void grow() {                                   <span class="c">// unwrap into a twice-larger array</span>
+        int[] b = new int[buf.length * 2];
+        for (int i = 0; i &lt; size; i++) b[i] = buf[(head + i) % buf.length];
+        buf = b; head = 0;
+    }
+}</code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>class RingQueue {
+  #buf = new Array(8); #head = 0; #size = 0;
+  enqueue(x) {
+    if (this.#size === this.#buf.length) {
+      const b = new Array(this.#buf.length * 2);
+      for (let i = 0; i &lt; this.#size; i++) b[i] = this.#buf[(this.#head + i) % this.#buf.length];
+      this.#buf = b; this.#head = 0;
+    }
+    this.#buf[(this.#head + this.#size) % this.#buf.length] = x; this.#size++;
+  }
+  dequeue() {
+    if (this.#size === 0) throw new Error('empty');
+    const x = this.#buf[this.#head]; this.#buf[this.#head] = undefined;   <span class="c">// release reference for GC</span>
+    this.#head = (this.#head + 1) % this.#buf.length; this.#size--; return x;
+  }
+  get size() { return this.#size; }
+}</code></pre>
+  <p>A third classic: a queue from <b>two stacks</b> (push onto an "in" stack; when the "out" stack is empty, move everything from "in" to "out"). Each element moves at most once, so operations are O(1) amortised.</p>
+
+  <h3>8.3 Deque</h3>
+  <p>A double-ended queue supports O(1) insertion and removal at both ends; <code>ArrayDeque</code> implements it with a ring buffer. The <b>monotonic deque</b> computes the maximum of every sliding window of size k in O(n) total (Chapter 18).</p>
+
+  <h3>8.4 Queues in systems</h3>
+  <p>The same abstraction appears at system scale: message queues between services (Book 12, Chapter 10), request queues in thread pools, the event loop's task queue in Node.js and browsers. Bounded queues with back-pressure, and the queueing behaviour of Book 12, Chapter 1, are the system-level counterparts of this chapter's ring buffer.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Stack: LIFO, O(1) at the end of a dynamic array; uses: matching brackets, undo, DFS, monotonic stacks.</li>
+    <li>Queue: FIFO; avoid shifting arrays; use a ring buffer (ArrayDeque) or linked list; two stacks give amortised O(1).</li>
+    <li>Deque: both ends O(1); monotonic deques solve sliding-window maxima in O(n).</li>
+    <li>The same structures underlie thread pools, event loops and message brokers.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>For each day's temperature, find how many days until a warmer day, in O(n) with a monotonic stack.</li>
+    <li>Implement a queue with two stacks in JavaScript and explain its amortised cost.</li>
+    <li>Why is <code>java.util.Stack</code> discouraged?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Iterate days; keep a stack of indices with decreasing temperatures; for day i, while the stack is not empty and temp[i] &gt; temp[top], pop top and set answer[top] = i − top; push i. Each index is pushed and popped once: O(n).</li>
+    <li><code>class Q { inS = []; outS = []; enqueue(x) { this.inS.push(x); } dequeue() { if (!this.outS.length) while (this.inS.length) this.outS.push(this.inS.pop()); return this.outS.pop(); } }</code>. Each element is pushed and popped at most twice in total, so n operations cost O(n): O(1) amortised.</li>
+    <li>It extends <code>Vector</code>, so every method is synchronised (needless locking overhead) and it exposes list operations like <code>get(i)</code> that break the stack abstraction. <code>ArrayDeque</code> is faster and has a clean deque interface.</li>
+  </ol></div>
+</div></section>

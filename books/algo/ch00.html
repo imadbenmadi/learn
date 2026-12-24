@@ -1,0 +1,133 @@
+
+<style>
+.lang{font-size:10.5px;font-weight:700;color:var(--teal);letter-spacing:.06em;text-transform:uppercase;margin:12px 0 -8px}
+</style>
+<!-- ================= CHAPTER 0 ================= -->
+<section class="chapter" id="ch0"><div class="wrap">
+  <span class="chno">Before Part I · Chapter 0</span>
+  <h2 class="ch">Java for JavaScript developers</h2>
+  <p class="pre"><b>Read first:</b> Nothing beyond working JavaScript or TypeScript. Book 3 explains the JVM and V8 internals.</p>
+  <p class="lead">Every algorithm in this book is shown in Java and in JavaScript. JavaScript is assumed known; this chapter teaches just enough Java to read and write the examples: types, classes, generics, arrays and the collections library, with the JavaScript equivalent next to each idea. It also points out the differences that matter for performance, such as primitive versus object types.</p>
+
+  <h3>0.1 Static types</h3>
+  <p>Java checks types at compile time; every variable, parameter and return value has a declared (or inferred) type. TypeScript works similarly, but its types disappear at runtime, while Java's remain.</p>
+  <div class="lang">Java</div>
+  <pre><code>int count = 0;                    <span class="c">// primitive 32-bit integer</span>
+long total = 0L;                  <span class="c">// 64-bit integer</span>
+double ratio = 0.5;               <span class="c">// 64-bit floating point</span>
+boolean done = false;
+char grade = 'A';                 <span class="c">// one UTF-16 code unit</span>
+String name = "Imed";             <span class="c">// object, immutable</span>
+var list = new ArrayList&lt;String&gt;();   <span class="c">// type inferred: ArrayList&lt;String&gt;</span></code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>let count = 0;                    <span class="c">// every number is a 64-bit double (integers exact up to 2^53)</span>
+let total = 0n;                   <span class="c">// BigInt for arbitrary-size integers</span>
+let done = false;
+const name = 'Imed';
+const list = [];</code></pre>
+  <p>Integer division differs: in Java <code>7 / 2</code> is <code>3</code> (both operands are <code>int</code>); in JavaScript it is <code>3.5</code>, so algorithms use <code>Math.floor(7 / 2)</code> or <code>(7 / 2) | 0</code>, or <code>(a + b) &gt;&gt;&gt; 1</code> for a midpoint. Java <code>int</code> overflows silently past 2,147,483,647, which is why careful binary searches compute <code>lo + (hi - lo) / 2</code> or <code>(lo + hi) &gt;&gt;&gt; 1</code>.</p>
+
+  <h3>0.2 Classes, methods and records</h3>
+  <p>Java code lives in classes. A program starts at <code>public static void main(String[] args)</code>. <code>static</code> methods belong to the class (like plain functions in a JS module); instance methods use <code>this</code>.</p>
+  <div class="lang">Java</div>
+  <pre><code>public class Counter {
+    private int value;                         <span class="c">// field, private to the class</span>
+    public Counter(int start) { value = start; }   <span class="c">// constructor</span>
+    public void increment() { value++; }
+    public int value() { return value; }
+
+    public static void main(String[] args) {
+        Counter c = new Counter(5);
+        c.increment();
+        System.out.println(c.value());          <span class="c">// 6</span>
+    }
+}
+record Point(int x, int y) { }                 <span class="c">// immutable data class with equals/hashCode/toString</span></code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>class Counter {
+  #value;                                     <span class="c">// private field</span>
+  constructor(start) { this.#value = start; }
+  increment() { this.#value++; }
+  get value() { return this.#value; }
+}
+const c = new Counter(5); c.increment(); console.log(c.value);   <span class="c">// 6</span>
+const point = Object.freeze({ x: 1, y: 2 });  <span class="c">// closest to a record; no value-based equality</span></code></pre>
+
+  <h3>0.3 Arrays</h3>
+  <p>A Java array has a fixed length set at creation and holds one type; arrays of primitives store values contiguously. JavaScript arrays grow and can hold anything; typed arrays (<code>Int32Array</code>, <code>Float64Array</code>) are fixed-size and contiguous like Java's.</p>
+  <div class="lang">Java</div>
+  <pre><code>int[] a = new int[5];                 <span class="c">// [0, 0, 0, 0, 0], length fixed</span>
+int[] b = {3, 1, 2};
+int[][] grid = new int[3][4];         <span class="c">// 3 rows x 4 columns</span>
+java.util.Arrays.sort(b);             <span class="c">// in place: [1, 2, 3]</span>
+System.out.println(java.util.Arrays.toString(b));</code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>const a = new Array(5).fill(0);
+const b = [3, 1, 2];
+const grid = Array.from({ length: 3 }, () =&gt; new Array(4).fill(0));
+b.sort((x, y) =&gt; x - y);             <span class="c">// numeric comparator required: default sort compares strings!</span>
+console.log(b);</code></pre>
+
+  <h3>0.4 Generics and the collections library</h3>
+  <p>Java collections are generic: <code>List&lt;String&gt;</code> holds strings. Generics work only with object types, so integers are stored as <code>Integer</code> objects ("boxing"), which costs memory and time (Chapter 5 measures it).</p>
+  <table class="stack">
+    <tr><th>Concept</th><th>Java (java.util)</th><th>JavaScript</th></tr>
+    <tr><td>Dynamic array</td><td><code>ArrayList&lt;E&gt;</code>: <code>add</code>, <code>get(i)</code>, <code>set</code>, <code>size()</code></td><td><code>Array</code>: <code>push</code>, <code>a[i]</code>, <code>length</code></td></tr>
+    <tr><td>Hash map</td><td><code>HashMap&lt;K,V&gt;</code>: <code>put</code>, <code>get</code>, <code>getOrDefault</code>, <code>containsKey</code></td><td><code>Map</code>: <code>set</code>, <code>get</code>, <code>has</code></td></tr>
+    <tr><td>Hash set</td><td><code>HashSet&lt;E&gt;</code></td><td><code>Set</code></td></tr>
+    <tr><td>Sorted map / set</td><td><code>TreeMap</code>, <code>TreeSet</code> (red-black tree)</td><td>none built in</td></tr>
+    <tr><td>Stack / queue / deque</td><td><code>ArrayDeque&lt;E&gt;</code>: <code>push/pop</code>, <code>offer/poll</code></td><td>Array <code>push/pop</code>; queues need care (Chapter 8)</td></tr>
+    <tr><td>Priority queue</td><td><code>PriorityQueue&lt;E&gt;</code> (binary heap)</td><td>none built in (Chapter 12)</td></tr>
+    <tr><td>Linked list</td><td><code>LinkedList&lt;E&gt;</code></td><td>none built in</td></tr>
+  </table>
+  <div class="lang">Java</div>
+  <pre><code>Map&lt;String, Integer&gt; counts = new HashMap&lt;&gt;();
+for (String w : "to be or not to be".split(" ")) counts.merge(w, 1, Integer::sum);
+System.out.println(counts.get("be"));      <span class="c">// 2</span>
+List&lt;Integer&gt; nums = new ArrayList&lt;&gt;(List.of(5, 3, 8));
+nums.sort(Comparator.reverseOrder());       <span class="c">// [8, 5, 3]</span></code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>const counts = new Map();
+for (const w of 'to be or not to be'.split(' ')) counts.set(w, (counts.get(w) ?? 0) + 1);
+console.log(counts.get('be'));            <span class="c">// 2</span>
+const nums = [5, 3, 8].sort((x, y) =&gt; y - x);   <span class="c">// [8, 5, 3]</span></code></pre>
+
+  <h3>0.5 Equality and hashing</h3>
+  <p>In Java, <code>==</code> compares primitives by value but objects by reference (same object?); <code>equals()</code> compares content. Strings must be compared with <code>equals</code>. Any class used as a <code>HashMap</code> key must implement <code>equals</code> and <code>hashCode</code> consistently (records do it automatically). JavaScript <code>Map</code> and <code>Set</code> compare objects by reference only, so composite keys are usually encoded as strings (<code>`${r},${c}`</code>) or numbers (<code>r * width + c</code>).</p>
+
+  <h3>0.6 Lambdas, streams and iteration</h3>
+  <div class="lang">Java</div>
+  <pre><code>int[] squares = java.util.stream.IntStream.rangeClosed(1, 5).map(x -&gt; x * x).toArray();
+long evens = nums.stream().filter(x -&gt; x % 2 == 0).count();
+for (int i = 0; i &lt; squares.length; i++) { ... }      <span class="c">// classic loop</span>
+for (int s : squares) { ... }                          <span class="c">// for-each</span></code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>const squares = Array.from({ length: 5 }, (_, i) =&gt; (i + 1) ** 2);
+const evens = nums.filter(x =&gt; x % 2 === 0).length;
+for (let i = 0; i &lt; squares.length; i++) { ... }
+for (const s of squares) { ... }</code></pre>
+
+  <h3>0.7 Compiling and running</h3>
+  <pre><code>$ javac BinarySearch.java          <span class="c"># compile to BinarySearch.class (bytecode)</span>
+$ java BinarySearch                <span class="c"># run on the JVM</span>
+$ java BinarySearch.java           <span class="c"># Java 11+: compile and run a single file in one step</span>
+$ node binarySearch.js             <span class="c"># JavaScript: run directly with Node.js</span></code></pre>
+  <p>Both runtimes start by interpreting code and compile hot code to machine code at runtime (JIT). Measurements in this book therefore warm up code before timing it (Book 13, Chapter 27, explains why).</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Java has static types, primitive types (<code>int</code>, <code>long</code>, <code>double</code>) and object types; JavaScript numbers are doubles.</li>
+    <li>Integer division, overflow and default string sorting are the differences most likely to break algorithms.</li>
+    <li>Java arrays are fixed-size; ArrayList, HashMap, HashSet, TreeMap, ArrayDeque and PriorityQueue cover most needs; JavaScript has Array, Map and Set built in.</li>
+    <li>Java objects need equals/hashCode for hashing; JavaScript Maps compare objects by reference.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>What do <code>5 / 2</code>, <code>5 / 2.0</code> and <code>Integer.MAX_VALUE + 1</code> evaluate to in Java?</li>
+    <li>Why does <code>[10, 9, 1].sort()</code> return <code>[1, 10, 9]</code> in JavaScript?</li>
+    <li>Translate to Java: <code>const seen = new Set(); for (const x of xs) { if (seen.has(x)) return true; seen.add(x); } return false;</code></li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li><code>2</code> (integer division), <code>2.5</code>, and <code>-2147483648</code> (overflow wraps around silently).</li>
+    <li>Without a comparator, elements are converted to strings and compared lexicographically: "1" &lt; "10" &lt; "9". Use <code>sort((a, b) =&gt; a - b)</code>.</li>
+    <li><code>static boolean hasDuplicate(int[] xs) { Set&lt;Integer&gt; seen = new HashSet&lt;&gt;(); for (int x : xs) { if (!seen.add(x)) return true; } return false; }</code> (<code>add</code> returns false when the element was already present).</li>
+  </ol></div>
+</div></section>

@@ -1,0 +1,63 @@
+
+<!-- ================= CHAPTER 1 ================= -->
+<section class="chapter" id="ch1"><div class="wrap">
+  <span class="chno">Part I · Complexity · Chapter 1</span>
+  <h2 class="ch">Algorithms and correctness</h2>
+  <p class="pre"><b>Read first:</b> Chapter 0.</p>
+  <p class="lead">An algorithm is a finite, precise procedure that transforms inputs into outputs. Before asking how fast an algorithm is, one must know that it is correct: that it terminates and produces the right output for every valid input. This chapter introduces the vocabulary, the tool for reasoning about loops (invariants), and a first example worked in both languages.</p>
+
+  <h3>1.1 Problems, instances and algorithms</h3>
+  <p>A <b>problem</b> defines what output is required for each input: "given a list of numbers, return them in non-decreasing order". An <b>instance</b> is one concrete input: <code>[5, 2, 9]</code>. An <b>algorithm</b> solves the problem if it produces the correct output for every instance. A <b>data structure</b> is a way of organising data so that certain operations are efficient; algorithms and data structures are designed together (a priority queue makes Dijkstra's algorithm fast; sorting makes binary search possible).</p>
+
+  <h3>1.2 Specifying with pre- and postconditions</h3>
+  <p>A precise specification states what the input must satisfy (<b>precondition</b>) and what the output guarantees (<b>postcondition</b>). For "find the position of the maximum": precondition, the array is non-empty; postcondition, the returned index <i>m</i> satisfies <code>a[m] ≥ a[i]</code> for all <i>i</i>. Edge cases fall out of the specification: what about an empty array (violates the precondition; throw or return −1, documented), ties (return the first maximum)?</p>
+
+  <h3>1.3 Loop invariants</h3>
+  <p>A <b>loop invariant</b> is a statement that is true before the loop starts and remains true after every iteration. Combined with the loop's exit condition, it proves the postcondition. Proving with invariants has three steps:</p>
+  <ol>
+    <li><b>Initialisation</b>: the invariant holds before the first iteration.</li>
+    <li><b>Maintenance</b>: if it holds before an iteration, it holds after it.</li>
+    <li><b>Termination</b>: when the loop ends, the invariant plus the exit condition imply the result is correct; and the loop does end (some quantity strictly decreases).</li>
+  </ol>
+  <div class="lang">Java</div>
+  <pre><code>static int indexOfMax(int[] a) {
+    if (a.length == 0) throw new IllegalArgumentException("empty");
+    int m = 0;
+    <span class="c">// invariant: a[m] is a maximum of a[0..i-1] and m is its first occurrence</span>
+    for (int i = 1; i &lt; a.length; i++) {
+        if (a[i] &gt; a[m]) m = i;           <span class="c">// strictly greater keeps the first maximum</span>
+    }
+    return m;                            <span class="c">// at exit i == a.length: a[m] is a maximum of the whole array</span>
+}</code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>function indexOfMax(a) {
+  if (a.length === 0) throw new RangeError('empty');
+  let m = 0;
+  for (let i = 1; i &lt; a.length; i++) if (a[i] &gt; a[m]) m = i;
+  return m;
+}</code></pre>
+  <p>Initialisation: before the loop, <i>i</i> = 1 and <code>a[0..0]</code> has maximum <code>a[0]</code>, index 0. Maintenance: if <code>a[i]</code> exceeds the current maximum it becomes the new first maximum of <code>a[0..i]</code>, otherwise the old one remains. Termination: <i>i</i> increases each iteration and stops at <code>a.length</code>; the invariant then covers the whole array. This reasoning style is not academic: it is how off-by-one errors in binary search (Chapter 17) and partitioning (Chapter 16) are avoided.</p>
+
+  <h3>1.4 Termination and recursion</h3>
+  <p>For recursion, correctness is proved by induction: the base cases are correct, and if the recursive calls on smaller inputs return correct results, the combination is correct. Termination needs a measure that strictly decreases with each call and is bounded below (array length, n, the difference <code>hi − lo</code>). A recursion without a reachable base case, or a measure that does not decrease, loops forever or overflows the stack.</p>
+
+  <h3>1.5 Testing algorithms</h3>
+  <p>Proof sketches and tests complement each other. Effective tests for algorithms: empty and single-element inputs, duplicates, already sorted and reversed inputs, extremes (minimum and maximum values, overflow boundaries), and comparison with a simple, obviously correct implementation on thousands of random inputs (property-based testing, Book 13, Chapter 24). Every implementation in this book's labs is checked against a reference (for example the sorting lab verifies each output is sorted).</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>A problem maps inputs to required outputs; an algorithm solves every instance; data structures make operations efficient.</li>
+    <li>Pre- and postconditions make specifications precise and reveal edge cases.</li>
+    <li>Loop invariants prove loops: initialisation, maintenance, termination.</li>
+    <li>Recursion is proved by induction with a decreasing measure; tests compare against simple reference implementations.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>State a loop invariant for summing an array and prove the loop correct.</li>
+    <li>Write pre- and postconditions for a function that removes duplicates from a sorted array in place and returns the new length.</li>
+    <li>Why does this recursion not terminate for negative <code>n</code>: <code>f(n) = n == 0 ? 0 : n + f(n - 1)</code>? Fix it.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Invariant: before iteration <i>i</i>, <code>s</code> equals <code>a[0] + … + a[i−1]</code>. Initially <code>s = 0</code> (empty sum, i = 0). Each iteration adds <code>a[i]</code> and increments <i>i</i>, preserving it. At exit i = n, so <code>s</code> is the full sum; the loop ends because <i>i</i> increases to n.</li>
+    <li>Precondition: <code>a</code> is sorted non-decreasingly. Postcondition: returns <i>k</i>; <code>a[0..k−1]</code> contains each distinct value of the original array exactly once, in increasing order; contents beyond <i>k</i> are unspecified.</li>
+    <li>For negative <i>n</i>, <code>n − 1</code> moves away from the base case 0, so the measure never reaches it. Use the precondition n ≥ 0 and validate it (throw for negative), or define <code>n &lt;= 0 ? 0 : …</code>.</li>
+  </ol></div>
+</div></section>

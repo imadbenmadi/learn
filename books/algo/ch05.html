@@ -1,0 +1,58 @@
+
+<!-- ================= CHAPTER 5 ================= -->
+<section class="chapter" id="ch5"><div class="wrap">
+  <span class="chno">Part I · Complexity · Chapter 5</span>
+  <h2 class="ch">Amortised analysis, space and the machine</h2>
+  <p class="pre"><b>Read first:</b> Chapters 2–4. Book 1 explains caches and memory.</p>
+  <p class="lead">Three refinements complete the toolkit. Amortised analysis explains why an operation that is occasionally expensive can still be cheap on average over any sequence. Space complexity measures memory the same way time is measured. And the machine itself (caches, memory layout, object overhead) changes constant factors by large amounts, which the labs in this chapter measure.</p>
+
+  <h3>5.1 Amortised analysis</h3>
+  <p>Appending to a dynamic array (ArrayList, JavaScript Array) is usually instant, but when the array is full it must allocate a larger block and copy every element: an O(n) operation. Worst-case analysis per operation would say "append is O(n)", which badly overstates the real cost. <b>Amortised analysis</b> bounds the total cost of any sequence of operations and divides by their number.</p>
+  <p>With capacity doubling, inserting n elements causes copies at sizes 1, 2, 4, …, up to n: total copies 1 + 2 + 4 + … + n/2 &lt; n. So n appends cost at most n writes plus fewer than n copies: O(n) total, <b>O(1) amortised</b> per append. The lab implements a doubling array and counts copies:</p>
+  {{F:amortized}}
+  <p>Copies per append stay between 1 and 2 at every size (they depend on how close n is to the next power of two), even though a single unlucky append at 10 million copied 8.4 million elements. Growing by a factor of 1.5 (as Java's ArrayList does) costs about 2 copies per append, still constant; growing by a fixed 1,000 slots costs about 500 copies per append at a million elements and grows linearly with n, which makes appending quadratic overall. The growth factor's form (multiplicative, not additive) is what makes appends O(1) amortised.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 230" role="img" aria-label="Cost of each append in a doubling dynamic array. Most appends cost one unit; appends at sizes 1, 2, 4, 8, 16 and 32 have tall spikes proportional to the current size because all elements are copied. A horizontal line at about 3 units shows the amortised cost, which bounds the average over any sequence.">
+      {{AMORT}}
+    </svg>
+    <figcaption><b>Figure 5.1 — Spiky costs, flat average.</b> Rare copies are paid for by the many cheap appends before them.</figcaption>
+  </figure>
+  <p>Amortised is not average-case: it is a guarantee over any sequence, not an expectation over random inputs. Other amortised O(1) operations in this book: hash table inserts with resizing (Chapter 9), union-find with path compression (Chapter 14, nearly constant), and the two-stack queue (Chapter 8). Systems with strict latency requirements sometimes avoid amortised structures or pre-size them (<code>new ArrayList&lt;&gt;(expected)</code>), because the occasional expensive operation becomes a latency spike.</p>
+
+  <h3>5.2 Space complexity</h3>
+  <p>Space complexity counts the extra memory an algorithm needs as a function of n, usually excluding the input itself ("auxiliary space"). Examples: summing an array is O(1) extra space; merge sort needs an O(n) buffer; recursive algorithms use O(depth) stack (Chapter 4); building a hash set of all elements is O(n). Time and space often trade against each other: memoisation (Chapter 21) spends memory to save time; streaming algorithms and sketches (Book 12, Chapter 37) spend accuracy to save memory.</p>
+
+  <h3>5.3 Constant factors and the memory hierarchy</h3>
+  <p>Big-O hides constants, and on real hardware constants can differ by 10× or more between implementations of the same class. Memory access is the main reason: reading from main memory costs ~100 ns, from L1 cache ~1 ns, and CPUs fetch memory in 64-byte cache lines and prefetch sequential accesses. Data laid out contiguously is fast to scan; data scattered across the heap (objects reached through pointers) causes cache misses. The lab sums five million integers stored three ways in Java:</p>
+  {{F:boxing}}
+  <p>All three loops are O(n) and produce the same sum. The primitive <code>int[]</code> stores 4-byte values contiguously and took 1.1 ms. <code>ArrayList&lt;Integer&gt;</code> stores references to separately allocated <code>Integer</code> objects (16 bytes each plus the 4–8-byte reference), so each element costs an indirection and unboxing: 10 times slower. <code>LinkedList</code> adds a node object per element with two more pointers, scattered in memory: 30 times slower than the array. In JavaScript the same effect appears between typed arrays (<code>Int32Array</code>, contiguous) and arrays of objects; V8 does store small integers ("Smis") and doubles unboxed in arrays when all elements share a type, which is why keeping arrays homogeneous matters for speed.</p>
+  <div class="key"><b>Key idea</b><p>Choose the right complexity class first; then, among structures of the same class, prefer contiguous, primitive, cache-friendly layouts. An O(n) scan over a contiguous array often beats an O(log n) structure with pointer chasing for small and medium n.</p></div>
+
+  <h3>5.4 Memory size estimates</h3>
+  <table class="stack">
+    <tr><th>Item (64-bit JVM, compressed references)</th><th>Approximate size</th></tr>
+    <tr><td><code>int</code> / <code>long</code> / <code>double</code> in an array</td><td>4 / 8 / 8 bytes</td></tr>
+    <tr><td>Object header</td><td>12 bytes, objects padded to multiples of 8</td></tr>
+    <tr><td><code>Integer</code> object</td><td>16 bytes (+ 4-byte reference)</td></tr>
+    <tr><td><code>HashMap</code> entry</td><td>~32–48 bytes plus key and value objects</td></tr>
+    <tr><td><code>String</code> of k Latin-1 characters</td><td>~40 + k bytes</td></tr>
+  </table>
+  <p>Ten million <code>Integer</code> keys in a <code>HashMap&lt;Integer, Integer&gt;</code> therefore need several hundred megabytes, while two <code>int[]</code> arrays of the same data need 80 MB. Specialised primitive collections (fastutil, Eclipse Collections, or typed arrays in JavaScript) exist for this reason.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Amortised analysis bounds total cost over any sequence: doubling arrays cost 1–2 copies per append; additive growth costs O(n) per append.</li>
+    <li>Amortised O(1) operations can still cause rare latency spikes; pre-size when needed.</li>
+    <li>Space complexity counts auxiliary memory, including recursion stack; time and space trade off.</li>
+    <li>Memory layout changes constants: int[] 1.1 ms, ArrayList&lt;Integer&gt; 10.6 ms, LinkedList 32 ms for the same O(n) sum.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>A dynamic array shrinks to half its capacity whenever it becomes half full. Show a sequence of operations that makes each operation O(n). How do real implementations avoid it?</li>
+    <li>What is the auxiliary space of: (a) reversing an array in place; (b) recursive binary search; (c) merge sort; (d) counting distinct values with a hash set?</li>
+    <li>Estimate the memory of a <code>List&lt;Long&gt;</code> with 50 million elements versus a <code>long[]</code>.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>At exactly half full, alternate append (grows, copying n) and remove (shrinks, copying n): every operation copies. Shrink only when the array is a quarter full (to half capacity), leaving slack so that Θ(n) cheap operations separate any two resizes.</li>
+    <li>(a) O(1); (b) O(log n) stack (O(1) if iterative); (c) O(n) buffer plus O(log n) stack; (d) O(d) where d is the number of distinct values (O(n) worst case).</li>
+    <li><code>long[]</code>: 50 M × 8 B = 400 MB. <code>List&lt;Long&gt;</code>: 50 M × (4 B reference + 16 B Long object) ≈ 1 GB plus the ArrayList's spare capacity, about 2.5× more and slower to traverse.</li>
+  </ol></div>
+</div></section>
