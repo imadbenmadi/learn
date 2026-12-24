@@ -1,0 +1,61 @@
+
+<!-- ================= CHAPTER 25 ================= -->
+<section class="chapter" id="ch25"><div class="wrap">
+  <span class="chno">Part IV · Designs worked end to end · Chapter 25</span>
+  <h2 class="ch">Video streaming platform</h2>
+  <p class="pre"><b>Read first:</b> Chapters 13 and 17. Book 2 explains codecs, containers, HLS/DASH and live streaming in depth.</p>
+  <p class="lead">A video platform ingests uploads, transcodes them into many formats and qualities, and delivers them to millions of viewers with adaptive quality. Its defining properties are enormous egress, compute-heavy processing, and a long tail of content where a few videos receive most views. The design is a media pipeline plus a CDN strategy.</p>
+
+  <h3>25.1 Requirements and estimates</h3>
+  <ul>
+    <li>Creators upload videos up to several GB; viewers stream on any device with quick start (under 2 s) and few stalls; resume, seek, subtitles; view counts.</li>
+    <li>500,000 uploads/day averaging 10 minutes; 100 million views/day averaging 15 minutes at ~3 Mbit/s.</li>
+  </ul>
+  <p>Egress: 100 M × 15 min × 60 s × 3 Mbit/s ÷ 86,400 s ≈ 3.1 Tbit/s on average, peaks above 6 Tbit/s. No origin can serve this; delivery must be a CDN (or a private one built from caches inside ISPs, as the largest platforms do). Storage: each minute of video is stored in about 6 renditions totalling ~60 MB per minute, so 500,000 × 10 min × 60 MB = 300 TB of new renditions per day plus originals.</p>
+
+  <h3>25.2 Upload and processing pipeline</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 290" role="img" aria-label="Video pipeline. The creator uploads the original in resumable multipart chunks to object storage. An event starts processing: inspection and validation, splitting into segments of a few seconds, parallel transcoding of each segment into a ladder of resolutions and bitrates, packaging into HLS and DASH with manifests, thumbnail and subtitle generation, and content checks. Outputs go to object storage behind the CDN; the metadata service marks the video ready.">
+      {{VIDEO}}
+    </svg>
+    <figcaption><b>Figure 25.1 — Upload and transcoding pipeline.</b> Segments are transcoded in parallel, so a long video is ready in minutes rather than hours.</figcaption>
+  </figure>
+  <ol>
+    <li>Resumable multipart upload of the original to object storage (Chapter 13).</li>
+    <li>Inspection: codec, duration, resolution, corruption; reject invalid files early.</li>
+    <li>Split into segments (e.g. 2–6 s, aligned to keyframes) and transcode each into a <b>bitrate ladder</b> (for example 240p at 0.4 Mbit/s up to 1080p at 5 Mbit/s and 4K for some content), in parallel on a worker fleet or a managed transcoding service. A 1-hour video split into 900 segments × 6 renditions is 5,400 independent jobs.</li>
+    <li>Package into HLS and DASH (segments plus manifest playlists), with encryption and DRM for premium content.</li>
+    <li>Generate thumbnails, previews, subtitles (speech recognition) and run content moderation.</li>
+    <li>Mark ready; popular creators' videos may be pre-warmed in the CDN.</li>
+  </ol>
+  <p>Jobs are idempotent and tracked per video and segment, so failed segments are retried individually. Compute is the main processing cost; spot instances suit it well because jobs are short and retriable. Codec choice trades compute for bandwidth: AV1 and HEVC save 30–50 % bandwidth compared with H.264 at similar quality, at a much higher encoding cost, so platforms encode popular videos in expensive codecs and long-tail videos only in H.264.</p>
+
+  <h3>25.3 Playback</h3>
+  <p>The player downloads the manifest, then segments, measuring throughput and buffer level; <b>adaptive bitrate (ABR)</b> logic picks the rendition for each next segment, dropping quality instead of stalling when bandwidth falls. Startup is fast when the first segments are small and low quality and come from a nearby edge. Playback APIs return signed manifest URLs (for access control and to stop hotlinking), and the player reports quality-of-experience metrics (startup time, rebuffer ratio, bitrate) which are the SLIs of a video service.</p>
+
+  <h3>25.4 CDN strategy</h3>
+  <p>View counts follow a long tail: a small fraction of videos produce most traffic and stay in edge caches; the long tail misses edges and is served from regional mid-tier caches or the origin. A tiered cache (edge → regional shield → origin) protects the origin; request collapsing at the shield ensures one origin fetch per segment even when thousands of edges miss simultaneously, which matters at the start of a live event or a premiere. Multi-CDN setups steer traffic between providers by price and performance.</p>
+
+  <h3>25.5 Live streaming</h3>
+  <p>Live adds a real-time constraint: the broadcaster sends a stream (RTMP, SRT or WebRTC) to an ingest server, which transcodes on the fly into the ladder and publishes short segments (1–2 s for low-latency HLS) that the CDN distributes; end-to-end latency ranges from about 2–5 s (low-latency HLS/DASH) to under 1 s with WebRTC. Ingest must be redundant (backup ingest point), and transcoding capacity is reserved per live channel.</p>
+
+  <h3>25.6 Metadata, counts and recommendations</h3>
+  <p>Video metadata, channels and comments are ordinary database workloads. View counts are high-rate increments: aggregated in a stream processor and written periodically (exact billing-grade counts for monetised views are computed separately with fraud filtering). Recommendations drive most viewing on large platforms and are a machine-learning system of their own (Book 11).</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>100 M views/day at 3 Mbit/s ≈ 3 Tbit/s average egress: delivery is a CDN problem.</li>
+    <li>Segment-parallel transcoding into a bitrate ladder, packaged as HLS/DASH, with idempotent per-segment jobs.</li>
+    <li>ABR players trade quality for continuity; QoE metrics (startup, rebuffering) are the SLIs.</li>
+    <li>Tiered caches with request collapsing protect the origin; live streaming adds real-time ingest and transcoding.</li>
+  </ul></div>
+  <div class="ex"><h4>Real-life exercises</h4><ol>
+    <li>An internal training platform for 2,000 employees hosts 500 videos. Which parts of this design are needed?</li>
+    <li>Estimate transcoding compute for 500,000 ten-minute uploads/day if transcoding one minute of video into the full ladder takes 2 CPU-minutes.</li>
+    <li>A premiere of a popular show starts at 20:00 and the origin collapses. Why, and how to prevent it?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>A managed video service or simple pipeline: upload to object storage, a managed transcoding job into 3–4 renditions with HLS, delivery through a CDN with signed URLs, a small metadata database. No custom ABR research, multi-CDN or live infrastructure.</li>
+    <li>5 M video-minutes × 2 CPU-minutes = 10 M CPU-minutes/day ≈ 6,940 CPU cores busy continuously (more at peaks): a strong case for spot capacity, efficient codecs only for popular content, and hardware encoders.</li>
+    <li>All edges miss the first segments simultaneously and request them from the origin (thundering herd). Pre-warm the CDN with the first segments, use an origin shield with request collapsing, and stagger client start slightly.</li>
+  </ol></div>
+</div></section>

@@ -527,3 +527,72 @@ def _chat():
     o.append(path('M250,90 L250,105 L398,150', 'ld', 'a')); o.append(T(190, 115, 'ack seq', 's'))
     return ''.join(o)
 R['CHAT'] = _chat()
+
+# ---------- Ch22 ----------
+def _feeds():
+    o = []
+    for i, t in enumerate(('Push (on write)', 'Pull (on read)', 'Hybrid')):
+        x = 20 + i * 295; o.append(T(x + 130, 20, t, 'bd', 'middle'))
+        if i == 0:
+            o.append(card(x, 40, 100, 44, 'Ana posts', [], 'h'))
+            for k in range(3):
+                o.append(card(x + 160, 34 + k * 56, 100, 44, f'feed F{k + 1}', [], 't')); o.append(line(x + 100, 62, x + 158, 56 + k * 56, 'lh', 'ah'))
+            o.append(T(x, 230, 'read = 1 lookup; post = N inserts', 's'))
+        if i == 1:
+            for k in range(3):
+                o.append(card(x, 34 + k * 56, 110, 44, f'timeline A{k + 1}', [], 'b')); o.append(line(x + 110, 56 + k * 56, x + 168, 112, 'lt', 'at'))
+            o.append(card(x + 170, 90, 100, 44, 'reader', ['merge'], 'tf'))
+            o.append(T(x, 230, 'post = 1 write; read = N lookups', 's'))
+        if i == 2:
+            o.append(card(x, 40, 120, 44, 'feed (pushed)', [], 't')); o.append(card(x, 120, 120, 44, 'celebrity timelines', [], 'b'))
+            o.append(card(x + 170, 80, 100, 44, 'reader', ['merge'], 'tf'))
+            o.append(line(x + 120, 62, x + 168, 98, 'lt', 'at')); o.append(line(x + 120, 142, x + 168, 112, 'lt', 'at'))
+            o.append(T(x, 230, 'push ordinary authors, pull the top ones', 's'))
+    return ''.join(o)
+R['FEEDS'] = _feeds()
+
+# ---------- Ch23 ----------
+def _trie():
+    o = []
+    nodes = {'': (450, 30, 'root'), 'c': (450, 85, 'c'), 'ca': (450, 140, 'ca'), 'car': (330, 195, 'car'), 'cat': (640, 195, 'cat'),
+             'card': (180, 255, 'card'), 'care': (330, 255, 'care'), 'cart': (480, 255, 'cart')}
+    edges = [('', 'c'), ('c', 'ca'), ('ca', 'car'), ('ca', 'cat'), ('car', 'card'), ('car', 'care'), ('car', 'cart')]
+    for a, b in edges: o.append(line(nodes[a][0], nodes[a][1] + 14, nodes[b][0], nodes[b][1] - 14, 'l', None))
+    for k, (x, y, lab) in nodes.items():
+        o.append(box(x - 32, y - 14, 64, 28, 'tf' if k in ('ca', 'car') else 't', 6)); o.append(T(x, y + 4, lab, tc('tf' if k in ('ca', 'car') else 't', 'bd'), 'middle'))
+    o.append(card(560, 110, 200, 56, 'top-3 at "ca"', ['car 940 · card 610 · cat 590'], 'b'))
+    o.append(card(40, 150, 200, 56, 'top-3 at "car"', ['car 940 · card 610 · cart 300'], 'b'))
+    return ''.join(o)
+R['TRIE'] = _trie()
+
+def _typeahead():
+    s, xs, w = flow([('Browser', ['debounce, cache'], 'w'), ('CDN', ['short prefixes'], 't'),
+                     ('Suggest servers', ['index in memory'], 'tf'), ('Snapshot store', ['versioned index'], 'b'),
+                     ('Build pipeline', ['logs + names'], 't')], 40, 70)
+    o = [s, T(xs[3], 150, 'servers load snapshots; builds publish new versions', 's')]
+    return ''.join(o)
+R['TYPEAHEAD'] = _typeahead()
+
+# ---------- Ch24 ----------
+R['SYNC'] = seq(['Laptop', 'Metadata service', 'Block storage', 'Phone'], [
+    ('note', 0, 'edit → chunk + hash'),
+    (0, 1, 'which of h1..h9 are missing?', 'l'),
+    (1, 0, 'missing: h4, h7', 'lt'),
+    (0, 2, 'upload h4, h7', 'lt'),
+    (0, 1, 'commit v8 (parent v7)', 'l'),
+    ('note', 1, 'journal seq 5121'),
+    (1, 3, 'notify: namespace changed', 'lh'),
+    (3, 1, 'entries after cursor 5120', 'l'),
+    (3, 2, 'download h4, h7 only', 'lt')], 340)
+
+# ---------- Ch25 ----------
+def _video():
+    s, xs, w = flow([('Upload', ['resumable'], 'w'), ('Inspect', ['validate'], 'b'), ('Split', ['segments'], 'b'),
+                     ('Transcode', ['ladder, parallel'], 'tf'), ('Package', ['HLS / DASH'], 't'), ('CDN', ['edge → shield'], 'tf')], 40, 64)
+    o = [s]
+    for k, r in enumerate(('240p', '480p', '720p', '1080p')):
+        o.append(box(xs[3] + 6, 130 + k * 30, w - 12, 24, 'h', 4)); o.append(T(xs[3] + w / 2, 147 + k * 30, r, 's', 'middle'))
+    o.append(card(xs[1], 150, w * 2 + 26, 50, 'Thumbnails, subtitles, moderation', [], 'b'))
+    o.append(T(20, 280, 'each segment × rendition is an idempotent job; a 1-hour video ≈ 5,400 jobs', 's'))
+    return ''.join(o)
+R['VIDEO'] = _video()

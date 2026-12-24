@@ -1,0 +1,65 @@
+
+<!-- ================= CHAPTER 22 ================= -->
+<section class="chapter" id="ch22"><div class="wrap">
+  <span class="chno">Part IV · Designs worked end to end · Chapter 22</span>
+  <h2 class="ch">News feed</h2>
+  <p class="pre"><b>Read first:</b> Chapters 6, 8, 10 and 21.</p>
+  <p class="lead">A feed shows each user recent posts from accounts they follow, ranked and paginated: the home screen of social networks, but also activity streams in project tools and ERPs ("what changed in my team's orders today"). The core decision is when to assemble feeds: when posts are written (fan-out on write) or when feeds are read (fan-out on read). A simulation with a realistic follower distribution shows why large systems use both.</p>
+
+  <h3>22.1 Requirements</h3>
+  <ul>
+    <li>Users post (text, images); follow others; read a home feed of followed accounts' posts, newest or ranked, with infinite scroll.</li>
+    <li>Feed load p99 under 300 ms; a new post appears in followers' feeds within a few seconds (eventual consistency is fine); the author sees their own post immediately.</li>
+    <li>1 million daily users in the simulation below (the method scales to hundreds of millions); 0.5 posts and 20 feed reads per user per day.</li>
+  </ul>
+
+  <h3>22.2 Two strategies</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 270" role="img" aria-label="Fan-out on write versus fan-out on read. On write: when Ana posts, a worker inserts the post id into the feed list of each of her followers; reading a feed is a single lookup of a precomputed list. On read: posts are stored only in each author's timeline; reading a feed fetches the recent posts of every followed account and merges them. Hybrid: ordinary authors are pushed, celebrities are pulled and merged at read time.">
+      {{FEEDS}}
+    </svg>
+    <figcaption><b>Figure 22.1 — Push, pull and hybrid feeds.</b> Push moves work to post time; pull moves it to read time; the hybrid avoids the worst case of each.</figcaption>
+  </figure>
+  <p><b>Fan-out on write (push)</b>: when a user posts, a background job appends the post id to a stored feed list (in a cache or key-value store) for every follower. Reading a feed is a single cheap lookup. <b>Fan-out on read (pull)</b>: posts are stored per author; reading a feed queries the recent posts of every followed account and merges them. Writes are cheap, reads expensive.</p>
+  <p>Follower counts in real networks are extremely skewed. The lab draws follower counts from a heavy-tailed distribution for 1 million users:</p>
+  {{F:fanout}}
+  <p>The median user has 35 followers, but the largest account has nearly a million, and the top 100 accounts hold 11 % of all follow edges. Pure push performs 53 million feed inserts per day, mostly harmless, except that a single post by the largest account requires a million inserts at once, delaying that post for its followers and loading the feed store in bursts. Pure pull performs 2.1 billion timeline lookups per day (each feed read touches about 106 followed timelines), forty times more operations, all on the latency-sensitive read path. The <b>hybrid</b> pushes posts from ordinary accounts (47 million inserts/day) and pulls the top accounts at read time; each read merges its precomputed list with about 12 celebrity timelines, which are hot and therefore cached.</p>
+
+  <h3>22.3 Data model</h3>
+  <ul>
+    <li><code>posts(post_id, author_id, created_at, body, media_refs)</code> partitioned by post id; <code>timeline_by_author(author_id, created_at DESC, post_id)</code>.</li>
+    <li><code>follows(follower_id, followee_id)</code> and the reverse <code>followers(followee_id, follower_id)</code>, partitioned respectively; follower lists of huge accounts are paginated.</li>
+    <li><code>feed(user_id) → list of (post_id, score)</code> capped at a few hundred to a thousand entries in a cache or key-value store (older pages fall back to pull).</li>
+  </ul>
+  <p>Feeds hold ids, not post content; the read path fetches post bodies and author profiles in batch from caches ("hydration"). Edits and deletions then need no feed updates; a deleted post is filtered during hydration.</p>
+
+  <h3>22.4 Ranking</h3>
+  <p>Chronological feeds sort by time. Ranked feeds retrieve a few hundred candidates (from the push list, celebrity timelines, and recommendations), score them with a model using features such as the author relationship, engagement, recency and content type, then apply rules (diversity, no more than two posts in a row from one author). Ranking runs at read time within the latency budget; scores of popular posts can be precomputed. Ranking changes are evaluated with A/B tests on engagement and on long-term retention, not just clicks.</p>
+
+  <h3>22.5 Pagination and consistency</h3>
+  <p>Feed pages use cursors (Chapter 3): for chronological feeds the cursor is (created_at, post_id); for ranked feeds the server stores the ranked candidate list for the session briefly and pages through it, so new posts arriving at the top do not shift pages (they are shown with a "new posts" banner). The author's own new post is inserted into their feed synchronously (read-your-writes), while followers receive it asynchronously.</p>
+
+  <h3>22.6 Failure and growth</h3>
+  <ul>
+    <li>Fan-out workers lag: posts appear late but nothing breaks; the SLI is "share of posts delivered to 99 % of followers within 10 s".</li>
+    <li>Feed cache lost: feeds can be rebuilt by pull for active users on demand (each rebuild is expensive, so rebuild lazily and rate-limit).</li>
+    <li>Inactive users: do not push to users who have not opened the app for 30 days; rebuild their feed by pull when they return. This alone removes a large share of push work.</li>
+  </ul>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Push precomputes feeds at write time; pull assembles them at read time.</li>
+    <li>With heavy-tailed followers (median 35, max ~1 M), pure push has huge single-post bursts; pure pull costs 2.1 B lookups/day; the hybrid pushes ordinary accounts and pulls ~12 celebrity timelines per read.</li>
+    <li>Feeds store ids; hydration fetches content; ranking uses candidates and a model within the latency budget.</li>
+    <li>Cursor or snapshot pagination, read-your-writes for authors, skip pushing to inactive users.</li>
+  </ul></div>
+  <div class="ex"><h4>Real-life exercises</h4><ol>
+    <li>Design an activity feed for an ERP: "events on orders, invoices and tasks I follow or that belong to my team". How does it differ from a social feed?</li>
+    <li>Where is the threshold between "push" and "pull" accounts, and should it be fixed?</li>
+    <li>A user unfollows an account. What happens to posts already in their feed?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Events come from domain event streams (OrderShipped, InvoicePaid) rather than user posts; audiences are determined by permissions and team membership, which change; correctness of access matters more than ranking. Push per user is fine (teams are small), but each feed read must re-check permissions during hydration, and events are kept per tenant with retention rules.</li>
+    <li>Choose by cost: push when followers × post rate is below a threshold (e.g. 10,000–100,000 followers), pull above; make it dynamic per account (accounts crossing the threshold switch mode) and consider activity (an account with 50,000 followers posting once a month can be pushed).</li>
+    <li>Filter them at read time using the current follow set during hydration (cheap check), and optionally remove them lazily from the stored feed list; future posts are not pushed because the follower list no longer contains the user.</li>
+  </ol></div>
+</div></section>

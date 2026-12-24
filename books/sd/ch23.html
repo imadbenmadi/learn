@@ -1,0 +1,62 @@
+
+<!-- ================= CHAPTER 23 ================= -->
+<section class="chapter" id="ch23"><div class="wrap">
+  <span class="chno">Part IV · Designs worked end to end · Chapter 23</span>
+  <h2 class="ch">Typeahead and autocomplete</h2>
+  <p class="pre"><b>Read first:</b> Chapters 6 and 12.</p>
+  <p class="lead">Typeahead suggests completions while the user types: search queries, product names, customer names in an ERP form, addresses. Each keystroke is a request, and suggestions must appear within the time between keystrokes (about 100 ms end to end), so the design is about precomputing ranked suggestions per prefix and serving them from memory close to the user.</p>
+
+  <h3>23.1 Requirements</h3>
+  <ul>
+    <li>Return the top 5–10 completions for a prefix, ranked by popularity (and optionally personalisation and freshness).</li>
+    <li>p99 under 50 ms server time; suggestions update within minutes to hours as popularity changes (hours are acceptable for query suggestions; product names must appear soon after creation).</li>
+    <li>Scale: 10 million searches per day, ~6 keystrokes each ≈ 60 million suggestion requests/day ≈ 700/s average, peaks of 5,000/s.</li>
+    <li>Filter offensive or forbidden suggestions; respect tenant boundaries in B2B systems.</li>
+  </ul>
+
+  <h3>23.2 Data structure: a trie with top-k per node</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 280" role="img" aria-label="A trie for the words car, card, care, cart and cat. Each node stores a prefix and the precomputed top completions for that prefix with their scores; for example the node for ca stores car 940, card 610, cat 590; the node car stores car 940, card 610, cart 300. A lookup walks the prefix characters and returns the stored list without exploring the subtree.">
+      {{TRIE}}
+    </svg>
+    <figcaption><b>Figure 23.1 — Trie with cached top-k.</b> Each node stores its best completions, so a lookup costs only the length of the prefix.</figcaption>
+  </figure>
+  <p>A <b>trie</b> stores strings character by character; all completions of a prefix are in the subtree under the prefix node. Finding the top completions by exploring the subtree is too slow for short prefixes ("a" has millions of descendants), so each node stores its precomputed <b>top-k list</b>. A lookup walks at most the prefix length and returns the stored list: effectively O(length of prefix). Memory grows with the number of nodes times k; for very large vocabularies, a simpler structure works too: a key-value map from every prefix (up to, say, 20 characters) to its top-k list, which is easy to shard and cache.</p>
+
+  <h3>23.3 Building the index</h3>
+  <p>Suggestions come from data: past queries (counted from search logs), product and entity names, and curated lists. A batch or streaming job aggregates counts with time decay (a query popular last week counts more than one popular last year), filters blocked terms and rare queries (privacy: a query typed by one person may contain personal data, so only queries seen from many distinct users are eligible), builds the prefix → top-k structure, and publishes a new versioned snapshot. Servers load snapshots into memory and switch atomically. For entities that must appear quickly (a new product), a small real-time index is merged with the snapshot at query time.</p>
+
+  <h3>23.4 Serving</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 230" role="img" aria-label="Typeahead serving path. The browser debounces keystrokes and caches responses per prefix. Requests go to the CDN, which caches popular short prefixes, then to suggestion servers holding the prefix index in memory, sharded by prefix. A build pipeline aggregates search logs and entity names into new index snapshots stored in object storage, which servers load.">
+      {{TYPEAHEAD}}
+    </svg>
+    <figcaption><b>Figure 23.2 — Typeahead serving.</b> Clients debounce and cache, the CDN serves short popular prefixes, servers answer from memory.</figcaption>
+  </figure>
+  <ul>
+    <li><b>Client</b>: debounce (wait ~50–100 ms after the last keystroke before sending), cancel outdated requests, cache results per prefix, and filter locally when the user continues typing within already-returned results.</li>
+    <li><b>CDN</b>: short prefixes are few and very popular; responses for global (non-personalised) suggestions are cacheable for minutes.</li>
+    <li><b>Servers</b>: hold the index in memory; shard by prefix range if it does not fit one machine, replicate for throughput.</li>
+    <li><b>Personalisation</b>: merge global suggestions with the user's recent searches (stored per user) at the server or on the device.</li>
+  </ul>
+
+  <h3>23.5 Typeahead in business applications</h3>
+  <p>In an ERP, typeahead over customers, products or accounts usually runs on the search engine (Chapter 12) with prefix or edge-n-gram fields, filtered by tenant and permissions, rather than on a global trie. Ranking can favour recently used records by this user. Exact identifiers (tax ids, barcodes) bypass fuzzy matching. At ERP scale (thousands of users, millions of records per tenant) this meets latency targets without a custom index.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Precompute top-k completions per prefix (trie nodes or a prefix → list map) so lookups cost O(prefix length).</li>
+    <li>Build from aggregated, time-decayed, filtered data; publish versioned snapshots; merge a small real-time index for new entities.</li>
+    <li>Debounce and cache on the client, cache short prefixes at the CDN, serve from memory.</li>
+    <li>Business typeahead uses the search engine with tenant and permission filters.</li>
+  </ul></div>
+  <div class="ex"><h4>Real-life exercises</h4><ol>
+    <li>Why must query suggestions exclude queries typed by very few users?</li>
+    <li>Estimate the memory for a prefix map with 50 million distinct prefixes, each storing 10 suggestions of 20 bytes plus overhead.</li>
+    <li>Product managers want new trending queries to appear within 5 minutes. What changes?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Rare queries may contain personal or confidential data (names, phone numbers, medical terms) and could leak one user's searches to others; a minimum count of distinct users (k-anonymity style) and blocklists prevent this.</li>
+    <li>50 M × (10 × 20 B + ~100 B of key and structure overhead) ≈ 50 M × 300 B = 15 GB: too large to replicate cheaply to every edge but fine sharded over a few servers (or store ids of suggestions instead of strings to cut it).</li>
+    <li>Add a streaming pipeline counting queries per prefix in sliding windows (e.g. last 15 minutes) and a small "trending" index merged at query time, with stricter abuse filtering, since streaming makes manipulation easier.</li>
+  </ol></div>
+</div></section>

@@ -1,0 +1,66 @@
+
+<!-- ================= CHAPTER 24 ================= -->
+<section class="chapter" id="ch24"><div class="wrap">
+  <span class="chno">Part IV · Designs worked end to end · Chapter 24</span>
+  <h2 class="ch">File sync and storage (Dropbox-style)</h2>
+  <p class="pre"><b>Read first:</b> Chapters 9, 13 and 21.</p>
+  <p class="lead">A file-sync service keeps folders identical across a user's devices and shared with other users: edit a file on the laptop, and it appears on the phone. The design separates file contents (chunks in object storage, deduplicated by hash) from metadata (a versioned tree of files per user), and uses change journals so devices synchronise only what changed. Conflicts and offline edits are part of normal operation.</p>
+
+  <h3>24.1 Requirements</h3>
+  <ul>
+    <li>Upload, download, sync across devices, share folders, version history (restore old versions for 30–180 days), offline edits that sync later.</li>
+    <li>Large files (GBs) and many small files; resumable transfers; bandwidth-efficient updates (a small edit should not re-upload a 2 GB file).</li>
+    <li>Never lose data; detect and preserve conflicting edits.</li>
+    <li>Scale: 50 million users, 500 PB stored, 1 billion file changes per day.</li>
+  </ul>
+
+  <h3>24.2 Chunking and deduplication</h3>
+  <p>Files are split into chunks (for example 4 MB, or content-defined chunks whose boundaries are found by a rolling hash so an insertion in the middle shifts only nearby chunks). Each chunk is identified by its SHA-256 hash and stored once in object storage (content addressing, Chapter 13). A file version is a list of chunk hashes. Uploading a modified file means hashing its chunks locally, asking the server which hashes it does not have, and uploading only those. Identical files across users are stored once, which saves a large fraction of storage for common files (installers, shared documents), though cross-user deduplication can leak information ("does anybody have this file?") and is sometimes limited to within an account.</p>
+
+  <h3>24.3 Metadata</h3>
+  <pre><code>files(namespace_id, path, file_id, latest_version, is_deleted)
+versions(file_id, version, chunk_hashes[], size, modified_at, device_id, parent_version)
+journal(namespace_id, seq, file_id, version, op)          <span class="c">-- ordered change log per namespace</span>
+chunks(hash, size, storage_key, refcount)</code></pre>
+  <p>A <b>namespace</b> is a user's root or a shared folder. Each change appends to the namespace's journal with an increasing sequence number. Metadata is relational and partitioned by namespace: operations within one namespace (rename a folder, move files) are transactions on one partition, which is why namespaces are the partition unit.</p>
+
+  <h3>24.4 Sync protocol</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 320" role="img" aria-label="Sync between two devices. The laptop edits a file, computes chunk hashes, asks the metadata service which chunks are missing, uploads them to block storage, then commits a new version with its base version. The metadata service appends to the namespace journal and notifies subscribed devices. The phone, notified, requests journal entries after its cursor, downloads the new chunk list and fetches only chunks it lacks.">
+      {{SYNC}}
+    </svg>
+    <figcaption><b>Figure 24.1 — Sync protocol.</b> Content moves as chunks; metadata moves as ordered journal entries; devices keep a cursor.</figcaption>
+  </figure>
+  <ol>
+    <li>The client detects a local change (file-system watcher), chunks and hashes the file.</li>
+    <li>It asks which chunks are missing and uploads them (in parallel, resumable).</li>
+    <li>It <b>commits</b> the new version, stating the version it was based on (<code>parent_version</code>). If the server's latest version is still the parent, the commit succeeds (optimistic concurrency, Chapter 3) and a journal entry is appended.</li>
+    <li>Other devices hold a long-poll or WebSocket subscription; on notification they fetch journal entries after their cursor, then download missing chunks and update local files atomically (write to a temporary file, then rename).</li>
+  </ol>
+
+  <h3>24.5 Conflicts</h3>
+  <p>If two devices edited the same parent version offline, the second commit fails the parent check. The system does not choose a winner silently: it keeps both, saving the second as "report (Laptop's conflicted copy 2027-01-12).docx". Folder operations (rename on one device, add a file inside on another) are resolved by the server applying operations to the tree in journal order. Collaborative editors avoid file-level conflicts altogether by merging operations (Chapter 35); file sync deals with opaque files.</p>
+
+  <h3>24.6 Storage and durability</h3>
+  <p>Chunks live in object storage or a custom block store with erasure coding across zones. Reference counts (or periodic mark-and-sweep from the versions table) allow garbage collection of chunks no longer referenced by any version within the retention period; garbage collection is delayed and conservative, because deleting a chunk still referenced is data loss. Version history makes ransomware recovery possible: restore the namespace to a point in time.</p>
+
+  <h3>24.7 Scale numbers</h3>
+  <p>1 billion changes/day ≈ 11,600 commits/s average; each touches one namespace partition. Notification fan-out is per namespace to its devices (a shared folder with 1,000 members is the worst case, handled like a large group chat in Chapter 21). Bandwidth is dominated by chunk transfers, served directly from storage with signed URLs and from CDN caches for popular shared files.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Files are lists of content-addressed chunks; only missing chunks are uploaded; identical chunks are stored once.</li>
+    <li>Metadata is a per-namespace versioned tree with an ordered journal; namespaces are the partition unit.</li>
+    <li>Commits use the parent version for optimistic concurrency; devices sync by journal cursor and notifications.</li>
+    <li>Conflicts keep both versions; garbage collection of chunks is delayed and conservative.</li>
+  </ul></div>
+  <div class="ex"><h4>Real-life exercises</h4><ol>
+    <li>A user appends one line to a 1 GB log file. With fixed 4 MB chunks, what is uploaded? With content-defined chunks, if a line is inserted at the beginning?</li>
+    <li>Design an "ERP document attachments" feature with version history but no device sync. Which parts of this design are needed?</li>
+    <li>Why must the client write the downloaded file to a temporary path and rename it?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Appending changes only the last chunk (and maybe adds one), so ~4–8 MB is uploaded. Inserting at the beginning shifts every fixed-size chunk boundary, re-uploading almost the whole file; content-defined chunking resynchronises boundaries after the insertion, so only the first chunk or two change.</li>
+    <li>Object storage for content (whole files are fine, chunking optional), a versions table per attachment with parent version for concurrent-edit detection, retention and audit; no journal cursors, file watchers or device notifications.</li>
+    <li>So that other programs never see a half-written file and a crash during download leaves the old version intact; rename is atomic on the same file system.</li>
+  </ol></div>
+</div></section>
