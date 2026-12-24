@@ -20,6 +20,6 @@ for (const [name, f] of [['splitBuggy', splitBuggy], ['splitFixed', splitFixed]]
       if (!prop(f, t, n)) { const [st, sn] = shrink(prop, f, t, n);
         result = `FAILED at case ${i}: (${t}, ${n}) -> shrunk to (${st}, ${sn}) = [${f(st, sn)}]`; break; }
     }
-    console.log(`${name.padEnd(11)} ${pname.padEnd(26)} ${result}`);
+    console.log(`${name.padEnd(11)} ${pname.padEnd(26)}\n   ${result}`);
   }
 }

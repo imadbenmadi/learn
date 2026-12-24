@@ -1,2 +1,2 @@
-weak   suite: original passes = true, line+branch coverage 100 %, mutants killed 7/14 (50 %)
-strong suite: original passes = true, line+branch coverage 100 %, mutants killed 14/14 (100 %)
+weak   suite: passes unmutated code: true, mutants killed 7/14 (50 %)
+strong suite: passes unmutated code: true, mutants killed 14/14 (100 %)

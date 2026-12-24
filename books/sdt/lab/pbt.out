@@ -1,4 +1,8 @@
-splitBuggy  parts sum to the total     FAILED at case 1: (157, 15) -> shrunk to (1, 2) = [1,1]
-splitBuggy  parts differ by at most 1  passed 1,000 random cases
-splitFixed  parts sum to the total     passed 1,000 random cases
-splitFixed  parts differ by at most 1  passed 1,000 random cases
+splitBuggy  parts sum to the total
+   FAILED at case 1: (157, 15) -> shrunk to (1, 2) = [1,1]
+splitBuggy  parts differ by at most 1
+   passed 1,000 random cases
+splitFixed  parts sum to the total
+   passed 1,000 random cases
+splitFixed  parts differ by at most 1
+   passed 1,000 random cases

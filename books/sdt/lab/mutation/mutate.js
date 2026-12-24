@@ -11,6 +11,6 @@ const passes = (suite, f) => { try { suite(f, (a, b) => { if (a !== b) throw 0; 
 for (const name of ['weak', 'strong']) {
   const suite = require(`./${name}.tests.js`);
   const killed = mutants.filter(m => !passes(suite, load(m))).length;
-  console.log(`${name.padEnd(6)} suite: original passes = ${passes(suite, load(src))}, line+branch coverage 100 %, ` +
+  console.log(`${name.padEnd(6)} suite: passes unmutated code: ${passes(suite, load(src))}, ` +
               `mutants killed ${killed}/${mutants.length} (${Math.round(100 * killed / mutants.length)} %)`);
 }
