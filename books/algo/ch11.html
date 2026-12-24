@@ -1,0 +1,86 @@
+
+<!-- ================= CHAPTER 11 ================= -->
+<section class="chapter" id="ch11"><div class="wrap">
+  <span class="chno">Part II · Data structures · Chapter 11</span>
+  <h2 class="ch">Balanced trees and B-trees</h2>
+  <p class="pre"><b>Read first:</b> Chapter 10. Book 4 explains database B-tree pages and LSM trees.</p>
+  <p class="lead">Balanced search trees guarantee O(log n) height regardless of insertion order by restructuring themselves with rotations. Java's <code>TreeMap</code> is a red-black tree; databases and file systems use B-trees, whose wide nodes match disk pages. This chapter explains rotations, AVL and red-black invariants at the level needed to use and reason about them, and why B-trees dominate storage.</p>
+
+  <h3>11.1 Rotations</h3>
+  <p>A <b>rotation</b> restructures three nodes locally while keeping the BST order: a right rotation at node y with left child x makes x the parent of y, moving x's right subtree to become y's left subtree. Rotations are O(1) pointer changes and are the building block of all balanced binary trees.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 230" role="img" aria-label="Right rotation. Before: y is the root with left child x and right subtree C; x has subtrees A and B. After: x is the root with left subtree A and right child y; y has subtrees B and C. The in-order sequence A, x, B, y, C is unchanged.">
+      {{ROTATE}}
+    </svg>
+    <figcaption><b>Figure 11.1 — Right rotation.</b> The in-order sequence A x B y C is preserved; the height of the left side decreases by one.</figcaption>
+  </figure>
+  <div class="lang">Java</div>
+  <pre><code>static N rotateRight(N y) {         <span class="c">// returns the new subtree root</span>
+    N x = y.left;
+    y.left = x.right;                  <span class="c">// subtree B moves across</span>
+    x.right = y;
+    update(y); update(x);              <span class="c">// recompute heights (AVL) or sizes, children first</span>
+    return x;
+}</code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>function rotateRight(y) { const x = y.left; y.left = x.right; x.right = y; update(y); update(x); return x; }
+function rotateLeft(x)  { const y = x.right; x.right = y.left; y.left = x; update(x); update(y); return y; }</code></pre>
+
+  <h3>11.2 AVL trees</h3>
+  <p>An AVL tree stores each node's height and keeps the <b>balance factor</b> (height of left subtree − height of right subtree) in {−1, 0, +1} for every node. After an insertion or deletion, nodes on the path back to the root are checked; an imbalance of ±2 is fixed by one rotation (left-left or right-right cases) or two rotations (left-right or right-left cases). The height stays below about 1.44 log<sub>2</sub> n, giving O(log n) operations with fast lookups.</p>
+  <div class="lang">JavaScript</div>
+  <pre><code>const h = (n) =&gt; (n ? n.height : -1);
+function update(n) { n.height = 1 + Math.max(h(n.left), h(n.right)); }
+function balance(n) {
+  update(n);
+  const bf = h(n.left) - h(n.right);
+  if (bf &gt; 1) { if (h(n.left.left) &lt; h(n.left.right)) n.left = rotateLeft(n.left); return rotateRight(n); }
+  if (bf &lt; -1) { if (h(n.right.right) &lt; h(n.right.left)) n.right = rotateRight(n.right); return rotateLeft(n); }
+  return n;
+}
+function insert(n, key) {
+  if (!n) return { key, left: null, right: null, height: 0 };
+  if (key &lt; n.key) n.left = insert(n.left, key); else if (key &gt; n.key) n.right = insert(n.right, key); else return n;
+  return balance(n);                                   <span class="c">// rebalance on the way back up</span>
+}</code></pre>
+
+  <h3>11.3 Red-black trees</h3>
+  <p>A red-black tree colours each node red or black and maintains: the root is black; no red node has a red child; every path from a node to its descendant leaves has the same number of black nodes. These rules guarantee height ≤ 2 log<sub>2</sub>(n + 1). Insertions and deletions fix violations with recolouring and at most a few rotations, so updates restructure less than AVL trees at the cost of slightly taller trees. Java's <code>TreeMap</code>/<code>TreeSet</code>, the treeified buckets of <code>HashMap</code> (Chapter 9) and the Linux kernel's schedulers use red-black trees. Implementations are intricate; in practice, use the library.</p>
+
+  <h3>11.4 B-trees</h3>
+  <p>On disk or SSD, reading one page (4–16 KB) costs about as much as reading one byte, so a binary tree with one key per node wastes almost every read. A <b>B-tree</b> of order m stores up to m − 1 sorted keys and m children per node, sized to fill a page. With hundreds of keys per node, the height is log<sub>m</sub> n: a billion keys fit in a B-tree of height 4 with m ≈ 200, so any key is found in about 4 page reads, and the top levels are usually cached in memory.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 250" role="img" aria-label="A B+ tree. The root page holds separator keys 30 and 60. Three internal or leaf pages below hold keys 5 10 20, 30 40 50, and 60 70 80 90. Leaf pages are linked left to right so a range scan from 40 to 75 descends once, then follows the leaf links.">
+      {{BTREE}}
+    </svg>
+    <figcaption><b>Figure 11.2 — A B+ tree.</b> Wide nodes keep the tree shallow; linked leaves make range scans sequential.</figcaption>
+  </figure>
+  <p>Nodes split when full (the middle key moves up) and merge or borrow when too empty, keeping all leaves at the same depth. The <b>B+ tree</b> variant used by PostgreSQL, MySQL InnoDB, SQLite and most file systems stores all values in leaves and links leaves together, so range scans (<code>WHERE created_at BETWEEN …</code>) descend once and then read leaves sequentially. This is why database indexes support equality, ranges, sorting and prefix searches (Book 4 shows real B-tree pages).</p>
+
+  <h3>11.5 Choosing an ordered structure</h3>
+  <table class="stack">
+    <tr><th>Need</th><th>Structure</th></tr>
+    <tr><td>Ordered map in memory, Java</td><td><code>TreeMap</code> (red-black)</td></tr>
+    <tr><td>Ordered map in JavaScript</td><td>library (e.g. a B-tree or red-black tree package), or a sorted array with binary search if updates are rare</td></tr>
+    <tr><td>Concurrent ordered map</td><td><code>ConcurrentSkipListMap</code> (skip list: probabilistic balancing, Chapter 25)</td></tr>
+    <tr><td>On-disk index</td><td>B+ tree (relational databases), LSM tree for write-heavy stores</td></tr>
+    <tr><td>Few updates, many lookups</td><td>sorted array + binary search: cache-friendly and compact</td></tr>
+  </table>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Rotations restructure locally while preserving order; they rebalance binary trees in O(1).</li>
+    <li>AVL keeps balance factors in {−1, 0, 1} (height ≤ 1.44 log n); red-black trees use colour rules (height ≤ 2 log n) and back TreeMap.</li>
+    <li>B-trees store many keys per page: height log<sub>m</sub> n (about 4 for a billion keys); B+ trees link leaves for range scans and power database indexes.</li>
+    <li>Use library trees; sorted arrays suffice for read-mostly data.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Insert 1, 2, 3 into an empty AVL tree and show the rotation that happens.</li>
+    <li>Estimate the height of a B+ tree with 500 keys per node for 10 billion rows.</li>
+    <li>Why can a database answer <code>ORDER BY created_at LIMIT 20</code> quickly with a B-tree index on created_at but not with a hash index?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>After inserting 3, node 1 has balance factor −2 (right-right case); a left rotation at 1 makes 2 the root with children 1 and 3.</li>
+    <li>log<sub>500</sub>(10<sup>10</sup>) = 10 / log<sub>10</sub> 500 ≈ 10 / 2.7 ≈ 3.7, so 4 levels.</li>
+    <li>The B-tree keeps keys sorted: the database reads the first (or last) 20 leaf entries in order and stops. A hash index scatters keys by hash and offers no order, so all rows must be read and sorted.</li>
+  </ol></div>
+</div></section>

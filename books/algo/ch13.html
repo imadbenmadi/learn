@@ -1,0 +1,90 @@
+
+<!-- ================= CHAPTER 13 ================= -->
+<section class="chapter" id="ch13"><div class="wrap">
+  <span class="chno">Part II · Data structures · Chapter 13</span>
+  <h2 class="ch">Tries</h2>
+  <p class="pre"><b>Read first:</b> Chapters 9 and 10. Book 12, Chapter 23, uses tries for autocomplete at scale.</p>
+  <p class="lead">A trie (prefix tree) stores strings character by character, so all strings sharing a prefix share a path. It answers "which words start with this prefix?" in time proportional to the prefix length, independent of how many words are stored. Tries power autocomplete, spell checking, IP routing tables and word games.</p>
+
+  <h3>13.1 Structure</h3>
+  <p>Each node has a map from character to child node and a flag marking whether a word ends there. The root represents the empty prefix. Inserting or looking up a word of length L takes O(L) steps; listing all words with a prefix takes O(L + size of the output subtree).</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 260" role="img" aria-label="A trie containing the words car, card, care, cat and do. From the root, c leads to a, which branches to r and t. r is marked as the end of the word car and has children d (card) and e (care); t is the end of cat. From the root, d leads to o, the end of do.">
+      {{TRIEFIG}}
+    </svg>
+    <figcaption><b>Figure 13.1 — A trie.</b> Shared prefixes share paths; filled nodes mark the end of a word.</figcaption>
+  </figure>
+  <div class="lang">Java</div>
+  <pre><code>public class Trie {
+    private static final class Node { final java.util.Map&lt;Character, Node&gt; next = new java.util.HashMap&lt;&gt;(); boolean word; }
+    private final Node root = new Node();
+
+    public void insert(String w) {
+        Node n = root;
+        for (char c : w.toCharArray()) n = n.next.computeIfAbsent(c, k -&gt; new Node());
+        n.word = true;
+    }
+    public boolean contains(String w) { Node n = find(w); return n != null &amp;&amp; n.word; }
+    public java.util.List&lt;String&gt; withPrefix(String p, int limit) {
+        var out = new java.util.ArrayList&lt;String&gt;(); Node n = find(p);
+        if (n != null) collect(n, new StringBuilder(p), out, limit);
+        return out;
+    }
+    private Node find(String s) { Node n = root;
+        for (char c : s.toCharArray()) { n = n.next.get(c); if (n == null) return null; } return n; }
+    private void collect(Node n, StringBuilder sb, java.util.List&lt;String&gt; out, int limit) {
+        if (out.size() &gt;= limit) return;
+        if (n.word) out.add(sb.toString());
+        for (var e : new java.util.TreeMap&lt;&gt;(n.next).entrySet()) {     <span class="c">// alphabetical order</span>
+            sb.append(e.getKey()); collect(e.getValue(), sb, out, limit); sb.setLength(sb.length() - 1);
+        }
+    }
+}</code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>class Trie {
+  root = { next: new Map(), word: false };
+  insert(w) { let n = this.root;
+    for (const c of w) { if (!n.next.has(c)) n.next.set(c, { next: new Map(), word: false }); n = n.next.get(c); }
+    n.word = true; }
+  #find(s) { let n = this.root; for (const c of s) { n = n.next.get(c); if (!n) return null; } return n; }
+  has(w) { return this.#find(w)?.word === true; }
+  *withPrefix(p) {                                   <span class="c">// generator: yields words lazily</span>
+    const start = this.#find(p); if (!start) return;
+    const stack = [[start, p]];
+    while (stack.length) { const [n, s] = stack.pop(); if (n.word) yield s;
+      for (const [c, child] of [...n.next].sort((x, y) =&gt; (x[0] &lt; y[0] ? 1 : -1))) stack.push([child, s + c]); }
+  }
+}</code></pre>
+
+  <h3>13.2 Costs and variants</h3>
+  <ul>
+    <li><b>Time</b>: O(L) per insert or lookup, independent of the number of words; a hash set also gives O(L) (hashing the string) but cannot answer prefix queries.</li>
+    <li><b>Memory</b>: one node per distinct prefix, each with a child map: tries can be memory-hungry. Arrays of 26 children are fast for lowercase English but wasteful; maps are compact for large alphabets (Unicode).</li>
+    <li><b>Compressed tries (radix trees)</b> merge chains of single-child nodes into edges labelled with strings, reducing nodes drastically; used in routers (longest-prefix match of IP addresses), in the Linux kernel and in some databases.</li>
+    <li><b>Top-k per node</b>: for autocomplete, each node stores its most popular completions so a lookup returns them without exploring the subtree (Book 12, Chapter 23).</li>
+  </ul>
+
+  <h3>13.3 Applications</h3>
+  <ul>
+    <li>Autocomplete and search suggestions.</li>
+    <li>Spell checking: walk the trie allowing a bounded number of edits (insert, delete, replace) to find words within edit distance k.</li>
+    <li>Word games (Boggle, crosswords): prune search paths that are not prefixes of any word.</li>
+    <li>Longest common prefix of a set of strings; routing tables by longest prefix.</li>
+  </ul>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Tries share prefixes; insert and lookup are O(L); prefix listing is O(L + output).</li>
+    <li>Children as arrays (fast, large) or maps (compact); radix trees compress single-child chains.</li>
+    <li>Used for autocomplete (with top-k per node), spell checking, word games and IP routing.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Count how many stored words start with a given prefix in O(L) by storing a counter per node.</li>
+    <li>Find the longest common prefix of all words in a trie.</li>
+    <li>When is a sorted array with binary search a better choice than a trie for prefix queries?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Store <code>count</code> in each node, incremented for every node on the path during insert (only for new words); the answer is the count at the prefix's node, or 0 if the path does not exist.</li>
+    <li>From the root, follow nodes while the node has exactly one child and does not end a word; the characters along the path form the longest common prefix.</li>
+    <li>When the word set rarely changes: a sorted array is compact and cache-friendly; binary search finds the first word ≥ prefix in O(L log n) and the matches are consecutive, so listing them is a scan. Tries win when updates are frequent or when per-node data (counts, top-k) is needed.</li>
+  </ol></div>
+</div></section>

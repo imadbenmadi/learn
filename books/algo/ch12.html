@@ -1,0 +1,95 @@
+
+<!-- ================= CHAPTER 12 ================= -->
+<section class="chapter" id="ch12"><div class="wrap">
+  <span class="chno">Part II · Data structures · Chapter 12</span>
+  <h2 class="ch">Heaps and priority queues</h2>
+  <p class="pre"><b>Read first:</b> Chapters 6 and 10.</p>
+  <p class="lead">A priority queue returns the smallest (or largest) element quickly while elements keep arriving: the next job to run, the closest unvisited node in Dijkstra's algorithm, the top 10 scores. The binary heap implements it in an ordinary array with O(log n) insert and remove and O(1) peek. This chapter builds one in both languages and measures it against sorting for top-k selection.</p>
+
+  <h3>12.1 The heap property and array layout</h3>
+  <p>A <b>binary min-heap</b> is a complete binary tree (all levels full except possibly the last, filled from the left) where every node is smaller than or equal to its children. The minimum is at the root. Because the tree is complete, it is stored in an array without pointers: the children of index i are at 2i + 1 and 2i + 2, its parent at ⌊(i − 1)/2⌋.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 260" role="img" aria-label="A min-heap drawn as a tree and as an array. Tree: root 2, children 5 and 3, grandchildren 9, 7, 8 and 4. Array: [2, 5, 3, 9, 7, 8, 4] with index 0 to 6. Arrows show that index 1's children are indexes 3 and 4, and index 2's children are 5 and 6.">
+      {{HEAP}}
+    </svg>
+    <figcaption><b>Figure 12.1 — Heap as tree and array.</b> Parent and child positions are computed, not stored.</figcaption>
+  </figure>
+
+  <h3>12.2 Operations</h3>
+  <ul>
+    <li><b>push</b>: append at the end, then <b>sift up</b>: swap with the parent while smaller. At most height = log<sub>2</sub> n swaps: O(log n).</li>
+    <li><b>pop</b> (remove min): take the root, move the last element to the root, then <b>sift down</b>: swap with the smaller child while larger. O(log n).</li>
+    <li><b>peek</b>: the root, O(1).</li>
+    <li><b>heapify</b>: build a heap from n elements by sifting down every internal node from the last to the first: O(n), not O(n log n), because most nodes are near the bottom and sift only a little (the sum of heights is less than n).</li>
+  </ul>
+  <div class="lang">Java</div>
+  <pre><code>public class MinHeap {
+    private int[] a = new int[16]; private int n = 0;
+    public void push(int x) {
+        if (n == a.length) a = java.util.Arrays.copyOf(a, 2 * n);
+        a[n] = x; int i = n++;
+        while (i &gt; 0 &amp;&amp; a[(i - 1) / 2] &gt; a[i]) { swap(i, (i - 1) / 2); i = (i - 1) / 2; }   <span class="c">// sift up</span>
+    }
+    public int pop() {
+        if (n == 0) throw new java.util.NoSuchElementException();
+        int top = a[0]; a[0] = a[--n]; int i = 0;
+        for (;;) {                                                                    <span class="c">// sift down</span>
+            int l = 2 * i + 1, r = l + 1, m = i;
+            if (l &lt; n &amp;&amp; a[l] &lt; a[m]) m = l;
+            if (r &lt; n &amp;&amp; a[r] &lt; a[m]) m = r;
+            if (m == i) return top;
+            swap(i, m); i = m;
+        }
+    }
+    public int peek() { return a[0]; }
+    private void swap(int i, int j) { int t = a[i]; a[i] = a[j]; a[j] = t; }
+}
+<span class="c">// Library: java.util.PriorityQueue&lt;E&gt; (min-heap by natural order or a Comparator)</span>
+var pq = new java.util.PriorityQueue&lt;Task&gt;(java.util.Comparator.comparingInt(Task::priority));</code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>class MinHeap {                                       <span class="c">// no built-in priority queue in JavaScript</span>
+  constructor(less = (x, y) =&gt; x &lt; y) { this.a = []; this.less = less; }
+  get size() { return this.a.length; }
+  peek() { return this.a[0]; }
+  push(x) { const a = this.a; a.push(x); let i = a.length - 1;
+    while (i &gt; 0) { const p = (i - 1) &gt;&gt; 1; if (!this.less(a[i], a[p])) break; [a[i], a[p]] = [a[p], a[i]]; i = p; } }
+  pop() { const a = this.a, top = a[0], last = a.pop();
+    if (a.length) { a[0] = last; let i = 0;
+      for (;;) { const l = 2 * i + 1, r = l + 1; let m = i;
+        if (l &lt; a.length &amp;&amp; this.less(a[l], a[m])) m = l;
+        if (r &lt; a.length &amp;&amp; this.less(a[r], a[m])) m = r;
+        if (m === i) break; [a[i], a[m]] = [a[m], a[i]]; i = m; } }
+    return top; }
+}</code></pre>
+
+  <h3>12.3 Top-k with a heap</h3>
+  <p>To find the k largest of n items, sorting costs O(n log n). A <b>min-heap of size k</b> holding the best k seen so far costs O(n log k): each new item is compared with the heap's minimum and replaces it only if larger. For k = 10 and large n this is close to linear, and it works on streams that do not fit in memory. The lab compares both on random numbers:</p>
+  {{F:topk}}
+  <p>At 10 million numbers, sorting took 896 ms and the heap 60 ms, 15 times faster, with identical results. Most items are rejected after a single comparison with the heap's minimum, so the work is essentially one pass. Related selection tools: quickselect finds the k-th element in O(n) average; partial sorts in libraries do similar work.</p>
+
+  <h3>12.4 Applications</h3>
+  <ul>
+    <li>Schedulers and job queues ordered by priority or due time (Book 12, Chapter 32's timing wheels are a specialised alternative).</li>
+    <li>Dijkstra's and Prim's algorithms (Chapter 20).</li>
+    <li>Merging k sorted lists or files in O(n log k): a heap holds the current head of each list (external sorting, log merging, LSM compaction).</li>
+    <li>Running median with two heaps (a max-heap of the lower half and a min-heap of the upper half).</li>
+    <li>Heapsort: heapify, then pop n times: O(n log n) in place, not stable (Chapter 16).</li>
+  </ul>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>A binary heap is a complete tree in an array: children at 2i+1 and 2i+2, parent at (i−1)/2.</li>
+    <li>push and pop sift in O(log n); peek is O(1); heapify is O(n).</li>
+    <li>Java has PriorityQueue; JavaScript needs a small implementation.</li>
+    <li>Top 10 of 10 million: heap 60 ms vs full sort 896 ms; heaps also merge k sorted inputs and keep running medians.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Merge k sorted arrays with a total of n elements in O(n log k), in Java with PriorityQueue.</li>
+    <li>Design a structure that returns the median of a stream at any time in O(log n) per insert.</li>
+    <li>Why is building a heap by n pushes O(n log n), but heapify O(n)?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Put (value, arrayIndex, elementIndex) of each array's first element into a PriorityQueue ordered by value; repeatedly poll the smallest, append it to the output, and offer the next element from the same array. Each of n elements is pushed and popped once at O(log k).</li>
+    <li>Max-heap <i>lo</i> for the smaller half, min-heap <i>hi</i> for the larger half; insert into lo or hi by comparing with lo's top, then rebalance so sizes differ by at most one; the median is lo's top (odd count) or the average of both tops.</li>
+    <li>Pushes sift up from the bottom, and the later pushes (most elements) may travel the full height log n. Heapify sifts down from the bottom levels, where half the nodes have height 0, a quarter height 1, etc.; the total Σ (nodes at height h × h) is bounded by 2n.</li>
+  </ol></div>
+</div></section>

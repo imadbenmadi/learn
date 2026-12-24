@@ -1,0 +1,95 @@
+
+<!-- ================= CHAPTER 14 ================= -->
+<section class="chapter" id="ch14"><div class="wrap">
+  <span class="chno">Part II · Data structures · Chapter 14</span>
+  <h2 class="ch">Graphs and union-find</h2>
+  <p class="pre"><b>Read first:</b> Chapters 6, 7 and 9. Chapters 19 and 20 cover graph algorithms.</p>
+  <p class="lead">Graphs model relationships: roads between places, dependencies between tasks, links between pages, friendships, network connections, warehouse transfers. This chapter defines graph vocabulary, compares the representations and their costs, and introduces union-find (disjoint sets), a small structure that answers "are these connected?" in nearly constant time.</p>
+
+  <h3>14.1 Vocabulary</h3>
+  <ul>
+    <li>A <b>graph</b> G = (V, E) has vertices (nodes) V and edges E. |V| is written V or n, |E| as E or m.</li>
+    <li><b>Directed</b> edges have a direction (task A must precede B); <b>undirected</b> edges do not (roads in both directions).</li>
+    <li><b>Weighted</b> edges carry a cost (distance, time, price).</li>
+    <li>A <b>path</b> is a sequence of edges; a <b>cycle</b> returns to its start; a <b>DAG</b> is a directed acyclic graph (dependencies, build systems, schedules).</li>
+    <li><b>Connected components</b> are maximal sets of mutually reachable vertices; the <b>degree</b> of a vertex is its number of edges.</li>
+    <li>A graph is <b>sparse</b> if E is close to V (road networks, social graphs), <b>dense</b> if E is close to V².</li>
+  </ul>
+
+  <h3>14.2 Representations</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 270" role="img" aria-label="One directed graph with vertices 0 to 4 and edges 0 to 1, 0 to 2, 1 to 2, 2 to 3, 3 to 4, shown three ways: as a drawing; as an adjacency list where each vertex has a list of its outgoing neighbours; and as a 5 by 5 adjacency matrix with ones where edges exist.">
+      {{GRAPHREP}}
+    </svg>
+    <figcaption><b>Figure 14.1 — Adjacency list and adjacency matrix.</b> Lists use O(V + E) memory; matrices O(V²).</figcaption>
+  </figure>
+  <table class="stack">
+    <tr><th>Representation</th><th>Memory</th><th>Is (u, v) an edge?</th><th>Iterate neighbours of u</th><th>Best for</th></tr>
+    <tr><td>Adjacency list</td><td>O(V + E)</td><td>O(deg u)</td><td>O(deg u)</td><td>sparse graphs (almost all real ones)</td></tr>
+    <tr><td>Adjacency matrix</td><td>O(V²)</td><td>O(1)</td><td>O(V)</td><td>dense or small graphs, matrix algorithms</td></tr>
+    <tr><td>Edge list</td><td>O(E)</td><td>O(E)</td><td>O(E)</td><td>Kruskal's algorithm, input files</td></tr>
+    <tr><td>Implicit (grid, rules)</td><td>O(1) extra</td><td>computed</td><td>computed</td><td>mazes, game boards, state spaces</td></tr>
+  </table>
+  <div class="lang">Java</div>
+  <pre><code>int n = 5;
+List&lt;List&lt;Integer&gt;&gt; adj = new ArrayList&lt;&gt;();
+for (int i = 0; i &lt; n; i++) adj.add(new ArrayList&lt;&gt;());
+int[][] edges = {{0, 1}, {0, 2}, {1, 2}, {2, 3}, {3, 4}};
+for (int[] e : edges) adj.get(e[0]).add(e[1]);           <span class="c">// directed; add the reverse too for undirected</span>
+<span class="c">// weighted: List&lt;List&lt;int[]&gt;&gt; with {to, weight}, or a record Edge(int to, int w)</span></code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>const n = 5, adj = Array.from({ length: n }, () =&gt; []);
+for (const [u, v] of [[0, 1], [0, 2], [1, 2], [2, 3], [3, 4]]) adj[u].push(v);
+<span class="c">// with string ids: const g = new Map(); (g.get(u) ?? g.set(u, []).get(u)).push(v);</span></code></pre>
+  <p>A road network of 10 million intersections and 25 million road segments takes a few hundred megabytes as adjacency lists; as a matrix it would need 10<sup>14</sup> cells. Real graph libraries store adjacency lists compactly as two arrays (compressed sparse row: an offsets array and a flat neighbours array), which is cache-friendly.</p>
+
+  <h3>14.3 Union-find (disjoint set union)</h3>
+  <p>Union-find maintains a partition of elements into disjoint sets with two operations: <code>find(x)</code> returns a representative of x's set, and <code>union(x, y)</code> merges the sets of x and y. Each set is a tree of parent pointers; the root is the representative. Two optimisations make it extremely fast:</p>
+  <ul>
+    <li><b>Union by size (or rank)</b>: attach the smaller tree under the larger, keeping trees shallow.</li>
+    <li><b>Path compression</b>: during find, point every visited node directly at the root.</li>
+  </ul>
+  <p>With both, a sequence of m operations costs O(m α(n)), where α is the inverse Ackermann function, which is at most 4 for any n that could exist in practice: effectively constant time per operation.</p>
+  <div class="lang">Java</div>
+  <pre><code>public class UnionFind {
+    private final int[] parent, size;
+    public UnionFind(int n) { parent = new int[n]; size = new int[n];
+        for (int i = 0; i &lt; n; i++) { parent[i] = i; size[i] = 1; } }
+    public int find(int x) {
+        while (parent[x] != x) { parent[x] = parent[parent[x]]; x = parent[x]; }   <span class="c">// path halving</span>
+        return x;
+    }
+    public boolean union(int a, int b) {
+        int ra = find(a), rb = find(b);
+        if (ra == rb) return false;                       <span class="c">// already connected</span>
+        if (size[ra] &lt; size[rb]) { int t = ra; ra = rb; rb = t; }
+        parent[rb] = ra; size[ra] += size[rb];
+        return true;
+    }
+}</code></pre>
+  <div class="lang">JavaScript</div>
+  <pre><code>class UnionFind {
+  constructor(n) { this.parent = Int32Array.from({ length: n }, (_, i) =&gt; i); this.size = new Int32Array(n).fill(1); }
+  find(x) { const p = this.parent; while (p[x] !== x) { p[x] = p[p[x]]; x = p[x]; } return x; }
+  union(a, b) { let ra = this.find(a), rb = this.find(b); if (ra === rb) return false;
+    if (this.size[ra] &lt; this.size[rb]) [ra, rb] = [rb, ra];
+    this.parent[rb] = ra; this.size[ra] += this.size[rb]; return true; }
+}</code></pre>
+  <p>Uses: counting connected components as edges arrive, detecting cycles in undirected graphs (an edge whose endpoints are already connected closes a cycle), Kruskal's minimum spanning tree (Chapter 20), grouping duplicate customer records that share an email or phone ("entity resolution"), and image segmentation.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Graphs: vertices and edges, directed or undirected, weighted or not; DAGs model dependencies; most real graphs are sparse.</li>
+    <li>Adjacency lists (O(V + E)) for sparse graphs, matrices (O(V²)) for dense or small ones, edge lists and implicit graphs for special cases.</li>
+    <li>Union-find with union by size and path compression answers connectivity in effectively constant time.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Customer records share emails or phone numbers. Group records belonging to the same person with union-find.</li>
+    <li>Which representation would you choose for a social network of 50 million users with an average of 200 friends?</li>
+    <li>Given a list of undirected edges, detect whether the graph has a cycle.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Create a union-find over record indices. Keep a map from each email and phone to the first record index seen with it; for each record, union it with the recorded index of each of its emails and phones (or register itself). Finally group records by <code>find(i)</code>. O(total identifiers × α).</li>
+    <li>Adjacency lists (or compressed sparse rows): 50 M × 200 = 10<sup>10</sup> edge entries (~40 GB with 4-byte ids, so partitioned across machines); a matrix would need 2.5 × 10<sup>15</sup> cells.</li>
+    <li>Union-find: for each edge (u, v), if <code>find(u) == find(v)</code> there is a cycle; otherwise union them. O(E α(V)).</li>
+  </ol></div>
+</div></section>
