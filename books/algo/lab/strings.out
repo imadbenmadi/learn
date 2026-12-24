@@ -1,0 +1,3 @@
+                         text length   naive comparisons    KMP comparisons
+   English-like words      1,500,045           1,625,173          1,625,173
+   aaaa...ab / a{999}b     1,000,001         999,002,000          1,999,002

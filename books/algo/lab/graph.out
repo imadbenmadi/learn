@@ -1,0 +1,5 @@
+grid 300 x 300, 20 % blocked, entry cost 1-9 minutes, corner to corner
+   BFS (fewest steps):       598 steps, visited 71,868 cells, 11.7 ms
+   Dijkstra (least minutes): 2087 min, visited 71,867 cells, 31.5 ms
+   A* (Manhattan heuristic): 2087 min, visited 71,867 cells, 31.5 ms
+   A*, heuristic x 5 (inadmissible): 2379 min, visited 982 cells, 0.9 ms

@@ -1,0 +1,4 @@
+insert + look up 20,000 keys in java.util.HashMap:
+   GoodKey: spread hashes                      4.2 ms  (found 20,000)
+   BadKey: all hash to 42                   2017.7 ms  (found 20,000)
+   ComparableBadKey: hash 42, Comparable      69.2 ms  (found 20,000)

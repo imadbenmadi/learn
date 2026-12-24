@@ -1,0 +1,6 @@
+Java 21, default stack: StackOverflowError at depth 10,732
+   sumRec(1,000,000): StackOverflowError
+   sumLoop(1,000,000) = 500,000,500,000
+Node.js 22 (V8), default stack: RangeError at depth 12,561
+   sumRec(1,000,000): RangeError: Maximum call stack size exceeded
+   loop sum(1,000,000) = 500,000,500,000

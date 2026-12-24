@@ -1,0 +1,7 @@
+n = 20,000: comparisons (millions) and time
+   algorithm               random            sorted            reversed
+   insertion sort            99.83   197 ms   0.02     0 ms 199.99   394 ms
+   merge sort                 0.26     6 ms   0.14     2 ms   0.15     1 ms
+   quicksort, first pivot     0.35    13 ms 199.99   418 ms 199.99   393 ms
+   quicksort, random pivot    0.33    11 ms   0.38     4 ms   0.34     2 ms
+   Array.prototype.sort       0.26     4 ms   0.02     0 ms   0.02     0 ms

@@ -1,0 +1,9 @@
+  n   tours checked    exact length   time      heuristic length   gap    time
+  8           5,040          279.6   0.01 s              279.6   0.0 %   0.2 ms
+ 10         362,880          292.7   0.13 s              292.7   0.0 %   0.1 ms
+ 11       3,628,800          299.6   1.23 s              299.6   0.0 %   0.1 ms
+ 12      39,916,800          301.6  19.54 s              301.6   0.0 %   0.1 ms
+extrapolated brute force at the same speed:
+   15 cities: 8.72e+10 tours, about 11.9 hours
+   20 cities: 1.22e+17 tours, about 1.9e+3 years
+   25 cities: 6.20e+23 tours, about 9.6e+9 years
