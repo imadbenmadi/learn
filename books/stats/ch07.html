@@ -1,0 +1,75 @@
+
+<!-- ================= CHAPTER 7 ================= -->
+<section class="chapter" id="ch7"><div class="wrap">
+  <span class="chno">Part II · Probability · Chapter 7</span>
+  <h2 class="ch">Discrete distributions</h2>
+  <p class="pre"><b>Read first:</b> Chapters 4 and 6.</p>
+  <p class="lead">A few discrete distributions describe a large share of counting problems: success or failure (Bernoulli), the number of successes in n trials (binomial), the number of trials until the first success (geometric), and the number of events in an interval (Poisson). This chapter derives each formula, its mean and variance, and checks the Poisson model against simulated order arrivals.</p>
+
+  <h3>7.1 Bernoulli</h3>
+  <p>One trial with success probability p: X = 1 with probability p, X = 0 with probability 1 − p (a visitor converts or not; a payment fails or not).</p>
+  <div class="steps">
+    <p>E[X] = 1·p + 0·(1 − p) = p</p>
+    <p>E[X²] = 1²·p + 0²·(1 − p) = p, so Var(X) = p − p² = p(1 − p)</p>
+  </div>
+  <p>The variance is largest at p = 0.5 (0.25) and small near 0 or 1, which matters for sample sizes in A/B tests (Chapter 18).</p>
+
+  <h3>7.2 Binomial</h3>
+  <p>The number of successes X in n independent Bernoulli trials with the same p: X ~ Binomial(n, p).</p>
+  <div class="eq"><span class="m">P</span>(<span class="m">X</span> = <span class="m">k</span>) = (<span class="m">n</span> choose <span class="m">k</span>) <span class="m">p<sup>k</sup></span> (1 − <span class="m">p</span>)<sup><span class="m">n</span> − <span class="m">k</span></sup>, &nbsp; <span class="m">k</span> = 0, 1, …, <span class="m">n</span></div>
+  <p>Why: any particular sequence with k successes and n − k failures has probability p<sup>k</sup>(1 − p)<sup>n−k</sup> (independence, multiplication rule), and there are (n choose k) such sequences (choose which trials succeed). Mean and variance follow from summing n independent Bernoullis (Chapter 6 rules 3 and 5): E[X] = np, Var(X) = np(1 − p).</p>
+  <div class="steps">
+    <p>20 visitors, each converts with p = 0.05. P(exactly 2 conversions)?</p>
+    <p>(20 choose 2) = 20 · 19 / 2 = 190</p>
+    <p>0.05² = 0.0025; 0.95<sup>18</sup> ≈ 0.3972</p>
+    <p>P(X = 2) = 190 × 0.0025 × 0.3972 ≈ 0.1887</p>
+    <p>Mean np = 1; variance np(1 − p) = 20 × 0.05 × 0.95 = 0.95</p>
+  </div>
+
+  <h3>7.3 Geometric</h3>
+  <p>The number of trials X until the first success: P(X = k) = (1 − p)<sup>k−1</sup> p (k − 1 failures, then a success). Mean 1/p, variance (1 − p)/p². If a cold-call succeeds with p = 0.04, the expected number of calls until the first sale is 1/0.04 = 25. The geometric distribution is <b>memoryless</b>: having failed 30 times does not make the next success more likely ("gambler's fallacy").</p>
+
+  <h3>7.4 Poisson</h3>
+  <p>The number of events in a fixed interval when events occur independently at a constant average rate λ: orders per minute, server errors per hour, defects per square metre, calls to a support line.</p>
+  <div class="eq"><span class="m">P</span>(<span class="m">X</span> = <span class="m">k</span>) = <span class="frac"><span><span class="m">e</span><sup>−<span class="m">λ</span></sup> <span class="m">λ<sup>k</sup></span></span><span><span class="m">k</span>!</span></span>, &nbsp; <span class="m">k</span> = 0, 1, 2, …; &nbsp; E[<span class="m">X</span>] = Var(<span class="m">X</span>) = <span class="m">λ</span></div>
+  <p>The Poisson distribution is the limit of the binomial when n is large and p small with np = λ (many customers, each with a tiny chance of ordering this minute). Its signature is <b>variance equal to the mean</b>. The lab places 1,800 orders at independent random times over 600 minutes and compares minute counts with Poisson(3):</p>
+  {{F:poisson}}
+  <div class="steps">
+    <p>Expected minutes with 2 orders: 600 × e<sup>−3</sup> × 3² / 2! = 600 × 0.04979 × 9 / 2 = 600 × 0.2240 = 134.4 (observed 135)</p>
+    <p>P(X ≥ 8) = 1 − P(X ≤ 7) ≈ 0.0119: about 7 minutes in 10 hours with 8 or more orders, a useful number for capacity planning.</p>
+  </div>
+  <p>Real data often shows <b>overdispersion</b> (variance greater than the mean) because rates vary (lunch peaks, campaigns) or events cluster (one customer ordering several times). Then a negative binomial distribution, or a Poisson model with time-varying λ, fits better.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 230" role="img" aria-label="Bar charts of probability mass functions: Binomial with n 20 and p 0.05, peaked at 1; Poisson with lambda 3, peaked at 2 and 3 with a right tail; and Geometric with p 0.25, decreasing from 1.">
+      {{PMFS}}
+    </svg>
+    <figcaption><b>Figure 7.1 — Three probability mass functions.</b> Binomial(20, 0.05), Poisson(3), Geometric(0.25).</figcaption>
+  </figure>
+
+  <h3>7.5 Choosing a discrete model</h3>
+  <table class="stack">
+    <tr><th>Situation</th><th>Distribution</th><th>Mean</th><th>Variance</th></tr>
+    <tr><td>One yes/no outcome</td><td>Bernoulli(p)</td><td>p</td><td>p(1 − p)</td></tr>
+    <tr><td>Successes in n independent trials</td><td>Binomial(n, p)</td><td>np</td><td>np(1 − p)</td></tr>
+    <tr><td>Trials until first success</td><td>Geometric(p)</td><td>1/p</td><td>(1 − p)/p²</td></tr>
+    <tr><td>Events in an interval at rate λ</td><td>Poisson(λ)</td><td>λ</td><td>λ</td></tr>
+    <tr><td>Counts with extra variability</td><td>Negative binomial</td><td>μ</td><td>μ + μ²/r</td></tr>
+  </table>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Bernoulli: mean p, variance p(1 − p). Binomial: (n choose k) p<sup>k</sup>(1 − p)<sup>n − k</sup>, mean np, variance np(1 − p).</li>
+    <li>Geometric: trials until first success, mean 1/p, memoryless.</li>
+    <li>Poisson: e<sup>−λ</sup>λ<sup>k</sup>/k!, mean = variance = λ; matched simulated order counts closely (variance 3.04 vs mean 3.00).</li>
+    <li>Overdispersed counts need negative binomial or varying rates.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>A batch of 10 parcels is shipped; each is damaged with probability 0.02 independently. P(no damaged parcel)? P(at least two)?</li>
+    <li>A support line receives on average 4 calls per 10 minutes. P(no call in 10 minutes)? P(more than 6)?</li>
+    <li>Why might daily counts of new sign-ups have a variance much larger than their mean?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>P(0) = 0.98<sup>10</sup> ≈ 0.8171. P(1) = 10 × 0.02 × 0.98<sup>9</sup> ≈ 10 × 0.02 × 0.8337 ≈ 0.1667. P(≥ 2) = 1 − 0.8171 − 0.1667 ≈ 0.0162.</li>
+    <li>P(0) = e<sup>−4</sup> ≈ 0.0183. P(&gt; 6) = 1 − Σ<sub>k=0..6</sub> e<sup>−4</sup>4<sup>k</sup>/k! = 1 − 0.0183(1 + 4 + 8 + 10.667 + 10.667 + 8.533 + 5.689) = 1 − 0.0183 × 48.556 ≈ 1 − 0.889 = 0.111.</li>
+    <li>The daily rate is not constant (weekdays, campaigns, press coverage, seasonality) and sign-ups cluster (team invites), so the count is a mixture of Poissons with different rates, which is overdispersed.</li>
+  </ol></div>
+</div></section>

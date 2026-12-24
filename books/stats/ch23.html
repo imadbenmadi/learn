@@ -1,0 +1,64 @@
+
+<!-- ================= CHAPTER 23 ================= -->
+<section class="chapter" id="ch23"><div class="wrap">
+  <span class="chno">Part IV · Models · Chapter 23</span>
+  <h2 class="ch">Time series basics</h2>
+  <p class="pre"><b>Read first:</b> Chapters 9, 19 and 20.</p>
+  <p class="lead">Much business data is ordered in time: daily sales, hourly traffic, monthly churn. Observations close in time are correlated, which breaks the independence assumption behind earlier chapters and creates spurious relationships. This chapter covers decomposition, autocorrelation, stationarity, baseline forecasts, honest evaluation, and the classical models, with a lab on simulated daily sales.</p>
+
+  <h3>23.1 Components</h3>
+  <p>A series is usually described as <b>trend</b> (long-run direction) + <b>seasonality</b> (repeating patterns: day of week, month, hour of day) + <b>remainder</b> (noise and irregular events). Additive decomposition y = T + S + R suits stable seasonal amplitudes; multiplicative y = T × S × R (additive on the log scale) suits seasonal swings that grow with the level, which is typical for sales.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 260" role="img" aria-label="Four stacked panels over 16 weeks: the observed daily sales with a weekly saw-tooth pattern and an upward drift; the trend, a smooth rising line; the weekly seasonal component repeating every 7 days with a Saturday peak and a Sunday dip; and the remainder, small random noise around zero.">
+      {{DECOMP}}
+    </svg>
+    <figcaption><b>Figure 23.1 — Decomposition.</b> Observed = trend × weekly season × remainder.</figcaption>
+  </figure>
+
+  <h3>23.2 Autocorrelation</h3>
+  <p>The <b>autocorrelation at lag k</b> is the correlation between the series and itself shifted by k steps: r<sub>k</sub> = Σ(y<sub>t</sub> − ȳ)(y<sub>t+k</sub> − ȳ)/Σ(y<sub>t</sub> − ȳ)². The plot of r<sub>k</sub> against k (the ACF) reveals structure: a slow decay means trend; spikes at 7, 14, 21 mean weekly seasonality. The lab simulates a year of daily sales with growth and a weekly pattern (Saturday high, Sunday low):</p>
+  {{F:timeseries}}
+  <p>Lag-7 autocorrelation is 0.93: each day looks like the same weekday last week. Lag 1 is only 0.21 because adjacent days are different weekdays.</p>
+
+  <h3>23.3 Forecasting baselines and honest evaluation</h3>
+  <p>Every forecast model must beat simple baselines:</p>
+  <ul>
+    <li><b>Mean</b>: the average of history.</li>
+    <li><b>Naive</b>: tomorrow = today.</li>
+    <li><b>Seasonal naive</b>: tomorrow = same day last week (or last year).</li>
+  </ul>
+  <p>Evaluation must respect time: train on the past and test on the future (here: train on 48 weeks, test on the last 4). Random train/test splits leak future information and flatter the model. On the held-out 28 days, the seasonal naive forecast has mean absolute error 13.4 against 66.9 for the overall mean and 96.0 for the naive last-day forecast (which carried one weekday's level into all others). A sophisticated model that cannot beat 13.4 is not worth deploying. For several horizons, use <b>rolling-origin</b> evaluation (refit and forecast repeatedly as the origin moves forward).</p>
+  <p>Error metrics: MAE (in units, robust), RMSE (punishes large errors), MAPE (percentage, undefined at zero and asymmetric), and MASE (MAE divided by the in-sample seasonal naive MAE: below 1 means better than the baseline).</p>
+
+  <h3>23.4 Stationarity and spurious regression</h3>
+  <p>A <b>stationary</b> series has constant mean, variance and autocorrelation over time. Trending series are not stationary, and two unrelated trending series correlate strongly by accident. The lab generates pairs of independent random walks (cumulative sums of noise, like prices): 37 % of pairs have |r| &gt; 0.5. After <b>differencing</b> (taking day-to-day changes y<sub>t</sub> − y<sub>t−1</sub>), none do. Before correlating or regressing time series, remove trends (difference, or work with growth rates), or use methods designed for it (cointegration analysis). Tests for stationarity: augmented Dickey–Fuller (null: non-stationary), KPSS (null: stationary).</p>
+
+  <h3>23.5 Classical models</h3>
+  <ul>
+    <li><b>Exponential smoothing</b> (ETS, Holt–Winters): forecasts as weighted averages with exponentially decaying weights on the past; components for level, trend and seasonality. Robust and hard to beat for many business series.</li>
+    <li><b>ARIMA(p, d, q)</b>: d differences to reach stationarity, then y depends on its own p past values (autoregressive part) and q past errors (moving-average part). SARIMA adds seasonal terms. AR(1): y<sub>t</sub> = c + φy<sub>t−1</sub> + ε<sub>t</sub>, stationary when |φ| &lt; 1.</li>
+    <li><b>Regression with time features</b> (day of week, holidays, promotions, temperature) and autocorrelated errors; the approach of Prophet-style tools and gradient-boosted models with lag features.</li>
+  </ul>
+  <p>Forecasts should be reported with <b>prediction intervals</b> that widen with the horizon; point forecasts alone invite over-confidence in staffing and inventory decisions.</p>
+
+  <h3>23.6 Inference with time series data</h3>
+  <p>Standard errors assuming independence are too small when residuals are autocorrelated: with lag-1 autocorrelation ρ, the effective sample size for a mean is roughly n(1 − ρ)/(1 + ρ), so ρ = 0.5 cuts 365 days to about 122 effective observations. Use Newey–West (HAC) standard errors, block bootstraps (Chapter 17), or model the dependence. For "did the campaign change sales?", compare with a control series or use interrupted time series designs (Chapter 24) rather than a before/after difference that confuses the campaign with the trend and season.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Series = trend, seasonality, remainder (additive or multiplicative).</li>
+    <li>The ACF reveals structure; the lab's lag-7 autocorrelation was 0.93.</li>
+    <li>Always compare with baselines using time-respecting splits: seasonal naive MAE 13.4 vs 66.9 (mean) and 96.0 (naive).</li>
+    <li>Trending series correlate by accident (37 % of random-walk pairs with |r| &gt; 0.5); difference first.</li>
+    <li>ETS and ARIMA are the classical models; autocorrelation shrinks effective sample size.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Monthly revenue and the number of employees both grew for five years; their correlation is 0.97. What should be checked before concluding anything?</li>
+    <li>Why is a random 80/20 train/test split wrong for evaluating a sales forecast?</li>
+    <li>Daily residuals have lag-1 autocorrelation 0.6 over 200 days. Estimate the effective sample size.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Both trend upward, so the correlation may be spurious; correlate month-to-month changes (or growth rates) instead, and consider common causes such as company growth.</li>
+    <li>Test days would be surrounded by training days, so the model effectively interpolates using future information; a real forecast only has the past. Use a chronological split or rolling-origin evaluation.</li>
+    <li>200 × (1 − 0.6)/(1 + 0.6) = 200 × 0.25 = 50.</li>
+  </ol></div>
+</div></section>

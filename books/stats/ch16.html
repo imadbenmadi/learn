@@ -1,0 +1,68 @@
+
+<!-- ================= CHAPTER 16 ================= -->
+<section class="chapter" id="ch16"><div class="wrap">
+  <span class="chno">Part III · Inference · Chapter 16</span>
+  <h2 class="ch">Multiple testing and the garden of forking paths</h2>
+  <p class="pre"><b>Read first:</b> Chapter 14.</p>
+  <p class="lead">Every test run at α = 0.05 has a 5 % chance of a false positive. Dashboards with dozens of metrics, segment-by-segment breakdowns and repeated analyses multiply that chance until a "significant" finding is almost guaranteed. This chapter quantifies the problem with 5,000 simulated A/A experiments, explains the Bonferroni and Benjamini–Hochberg corrections step by step, and describes the less visible form: flexible analysis choices.</p>
+
+  <h3>16.1 The family-wise error rate</h3>
+  <p>With m independent tests of true null hypotheses, the probability of at least one false positive (the <b>family-wise error rate</b>, FWER) is:</p>
+  <div class="steps">
+    <p>P(no false positive in one test) = 1 − α = 0.95</p>
+    <p>P(none in m independent tests) = 0.95<sup>m</sup>  (multiplication rule)</p>
+    <p>FWER = 1 − 0.95<sup>m</sup>: m = 5 → 0.226; m = 20 → 0.642; m = 100 → 0.994</p>
+  </div>
+  <p>The lab runs 5,000 A/A experiments (both arms identical) each tracking 20 metrics:</p>
+  {{F:multiple}}
+  <p>Without correction, 64.6 % of experiments in which nothing changed show at least one "significant" metric. A team that reports whichever metric moved will "find" effects in most experiments.</p>
+
+  <h3>16.2 Bonferroni</h3>
+  <p>Test each of m hypotheses at α/m. By the union bound (P(A or B) ≤ P(A) + P(B)), FWER ≤ m × α/m = α, even for dependent tests. With 20 metrics: reject only if p &lt; 0.0025; the lab confirms FWER 0.053. Bonferroni is simple and safe but conservative: power drops sharply when m is large.</p>
+
+  <h3>16.3 False discovery rate and Benjamini–Hochberg</h3>
+  <p>When screening many hypotheses (genes, features, segments), controlling the chance of any false positive is too strict. The <b>false discovery rate</b> (FDR) is the expected share of false positives among the discoveries. The Benjamini–Hochberg (BH) procedure controls FDR at level q:</p>
+  <div class="steps">
+    <p>1. Sort the m p-values: p<sub>(1)</sub> ≤ p<sub>(2)</sub> ≤ … ≤ p<sub>(m)</sub></p>
+    <p>2. Find the largest k with p<sub>(k)</sub> ≤ (k/m) · q</p>
+    <p>3. Reject the hypotheses with the k smallest p-values</p>
+  </div>
+  <div class="steps">
+    <p>m = 10, q = 0.05; sorted p-values: 0.001, 0.004, 0.012, 0.019, 0.030, 0.090, 0.20, 0.35, 0.60, 0.81</p>
+    <p>Thresholds (k/10) × 0.05: 0.005, 0.010, 0.015, 0.020, 0.025, 0.030, …</p>
+    <p>k = 1: 0.001 ≤ 0.005 ✓; k = 2: 0.004 ≤ 0.010 ✓; k = 3: 0.012 ≤ 0.015 ✓; k = 4: 0.019 ≤ 0.020 ✓; k = 5: 0.030 &gt; 0.025 ✗; k = 6: 0.090 &gt; 0.030 ✗ (and larger k also fail)</p>
+    <p>Largest passing k = 4 → reject the 4 smallest. Bonferroni (p &lt; 0.005) would reject only 2.</p>
+  </div>
+  <p>When all nulls are true, FDR control equals FWER control (the lab: 0.055). In code: <code>statsmodels.stats.multitest.multipletests(p, method='fdr_bh')</code>.</p>
+
+  <h3>16.4 The garden of forking paths</h3>
+  <p>Multiplicity also hides in analysis choices made after seeing the data: which outliers to remove, which date range, which segment ("it works for mobile users in Germany"), which metric definition, whether to log-transform, when to stop collecting. Each choice is a fork; trying several and reporting the one that "works" is <b>p-hacking</b>, even without intent. Symptoms: p-values clustered just below 0.05, effects that disappear on new data, subgroup findings without a prior reason.</p>
+  <p>Defences:</p>
+  <ul>
+    <li><b>Pre-registration</b>: write down the primary metric, sample size, analysis and segments before the experiment (an analysis plan in the experiment ticket is enough in industry).</li>
+    <li>One <b>primary metric</b>; others are secondary or guardrail metrics interpreted with caution.</li>
+    <li>Treat exploratory findings as hypotheses and <b>confirm on fresh data</b> (a new experiment or a held-out period).</li>
+    <li>Correct for the number of comparisons actually made, including those not reported.</li>
+  </ul>
+
+  <h3>16.5 Regression to the mean and the winner's curse</h3>
+  <p>When many noisy estimates are compared and the best is picked, its estimate is biased upward: it was selected partly for its luck. The best-performing store, salesperson or ad variant this quarter tends to be closer to average next quarter (<b>regression to the mean</b>), and the effect sizes of "winning" experiments shrink when re-tested (<b>winner's curse</b>). Shrinkage estimators (Bayesian hierarchical models, Chapter 22) correct for this systematically.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>FWER = 1 − 0.95<sup>m</sup>: 64 % with 20 metrics; simulated 64.6 %.</li>
+    <li>Bonferroni (α/m) controls FWER (0.053 in the lab), at the cost of power.</li>
+    <li>Benjamini–Hochberg controls the false discovery rate and keeps more power for screening.</li>
+    <li>Flexible analysis choices are hidden multiple testing; pre-register, use one primary metric and confirm on new data.</li>
+    <li>Selected winners regress to the mean.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>A dashboard tests 12 independent segments each week at α = 0.05 when nothing has changed. What is the probability of at least one alarm in a week?</li>
+    <li>Apply BH at q = 0.10 to p-values 0.002, 0.03, 0.04, 0.045, 0.30.</li>
+    <li>An analyst finds the new feature has no overall effect but a significant effect for "users aged 35–44 on Android". What should be done before acting on it?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>1 − 0.95<sup>12</sup> = 1 − 0.540 = 0.460.</li>
+    <li>m = 5; thresholds (k/5) × 0.10 = 0.02, 0.04, 0.06, 0.08, 0.10. Checks: 0.002 ≤ 0.02 ✓, 0.03 ≤ 0.04 ✓, 0.04 ≤ 0.06 ✓, 0.045 ≤ 0.08 ✓, 0.30 &gt; 0.10 ✗. Largest k = 4: reject the first four.</li>
+    <li>Count how many segments were examined (age × platform × others) and correct for them; ask whether there was a prior reason for this segment; and run a confirmatory experiment targeted at that segment before acting.</li>
+  </ol></div>
+</div></section>

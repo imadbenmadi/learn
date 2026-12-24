@@ -1,0 +1,69 @@
+
+<!-- ================= CHAPTER 28 ================= -->
+<section class="chapter" id="ch28"><div class="wrap">
+  <span class="chno">Part V · Practice · Chapter 28</span>
+  <h2 class="ch">Anomaly detection and monitoring</h2>
+  <p class="pre"><b>Read first:</b> Chapters 2, 8, 16 and 23.</p>
+  <p class="lead">Dashboards and alerts watch metrics such as orders per day, error rates and latency, and must decide when a value is unusual enough to wake someone up. This is hypothesis testing run continuously: too sensitive and the team drowns in false alarms, too lax and incidents go unnoticed. This chapter shows why naive "3 sigma" rules fail on real metrics, and builds better detectors with deseasonalising, robust statistics, control charts and change detection.</p>
+
+  <h3>28.1 Why naive thresholds fail</h3>
+  <p>The textbook rule flags a value when |z| = |x − x̄|/s &gt; 3, which a normal variable exceeds with probability 0.27 %. Three problems appear on real metrics:</p>
+  <ul>
+    <li><b>Seasonality</b>: weekends and nights are normally low; their deviation from the overall mean inflates s and hides real drops on weekdays.</li>
+    <li><b>Outliers in the history</b>: one past spike inflates the mean and especially the SD, desensitising the detector (the masking effect, Chapter 2).</li>
+    <li><b>Multiplicity</b>: 0.27 % per check × 500 metrics × 24 checks per day = 32 false alarms per day, even if every assumption held (Chapter 16).</li>
+  </ul>
+
+  <h3>28.2 Lab: catching drops in daily orders</h3>
+  <p>A simulated year of daily orders around 10,000 with a weekend dip (weekends at 70–75 % of weekdays), 3 % noise, one historical spike (×1.8) and five incidents in which orders dropped 12 %:</p>
+  {{F:anomaly}}
+  <p>On raw data, the 3-sigma rule catches the spike and none of the five drops: the weekend pattern and the spike make the SD so large that a 12 % drop looks ordinary. Removing seasonality (dividing each day by the median of its weekday) helps only a little, because the spike still inflates the SD to 0.054. Replacing mean and SD by <b>median and MAD</b> (median absolute deviation × 1.4826, which equals the SD for normal data) estimates the noise at 0.029, close to the true 0.03, and catches all five drops with no false alarms. The two steps, remove known structure and then use robust scale, are the core of most practical detectors.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 250" role="img" aria-label="Two panels. Top: raw daily orders over a year with a strong weekly pattern, one spike and five small drops that are hard to see. Bottom: the deseasonalised ratio, flat around 1, with dashed robust thresholds at plus and minus 3.5 robust standard deviations; the five drops fall clearly below the lower threshold and are marked.">
+      {{ANOMFIG}}
+    </svg>
+    <figcaption><b>Figure 28.1 — Remove structure, then use robust thresholds.</b> The drops are invisible in raw data and obvious after deseasonalising.</figcaption>
+  </figure>
+
+  <h3>28.3 Control charts</h3>
+  <p>Statistical process control, invented for manufacturing in the 1920s, offers tools for sequences of measurements:</p>
+  <ul>
+    <li><b>Shewhart chart</b>: centre line and limits at ±3σ estimated from a stable reference period; flags single extreme points. Good for large, sudden changes.</li>
+    <li><b>EWMA chart</b>: monitors the exponentially weighted moving average z<sub>t</sub> = λx<sub>t</sub> + (1 − λ)z<sub>t−1</sub> (λ ≈ 0.1–0.3), which accumulates evidence; detects small sustained shifts much sooner than Shewhart.</li>
+    <li><b>CUSUM</b>: cumulative sum of deviations beyond a slack k: S<sub>t</sub> = max(0, S<sub>t−1</sub> + (μ<sub>0</sub> − x<sub>t</sub>) − k), alarm when S<sub>t</sub> &gt; h. Optimal for detecting a shift of a known size; used for drift in model inputs and slow degradations.</li>
+  </ul>
+  <div class="steps">
+    <p>CUSUM for a downward shift in a standardised metric: k = 0.5, h = 4</p>
+    <p>Daily z-values: −0.2, −1.1, −0.9, −1.4, −0.8, −1.3</p>
+    <p>S: max(0, 0 + 0.2 − 0.5) = 0; max(0, 0 + 1.1 − 0.5) = 0.6; 0.6 + 0.4 = 1.0; 1.0 + 0.9 = 1.9; 1.9 + 0.3 = 2.2; 2.2 + 0.8 = 3.0</p>
+    <p>No single day is beyond 3σ, but S grows steadily; it crosses 4 after one or two more such days: a sustained drop of about one SD.</p>
+  </div>
+  <p>The design quantity is the <b>average run length</b>: the expected number of checks until a false alarm (in control) and until detection (after a shift). Thresholds are set to give an acceptable false-alarm interval, for example one per metric per quarter.</p>
+
+  <h3>28.4 Detection in practice</h3>
+  <ul>
+    <li><b>Model the expected value</b>: seasonal naive, same hour last week, or a forecast model (Chapter 23); alert on residuals, scaled by robust spread.</li>
+    <li><b>Use counts properly</b>: for rare events (errors per minute), use Poisson limits rather than normal ones: with expected 4 errors, P(X ≥ 11) ≈ 0.003 (Chapter 7).</li>
+    <li><b>Ratios need denominators</b>: an error rate of 50 % on 2 requests is not an incident; require minimum volume or use proportion intervals (Wilson, Chapter 13).</li>
+    <li><b>Control alert volume</b>: route only high-severity alerts to people; aggregate related metrics; set thresholds by acceptable false-alarm rate, as in multiple testing.</li>
+    <li><b>Change-point detection</b> (for analysis rather than paging): find when a series' level or variance changed (CUSUM, Bayesian online change points, PELT).</li>
+    <li><b>Data drift for models</b>: compare current input distributions with training data (population stability index, KS tests, KL divergence); alert on sustained drift, not single-day noise.</li>
+  </ul>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Raw 3-sigma rules fail because seasonality and past outliers inflate the SD, and many metrics multiply false alarms.</li>
+    <li>Lab: raw 3σ caught 0 of 5 drops; deseasonalised data with median/MAD caught 5 of 5 with no false alarms.</li>
+    <li>Shewhart for big jumps, EWMA and CUSUM for small sustained shifts; tune by average run length.</li>
+    <li>Alert on residuals from an expected-value model, use Poisson or Wilson limits for counts and rates, and budget false alarms.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Compute the MAD-based robust SD of 10, 11, 9, 10, 12, 10, 40.</li>
+    <li>A service expects 2 errors per minute. Using a Poisson model, what is the probability of 7 or more in a minute?</li>
+    <li>Why is a CUSUM better than a 3σ rule for detecting a model whose accuracy slowly declines?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Median 10; absolute deviations 0, 1, 1, 0, 2, 0, 30 → sorted 0, 0, 0, 1, 1, 2, 30, median 1; robust SD = 1.4826 × 1 ≈ 1.48 (the ordinary SD is about 11.3, dominated by the 40).</li>
+    <li>P(X ≥ 7) = 1 − Σ<sub>k=0..6</sub> e<sup>−2</sup>2<sup>k</sup>/k! = 1 − 0.1353 × (1 + 2 + 2 + 1.333 + 0.667 + 0.267 + 0.089) = 1 − 0.1353 × 7.356 = 1 − 0.9955 = 0.0045.</li>
+    <li>A slow decline produces small daily deviations, none of which exceed 3σ; CUSUM accumulates the consistent small deviations and signals once their sum is large.</li>
+  </ol></div>
+</div></section>

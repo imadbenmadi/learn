@@ -1,0 +1,76 @@
+
+<!-- ================= CHAPTER 14 ================= -->
+<section class="chapter" id="ch14"><div class="wrap">
+  <span class="chno">Part III · Inference · Chapter 14</span>
+  <h2 class="ch">Hypothesis testing, p-values and power</h2>
+  <p class="pre"><b>Read first:</b> Chapters 11 and 13.</p>
+  <p class="lead">Hypothesis tests ask whether an observed difference could plausibly be produced by chance alone. They are among the most used and most misunderstood tools in data science. This chapter explains the logic step by step, defines p-values, significance levels, type I and II errors and power precisely, and uses 20,000 simulated experiments to show how p-values behave when there is and is not a real effect.</p>
+
+  <h3>14.1 The logic</h3>
+  <ol>
+    <li>State a <b>null hypothesis</b> H<sub>0</sub> (no effect: the new checkout converts the same as the old) and an <b>alternative</b> H<sub>1</sub> (it converts differently).</li>
+    <li>Choose a <b>test statistic</b> measuring the evidence against H<sub>0</sub>, usually (estimate − value under H<sub>0</sub>)/SE.</li>
+    <li>Compute the <b>p-value</b>: the probability, assuming H<sub>0</sub> is true, of a statistic at least as extreme as the one observed.</li>
+    <li>Compare with a <b>significance level</b> α chosen in advance (commonly 0.05): if p ≤ α, reject H<sub>0</sub>; otherwise, do not reject (which is not proof that H<sub>0</sub> is true).</li>
+  </ol>
+  <div class="steps">
+    <p>Average basket A vs B (Chapter 11): difference 700 HUF, SE 291 HUF.</p>
+    <p>z = 700 / 291 ≈ 2.41</p>
+    <p>Two-sided p-value = 2 × P(Z &gt; 2.41) = 2 × (1 − 0.9920) = 0.016</p>
+    <p>0.016 &lt; 0.05 → reject H<sub>0</sub>: the difference is unlikely to be due to chance alone.</p>
+  </div>
+
+  <h3>14.2 What a p-value is not</h3>
+  <ul>
+    <li>Not the probability that H<sub>0</sub> is true (that needs a prior: Chapter 5's base rates and Chapter 22).</li>
+    <li>Not the probability that the result is a fluke.</li>
+    <li>Not a measure of effect size: with a huge sample, a tiny, useless difference gives a tiny p-value.</li>
+    <li>p = 0.049 and p = 0.051 are practically the same evidence; the 0.05 line is a convention.</li>
+  </ul>
+
+  <h3>14.3 Errors and power</h3>
+  <table class="stack">
+    <tr><th></th><th>H<sub>0</sub> true (no effect)</th><th>H<sub>1</sub> true (real effect)</th></tr>
+    <tr><td>Reject H<sub>0</sub></td><td><b>Type I error</b> (false positive), probability α</td><td>Correct detection, probability = <b>power</b> = 1 − β</td></tr>
+    <tr><td>Do not reject</td><td>Correct</td><td><b>Type II error</b> (false negative), probability β</td></tr>
+  </table>
+  <p>The lab runs 20,000 t-tests where both groups come from the same distribution, then tests with a real difference of 0.3 standard deviations for several sample sizes:</p>
+  {{F:pvalues}}
+  <p>Under the null, 4.9 % of p-values fell below 0.05 and 1.0 % below 0.01: α is exactly the false positive rate. The p-values are <b>uniformly distributed</b> (each decile holds 10 %), which is the defining property of a valid test, and the reason a "significant" result appears in about 1 of 20 tests of nothing. With a real but modest effect (0.3 SD), power was only 15 % with 20 per group and 32 % with 50: most such studies would miss the effect, and the ones that "find" it overestimate it. Power reached 80 % at about 175 per group, the conventional target.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 240" role="img" aria-label="Two overlapping bell curves: the distribution of the test statistic under the null hypothesis centred at 0, and under the alternative centred to the right. A vertical critical line at 1.96. The area of the null curve beyond the line is alpha, the false positive rate. The area of the alternative curve beyond the line is the power; the area of the alternative curve before the line is beta.">
+      {{POWER}}
+    </svg>
+    <figcaption><b>Figure 14.1 — α, β and power.</b> Larger samples separate the two curves and raise power.</figcaption>
+  </figure>
+
+  <h3>14.4 Power and sample size</h3>
+  <p>Power depends on four things: effect size (larger is easier to detect), sample size (larger narrows the curves), noise (σ), and α. For comparing two means with equal groups, the required n per group for power 1 − β at two-sided level α is approximately:</p>
+  <div class="eq"><span class="m">n</span> ≈ <span class="frac"><span>2 (<span class="m">z</span><sub>1−α/2</sub> + <span class="m">z</span><sub>1−β</sub>)² <span class="m">σ</span>²</span><span><span class="m">δ</span>²</span></span></div>
+  <div class="steps">
+    <p>δ/σ = 0.3, α = 0.05 (z = 1.96), power 0.8 (z = 0.8416)</p>
+    <p>n ≈ 2 × (1.96 + 0.8416)² / 0.3² = 2 × 7.849 / 0.09 = 15.70 / 0.09 ≈ 174.4 → 175 per group</p>
+  </div>
+  <p>This matches the simulation (power 0.798 at n = 175). Running underpowered studies wastes effort and produces unreliable "findings"; computing power before collecting data is part of designing any experiment.</p>
+
+  <h3>14.5 One-sided and two-sided tests; effect sizes</h3>
+  <p>A two-sided test asks "different?", a one-sided test "better?"; one-sided tests must be chosen before seeing data. Always report the <b>effect size</b> with a confidence interval (difference in means, relative lift, Cohen's d = difference/pooled SD) alongside the p-value: "B increased the average basket by 700 HUF (95 % CI 130 to 1,270 HUF), p = 0.016" tells decision makers what they need; "p &lt; 0.05" alone does not.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Tests: H<sub>0</sub>, statistic, p-value = P(at least as extreme | H<sub>0</sub>), compare to α.</li>
+    <li>A p-value is not the probability H<sub>0</sub> is true and not an effect size.</li>
+    <li>Under H<sub>0</sub>, p-values are uniform: 4.9 % below 0.05 in 20,000 null tests.</li>
+    <li>Power for a 0.3 SD effect: 15 % at n = 20, 80 % at n ≈ 175 per group; compute it before running studies.</li>
+    <li>Report effect sizes with intervals, not just "significant".</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>A test gives p = 0.03. Which statements are correct? (a) There is a 3 % chance H<sub>0</sub> is true. (b) If H<sub>0</sub> were true, data this extreme would occur about 3 % of the time. (c) The effect is large.</li>
+    <li>Compute the sample size per group to detect a 0.2 SD difference with 90 % power at α = 0.05 (z<sub>0.9</sub> = 1.2816).</li>
+    <li>A team runs 100 tests of features that in reality have no effect. How many "significant" results do they expect at α = 0.05?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Only (b). (a) confuses P(data | H<sub>0</sub>) with P(H<sub>0</sub> | data); (c) does not follow, since p depends on sample size.</li>
+    <li>n = 2 × (1.96 + 1.2816)²/0.2² = 2 × 10.507/0.04 = 21.01/0.04 ≈ 525.4 → 526 per group.</li>
+    <li>100 × 0.05 = 5 false positives on average (Chapter 16 shows how to control this).</li>
+  </ol></div>
+</div></section>

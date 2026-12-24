@@ -1,0 +1,74 @@
+
+<!-- ================= CHAPTER 26 ================= -->
+<section class="chapter" id="ch26"><div class="wrap">
+  <span class="chno">Part V · Practice · Chapter 26</span>
+  <h2 class="ch">Monte Carlo simulation</h2>
+  <p class="pre"><b>Read first:</b> Chapters 6, 10 and 17.</p>
+  <p class="lead">When a quantity depends on several uncertain inputs, the formulas of earlier chapters quickly become impossible. Monte Carlo simulation replaces algebra with random sampling: draw the inputs from their distributions many times, compute the output each time, and read probabilities and percentiles from the results. Every lab in this book is a Monte Carlo experiment. This chapter explains the method, its accuracy, how to model inputs, and applies it to a revenue plan.</p>
+
+  <h3>26.1 The method</h3>
+  <ol>
+    <li>Write the output as a function of inputs: revenue = visits × conversion × basket.</li>
+    <li>Give each uncertain input a distribution (from data, from experts, from experiments).</li>
+    <li>Draw N random sets of inputs; compute the output for each.</li>
+    <li>Summarise the N outputs: mean, percentiles, probability of exceeding a threshold.</li>
+  </ol>
+  <p>Why it works: the law of large numbers (Chapter 10). A probability is an expected value of an indicator (1 if the event happens, 0 otherwise), so the share of simulations in which the event happens converges to the probability.</p>
+
+  <h3>26.2 Lab: how risky is the quarterly plan?</h3>
+  <p>The plan assumes 1,000,000 visits, 4 % conversion and a 15,000 HUF basket: 600 million HUF. Each input is uncertain: visits ~ N(1,000,000, 80,000²); conversion ~ Beta(40, 960) (mean 4 %, as if estimated from about 1,000 observations, Chapter 22); basket log-normal around 15,000 HUF with 10 % spread.</p>
+  {{F:montecarlo}}
+  <p>Findings that the single plug-in number hides: the 90 % range is 422–820 million HUF; there is a 36 % chance of missing a 550 million target; and the median (593) is below the mean (603), because a product of uncertain factors is right-skewed. A plan presented as "600 million" is really a distribution, and the finance team should see the distribution.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 240" role="img" aria-label="Histogram of 200,000 simulated quarterly revenues, right-skewed, centred near 600 million HUF. A vertical line at the 550 target splits it; the 36 percent of the area to the left is shaded as the probability of missing the target. The 5th and 95th percentiles at 422 and 820 are marked.">
+      {{MCFIG}}
+    </svg>
+    <figcaption><b>Figure 26.1 — Revenue as a distribution.</b> 36 % of simulated quarters fall below the 550 million target.</figcaption>
+  </figure>
+
+  <h3>26.3 Accuracy: the 1/√N law</h3>
+  <p>A Monte Carlo estimate is itself a sample mean, so its standard error is σ/√N (Chapter 10). For a probability p, it is √(p(1 − p)/N). The second half of the lab repeats the estimate with different N: the spread matches the formula, falling from 0.05 at N = 100 to 0.0015 at N = 100,000. Each extra digit of accuracy costs 100 times more simulations. Practical rules: report the Monte Carlo error with the result; fix the random seed for reproducibility; for rare events (p = 0.001) use many simulations or variance-reduction techniques (importance sampling).</p>
+
+  <h3>26.4 Modelling the inputs</h3>
+  <ul>
+    <li><b>From data</b>: fit a distribution (Chapter 12) or resample historical values directly (bootstrap, Chapter 17).</li>
+    <li><b>From experts</b>: ask for a minimum, most likely and maximum value and use a triangular or PERT distribution; or ask for a 90 % interval and fit a normal or log-normal.</li>
+    <li><b>Positive, multiplicative quantities</b> (prices, durations, growth): log-normal.</li>
+    <li><b>Rates in [0, 1]</b>: Beta.</li>
+    <li><b>Counts</b>: Poisson or negative binomial.</li>
+    <li><b>Dependence between inputs</b> matters: if a recession lowers both visits and basket, drawing them independently understates risk. Model correlation explicitly (sample from a multivariate normal on the log scale, or simulate a common driver such as an "economy" factor).</li>
+  </ul>
+
+  <h3>26.5 Uses in data science</h3>
+  <table class="stack">
+    <tr><th>Use</th><th>Example</th><th>Chapter</th></tr>
+    <tr><td>Check a statistical method</td><td>CI coverage, test error rates</td><td>13, 14, 16</td></tr>
+    <tr><td>Power analysis for complex designs</td><td>clustered experiments, non-standard metrics</td><td>18</td></tr>
+    <tr><td>Risk of plans and forecasts</td><td>revenue, inventory, staffing</td><td>26</td></tr>
+    <tr><td>Bayesian computation</td><td>posterior sampling, P(B &gt; A)</td><td>22</td></tr>
+    <tr><td>Queues and capacity</td><td>waiting times with random arrivals</td><td>7, 8</td></tr>
+    <tr><td>Probability puzzles</td><td>verify an analytic answer</td><td>4</td></tr>
+  </table>
+  <div class="steps">
+    <p>Example check: the probability that two of 30 people share a birthday.</p>
+    <p>Analytic: 1 − (365/365)(364/365)…(336/365) = 1 − 0.294 = 0.706</p>
+    <p>Simulation: <code>np.mean([len(set(rng.integers(0, 365, 30))) &lt; 30 for _ in range(100_000)])</code> ≈ 0.706 ± 0.0014</p>
+  </div>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Monte Carlo: sample inputs, compute outputs, summarise; justified by the law of large numbers.</li>
+    <li>Lab: the "600 million" plan has a 90 % range 422–820 and a 36 % chance of missing 550.</li>
+    <li>Accuracy follows 1/√N: SE of a simulated probability is √(p(1 − p)/N), confirmed by simulation.</li>
+    <li>Choose input distributions by their nature and model dependence between inputs.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>How many simulations are needed to estimate a probability near 0.3 with a standard error of 0.001?</li>
+    <li>A project has three sequential tasks of uncertain duration, each log-normal with median 10 days. Why is the median total duration more than 30 days?</li>
+    <li>Why does assuming independence between visits and basket size understate revenue risk in a downturn?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>√(0.3 × 0.7/N) = 0.001 → N = 0.21/0.000001 = 210,000.</li>
+    <li>Log-normal durations are right-skewed: each mean exceeds its median, and the sum's median lies between 30 days (sum of medians) and the sum of the means; long overruns are not offset by equally large early finishes.</li>
+    <li>In a downturn both fall together, so bad outcomes compound; independent draws mix low visits with normal baskets, producing fewer extreme low revenues than reality.</li>
+  </ol></div>
+</div></section>

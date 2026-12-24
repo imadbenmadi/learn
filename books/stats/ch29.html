@@ -1,0 +1,80 @@
+
+<!-- ================= CHAPTER 27 ================= -->
+<section class="chapter" id="ch29"><div class="wrap">
+  <span class="chno">Part V · Practice · Chapter 29</span>
+  <h2 class="ch">Statistics inside machine learning</h2>
+  <p class="pre"><b>Read first:</b> Chapters 12, 19–21.</p>
+  <p class="lead">Machine learning is applied statistics with a focus on prediction. Its central ideas (loss functions, overfitting, regularisation, validation, calibration) are the statistical ideas of this book in different vocabulary. This chapter makes the connections explicit, demonstrates overfitting and regularisation in a lab, and covers the statistics needed to evaluate models honestly: cross-validation, uncertainty of metrics, and comparisons between models.</p>
+
+  <h3>29.1 Losses are likelihoods</h3>
+  <table class="stack">
+    <tr><th>ML loss</th><th>Statistical model behind it</th><th>Chapter</th></tr>
+    <tr><td>Mean squared error</td><td>normal errors; minimising MSE = maximum likelihood</td><td>12, 19</td></tr>
+    <tr><td>Mean absolute error</td><td>Laplace errors; predicts the conditional median</td><td>2</td></tr>
+    <tr><td>Log loss / binary cross-entropy</td><td>Bernoulli likelihood (logistic regression)</td><td>21</td></tr>
+    <tr><td>Categorical cross-entropy</td><td>multinomial likelihood (softmax classifier)</td><td>21</td></tr>
+    <tr><td>Poisson deviance</td><td>Poisson counts (demand, events)</td><td>7</td></tr>
+    <tr><td>Quantile (pinball) loss</td><td>conditional quantile (prediction intervals)</td><td>2</td></tr>
+  </table>
+  <p>The choice of loss determines what the model predicts: MSE gives the conditional mean, MAE the median, pinball loss at 0.9 the 90th percentile. For skewed targets such as revenue, the mean and median predictions differ substantially.</p>
+  <h4>Entropy and cross-entropy</h4>
+  <p>For a distribution p over outcomes, <b>entropy</b> H(p) = −Σ p<sub>i</sub> log p<sub>i</sub> measures its uncertainty (a fair coin has 1 bit with log<sub>2</sub>; a certain outcome has 0). <b>Cross-entropy</b> H(p, q) = −Σ p<sub>i</sub> log q<sub>i</sub> measures the average cost of using predicted probabilities q when outcomes follow p; it is minimised when q = p. The difference H(p, q) − H(p) is the <b>KL divergence</b>, a measure of how far q is from p, used in variational inference, distillation and drift monitoring.</p>
+  <div class="steps">
+    <p>True outcome "churn" (p = [1, 0]); model predicts q = [0.7, 0.3]</p>
+    <p>Log loss = −(1 × ln 0.7 + 0 × ln 0.3) = −ln 0.7 = 0.357</p>
+    <p>A confident wrong prediction q = [0.01, 0.99] costs −ln 0.01 = 4.61: log loss punishes over-confidence heavily</p>
+  </div>
+
+  <h3>29.2 Overfitting and the bias–variance trade-off</h3>
+  <p>Expected prediction error on new data decomposes as bias² + variance + irreducible noise (the same decomposition as an estimator's MSE, Chapter 12). Simple models have high bias; flexible models have high variance: they fit noise in the training data. The lab fits polynomials of increasing degree to 40 noisy points and measures error on 2,000 new points:</p>
+  {{F:mlstats}}
+  <p>Training error falls steadily with degree (0.487 → 0.207), below the true noise level of 0.30, which is the signature of fitting noise. Test error is lowest around degrees 3–5 (0.31) and rises to 0.375 at degree 15. Five-fold cross-validation, using only the 40 training points, tracks the test error and flags degree 15 as bad (0.453), though it is noisy: at degree 9 it is optimistic (0.304 vs 0.357 on test). With 40 points, CV estimates have substantial variance of their own.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 240" role="img" aria-label="U-shaped test error curve and steadily decreasing training error curve against model complexity. The gap between them grows as complexity increases. The minimum of the test error marks the best complexity; left of it is underfitting (high bias), right of it overfitting (high variance).">
+      {{BVCURVE}}
+    </svg>
+    <figcaption><b>Figure 29.1 — Training vs test error.</b> Training error always falls; test error is U-shaped.</figcaption>
+  </figure>
+
+  <h3>29.3 Regularisation is shrinkage</h3>
+  <p>Ridge regression minimises Σ(y<sub>i</sub> − ŷ<sub>i</sub>)² + α Σ β<sub>j</sub>²; lasso uses α Σ |β<sub>j</sub>| and can set coefficients exactly to zero. The penalty trades a little bias for a large reduction in variance. In the lab, the degree-15 polynomial with almost no penalty has coefficients summing to 696 in absolute value and test error 0.348; α = 0.001 shrinks them to 24.7 and reaches 0.316, close to the best simple model; too much penalty (α = 10) underfits (0.467). Statistically, ridge is the posterior mode under a normal prior on the coefficients and lasso under a Laplace prior: regularisation is Bayesian shrinkage (Chapter 22) in disguise. α is chosen by cross-validation.</p>
+
+  <h3>29.4 Validation done right</h3>
+  <ul>
+    <li><b>Three-way split</b>: train (fit), validation (choose hyperparameters), test (touch once, at the end). Using the test set repeatedly for decisions turns it into a validation set and its error becomes optimistic (multiple testing, Chapter 16).</li>
+    <li><b>k-fold cross-validation</b>: average error over k held-out folds; use nested CV when also tuning.</li>
+    <li><b>Grouped splits</b>: keep all rows of one customer in the same fold, or the model memorises customers (the clustering problem of Chapter 11).</li>
+    <li><b>Time-based splits</b> for anything that will be used on future data (Chapter 23).</li>
+    <li><b>Leakage</b>: features that encode the target or the future ("account closed date" when predicting churn; scaling fitted on all data before the split). Suspiciously high accuracy is a leakage alarm.</li>
+  </ul>
+
+  <h3>29.5 Uncertainty in metrics and model comparison</h3>
+  <p>A test accuracy is an estimate with a standard error. With 1,000 test cases and 85 % accuracy: SE = √(0.85 × 0.15/1,000) = 0.0113, so the 95 % CI is roughly 82.8 %–87.2 %. A model at 86 % is not demonstrably better. To compare two models on the same test set, use a paired analysis: McNemar's test on the cases where they disagree, or a bootstrap of the per-case difference (Chapters 15 and 17).</p>
+  <div class="steps">
+    <p>McNemar: model A right and B wrong on b = 40 cases; A wrong and B right on c = 22 cases</p>
+    <p>χ² = (b − c)²/(b + c) = (40 − 22)²/62 = 324/62 = 5.23 with 1 df → p ≈ 0.022</p>
+    <p>Only disagreements carry information about which model is better; agreements cancel out</p>
+  </div>
+  <p>Calibration (Chapter 21) matters whenever predicted probabilities feed decisions (pricing, risk, expected-value thresholds); tree ensembles and neural networks often need recalibration (Platt scaling, isotonic regression) on a held-out set.</p>
+
+  <h3>29.6 Prediction is not explanation</h3>
+  <p>A model that predicts churn well does not reveal what causes churn: its features may be symptoms (support tickets), proxies (device type for income) or leakage. Feature importance and SHAP values describe the model, not the world. Questions of the form "what happens if we change X" need the causal tools of Chapters 18 and 24. Conversely, a causal model with a modest R² can be exactly right for a decision.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Common ML losses are negative log-likelihoods; the loss decides whether the mean, median or a quantile is predicted.</li>
+    <li>Cross-entropy and KL divergence measure the cost of wrong probabilities.</li>
+    <li>Lab: training error fell to 0.207 (below noise 0.30) while test error rose to 0.375 at degree 15; ridge α = 0.001 brought it to 0.316.</li>
+    <li>Validate with untouched test sets, grouped and time-based splits; watch for leakage.</li>
+    <li>Metrics have standard errors; compare models with paired tests such as McNemar.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>What is the log loss of predicting 0.9 for an event that happens, and of predicting 0.9 for an event that does not happen?</li>
+    <li>A churn model scores AUC 0.99 in validation. List two things to check before celebrating.</li>
+    <li>Model A gets 870/1,000 test cases right, B gets 880/1,000. B is right and A wrong on 30 cases, A right and B wrong on 20. Is B significantly better?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>−ln 0.9 = 0.105; −ln 0.1 = 2.303.</li>
+    <li>Leakage (features recorded after or because of churn, such as cancellation reasons or account status) and split design (same customers in train and validation, or random splits across time).</li>
+    <li>McNemar χ² = (30 − 20)²/(30 + 20) = 100/50 = 2.0, p ≈ 0.157: no significant difference on this test set.</li>
+  </ol></div>
+</div></section>

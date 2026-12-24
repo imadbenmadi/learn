@@ -1,0 +1,84 @@
+
+<!-- ================= CHAPTER 24 ================= -->
+<section class="chapter" id="ch24"><div class="wrap">
+  <span class="chno">Part IV · Models · Chapter 24</span>
+  <h2 class="ch">Correlation, causation and confounding</h2>
+  <p class="pre"><b>Read first:</b> Chapters 18 and 20.</p>
+  <p class="lead">Most important business questions are causal: will this feature increase spending, will this discount reduce churn, does this training improve productivity? Observational data answers a different question (what is associated with what) unless confounding is handled. This chapter explains confounding with causal diagrams, shows Simpson's paradox and a confounded feature analysis in labs, and surveys the methods used when experiments are not possible.</p>
+
+  <h3>24.1 Three reasons for an association</h3>
+  <p>When X and Y are correlated: X causes Y; Y causes X (reverse causation: struggling customers contact support, support does not cause struggle); or a third variable Z causes both (<b>confounding</b>). Chance (Chapter 16) and selection (only some units are observed) add two more.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 230" role="img" aria-label="Three small causal diagrams. Confounder: Z with arrows to both X and Y, creating a non-causal association between X and Y. Mediator: X to M to Y, a causal path through M. Collider: X and Y both point into C; conditioning on C creates a spurious association.">
+      {{DAGS}}
+    </svg>
+    <figcaption><b>Figure 24.1 — Confounder, mediator, collider.</b> Adjust for confounders; do not adjust for mediators (when the total effect is wanted) or colliders.</figcaption>
+  </figure>
+
+  <h3>24.2 Lab: a confounded feature analysis</h3>
+  <p>50,000 simulated users. Engaged users are more likely to adopt a new feature and also spend more regardless; the true effect of the feature on spending is +5:</p>
+  {{F:causal}}
+  <p>The naive comparison of adopters and non-adopters claims +37.6, seven times the true effect: most of the gap is engagement. Adjusting for the confounder in a regression recovers +5.0. A randomised experiment recovers it (+5.2) without needing to know what the confounders are. The adjustment only worked because the simulation measured the one confounder; in real data, unmeasured confounders remain a threat, which is why experiments are preferred when possible.</p>
+
+  <h3>24.3 Simpson's paradox</h3>
+  <p>An association can reverse when data is aggregated. Two treatments, cases split by severity:</p>
+  {{F:simpson}}
+  <div class="steps">
+    <p>Mild cases: B succeeds 93.1 % vs A 86.7 %. Severe cases: B 73.0 % vs A 68.8 %. B is better in both groups.</p>
+    <p>Overall: A 82.6 % vs B 78.0 %. A looks better.</p>
+    <p>Why: B was given mostly to severe cases (263 of 350) and A mostly to mild cases (270 of 350). Severity is a confounder: it affects both the choice of treatment and the outcome.</p>
+  </div>
+  <p>Which table is right depends on the causal structure, not the numbers: if severity influences treatment choice, compare within severity (B is better). If the grouping variable were a consequence of treatment (a mediator), the aggregate would be the right comparison. Data alone cannot decide; a causal diagram can.</p>
+
+  <h3>24.4 Causal diagrams and what to adjust for</h3>
+  <p>A directed acyclic graph (DAG) draws assumed causal arrows between variables. Rules (the "backdoor criterion" in short form):</p>
+  <ul>
+    <li>Adjust for <b>confounders</b> (common causes of treatment and outcome) to block non-causal paths.</li>
+    <li>Do not adjust for <b>mediators</b> (on the path from treatment to outcome) if the total effect is wanted: controlling for "number of sessions" when estimating the effect of a notification that increases sessions hides the effect.</li>
+    <li>Do not adjust for <b>colliders</b> (common effects): among hired employees (hiring depends on both skill and connections), skill and connections appear negatively correlated even if unrelated in the population. Selection on a collider is a common source of spurious findings (survivorship bias).</li>
+  </ul>
+
+  <h3>24.5 Methods for observational data</h3>
+  <table class="stack">
+    <tr><th>Method</th><th>Idea</th><th>Key assumption</th></tr>
+    <tr><td>Regression adjustment</td><td>Include confounders as predictors</td><td>All confounders measured; model form adequate</td></tr>
+    <tr><td>Matching / propensity scores</td><td>Compare treated and untreated units with the same probability of treatment given covariates</td><td>No unmeasured confounding; overlap</td></tr>
+    <tr><td>Difference-in-differences</td><td>Compare the change over time in a treated group with the change in a control group</td><td>Parallel trends without treatment</td></tr>
+    <tr><td>Regression discontinuity</td><td>Compare units just above and below a cutoff (free shipping above 10,000 HUF)</td><td>No manipulation at the cutoff; continuity</td></tr>
+    <tr><td>Instrumental variables</td><td>Use a variable that shifts treatment but affects the outcome only through it (random encouragement)</td><td>Exclusion restriction</td></tr>
+    <tr><td>Synthetic control</td><td>Build a weighted combination of untreated units that tracks the treated one before the intervention</td><td>Good pre-period fit; no spillovers</td></tr>
+  </table>
+  <div class="steps">
+    <p>Difference-in-differences example: a city launches a delivery promotion; another city does not.</p>
+    <p>Treated city: weekly orders 1,000 before, 1,250 after (+250)</p>
+    <p>Control city: 800 before, 900 after (+100, the common trend)</p>
+    <p>Estimated effect = (+250) − (+100) = +150 orders per week</p>
+  </div>
+
+  <h3>24.6 A checklist for causal claims</h3>
+  <ol>
+    <li>Was treatment randomised? If yes, A/B test analysis (Chapter 18).</li>
+    <li>If not: draw the DAG; list confounders; are they measured?</li>
+    <li>Is there a natural experiment (cutoff, staggered rollout, policy change)?</li>
+    <li>Do the results survive sensitivity analysis (how strong would an unmeasured confounder need to be to erase the effect)?</li>
+    <li>Is the effect plausible in size and direction, and replicated?</li>
+  </ol>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Associations come from causation, reverse causation, confounding, chance or selection.</li>
+    <li>Lab: naive feature effect +37.6 vs true +5.0; adjustment and randomisation recover it.</li>
+    <li>Simpson's paradox: B better in each severity group, worse overall, because severity drove treatment choice.</li>
+    <li>Adjust for confounders, not mediators or colliders; DAGs make assumptions explicit.</li>
+    <li>Without experiments: matching, difference-in-differences, discontinuities, instruments, synthetic controls, each with its own assumption.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Users who use the mobile app spend 40 % more than web-only users. Give two non-causal explanations.</li>
+    <li>Compute the difference-in-differences estimate: treated stores 200 → 230, control stores 180 → 195.</li>
+    <li>A study of successful startups finds that founders who dropped out of university are common. Which bias may be present?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Confounding: highly engaged or wealthier customers both install the app and spend more. Reverse causation: customers who already buy a lot install the app for convenience.</li>
+    <li>(230 − 200) − (195 − 180) = 30 − 15 = +15.</li>
+    <li>Selection (survivorship, collider) bias: only successful startups are studied; dropouts who failed are invisible, so the comparison says nothing about whether dropping out helps.</li>
+  </ol></div>
+</div></section>

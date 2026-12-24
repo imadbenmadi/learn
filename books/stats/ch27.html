@@ -1,0 +1,82 @@
+
+<!-- ================= CHAPTER 27 ================= -->
+<section class="chapter" id="ch27"><div class="wrap">
+  <span class="chno">Part V · Practice · Chapter 27</span>
+  <h2 class="ch">Experimental design beyond the simple A/B test</h2>
+  <p class="pre"><b>Read first:</b> Chapters 18 and 22.</p>
+  <p class="lead">The simple A/B test splits users at random into two equal groups. Better designs extract more information from the same traffic or answer questions a two-arm test cannot: stratification and blocking reduce noise, factorial designs test several changes at once, bandits shift traffic toward winners during the test, and cluster and switchback designs handle interference. This chapter explains each with its trade-offs, and simulates the two most useful ones.</p>
+
+  <h3>27.1 Stratified (blocked) randomisation</h3>
+  <p>When a known variable strongly affects the outcome (heavy vs light users, country, platform), simple randomisation can by chance put more heavy users in one arm, adding noise to the estimate. <b>Stratified randomisation</b> randomises separately within each stratum, so every arm gets the same share of each type. The lab simulates 2,000 experiments with 400 users, 30 % of them heavy spenders (about 300 vs 50 per user), and a true effect of +5:</p>
+  {{F:design}}
+  <p>Both designs are unbiased (mean ≈ +5), but the stratified estimate has a standard deviation of 2.6 instead of 11.5: the same precision as a simple experiment with about (11.5/2.6)² ≈ 20 times more users. The gain is large because the stratifying variable explains most of the outcome variance. A practical pitfall found while building this lab: when a stratum has an odd number of users, always putting the extra one in the same arm biases the estimate; the odd unit must be assigned at random.</p>
+  <p>When stratifying at assignment time is not possible (users arrive one by one), the same gain is mostly available afterwards through <b>post-stratification</b> or regression adjustment with the stratum variable, or CUPED with pre-experiment data (Chapter 18).</p>
+
+  <h3>27.2 Paired and within-subject designs</h3>
+  <p>When each unit can experience both conditions (two ranking algorithms interleaved in the same results page, two prices in different weeks for the same store), comparing within units removes between-unit variation entirely (paired test, Chapter 15). <b>Interleaving</b> for search and recommendation systems mixes results from both algorithms in one list and counts which algorithm's results are clicked; it often needs 10–100 times less traffic than an A/B test on a downstream metric. Risks: carry-over effects (the first condition changes behaviour in the second), which are handled by randomising order and adding washout periods.</p>
+
+  <h3>27.3 Factorial designs</h3>
+  <p>Testing a new headline (H) and a new button colour (B) as two separate A/B tests needs two experiments and misses interactions. A 2 × 2 <b>factorial design</b> randomises users into four cells (old/new H × old/new B). Each main effect is estimated using all users (half see new H, half old H, balanced over B), so the factorial needs no more traffic than one A/B test for each main effect, and it also estimates the <b>interaction</b> (whether the new headline works better with the new button).</p>
+  <table class="stack">
+    <tr><th></th><th>old button</th><th>new button</th></tr>
+    <tr><td>old headline</td><td>4.0 %</td><td>4.2 %</td></tr>
+    <tr><td>new headline</td><td>4.5 %</td><td>5.3 %</td></tr>
+  </table>
+  <div class="steps">
+    <p>Headline effect: average of (4.5 − 4.0) and (5.3 − 4.2) = (0.5 + 1.1)/2 = +0.8 points</p>
+    <p>Button effect: average of (4.2 − 4.0) and (5.3 − 4.5) = (0.2 + 0.8)/2 = +0.5 points</p>
+    <p>Interaction: (5.3 − 4.2) − (4.5 − 4.0) = 1.1 − 0.5 = +0.6 points: the headline helps more with the new button</p>
+  </div>
+  <p>Interactions are estimated with four times the variance of main effects, so detecting them needs much larger samples; most product experiments are powered only for main effects.</p>
+
+  <h3>27.4 Multi-armed bandits</h3>
+  <p>A fixed A/B/n test sends equal traffic to all variants until the end, including clearly inferior ones. A <b>bandit</b> algorithm shifts traffic toward variants that look better while still exploring. <b>Thompson sampling</b> is the standard choice: keep a Beta posterior for each variant's conversion rate (Chapter 22); for each visitor, draw one sample from each posterior and show the variant with the highest draw. Variants that are probably best get most traffic; uncertain ones still get some.</p>
+<pre><code>a, b = np.ones(k), np.ones(k)              # Beta(1, 1) prior per variant
+for visitor in stream:
+    arm = np.argmax(rng.beta(a, b))        # sample a plausible rate for each arm, pick the best
+    converted = show(arm, visitor)
+    a[arm] += converted; b[arm] += 1 - converted</code></pre>
+  <p>In the lab (three variants converting 4.0 %, 4.4 % and 5.0 %, 30,000 visitors), an equal split loses 160 conversions compared with always showing the best variant; Thompson sampling loses 47 and sends 79 % of traffic to the best variant. The trade-off: bandits optimise conversions during the test, not the precision of the effect estimates. Inferior arms get little traffic, so their rates are poorly estimated, and time trends can bias comparisons because arms receive traffic at different times. Use bandits for short-lived decisions (headlines, promotions) and fixed designs when the size of the effect must be known (pricing, product strategy).</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 230" role="img" aria-label="Share of traffic over 30,000 visitors for three variants under Thompson sampling. All start near one third. The best variant's share rises to about 90 percent by the end, while the two weaker variants fall toward small shares.">
+      {{BANDIT}}
+    </svg>
+    <figcaption><b>Figure 27.1 — Thompson sampling at work.</b> Traffic moves to the best variant as evidence accumulates (one simulated run).</figcaption>
+  </figure>
+
+  <h3>27.5 When units interfere: cluster and switchback designs</h3>
+  <p>A/B tests assume one user's treatment does not affect another's outcome. Marketplaces (riders and drivers share supply), social features (a treated user messages a control user) and pricing (treated users buy up limited stock) violate this. Remedies:</p>
+  <ul>
+    <li><b>Cluster randomisation</b>: randomise whole cities, schools or social clusters. Analysis must be at the cluster level; with few clusters, power is low (the effective sample size is the number of clusters, adjusted by the design effect of Chapter 11).</li>
+    <li><b>Switchback designs</b>: alternate the whole market between treatment and control over time windows (for example, 1-hour blocks in random order). Used by ride-hailing and delivery companies; requires windows long enough for effects to settle and an analysis that accounts for carry-over and time-of-day patterns.</li>
+  </ul>
+
+  <h3>27.6 Choosing a design</h3>
+  <table class="stack">
+    <tr><th>Situation</th><th>Design</th></tr>
+    <tr><td>Known strong predictor of the outcome</td><td>Stratified randomisation or CUPED</td></tr>
+    <tr><td>Units can receive both conditions</td><td>Paired / within-subject, interleaving</td></tr>
+    <tr><td>Several independent changes</td><td>Factorial</td></tr>
+    <tr><td>Short-lived choice, maximise outcome</td><td>Thompson sampling bandit</td></tr>
+    <tr><td>Treatment spills over between users</td><td>Cluster or switchback</td></tr>
+    <tr><td>Precise effect size needed</td><td>Fixed-horizon randomised test with power analysis</td></tr>
+  </table>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Stratification cut the SD of the effect estimate from 11.5 to 2.6 (about 20× fewer users needed); randomise odd units in strata.</li>
+    <li>Paired designs and interleaving remove between-unit variation.</li>
+    <li>Factorial designs estimate several main effects and their interaction from one experiment.</li>
+    <li>Thompson sampling lost 47 conversions instead of 160, at the cost of imprecise estimates for weak arms.</li>
+    <li>Interference needs cluster or switchback randomisation with cluster-level analysis.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>In the factorial table, what would "no interaction" look like for the new-headline/new-button cell?</li>
+    <li>A delivery company tests a new dispatch algorithm by randomising orders. Why is this problematic, and what design is better?</li>
+    <li>Why might a bandit's final estimate of the worst variant's conversion rate be unreliable?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Additive effects: 4.0 + 0.5 (headline) + 0.2 (button) = 4.7 %. The observed 5.3 % is 0.6 points above that, which is the interaction.</li>
+    <li>Treated and control orders share the same couriers, so the algorithm's choices change what the control orders experience (interference). A switchback design (alternating the whole city between algorithms in random time blocks) or randomising by city avoids this.</li>
+    <li>It received very little traffic once it looked bad, so its posterior is wide; and its observations come mostly from early in the test, which may differ from later periods.</li>
+  </ol></div>
+</div></section>

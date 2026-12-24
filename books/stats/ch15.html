@@ -1,0 +1,103 @@
+
+<!-- ================= CHAPTER 15 ================= -->
+<section class="chapter" id="ch15"><div class="wrap">
+  <span class="chno">Part III · Inference · Chapter 15</span>
+  <h2 class="ch">The common tests</h2>
+  <p class="pre"><b>Read first:</b> Chapter 14.</p>
+  <p class="lead">A small set of tests covers most everyday questions: is a mean different from a target, do two groups differ, do several groups differ, are two categorical variables related, are two numeric variables correlated. This chapter gives each test's question, assumptions, statistic and a fully worked example, then a decision table and the robust alternatives when assumptions fail.</p>
+
+  <h3>15.1 One-sample t-test</h3>
+  <p>Question: does a population mean differ from a target μ<sub>0</sub>? Statistic t = (x̄ − μ<sub>0</sub>)/(s/√n) with n − 1 degrees of freedom.</p>
+  <div class="steps">
+    <p>The service-level target is 48 h delivery. 25 parcels: x̄ = 46.2 h, s = 7.5 h.</p>
+    <p>t = (46.2 − 48) / (7.5/√25) = −1.8 / 1.5 = −1.20</p>
+    <p>Two-sided p = 2 × P(T<sub>24</sub> &lt; −1.20) ≈ 0.242 (<code>stats.ttest_1samp</code>)</p>
+    <p>No evidence the mean differs from 48 h (consistent with the CI [43.1, 49.3] containing 48 in Chapter 13).</p>
+  </div>
+  <p>Tests and confidence intervals agree: a two-sided test at level α rejects exactly when the (1 − α) interval excludes μ<sub>0</sub>.</p>
+
+  <h3>15.2 Two-sample t-test (Welch)</h3>
+  <p>Question: do two independent groups have the same mean? Use <b>Welch's</b> version by default; it does not assume equal variances.</p>
+  <div class="eq"><span class="m">t</span> = <span class="frac"><span><span class="m">x̄</span><sub>1</sub> − <span class="m">x̄</span><sub>2</sub></span><span>√(<span class="m">s</span><sub>1</sub>²/<span class="m">n</span><sub>1</sub> + <span class="m">s</span><sub>2</sub>²/<span class="m">n</span><sub>2</sub>)</span></span></div>
+  <div class="steps">
+    <p>Time on page (s): design A, n = 40, x̄ = 52, s = 18; design B, n = 45, x̄ = 61, s = 22.</p>
+    <p>SE = √(18²/40 + 22²/45) = √(8.10 + 10.76) = √18.86 = 4.34</p>
+    <p>t = (52 − 61)/4.34 = −2.07; Welch degrees of freedom ≈ 82</p>
+    <p>p ≈ 0.041; 95 % CI for the difference: −9 ± 1.99 × 4.34 = [−17.6, −0.4] s</p>
+  </div>
+  <p>In code: <code>stats.ttest_ind(a, b, equal_var=False)</code>. For large samples, the t-test is robust to non-normal data (CLT); for small, skewed samples use a permutation test (Chapter 17) or Mann–Whitney.</p>
+
+  <h3>15.3 Paired t-test</h3>
+  <p>When the same units are measured twice (before/after, two models on the same test cases), analyse the differences d<sub>i</sub> with a one-sample t-test against 0. Pairing removes unit-to-unit variation and is often far more powerful.</p>
+  <div class="steps">
+    <p>8 stores, sales before and after a layout change (thousand €). Differences: 3, 5, −1, 4, 2, 6, 0, 3.</p>
+    <p>d̄ = 22/8 = 2.75</p>
+    <p>Squared deviations from 2.75: 0.0625, 5.0625, 14.0625, 1.5625, 0.5625, 10.5625, 7.5625, 0.0625; sum 39.5</p>
+    <p>s<sub>d</sub> = √(39.5/7) = √5.643 = 2.375</p>
+    <p>t = 2.75 / (2.375/√8) = 2.75/0.840 = 3.27 with 7 df → p ≈ 0.014</p>
+  </div>
+
+  <h3>15.4 Proportions: z-test</h3>
+  <p>Two proportions p̂<sub>1</sub> = k<sub>1</sub>/n<sub>1</sub>, p̂<sub>2</sub> = k<sub>2</sub>/n<sub>2</sub>. Under H<sub>0</sub> (equal rates), use the pooled rate p̂ = (k<sub>1</sub> + k<sub>2</sub>)/(n<sub>1</sub> + n<sub>2</sub>):</p>
+  <div class="eq"><span class="m">z</span> = <span class="frac"><span><span class="m">p̂</span><sub>1</sub> − <span class="m">p̂</span><sub>2</sub></span><span>√(<span class="m">p̂</span>(1 − <span class="m">p̂</span>)(1/<span class="m">n</span><sub>1</sub> + 1/<span class="m">n</span><sub>2</sub>))</span></span></div>
+  <div class="steps">
+    <p>A: 480/10,000 = 0.048; B: 530/10,000 = 0.053; pooled p̂ = 1,010/20,000 = 0.0505</p>
+    <p>SE = √(0.0505 × 0.9495 × (2/10,000)) = √(0.00000959) = 0.003097</p>
+    <p>z = (0.053 − 0.048)/0.003097 = 1.61 → two-sided p ≈ 0.107</p>
+    <p>A 10 % relative lift is not statistically significant at this sample size (Chapter 18 computes the sample size actually needed).</p>
+  </div>
+
+  <h3>15.5 Chi-square test of independence</h3>
+  <p>Question: are two categorical variables related? Compare observed counts O with the counts E expected under independence, E = (row total × column total)/grand total:</p>
+  <div class="eq"><span class="m">χ</span>² = Σ <span class="frac"><span>(<span class="m">O</span> − <span class="m">E</span>)²</span><span><span class="m">E</span></span></span>, &nbsp; df = (rows − 1)(columns − 1)</div>
+  <table class="stack">
+    <tr><th>Plan</th><th>renewed</th><th>churned</th><th>total</th></tr>
+    <tr><td>monthly</td><td>300 (E 330)</td><td>100 (E 70)</td><td>400</td></tr>
+    <tr><td>annual</td><td>360 (E 330)</td><td>40 (E 70)</td><td>400</td></tr>
+    <tr><td>total</td><td>660</td><td>140</td><td>800</td></tr>
+  </table>
+  <div class="steps">
+    <p>E(monthly, renewed) = 400 × 660/800 = 330; E(monthly, churned) = 400 × 140/800 = 70; the annual row is the same.</p>
+    <p>χ² = (300−330)²/330 + (100−70)²/70 + (360−330)²/330 + (40−70)²/70</p>
+    <p>= 900/330 + 900/70 + 900/330 + 900/70 = 2.727 + 12.857 + 2.727 + 12.857 = 31.17</p>
+    <p>df = (2 − 1)(2 − 1) = 1; p ≈ 2.4 × 10<sup>−8</sup>: churn strongly depends on plan type (association, not proof that annual plans cause loyalty).</p>
+  </div>
+  <p>Requires expected counts of about 5 or more per cell; otherwise use Fisher's exact test. In code: <code>stats.chi2_contingency(table)</code>.</p>
+
+  <h3>15.6 ANOVA: several group means</h3>
+  <p>One-way ANOVA tests whether k group means are all equal by comparing between-group variation with within-group variation: F = (between-group mean square)/(within-group mean square). A large F means the groups differ more than noise would explain. If F is significant, follow up with pairwise comparisons corrected for multiplicity (Tukey's HSD, Chapter 16). Running many separate t-tests instead inflates false positives.</p>
+
+  <h3>15.7 Testing a correlation</h3>
+  <p>For Pearson's r from n pairs, t = r√(n − 2)/√(1 − r²) with n − 2 df. With n = 30 and r = 0.40: t = 0.40 × √28 / √0.84 = 0.40 × 5.29/0.917 = 2.31, p ≈ 0.029. With n = 10,000, even r = 0.03 is "significant" (t ≈ 3.0): significance is not strength.</p>
+
+  <h3>15.8 Non-parametric alternatives and choosing a test</h3>
+  <table class="stack">
+    <tr><th>Question</th><th>Standard test</th><th>Robust / non-parametric alternative</th></tr>
+    <tr><td>One mean vs target</td><td>one-sample t</td><td>Wilcoxon signed-rank, bootstrap CI</td></tr>
+    <tr><td>Two independent groups</td><td>Welch t</td><td>Mann–Whitney U, permutation test</td></tr>
+    <tr><td>Paired measurements</td><td>paired t</td><td>Wilcoxon signed-rank on differences</td></tr>
+    <tr><td>Two proportions</td><td>z-test / χ²</td><td>Fisher's exact (small counts)</td></tr>
+    <tr><td>Categorical association</td><td>χ² independence</td><td>Fisher's exact</td></tr>
+    <tr><td>k group means</td><td>ANOVA</td><td>Kruskal–Wallis</td></tr>
+    <tr><td>Two numeric variables</td><td>Pearson r test</td><td>Spearman rank correlation</td></tr>
+  </table>
+  <p>Rank-based tests compare distributions (roughly, "does one group tend to have larger values?"), not means. When the business question is about a mean (total revenue), test the mean with a robust method such as the bootstrap or a permutation test rather than switching to a test that answers a different question.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>One-sample, Welch two-sample and paired t-tests for means; pairing removes unit-to-unit noise.</li>
+    <li>z-test for two proportions with the pooled rate; χ² for categorical association with E = row × column / total.</li>
+    <li>ANOVA for several means, followed by corrected pairwise comparisons.</li>
+    <li>Correlation tests: significance grows with n even for weak r.</li>
+    <li>Non-parametric tests answer slightly different questions; choose the test that matches the business question.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Two versions of an onboarding email: 120/1,500 vs 150/1,500 users activated. Compute the z statistic.</li>
+    <li>Why is a paired test appropriate when comparing two machine learning models on the same 1,000 test cases?</li>
+    <li>In a 2 × 2 table with 30 rows total, one expected count is 2.4. Which test should be used?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>p̂<sub>1</sub> = 0.08, p̂<sub>2</sub> = 0.10, pooled p̂ = 270/3,000 = 0.09. SE = √(0.09 × 0.91 × 2/1,500) = √0.0001092 = 0.01045. z = (0.10 − 0.08)/0.01045 = 1.91 (p ≈ 0.056).</li>
+    <li>Both models are evaluated on the same cases, so their errors are correlated (hard cases are hard for both). Comparing per-case differences (paired t-test, or McNemar's test for correct/incorrect) removes case difficulty and gives a much more sensitive comparison.</li>
+    <li>Fisher's exact test, because the χ² approximation is unreliable with expected counts below about 5.</li>
+  </ol></div>
+</div></section>

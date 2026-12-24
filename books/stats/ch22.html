@@ -1,0 +1,78 @@
+
+<!-- ================= CHAPTER 22 ================= -->
+<section class="chapter" id="ch22"><div class="wrap">
+  <span class="chno">Part IV · Models · Chapter 22</span>
+  <h2 class="ch">Bayesian inference</h2>
+  <p class="pre"><b>Read first:</b> Chapters 5, 12 and 13.</p>
+  <p class="lead">Frequentist methods treat parameters as fixed and data as random. Bayesian inference treats unknown parameters as uncertain quantities with probability distributions, and updates them with data using Bayes' theorem. The result answers the questions people actually ask ("what is the probability that B is better than A?"). This chapter derives the Beta–Binomial model step by step, runs it on conversion data, compares it with the frequentist answers, and introduces hierarchical models and MCMC.</p>
+
+  <h3>22.1 Prior, likelihood, posterior</h3>
+  <div class="eq"><span class="m">p</span>(<span class="m">θ</span> | data) = <span class="frac"><span><span class="m">p</span>(data | <span class="m">θ</span>) · <span class="m">p</span>(<span class="m">θ</span>)</span><span><span class="m">p</span>(data)</span></span> &nbsp; ∝ &nbsp; likelihood × prior</div>
+  <ul>
+    <li><b>Prior</b> p(θ): what is believed about θ before the data (from past experiments, domain knowledge, or a deliberately weak choice).</li>
+    <li><b>Likelihood</b> p(data | θ): the same function as in maximum likelihood (Chapter 12).</li>
+    <li><b>Posterior</b> p(θ | data): the updated belief. The denominator p(data) only normalises; "∝" means "proportional to".</li>
+  </ul>
+
+  <h3>22.2 The Beta–Binomial model, derived</h3>
+  <p>The conversion rate θ lies between 0 and 1. The <b>Beta(a, b)</b> distribution on [0, 1] has density proportional to θ<sup>a−1</sup>(1 − θ)<sup>b−1</sup>, mean a/(a + b), and behaves like "a − 1 prior successes and b − 1 prior failures" (roughly a successes in a + b visits).</p>
+  <div class="steps">
+    <p>Prior: p(θ) ∝ θ<sup>a−1</sup>(1 − θ)<sup>b−1</sup></p>
+    <p>Likelihood for k conversions in n visits: p(k | θ) ∝ θ<sup>k</sup>(1 − θ)<sup>n − k</sup></p>
+    <p>Posterior ∝ θ<sup>k</sup>(1 − θ)<sup>n−k</sup> · θ<sup>a−1</sup>(1 − θ)<sup>b−1</sup> = θ<sup>(a + k) − 1</sup>(1 − θ)<sup>(b + n − k) − 1</sup>  (add exponents with the same base)</p>
+    <p>This is the shape of Beta(a + k, b + n − k): <b>add successes to a and failures to b</b>.</p>
+  </div>
+  <p>When the posterior has the same family as the prior, the prior is <b>conjugate</b>; updating is just arithmetic.</p>
+
+  <h3>22.3 Lab: conversion rate with growing data</h3>
+  <p>Prior Beta(2, 48): mean 4 %, weak (worth about 50 visits). Then three data sizes, and a comparison of two variants by sampling from their posteriors:</p>
+  {{F:betabinom}}
+  <div class="steps">
+    <p>100 visits, 7 conversions: Beta(2 + 7, 48 + 93) = Beta(9, 141), mean 9/150 = 0.060</p>
+    <p>The raw rate is 7 % but the prior pulls toward 4 %: with little data, the estimate is <b>shrunk</b></p>
+    <p>10,000 visits, 480 conversions: Beta(482, 9,568), mean 482/10,050 = 0.0480: the data dominates, prior almost irrelevant</p>
+  </div>
+  <p>The 95 % <b>credible interval</b> [0.0439, 0.0522] means what people usually want a confidence interval to mean: given the model and prior, θ lies in it with probability 0.95. With weak priors and lots of data, credible and confidence intervals almost coincide numerically.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 240" role="img" aria-label="Four density curves for the conversion rate: the wide prior Beta 2, 48 centred at 4 percent; the posterior after 100 visits, centred at 6 percent and still wide; after 1,000 visits, centred at 5.1 percent and narrower; after 10,000 visits, a tall narrow peak at 4.8 percent.">
+      {{POSTERIORS}}
+    </svg>
+    <figcaption><b>Figure 22.1 — Posteriors narrow as data accumulates.</b> The prior matters with 100 visits, hardly at all with 10,000.</figcaption>
+  </figure>
+
+  <h3>22.4 Comparing A and B</h3>
+  <p>For A (480/10,000) and B (530/10,000), sampling 200,000 values from each posterior and counting how often B's exceeds A's gives P(B &gt; A) = 0.947, with expected lift +10.6 %. The frequentist z-test on the same data gave p = 0.107 (Chapter 15). The two are different questions, and the numbers should not be compared as if they were: p is about data under the null; 0.947 is the probability of the hypothesis under the model.</p>
+  <p>Decisions are better based on <b>expected loss</b>: the average conversion lost if B is chosen and is actually worse, E[max(θ<sub>A</sub> − θ<sub>B</sub>, 0)]. Ship B when that loss falls below a threshold of caring (for example 0.01 percentage points). Caution: Bayesian probabilities do not by themselves control the false positive rate under repeated peeking (Chapter 18); a sensible prior and a decision threshold set in advance are still needed.</p>
+
+  <h3>22.5 Hierarchical models and shrinkage</h3>
+  <p>Estimating conversion for 300 product pages, some with 20 visits and some with 20,000, raw rates are unreliable for small pages (0 of 20 is not 0 %). A <b>hierarchical model</b> gives each page its own rate θ<sub>j</sub>, drawn from a common Beta(a, b) whose parameters are estimated from all pages. Small pages are shrunk strongly toward the overall rate, large pages hardly at all. This "borrowing strength" is the principled cure for the winner's curse (Chapter 16) and underlies ranking systems, small-area estimates and sports ratings.</p>
+
+  <h3>22.6 Beyond conjugacy: MCMC</h3>
+  <p>For most realistic models (regression with many parameters, hierarchical structures) the posterior has no closed form. <b>Markov chain Monte Carlo</b> methods draw samples from it: Metropolis–Hastings proposes moves and accepts them with a probability that makes the chain visit regions in proportion to posterior probability; Hamiltonian Monte Carlo (NUTS, used by Stan and PyMC) uses gradients to move efficiently in many dimensions. Diagnostics: several chains should agree (R̂ ≈ 1.00), effective sample sizes should be in the hundreds or more, and there should be no divergent transitions.</p>
+<pre><code>import pymc as pm
+with pm.Model():
+    rate = pm.Beta("rate", alpha=2, beta=48)
+    pm.Binomial("conv", n=10_000, p=rate, observed=480)
+    trace = pm.sample(2_000, chains=4)        # NUTS sampler; posterior samples of rate</code></pre>
+
+  <h3>22.7 Frequentist or Bayesian?</h3>
+  <p>Both are standard and both are correct mathematics; they answer different questions. Frequentist tools give procedures with guaranteed error rates and need no prior; Bayesian tools give direct probability statements, combine prior information and data naturally, and handle hierarchical structures well, at the cost of choosing priors and more computation. With weak priors and large samples they usually agree numerically. In practice: report the effect with its interval, state the assumptions, and choose the framework that answers the decision maker's question.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Posterior ∝ likelihood × prior.</li>
+    <li>Beta(a, b) prior + k of n successes → Beta(a + k, b + n − k), derived by adding exponents.</li>
+    <li>Lab: posterior mean 0.060 after 7/100 (shrunk from 7 %), 0.0480 after 480/10,000; P(B &gt; A) = 0.947.</li>
+    <li>Credible intervals are probability statements about parameters; decisions use expected loss.</li>
+    <li>Hierarchical models shrink noisy estimates; MCMC samples complex posteriors (check R̂ and effective sample size).</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Prior Beta(1, 1) (uniform). 3 defects are found in 20 items. What is the posterior and its mean?</li>
+    <li>Two pages: page X has 2 conversions in 10 visits, page Y has 150 in 1,000. With prior Beta(3, 57) (mean 5 %), compute both posterior means. Which ranks higher?</li>
+    <li>Explain in one sentence why P(B &gt; A) = 0.947 and p = 0.107 on the same data do not contradict each other.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Beta(1 + 3, 1 + 17) = Beta(4, 18); mean 4/22 = 0.182 (raw 0.15, pulled toward 0.5 by the uniform prior).</li>
+    <li>X: Beta(5, 65), mean 5/70 = 0.071. Y: Beta(153, 907), mean 153/1,060 = 0.144. Y ranks higher, although X's raw rate (20 %) is above Y's (15 %): X's rate is based on too little data.</li>
+    <li>The p-value is the probability of data at least this extreme if there were no difference, while 0.947 is the probability, under a model and prior, that B's true rate exceeds A's; they measure different things.</li>
+  </ol></div>
+</div></section>

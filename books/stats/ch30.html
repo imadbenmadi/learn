@@ -1,0 +1,92 @@
+
+<!-- ================= CHAPTER 25 ================= -->
+<section class="chapter" id="ch30"><div class="wrap">
+  <span class="chno">Part V · Practice · Chapter 30</span>
+  <h2 class="ch">A statistical workflow for data science</h2>
+  <p class="pre"><b>Read first:</b> Parts I–IV; Chapters 26–29 help.</p>
+  <p class="lead">The previous chapters give tools; real work needs an order for using them and habits that prevent the common failures. This chapter assembles a workflow from question to communication, with checklists, the Python libraries that implement each step, a complete worked case, and the mistakes that appear most often in data science reviews.</p>
+
+  <h3>30.1 From question to answer</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 200" role="img" aria-label="A workflow of seven boxes left to right: Question, Data, Explore, Model or Test, Check, Communicate, Decide; with a feedback arrow from Check back to Model and from Decide back to Question.">
+      {{WORKFLOW}}
+    </svg>
+    <figcaption><b>Figure 30.1 — Workflow.</b> Checking feeds back into modelling; decisions raise new questions.</figcaption>
+  </figure>
+  <ol>
+    <li><b>Question</b>: descriptive (what happened?), predictive (what will happen?) or causal (what if we act?). The type determines the method: description needs summaries, prediction needs validation on future data, causation needs experiments or causal designs.</li>
+    <li><b>Data</b>: how was it generated? Who is missing (selection)? What is the unit (user, order, session)? Are there duplicates, bots, test accounts, time zone shifts, changed definitions?</li>
+    <li><b>Explore</b>: summaries and plots of every variable (Chapters 2–3): distributions, outliers, missing values, relationships. Look before modelling.</li>
+    <li><b>Model or test</b> with a plan written in advance for confirmatory questions (Chapter 16).</li>
+    <li><b>Check</b>: assumptions, residuals, robustness (other reasonable choices), simulation of the method on fake data with a known answer.</li>
+    <li><b>Communicate</b>: effect sizes, uncertainty, assumptions, limitations.</li>
+    <li><b>Decide</b>: combine the estimate with costs and benefits (expected value, Chapter 6; expected loss, Chapter 22).</li>
+  </ol>
+
+  <h3>30.2 Simulate to understand</h3>
+  <p>Every lab in this book follows one habit worth keeping: when unsure whether a method works, simulate data where the truth is known and see whether the method recovers it. Simulation checked CI coverage (Chapter 13), false positive rates (Chapters 14, 16, 18), bootstrap coverage (Chapter 17) and confounding (Chapter 24). It takes minutes and catches errors no formula review would.</p>
+
+  <h3>30.3 Worked case: did the new onboarding increase activation?</h3>
+  <div class="steps">
+    <p><b>Question</b> (causal): does onboarding v2 increase 7-day activation?</p>
+    <p><b>Design</b>: user-level randomisation 50/50; primary metric 7-day activation; guardrail: support tickets per user; MDE +1.5 points on a 30 % baseline</p>
+    <p><b>Sample size</b>: (1.96 + 0.8416)² × (0.3 × 0.7 + 0.315 × 0.685)/0.015² = 7.849 × 0.42578/0.000225 ≈ 14,853 per group → 3 weeks of sign-ups</p>
+    <p><b>Checks at the end</b>: split 15,020 vs 14,950 (SRM χ² = 0.16, fine); A/A history clean</p>
+    <p><b>Result</b>: control 4,506/15,020 = 30.0 %; treatment 4,725/14,950 = 31.6 %</p>
+    <p>Difference +1.6 points; SE = √(0.300 × 0.700/15,020 + 0.316 × 0.684/14,950) = √(0.00001398 + 0.00001446) = 0.00533</p>
+    <p>z = 0.016/0.00533 = 3.0, p ≈ 0.003; 95 % CI: 1.6 ± 1.96 × 0.53 = [+0.6, +2.6] points</p>
+    <p><b>Guardrail</b>: tickets per user unchanged (CI includes 0)</p>
+    <p><b>Communication</b>: "Onboarding v2 raised 7-day activation from 30.0 % to 31.6 % (+1.6 points, 95 % CI +0.6 to +2.6). No increase in support load. Recommend rollout; the true lift could be as small as 0.6 points, so the revenue forecast should use a range."</p>
+  </div>
+
+  <h3>30.4 The most common mistakes</h3>
+  <table class="stack">
+    <tr><th>Mistake</th><th>Chapter</th><th>Prevention</th></tr>
+    <tr><td>Averages of skewed data hide the typical case</td><td>2</td><td>Report medians and quantiles; plot distributions</td></tr>
+    <tr><td>Ignoring base rates</td><td>5</td><td>Write down the prior; compute with natural frequencies</td></tr>
+    <tr><td>Treating dependent data as independent</td><td>11, 23</td><td>Analyse at the randomisation/cluster unit; robust SEs</td></tr>
+    <tr><td>"Not significant" read as "no effect"</td><td>14</td><td>Report CIs and power</td></tr>
+    <tr><td>Many metrics, segments, peeks</td><td>16, 18</td><td>Pre-registration, corrections, fixed horizons</td></tr>
+    <tr><td>Causal claims from observational data</td><td>24</td><td>Experiments, DAGs, causal designs</td></tr>
+    <tr><td>Random splits for time series</td><td>23</td><td>Chronological validation and baselines</td></tr>
+    <tr><td>Significance mistaken for importance</td><td>14, 15</td><td>Effect sizes in business units</td></tr>
+  </table>
+
+  <h3>30.5 Tools</h3>
+  <table class="stack">
+    <tr><th>Task</th><th>Python</th></tr>
+    <tr><td>Data handling, summaries</td><td>pandas (<code>describe</code>, <code>groupby</code>, <code>quantile</code>)</td></tr>
+    <tr><td>Distributions, tests, intervals</td><td>scipy.stats (<code>norm</code>, <code>t</code>, <code>ttest_ind</code>, <code>chi2_contingency</code>, <code>bootstrap</code>)</td></tr>
+    <tr><td>Regression, GLMs, multiple testing, power</td><td>statsmodels (<code>ols</code>, <code>logit</code>, <code>multipletests</code>, <code>NormalIndPower</code>)</td></tr>
+    <tr><td>Prediction and validation</td><td>scikit-learn</td></tr>
+    <tr><td>Bayesian models</td><td>PyMC, Stan (CmdStanPy), ArviZ for diagnostics</td></tr>
+    <tr><td>Time series</td><td>statsmodels.tsa (ETS, SARIMAX), sktime</td></tr>
+    <tr><td>Causal inference</td><td>DoWhy, EconML, linearmodels (panel data, IV)</td></tr>
+  </table>
+
+  <h3>30.6 Communicating uncertainty</h3>
+  <ul>
+    <li>Lead with the decision-relevant number in business units, then its interval.</li>
+    <li>Use natural frequencies ("about 2 in 100 customers") rather than conditional probabilities when the audience is non-technical.</li>
+    <li>Show distributions or intervals in charts (error bars, fan charts for forecasts), not just points.</li>
+    <li>State assumptions and what would change the conclusion.</li>
+    <li>Do not round uncertainty away: "+1.6 points (+0.6 to +2.6)" is more useful than "+1.6 points".</li>
+  </ul>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Workflow: question type → data provenance → exploration → planned analysis → checks → communication → decision.</li>
+    <li>Simulate data with a known truth to validate any method.</li>
+    <li>Worked case: +1.6 points activation (95 % CI +0.6 to +2.6), p ≈ 0.003, with SRM and guardrail checks.</li>
+    <li>The common mistakes map to specific chapters; each has a concrete prevention.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Classify each question as descriptive, predictive or causal: (a) What was last quarter's churn by region? (b) Which customers will churn next month? (c) Would a loyalty discount reduce churn?</li>
+    <li>In the worked case, what would the CI have been with half the sample size per group?</li>
+    <li>Write a one-sentence result statement for an A/B test where conversion moved from 5.0 % to 5.1 % with 95 % CI −0.2 to +0.4 points.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>(a) descriptive, (b) predictive, (c) causal.</li>
+    <li>SE grows by √2: 0.53 × 1.414 = 0.75 points; CI = 1.6 ± 1.96 × 0.75 = 1.6 ± 1.47 → [+0.1, +3.1] points.</li>
+    <li>"The variant changed conversion by +0.1 points (95 % CI −0.2 to +0.4); the test could not detect a difference, and effects larger than +0.4 points are unlikely."</li>
+  </ol></div>
+</div></section>

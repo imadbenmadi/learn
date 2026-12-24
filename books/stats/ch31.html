@@ -1,0 +1,151 @@
+
+<!-- ================= APPENDICES ================= -->
+<section class="chapter" id="appx"><div class="wrap">
+  <span class="chno">Appendix A</span>
+  <h2 class="ch">Formula sheet</h2>
+  <h3>A.1 Describing data</h3>
+  <table class="stack">
+    <tr><th>Quantity</th><th>Formula</th><th>Chapter</th></tr>
+    <tr><td>Mean</td><td>x̄ = (1/n) Σ x<sub>i</sub></td><td>2</td></tr>
+    <tr><td>Sample variance</td><td>s² = Σ (x<sub>i</sub> − x̄)² / (n − 1)</td><td>2</td></tr>
+    <tr><td>z-score</td><td>z = (x − x̄)/s</td><td>2</td></tr>
+    <tr><td>IQR</td><td>Q3 − Q1; outlier fences Q1 − 1.5 IQR, Q3 + 1.5 IQR</td><td>2</td></tr>
+    <tr><td>MAD</td><td>median of |x<sub>i</sub> − median|</td><td>2</td></tr>
+    <tr><td>Covariance</td><td>Σ (x<sub>i</sub> − x̄)(y<sub>i</sub> − ȳ)/(n − 1)</td><td>3</td></tr>
+    <tr><td>Pearson r</td><td>cov(x, y)/(s<sub>x</sub>s<sub>y</sub>)</td><td>3</td></tr>
+  </table>
+  <h3>A.2 Probability</h3>
+  <table class="stack">
+    <tr><th>Rule</th><th>Formula</th><th>Chapter</th></tr>
+    <tr><td>Complement</td><td>P(not A) = 1 − P(A)</td><td>4</td></tr>
+    <tr><td>Addition</td><td>P(A or B) = P(A) + P(B) − P(A and B)</td><td>4</td></tr>
+    <tr><td>Multiplication</td><td>P(A and B) = P(A) P(B | A)</td><td>4</td></tr>
+    <tr><td>Combinations</td><td>(n choose k) = n!/(k!(n − k)!)</td><td>4</td></tr>
+    <tr><td>Total probability</td><td>P(B) = Σ P(B | A<sub>i</sub>) P(A<sub>i</sub>)</td><td>5</td></tr>
+    <tr><td>Bayes</td><td>P(A | B) = P(B | A) P(A)/P(B)</td><td>5</td></tr>
+    <tr><td>Expectation</td><td>E[X] = Σ x P(X = x)</td><td>6</td></tr>
+    <tr><td>Variance</td><td>Var(X) = E[X²] − (E[X])²</td><td>6</td></tr>
+    <tr><td>Linear transformation</td><td>E[aX + b] = aE[X] + b; Var(aX + b) = a²Var(X)</td><td>6</td></tr>
+    <tr><td>Sum of two variables</td><td>Var(X + Y) = Var(X) + Var(Y) + 2Cov(X, Y)</td><td>9</td></tr>
+    <tr><td>Standard error of a mean</td><td>σ/√n</td><td>10</td></tr>
+  </table>
+  <h3>A.3 Inference</h3>
+  <table class="stack">
+    <tr><th>Quantity</th><th>Formula</th><th>Chapter</th></tr>
+    <tr><td>CI for a mean</td><td>x̄ ± t<sub>0.975, n−1</sub> s/√n</td><td>13</td></tr>
+    <tr><td>CI for a proportion (Wald)</td><td>p̂ ± 1.96 √(p̂(1 − p̂)/n); prefer Wilson</td><td>13</td></tr>
+    <tr><td>Sample size for margin E</td><td>n = (zσ/E)²</td><td>13</td></tr>
+    <tr><td>One-sample t</td><td>(x̄ − μ<sub>0</sub>)/(s/√n), df n − 1</td><td>15</td></tr>
+    <tr><td>Welch t</td><td>(x̄<sub>1</sub> − x̄<sub>2</sub>)/√(s<sub>1</sub>²/n<sub>1</sub> + s<sub>2</sub>²/n<sub>2</sub>)</td><td>15</td></tr>
+    <tr><td>Two proportions z</td><td>(p̂<sub>1</sub> − p̂<sub>2</sub>)/√(p̂(1 − p̂)(1/n<sub>1</sub> + 1/n<sub>2</sub>)), pooled p̂</td><td>15</td></tr>
+    <tr><td>χ² independence</td><td>Σ (O − E)²/E, E = row total × column total / N</td><td>15</td></tr>
+    <tr><td>n per group, two means</td><td>2(z<sub>1−α/2</sub> + z<sub>1−β</sub>)²σ²/δ²</td><td>14</td></tr>
+    <tr><td>n per group, two proportions</td><td>(z<sub>1−α/2</sub> + z<sub>1−β</sub>)²[p<sub>1</sub>(1−p<sub>1</sub>) + p<sub>2</sub>(1−p<sub>2</sub>)]/(p<sub>2</sub> − p<sub>1</sub>)²</td><td>18</td></tr>
+    <tr><td>Family-wise error</td><td>1 − (1 − α)<sup>m</sup>; Bonferroni α/m</td><td>16</td></tr>
+    <tr><td>Benjamini–Hochberg</td><td>largest k with p<sub>(k)</sub> ≤ (k/m)q</td><td>16</td></tr>
+  </table>
+  <h3>A.4 Models</h3>
+  <table class="stack">
+    <tr><th>Quantity</th><th>Formula</th><th>Chapter</th></tr>
+    <tr><td>Simple regression</td><td>b<sub>1</sub> = S<sub>xy</sub>/S<sub>xx</sub>; b<sub>0</sub> = ȳ − b<sub>1</sub>x̄</td><td>19</td></tr>
+    <tr><td>R²</td><td>1 − SSE/SST</td><td>19</td></tr>
+    <tr><td>SE of slope</td><td>s/√S<sub>xx</sub>, s = √(SSE/(n − 2))</td><td>19</td></tr>
+    <tr><td>Multiple regression</td><td>β̂ = (X<sup>T</sup>X)<sup>−1</sup>X<sup>T</sup>y</td><td>20</td></tr>
+    <tr><td>VIF</td><td>1/(1 − R<sub>j</sub>²)</td><td>20</td></tr>
+    <tr><td>Logistic regression</td><td>p = 1/(1 + e<sup>−η</sup>); odds ratio e<sup>β</sup></td><td>21</td></tr>
+    <tr><td>Beta–Binomial update</td><td>Beta(a, b) + k of n → Beta(a + k, b + n − k)</td><td>22</td></tr>
+    <tr><td>Effective sample size (AR(1))</td><td>n(1 − ρ)/(1 + ρ)</td><td>23</td></tr>
+    <tr><td>Kaplan–Meier</td><td>Ŝ(t) = Π (1 − d<sub>i</sub>/n<sub>i</sub>) over event times ≤ t</td><td>25</td></tr>
+    <tr><td>Monte Carlo error</td><td>√(p(1 − p)/N) for a simulated probability</td><td>26</td></tr>
+    <tr><td>Cross-entropy (log loss)</td><td>−Σ [y ln p + (1 − y) ln(1 − p)]</td><td>21, 29</td></tr>
+    <tr><td>McNemar</td><td>(b − c)²/(b + c), 1 df</td><td>29</td></tr>
+    <tr><td>Difference-in-differences</td><td>(T<sub>after</sub> − T<sub>before</sub>) − (C<sub>after</sub> − C<sub>before</sub>)</td><td>24</td></tr>
+  </table>
+</div></section>
+
+<section class="chapter" id="appxb"><div class="wrap">
+  <span class="chno">Appendix B</span>
+  <h2 class="ch">Distribution table and critical values</h2>
+  <h3>B.1 Distributions</h3>
+  <table class="stack">
+    <tr><th>Distribution</th><th>Support</th><th>P(X = k) or density</th><th>Mean</th><th>Variance</th><th>Typical use</th></tr>
+    <tr><td>Bernoulli(p)</td><td>{0, 1}</td><td>p<sup>k</sup>(1 − p)<sup>1−k</sup></td><td>p</td><td>p(1 − p)</td><td>one conversion</td></tr>
+    <tr><td>Binomial(n, p)</td><td>0..n</td><td>(n choose k)p<sup>k</sup>(1 − p)<sup>n−k</sup></td><td>np</td><td>np(1 − p)</td><td>conversions in n visits</td></tr>
+    <tr><td>Geometric(p)</td><td>1, 2, …</td><td>(1 − p)<sup>k−1</sup>p</td><td>1/p</td><td>(1 − p)/p²</td><td>trials to first success</td></tr>
+    <tr><td>Poisson(λ)</td><td>0, 1, …</td><td>e<sup>−λ</sup>λ<sup>k</sup>/k!</td><td>λ</td><td>λ</td><td>events per interval</td></tr>
+    <tr><td>Uniform(a, b)</td><td>[a, b]</td><td>1/(b − a)</td><td>(a + b)/2</td><td>(b − a)²/12</td><td>simulation</td></tr>
+    <tr><td>Exponential(λ)</td><td>x ≥ 0</td><td>λe<sup>−λx</sup></td><td>1/λ</td><td>1/λ²</td><td>waiting times</td></tr>
+    <tr><td>Normal(μ, σ²)</td><td>ℝ</td><td>(1/(σ√2π)) e<sup>−(x−μ)²/(2σ²)</sup></td><td>μ</td><td>σ²</td><td>sums, averages, errors</td></tr>
+    <tr><td>Log-normal</td><td>x &gt; 0</td><td>ln X ~ N(μ, σ²)</td><td>e<sup>μ + σ²/2</sup></td><td>(e<sup>σ²</sup> − 1)e<sup>2μ + σ²</sup></td><td>prices, sizes, durations</td></tr>
+    <tr><td>Beta(a, b)</td><td>[0, 1]</td><td>∝ x<sup>a−1</sup>(1 − x)<sup>b−1</sup></td><td>a/(a + b)</td><td>ab/((a + b)²(a + b + 1))</td><td>uncertain rates</td></tr>
+    <tr><td>t(ν)</td><td>ℝ</td><td>heavier-tailed bell</td><td>0 (ν &gt; 1)</td><td>ν/(ν − 2) (ν &gt; 2)</td><td>means with estimated σ</td></tr>
+    <tr><td>χ²(k)</td><td>x ≥ 0</td><td>sum of k squared N(0, 1)</td><td>k</td><td>2k</td><td>tests of counts, variances</td></tr>
+  </table>
+  <h3>B.2 Critical values</h3>
+  <table class="stack">
+    <tr><th>Two-sided level</th><th>90 %</th><th>95 %</th><th>99 %</th></tr>
+    <tr><td>Normal z</td><td>1.645</td><td>1.960</td><td>2.576</td></tr>
+    <tr><td>t, df 4</td><td>2.132</td><td>2.776</td><td>4.604</td></tr>
+    <tr><td>t, df 9</td><td>1.833</td><td>2.262</td><td>3.250</td></tr>
+    <tr><td>t, df 19</td><td>1.729</td><td>2.093</td><td>2.861</td></tr>
+    <tr><td>t, df 29</td><td>1.699</td><td>2.045</td><td>2.756</td></tr>
+    <tr><td>t, df 99</td><td>1.660</td><td>1.984</td><td>2.626</td></tr>
+  </table>
+  <p>One-sided power values: z<sub>0.80</sub> = 0.8416, z<sub>0.90</sub> = 1.2816, z<sub>0.95</sub> = 1.645. χ² with 1 df: 3.841 (5 %), 6.635 (1 %). In Python: <code>stats.norm.ppf(q)</code>, <code>stats.t.ppf(q, df)</code>, <code>stats.chi2.ppf(q, df)</code>.</p>
+</div></section>
+
+<section class="chapter" id="appxc"><div class="wrap">
+  <span class="chno">Appendix C</span>
+  <h2 class="ch">Glossary</h2>
+  <table class="stack">
+    <tr><th>Term</th><th>Meaning</th></tr>
+    <tr><td>A/B test</td><td>Randomised experiment comparing a control and a treatment (Ch. 18).</td></tr>
+    <tr><td>AUC</td><td>Area under the ROC curve; probability a random positive scores above a random negative (Ch. 21).</td></tr>
+    <tr><td>Autocorrelation</td><td>Correlation of a series with a lagged copy of itself (Ch. 23).</td></tr>
+    <tr><td>Base rate</td><td>Prior probability of a condition in the population (Ch. 5).</td></tr>
+    <tr><td>Bias (estimator)</td><td>E[θ̂] − θ (Ch. 12).</td></tr>
+    <tr><td>Censoring</td><td>Event not yet observed for a unit; only a lower bound on its time is known (Ch. 25).</td></tr>
+    <tr><td>Bootstrap</td><td>Resampling the data with replacement to approximate a sampling distribution (Ch. 17).</td></tr>
+    <tr><td>Central limit theorem</td><td>Standardised sample means are approximately normal for large n (Ch. 10).</td></tr>
+    <tr><td>Collider</td><td>Variable caused by two others; conditioning on it creates spurious association (Ch. 24).</td></tr>
+    <tr><td>Confidence interval</td><td>Interval from a procedure that covers the true parameter with a stated long-run frequency (Ch. 13).</td></tr>
+    <tr><td>Confounder</td><td>Common cause of treatment and outcome (Ch. 24).</td></tr>
+    <tr><td>Conjugate prior</td><td>Prior whose posterior is in the same family (Ch. 22).</td></tr>
+    <tr><td>Credible interval</td><td>Bayesian interval containing the parameter with stated posterior probability (Ch. 22).</td></tr>
+    <tr><td>CUPED</td><td>Variance reduction using pre-experiment covariates (Ch. 18).</td></tr>
+    <tr><td>Degrees of freedom</td><td>Number of independent pieces of information left after estimating parameters (Ch. 2, 11).</td></tr>
+    <tr><td>Cross-validation</td><td>Estimating prediction error by rotating held-out folds (Ch. 29).</td></tr>
+    <tr><td>Effect size</td><td>Magnitude of a difference or relationship in meaningful units (Ch. 14).</td></tr>
+    <tr><td>Expected value</td><td>Probability-weighted average; long-run mean (Ch. 6).</td></tr>
+    <tr><td>False discovery rate</td><td>Expected share of false positives among rejected hypotheses (Ch. 16).</td></tr>
+    <tr><td>Hazard</td><td>Event rate at time t among units still at risk (Ch. 25).</td></tr>
+    <tr><td>Heteroscedasticity</td><td>Error variance that changes with the predictors (Ch. 19).</td></tr>
+    <tr><td>Independence</td><td>P(A and B) = P(A)P(B); knowing one tells nothing about the other (Ch. 4).</td></tr>
+    <tr><td>Kaplan–Meier</td><td>Non-parametric estimator of a survival curve with censoring (Ch. 25).</td></tr>
+    <tr><td>Law of large numbers</td><td>Sample averages converge to the expected value (Ch. 10).</td></tr>
+    <tr><td>Likelihood</td><td>Probability of the observed data as a function of the parameters (Ch. 12).</td></tr>
+    <tr><td>MCMC</td><td>Markov chain Monte Carlo; sampling from complex posteriors (Ch. 22).</td></tr>
+    <tr><td>Mediator</td><td>Variable on the causal path from treatment to outcome (Ch. 24).</td></tr>
+    <tr><td>Minimum detectable effect</td><td>Smallest effect an experiment is designed to detect with the chosen power (Ch. 18).</td></tr>
+    <tr><td>Monte Carlo</td><td>Estimating quantities by repeated random simulation (Ch. 26).</td></tr>
+    <tr><td>Overfitting</td><td>Fitting noise in training data; low training error, high test error (Ch. 29).</td></tr>
+    <tr><td>Odds ratio</td><td>Multiplicative change in odds; e<sup>β</sup> in logistic regression (Ch. 21).</td></tr>
+    <tr><td>Omitted-variable bias</td><td>Distortion of a coefficient by a left-out correlated cause (Ch. 20).</td></tr>
+    <tr><td>p-value</td><td>Probability, under the null hypothesis, of a result at least as extreme as observed (Ch. 14).</td></tr>
+    <tr><td>Peeking</td><td>Repeatedly testing and stopping at the first significant result; inflates false positives (Ch. 18).</td></tr>
+    <tr><td>Posterior</td><td>Distribution of a parameter after updating the prior with data (Ch. 22).</td></tr>
+    <tr><td>Power</td><td>Probability of detecting a real effect of a given size (Ch. 14).</td></tr>
+    <tr><td>Prediction interval</td><td>Interval for a single new observation; wider than a confidence interval for the mean (Ch. 19).</td></tr>
+    <tr><td>R²</td><td>Share of outcome variance explained by a model (Ch. 19).</td></tr>
+    <tr><td>Regularisation</td><td>Penalty on coefficient size that trades bias for lower variance (Ch. 29).</td></tr>
+    <tr><td>Regression to the mean</td><td>Extreme measurements tend to be followed by less extreme ones (Ch. 16).</td></tr>
+    <tr><td>Sample ratio mismatch</td><td>Observed traffic split differs from the designed split; a sign of a broken experiment (Ch. 18).</td></tr>
+    <tr><td>Sampling distribution</td><td>Distribution of a statistic across repeated samples (Ch. 11).</td></tr>
+    <tr><td>Simpson's paradox</td><td>Association that reverses when groups are combined (Ch. 24).</td></tr>
+    <tr><td>Standard error</td><td>Standard deviation of a statistic's sampling distribution (Ch. 11).</td></tr>
+    <tr><td>Stationarity</td><td>Constant mean, variance and autocorrelation over time (Ch. 23).</td></tr>
+    <tr><td>Survival function</td><td>S(t) = P(T &gt; t), probability the event has not happened by t (Ch. 25).</td></tr>
+    <tr><td>Type I / II error</td><td>False positive / false negative in a test (Ch. 14).</td></tr>
+    <tr><td>VIF</td><td>Variance inflation factor, measures collinearity (Ch. 20).</td></tr>
+  </table>
+</div></section>

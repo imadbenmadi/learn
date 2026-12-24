@@ -1,0 +1,76 @@
+
+<!-- ================= CHAPTER 18 ================= -->
+<section class="chapter" id="ch18"><div class="wrap">
+  <span class="chno">Part III · Inference · Chapter 18</span>
+  <h2 class="ch">A/B testing in practice</h2>
+  <p class="pre"><b>Read first:</b> Chapters 14, 15 and 16.</p>
+  <p class="lead">A/B tests (online controlled experiments) are the most common use of statistics in product companies. Users are randomly assigned to a control (A) or a treatment (B), and a metric is compared. The statistics are Chapters 14–16; the hard part is the practice: choosing metrics, computing sample sizes, randomising correctly, not peeking, and checking that the experiment itself worked. This chapter covers the full workflow, with a simulation of what peeking does.</p>
+
+  <h3>18.1 Why randomise</h3>
+  <p>Comparing users who chose a feature with users who did not mixes the feature's effect with the differences between those users (Chapter 24). Random assignment makes the two groups equal on average in everything, measured and unmeasured, so a difference in outcomes can be attributed to the treatment. Randomisation is the reason an A/B test supports causal claims.</p>
+
+  <h3>18.2 Design</h3>
+  <ol>
+    <li><b>Hypothesis and primary metric</b>: one metric that reflects the goal (conversion rate, revenue per user), decided in advance. Add <b>guardrail metrics</b> that must not get worse (latency, refund rate, unsubscribes).</li>
+    <li><b>Randomisation unit</b>: usually the user (consistent experience across visits), hashed into buckets: bucket = hash(user_id + experiment_id) mod 100. The analysis unit must match: if users are randomised, compute per-user metrics, not per-pageview (pageviews from one user are correlated, Chapter 11).</li>
+    <li><b>Minimum detectable effect (MDE)</b>: the smallest effect worth detecting, a business decision.</li>
+    <li><b>Sample size and duration</b> from the power formula; run whole weeks to cover weekly cycles.</li>
+  </ol>
+  <h4>Sample size for conversion rates</h4>
+  <div class="eq"><span class="m">n</span> per group ≈ <span class="frac"><span>(<span class="m">z</span><sub>1−α/2</sub> + <span class="m">z</span><sub>1−β</sub>)² [<span class="m">p</span><sub>1</sub>(1 − <span class="m">p</span><sub>1</sub>) + <span class="m">p</span><sub>2</sub>(1 − <span class="m">p</span><sub>2</sub>)]</span><span>(<span class="m">p</span><sub>2</sub> − <span class="m">p</span><sub>1</sub>)²</span></span></div>
+  <div class="steps">
+    <p>Baseline 4.0 %, MDE 10 % relative → p<sub>2</sub> = 4.4 %; α = 0.05, power 0.8: (1.96 + 0.8416)² = 7.849</p>
+    <p>Variance terms: 0.04 × 0.96 + 0.044 × 0.956 = 0.0384 + 0.042064 = 0.080464</p>
+    <p>Difference squared: 0.004² = 0.000016</p>
+    <p>n = 7.849 × 0.080464 / 0.000016 = 0.63156 / 0.000016 ≈ 39,473 per group</p>
+  </div>
+  <p>Detecting a 10 % lift on a 4 % conversion rate needs about 39,500 users per group, almost 79,000 in total. Halving the MDE quadruples the sample. Small sites cannot detect small effects; they should test bold changes or use more sensitive metrics.</p>
+
+  <h3>18.3 The peeking problem</h3>
+  <p>Looking at the p-value every day and stopping as soon as it drops below 0.05 is the most common error in A/B testing. Each look is another chance for a false positive (Chapter 16). The lab simulates 4,000 A/A tests (no real difference) over 20 days:</p>
+  {{F:abtest}}
+  <p>With a single analysis at the planned end, the false positive rate is the nominal 4.9 %. Stopping at the first daily p &lt; 0.05 gives 25.2 %: one in four "winning" experiments is noise. Valid alternatives when early stopping is needed:</p>
+  <ul>
+    <li><b>Fixed horizon</b>: decide the sample size, look once (the default).</li>
+    <li><b>Group sequential designs</b>: a few planned interim looks with stricter thresholds (O'Brien–Fleming boundaries, e.g. p &lt; 0.005 at the midpoint).</li>
+    <li><b>Always-valid inference</b> (sequential probability ratio tests, mixture SPRT, confidence sequences): built for continuous monitoring, used by several commercial experimentation platforms.</li>
+    <li><b>Bayesian decision rules</b> with a loss threshold (Chapter 22), interpreted carefully; they are not immune to peeking in frequentist terms.</li>
+  </ul>
+  <figure>
+    <svg class="d" viewBox="0 0 900 230" role="img" aria-label="A p-value trajectory over 20 days of an A/A test, wandering up and down and dipping below the 0.05 line on day 6 before returning above it. Stopping on day 6 declares a false winner; at the planned end on day 20 the p-value is 0.4.">
+      {{PEEK}}
+    </svg>
+    <figcaption><b>Figure 18.1 — Peeking.</b> P-values wander under the null; stopping at the first dip finds false winners.</figcaption>
+  </figure>
+
+  <h3>18.4 Checking the experiment itself</h3>
+  <ul>
+    <li><b>Sample ratio mismatch (SRM)</b>: with a 50/50 split, 50,000 vs 48,600 users is suspicious. χ² = (50,000 − 49,300)²/49,300 + (48,600 − 49,300)²/49,300 = 9.94 + 9.94 = 19.88, p ≈ 8 × 10<sup>−6</sup>. Causes: bots filtered in one arm, redirects losing users, crashes in the treatment. Results from an experiment with SRM are not trustworthy.</li>
+    <li><b>A/A tests</b>: run the platform with identical arms; about 5 % should be "significant".</li>
+    <li><b>Novelty and primacy effects</b>: users react to change itself; look at effects over time, or on new users only.</li>
+    <li><b>Interference</b>: in marketplaces and social networks, treated users affect control users (shared inventory, messages); randomise by region or time (switchback) instead.</li>
+  </ul>
+
+  <h3>18.5 Variance reduction (CUPED)</h3>
+  <p>Metrics are noisy partly because users differ before the experiment. CUPED adjusts each user's metric Y with a pre-experiment covariate X (the same metric in the previous weeks): Y<sub>adj</sub> = Y − θ(X − X̄), with θ = Cov(X, Y)/Var(X). The variance shrinks by a factor (1 − ρ²), where ρ is the correlation between X and Y: with ρ = 0.6, variance falls by 36 % and the required sample by the same share. Randomisation guarantees the adjustment does not bias the effect estimate.</p>
+
+  <h3>18.6 Reading the result</h3>
+  <p>Report the absolute and relative effect with a confidence interval, the p-value, guardrails and SRM status: "B increased conversion from 4.00 % to 4.42 % (+10.5 %, 95 % CI +3 % to +18 %), p = 0.006; no guardrail regressions; split 50.1/49.9." A non-significant result means "no detectable effect at this sample size", not "no effect": report the interval, which shows which effects are ruled out.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Randomisation makes A/B differences causal; analyse at the randomisation unit.</li>
+    <li>Pre-specify primary and guardrail metrics, MDE and sample size: 39,473 per group for 4.0 % → 4.4 %.</li>
+    <li>Peeking daily raised false positives from 4.9 % to 25.2 % in simulation; use fixed horizons or sequential methods.</li>
+    <li>Check SRM, run A/A tests, watch novelty and interference; CUPED reduces variance by 1 − ρ².</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Compute n per group to detect 20 % → 21 % with α = 0.05 and power 0.8.</li>
+    <li>An experiment randomises users but computes the click-through rate per pageview, giving p = 0.01. What is wrong?</li>
+    <li>A 50/50 test shows 10,000 vs 10,300 users. Is there an SRM at α = 0.001?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Variance terms 0.2 × 0.8 + 0.21 × 0.79 = 0.16 + 0.1659 = 0.3259; difference² = 0.0001; n = 7.849 × 0.3259/0.0001 ≈ 25,580 per group.</li>
+    <li>Pageviews from the same user are correlated, so the effective sample size is closer to the number of users; the standard error is underestimated and the p-value too small. Compute per-user metrics, or use the delta method or cluster bootstrap for ratio metrics.</li>
+    <li>Expected 10,150 per arm. Each arm contributes 150²/10,150 = 22,500/10,150 = 2.217, so χ² = 4.43 with 1 df and p ≈ 0.035 &gt; 0.001: not an SRM at that threshold, but worth watching.</li>
+  </ol></div>
+</div></section>

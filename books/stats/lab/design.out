@@ -1,0 +1,6 @@
+estimated effect (truth +5), 2,000 experiments of 400 users:
+   simple randomisation:      mean +4.93, SD 11.49
+   stratified by user type:   mean +4.92, SD  2.58
+bandit, 3 variants (4.0 / 4.4 / 5.0 %), 30,000 visitors, 200 runs:
+   expected conversions lost vs always-best: equal split 160, Thompson 47
+   Thompson sampling sent 79% of traffic to the best variant

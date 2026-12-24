@@ -1,0 +1,62 @@
+
+<!-- ================= CHAPTER 11 ================= -->
+<section class="chapter" id="ch11"><div class="wrap">
+  <span class="chno">Part III · Inference · Chapter 11</span>
+  <h2 class="ch">Sampling distributions and standard errors</h2>
+  <p class="pre"><b>Read first:</b> Chapter 10.</p>
+  <p class="lead">Inference asks what a sample says about a population. The key object is the <b>sampling distribution</b>: how a statistic would vary over repeated samples. Its standard deviation, the standard error, measures the precision of an estimate. This chapter computes standard errors for means, proportions and differences, and explains the t distribution used when σ must be estimated.</p>
+
+  <h3>11.1 The idea of a sampling distribution</h3>
+  <p>Imagine repeating a survey of 400 customers many times, each time computing the average satisfaction. The averages would differ; their distribution is the sampling distribution of the mean. In practice there is only one sample, but probability theory (Chapter 10) describes the sampling distribution anyway: centred at the true value, approximately normal, with standard deviation σ/√n.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 240" role="img" aria-label="Three layers: a population distribution of individual values; many samples of size n drawn from it, each with its own mean marked; and the distribution of those means, narrower and centred at the population mean, whose standard deviation is the standard error sigma over root n.">
+      {{SAMPLING}}
+    </svg>
+    <figcaption><b>Figure 11.1 — Population, samples, sampling distribution.</b> The spread of the statistic across samples is the standard error.</figcaption>
+  </figure>
+
+  <h3>11.2 Standard errors you will use</h3>
+  <table class="stack">
+    <tr><th>Statistic</th><th>Standard error</th><th>Estimated by</th></tr>
+    <tr><td>Mean x̄</td><td>σ / √n</td><td>s / √n</td></tr>
+    <tr><td>Proportion p̂</td><td>√(p(1 − p) / n)</td><td>√(p̂(1 − p̂) / n)</td></tr>
+    <tr><td>Difference of independent means x̄<sub>1</sub> − x̄<sub>2</sub></td><td>√(σ<sub>1</sub>²/n<sub>1</sub> + σ<sub>2</sub>²/n<sub>2</sub>)</td><td>√(s<sub>1</sub>²/n<sub>1</sub> + s<sub>2</sub>²/n<sub>2</sub>)</td></tr>
+    <tr><td>Difference of proportions p̂<sub>1</sub> − p̂<sub>2</sub></td><td>√(p<sub>1</sub>(1−p<sub>1</sub>)/n<sub>1</sub> + p<sub>2</sub>(1−p<sub>2</sub>)/n<sub>2</sub>)</td><td>with p̂ values</td></tr>
+  </table>
+  <p>The difference formulas come from Var(X − Y) = Var(X) + Var(Y) for independent X and Y (Chapter 6): variances add even when the statistics are subtracted.</p>
+  <div class="steps">
+    <p>Survey: 400 customers, 92 say they would recommend the product. p̂ = 92/400 = 0.23.</p>
+    <p>SE = √(0.23 × 0.77 / 400) = √(0.1771 / 400) = √0.00044275 ≈ 0.0210, about 2.1 percentage points.</p>
+  </div>
+  <div class="steps">
+    <p>Average basket: version A, n = 2,000, x̄ = 14,200 HUF, s = 9,000; version B, n = 2,000, x̄ = 14,900, s = 9,400.</p>
+    <p>SE(diff) = √(9,000²/2,000 + 9,400²/2,000) = √(40,500 + 44,180) = √84,680 ≈ 291 HUF.</p>
+    <p>Observed difference 700 HUF ≈ 2.4 standard errors (Chapter 14 turns this into a test).</p>
+  </div>
+
+  <h3>11.3 The t distribution</h3>
+  <p>When σ is unknown and replaced by s, the standardised mean (x̄ − μ)/(s/√n) is not exactly normal: s itself varies, adding uncertainty. For normal data it follows the <b>t distribution with n − 1 degrees of freedom</b>, which has heavier tails than the normal for small n and approaches it as n grows. Critical values for 95 % (two-sided): t<sub>2</sub> = 4.30, t<sub>4</sub> = 2.78, t<sub>9</sub> = 2.26, t<sub>29</sub> = 2.05, t<sub>99</sub> = 1.98, normal 1.96. Chapter 13's lab shows what happens if 1.96 is used with small samples.</p>
+
+  <h3>11.4 Finite populations and clustered data</h3>
+  <ul>
+    <li><b>Finite population correction</b>: when sampling a large share of a finite population without replacement (auditing 400 of 1,000 invoices), multiply the SE by √((N − n)/(N − 1)); sampling all of it leaves no sampling error.</li>
+    <li><b>Clustered data</b>: when observations come in groups (orders within customers, students within schools), the effective sample size is smaller; the <b>design effect</b> 1 + (m − 1)ρ<sub>icc</sub> (m = cluster size, ρ<sub>icc</sub> = within-cluster correlation) multiplies the variance. Analyse at the cluster level or use cluster-robust standard errors.</li>
+  </ul>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>A statistic's sampling distribution describes its variation across hypothetical repeated samples; its SD is the standard error.</li>
+    <li>SE of a mean s/√n; of a proportion √(p̂(1−p̂)/n); differences add variances.</li>
+    <li>With estimated σ, use the t distribution with n − 1 degrees of freedom (heavier tails for small n).</li>
+    <li>Correct for finite populations; account for clustering, which inflates true uncertainty.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>A poll of 1,000 people finds 52 % support. What is the standard error? How many people would halve it?</li>
+    <li>Compute the SE of the difference in conversion between A (480 of 10,000) and B (530 of 10,000).</li>
+    <li>An analyst computes the SE of mean order value using 50,000 orders from 5,000 customers as if independent. What is the risk?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>SE = √(0.52 × 0.48/1,000) = √0.0002496 ≈ 0.0158 (1.6 points). Halving requires 4× the sample: 4,000 people.</li>
+    <li>p̂<sub>A</sub> = 0.048, p̂<sub>B</sub> = 0.053. SE = √(0.048 × 0.952/10,000 + 0.053 × 0.947/10,000) = √(0.00000457 + 0.00000502) = √0.00000959 ≈ 0.0031 (0.31 points).</li>
+    <li>Orders from the same customer are correlated (similar baskets), so the effective sample size is between 5,000 and 50,000; the naive SE is too small and differences will look more significant than they are. Use customer-level aggregation or cluster-robust SEs.</li>
+  </ol></div>
+</div></section>

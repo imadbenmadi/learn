@@ -1,0 +1,63 @@
+
+<!-- ================= CHAPTER 9 ================= -->
+<section class="chapter" id="ch9"><div class="wrap">
+  <span class="chno">Part II · Probability · Chapter 9</span>
+  <h2 class="ch">Joint distributions, covariance and correlation</h2>
+  <p class="pre"><b>Read first:</b> Chapters 3, 5 and 6.</p>
+  <p class="lead">Data science is about relationships between variables, so it needs the probability of several variables together. This chapter introduces joint and marginal distributions, conditional distributions, the population versions of covariance and correlation, and the rule for the variance of sums and portfolios, with worked numerical tables.</p>
+
+  <h3>9.1 Joint and marginal distributions</h3>
+  <p>For two discrete variables, a joint table gives P(X = x, Y = y). Example: device (X) and whether a visitor buys (Y), from a site's traffic:</p>
+  <table class="stack">
+    <tr><th></th><th>buys (Y = 1)</th><th>does not buy (Y = 0)</th><th>marginal P(X)</th></tr>
+    <tr><td>mobile</td><td>0.024</td><td>0.576</td><td>0.600</td></tr>
+    <tr><td>desktop</td><td>0.024</td><td>0.376</td><td>0.400</td></tr>
+    <tr><td>marginal P(Y)</td><td>0.048</td><td>0.952</td><td>1.000</td></tr>
+  </table>
+  <p>The <b>marginal</b> distributions are row and column totals. <b>Conditional</b> distributions divide by a marginal: P(buy | mobile) = 0.024/0.600 = 0.04; P(buy | desktop) = 0.024/0.400 = 0.06. Device and buying are not independent: if they were, every cell would equal the product of its marginals (P(mobile, buy) would be 0.6 × 0.048 = 0.0288, not 0.024).</p>
+
+  <h3>9.2 Covariance and correlation of random variables</h3>
+  <div class="eq">Cov(<span class="m">X</span>, <span class="m">Y</span>) = E[(<span class="m">X</span> − <span class="m">μ<sub>X</sub></span>)(<span class="m">Y</span> − <span class="m">μ<sub>Y</sub></span>)] = E[<span class="m">XY</span>] − <span class="m">μ<sub>X</sub> μ<sub>Y</sub></span>, &nbsp;&nbsp; <span class="m">ρ</span> = <span class="frac"><span>Cov(<span class="m">X</span>, <span class="m">Y</span>)</span><span><span class="m">σ<sub>X</sub> σ<sub>Y</sub></span></span></span></div>
+  <div class="steps">
+    <p>With X = 1 for desktop, 0 for mobile, and Y = 1 for buying:</p>
+    <p>μ<sub>X</sub> = 0.4; μ<sub>Y</sub> = 0.048; E[XY] = P(X = 1, Y = 1) = 0.024</p>
+    <p>Cov = 0.024 − 0.4 × 0.048 = 0.024 − 0.0192 = 0.0048</p>
+    <p>σ<sub>X</sub> = √(0.4 × 0.6) ≈ 0.490; σ<sub>Y</sub> = √(0.048 × 0.952) ≈ 0.214</p>
+    <p>ρ = 0.0048 / (0.490 × 0.214) ≈ 0.046: a weak positive association</p>
+  </div>
+  <p>Independence implies zero covariance; zero covariance does not imply independence (Chapter 3's y = x² example). A small correlation can still matter: here desktop visitors convert 50 % more often than mobile ones (6 % vs 4 %), which is commercially large although ρ is only 0.046. Correlation measures how well a line predicts, not how important an effect is.</p>
+
+  <h3>9.3 Variance of sums and portfolios</h3>
+  <div class="eq">Var(<span class="m">aX</span> + <span class="m">bY</span>) = <span class="m">a</span>² Var(<span class="m">X</span>) + <span class="m">b</span>² Var(<span class="m">Y</span>) + 2<span class="m">ab</span> Cov(<span class="m">X</span>, <span class="m">Y</span>)</div>
+  <div class="steps">
+    <p>Two revenue streams: X with SD 100, Y with SD 100 (thousand €), correlation ρ.</p>
+    <p>Var(X + Y) = 100² + 100² + 2 × ρ × 100 × 100 = 20,000 + 20,000ρ</p>
+    <p>ρ = 1: Var = 40,000, SD = 200 (no diversification)</p>
+    <p>ρ = 0: Var = 20,000, SD ≈ 141</p>
+    <p>ρ = −0.5: Var = 10,000, SD = 100</p>
+  </div>
+  <p>Negatively correlated components reduce total risk: this is diversification in finance, but also capacity planning (services peaking at different times can share servers) and staffing (teams with complementary demand).</p>
+
+  <h3>9.4 Correlation matrices</h3>
+  <p>With many variables, pairwise correlations form a symmetric matrix with ones on the diagonal (pandas <code>df.corr()</code>). Uses: spotting redundant features before modelling (multicollinearity, Chapter 20), finding drivers worth investigating. Caveats: with many variables, some correlations are large by chance (Chapter 16); outliers dominate Pearson coefficients; and correlations between aggregates (per-country averages) can differ completely from correlations between individuals (the ecological fallacy).</p>
+
+  <h3>9.5 The multivariate normal (briefly)</h3>
+  <p>A vector of variables is multivariate normal when every linear combination is normal; it is described by a mean vector and a covariance matrix. It underlies linear regression's error model, principal component analysis (Book 11), Gaussian processes and many anomaly detectors (distance from the mean scaled by the covariance, the Mahalanobis distance).</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Joint tables give marginal (totals) and conditional (divide by a marginal) distributions; independence means cells equal products of marginals.</li>
+    <li>Cov(X, Y) = E[XY] − μ<sub>X</sub>μ<sub>Y</sub>; ρ standardises it; small ρ can hide a commercially large effect.</li>
+    <li>Var(aX + bY) includes 2ab Cov(X, Y): negative correlation diversifies risk.</li>
+    <li>Correlation matrices screen variables, with chance, outlier and aggregation caveats; the multivariate normal underlies many models.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>From the device table, compute P(desktop | buy).</li>
+    <li>Two independent warehouses each have daily demand SD 50 units. What is the SD of total demand if they are pooled into one warehouse? What if their demands have correlation 0.6?</li>
+    <li>Show that Cov(X, X) = Var(X) and Cov(aX, bY) = ab Cov(X, Y).</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>P(desktop | buy) = P(desktop, buy)/P(buy) = 0.024/0.048 = 0.5.</li>
+    <li>Independent: Var = 50² + 50² = 5,000, SD ≈ 70.7 (less than 100: pooling reduces safety stock). ρ = 0.6: Var = 5,000 + 2 × 0.6 × 2,500 = 8,000, SD ≈ 89.4.</li>
+    <li>Cov(X, X) = E[(X − μ)(X − μ)] = E[(X − μ)²] = Var(X). Cov(aX, bY) = E[(aX − aμ<sub>X</sub>)(bY − bμ<sub>Y</sub>)] = E[ab(X − μ<sub>X</sub>)(Y − μ<sub>Y</sub>)] = ab Cov(X, Y).</li>
+  </ol></div>
+</div></section>

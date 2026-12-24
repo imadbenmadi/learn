@@ -1,0 +1,72 @@
+
+<!-- ================= CHAPTER 20 ================= -->
+<section class="chapter" id="ch20"><div class="wrap">
+  <span class="chno">Part IV · Models · Chapter 20</span>
+  <h2 class="ch">Multiple regression and diagnostics</h2>
+  <p class="pre"><b>Read first:</b> Chapter 19.</p>
+  <p class="lead">Real outcomes depend on many variables at once. Multiple regression estimates the effect of each predictor while holding the others fixed, which can change conclusions completely compared with one-variable analyses. This chapter covers the matrix form, the interpretation of coefficients, omitted-variable bias, categorical variables, interactions, collinearity, and model checking, with a lab on flat prices that shows a coefficient moving when a confounder is added.</p>
+
+  <h3>20.1 The model in matrix form</h3>
+  <div class="eq"><span class="m">y</span> = <span class="m">Xβ</span> + <span class="m">ε</span>, &nbsp;&nbsp; <span class="m">β̂</span> = (<span class="m">X</span><sup>T</sup><span class="m">X</span>)<sup>−1</sup><span class="m">X</span><sup>T</sup><span class="m">y</span></div>
+  <p>y is the vector of n outcomes; X the n × (p + 1) matrix whose first column is all ones (for the intercept) and whose other columns are the p predictors; β the coefficient vector. The formula comes from the same least squares idea as Chapter 19: setting the gradient of ‖y − Xβ‖² to zero gives the <b>normal equations</b> X<sup>T</sup>Xβ = X<sup>T</sup>y. Software solves them with a QR decomposition rather than an explicit inverse, for numerical stability.</p>
+
+  <h3>20.2 "Holding the others fixed"</h3>
+  <p>Each coefficient β<sub>j</sub> is the expected change in y for a one-unit increase in x<sub>j</sub> <b>with all other predictors in the model held constant</b>. The lab simulates 500 flats where price depends on area (+0.9 per m²), distance from the centre (−2.5 per km) and building age (−0.15 per year), and where larger flats tend to be further out (correlation 0.46):</p>
+  {{F:multireg}}
+  <p>Regressing price on area alone gives 0.672 per m², far below the true 0.9. The reason: larger flats are further out, and distance lowers price, so the one-variable slope mixes the area effect with part of the distance effect. Adding distance and age recovers 0.866 (true 0.9) and the R² rises from 0.65 to 0.87. This is <b>omitted-variable bias</b>: if a left-out variable affects y and is correlated with an included predictor, that predictor's coefficient absorbs part of its effect.</p>
+  <div class="steps">
+    <p>Omitted-variable bias formula (one omitted z): bias in b<sub>area</sub> ≈ β<sub>z</sub> × δ, where δ is the slope of z on area</p>
+    <p>Here δ ≈ 0.08 km per m² (how the simulation built distance), β<sub>dist</sub> = −2.5</p>
+    <p>bias ≈ −2.5 × 0.08 = −0.20 → 0.9 − 0.20 = 0.70, close to the observed 0.672</p>
+  </div>
+
+  <h3>20.3 Categorical predictors and interactions</h3>
+  <ul>
+    <li>A categorical variable with k levels (district: I, V, VIII, XI) becomes k − 1 <b>dummy</b> (0/1) columns; the omitted level is the baseline and each coefficient is the difference from it. Including all k dummies with an intercept makes X<sup>T</sup>X singular (the "dummy variable trap").</li>
+    <li>An <b>interaction</b> term x<sub>1</sub> × x<sub>2</sub> lets the effect of x<sub>1</sub> depend on x<sub>2</sub>: price = β<sub>0</sub> + β<sub>1</sub>area + β<sub>2</sub>new + β<sub>3</sub>(area × new) means each m² is worth β<sub>1</sub> in old buildings and β<sub>1</sub> + β<sub>3</sub> in new ones.</li>
+    <li><b>Transformations</b>: log y makes coefficients approximately relative effects (β = 0.02 ≈ +2 % per unit); log x on both sides gives elasticities (a 1 % larger flat is β % more expensive).</li>
+  </ul>
+
+  <h3>20.4 Collinearity</h3>
+  <p>When predictors are highly correlated, the data cannot separate their effects. The lab adds "rooms", almost exactly area/25 (correlation 0.989): the area coefficient's standard error jumps from 0.015 to 0.091 and rooms gets a meaningless −3.6 with a huge SE. Predictions remain fine; individual coefficients become unstable. The <b>variance inflation factor</b> VIF<sub>j</sub> = 1/(1 − R<sub>j</sub>²), where R<sub>j</sub>² comes from regressing x<sub>j</sub> on the other predictors, measures it: VIF 45 means the coefficient's variance is 45 times larger than without collinearity (SE about √45 ≈ 6.7 times larger; the lab's 0.091/0.015 ≈ 6 is in line, since the other predictors also changed slightly). Values above 5–10 are a warning. Remedies: drop or combine redundant variables, or use regularisation (ridge, Book 11).</p>
+
+  <h3>20.5 Model selection and overfitting</h3>
+  <p>Adding predictors always increases R² on the training data, even pure noise columns. Better criteria:</p>
+  <ul>
+    <li><b>Adjusted R²</b> = 1 − (1 − R²)(n − 1)/(n − p − 1), penalising the number of predictors.</li>
+    <li><b>AIC / BIC</b>: −2 log-likelihood + penalty (2p for AIC, p ln n for BIC); lower is better.</li>
+    <li><b>Cross-validation</b>: estimate prediction error on held-out folds (the machine learning standard, Book 11).</li>
+  </ul>
+  <p>For explanation (what is the effect of area?), choose variables by subject knowledge about confounders (Chapter 24), not by automated selection, which produces biased coefficients and invalid p-values.</p>
+
+  <h3>20.6 Diagnostics checklist</h3>
+  <ol>
+    <li>Residuals vs fitted: no pattern (linearity), constant spread (homoscedasticity).</li>
+    <li>Residuals vs each predictor: curvature suggests a missing transformation.</li>
+    <li>Q–Q plot of residuals: heavy tails or skew (matters for small samples and prediction intervals).</li>
+    <li>Leverage and Cook's distance: single points that move the fit.</li>
+    <li>VIFs: collinearity.</li>
+    <li>Residuals over time or by group: dependence.</li>
+  </ol>
+<pre><code>import statsmodels.formula.api as smf
+m = smf.ols("np.log(price) ~ area + dist + age + C(district) + area:new", data=df).fit(cov_type="HC3")
+print(m.summary())          # coefficients, robust SEs, CIs, R², AIC</code></pre>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>β̂ = (X<sup>T</sup>X)<sup>−1</sup>X<sup>T</sup>y; each coefficient is an effect with the other predictors held fixed.</li>
+    <li>Omitted-variable bias: area's slope was 0.672 alone vs 0.866 with distance and age (true 0.9).</li>
+    <li>Dummies for categories (k − 1), interactions for effects that depend on other variables, logs for relative effects.</li>
+    <li>Collinearity inflated the area SE six-fold (VIF 45); predictions survive, coefficients do not.</li>
+    <li>Use adjusted R², AIC/BIC or cross-validation for prediction; subject knowledge for explanation.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>A model log(salary) = 9.8 + 0.06 × years + 0.15 × masters gives what approximate effect of a master's degree?</li>
+    <li>Ice-cream sales regressed on drownings gives a positive slope. What omitted variable explains it, and what would happen to the slope if it were added?</li>
+    <li>A predictor has R<sub>j</sub>² = 0.9 against the others. Compute its VIF and the factor by which its SE is inflated.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>About +15 % (exactly e<sup>0.15</sup> − 1 = 16.2 %) salary, holding years of experience fixed.</li>
+    <li>Temperature (or season) drives both. Adding temperature would shrink the drownings coefficient toward zero.</li>
+    <li>VIF = 1/(1 − 0.9) = 10; SE inflated by √10 ≈ 3.2.</li>
+  </ol></div>
+</div></section>

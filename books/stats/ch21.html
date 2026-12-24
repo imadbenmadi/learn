@@ -1,0 +1,79 @@
+
+<!-- ================= CHAPTER 21 ================= -->
+<section class="chapter" id="ch21"><div class="wrap">
+  <span class="chno">Part IV · Models · Chapter 21</span>
+  <h2 class="ch">Logistic regression</h2>
+  <p class="pre"><b>Read first:</b> Chapters 12 and 20.</p>
+  <p class="lead">Many outcomes are yes/no: churn, conversion, fraud, default. Linear regression on a 0/1 outcome can predict probabilities below 0 or above 1. Logistic regression models the log-odds as a linear function, fits by maximum likelihood, and gives coefficients interpretable as odds ratios. This chapter builds it from odds, fits it on 20,000 simulated customers, and evaluates it with calibration and ROC curves.</p>
+
+  <h3>21.1 Odds and log-odds</h3>
+  <p>For probability p, the <b>odds</b> are p/(1 − p): p = 0.2 gives odds 0.25 ("1 to 4"); p = 0.5 gives 1; p = 0.8 gives 4. The <b>log-odds</b> (logit) ln(p/(1 − p)) ranges over all real numbers, so it can be modelled linearly:</p>
+  <div class="eq">ln <span class="frac"><span><span class="m">p</span></span><span>1 − <span class="m">p</span></span></span> = <span class="m">β</span><sub>0</sub> + <span class="m">β</span><sub>1</sub><span class="m">x</span><sub>1</sub> + … + <span class="m">β<sub>k</sub>x<sub>k</sub></span> &nbsp; ⇔ &nbsp; <span class="m">p</span> = <span class="frac"><span>1</span><span>1 + <span class="m">e</span><sup>−(<span class="m">β</span><sub>0</sub> + … + <span class="m">β<sub>k</sub>x<sub>k</sub></span>)</sup></span></span></div>
+  <div class="steps">
+    <p>Inverting the logit, step by step: let η = β<sub>0</sub> + … (the linear predictor)</p>
+    <p>ln(p/(1 − p)) = η → p/(1 − p) = e<sup>η</sup> → p = e<sup>η</sup>(1 − p) → p + p e<sup>η</sup> = e<sup>η</sup></p>
+    <p>p(1 + e<sup>η</sup>) = e<sup>η</sup> → p = e<sup>η</sup>/(1 + e<sup>η</sup>) = 1/(1 + e<sup>−η</sup>)  (divide numerator and denominator by e<sup>η</sup>)</p>
+  </div>
+  <p>The function 1/(1 + e<sup>−η</sup>) is the <b>sigmoid</b>, an S-curve from 0 to 1, the same function used in neural network outputs.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 230" role="img" aria-label="The sigmoid curve: probability on the vertical axis from 0 to 1 against the linear predictor eta from minus 6 to plus 6, passing through 0.5 at eta 0, approaching 0 on the left and 1 on the right.">
+      {{SIGMOID}}
+    </svg>
+    <figcaption><b>Figure 21.1 — The sigmoid.</b> Linear in log-odds, S-shaped in probability.</figcaption>
+  </figure>
+
+  <h3>21.2 Fitting by maximum likelihood</h3>
+  <p>Each customer i has outcome y<sub>i</sub> ∈ {0, 1} and predicted probability p<sub>i</sub>. The likelihood is Π p<sub>i</sub><sup>y<sub>i</sub></sup>(1 − p<sub>i</sub>)<sup>1 − y<sub>i</sub></sup> (Bernoulli, Chapter 12), and the negative log-likelihood is the <b>log loss</b> (cross-entropy):</p>
+  <div class="eq">−ℓ(<span class="m">β</span>) = −Σ [<span class="m">y<sub>i</sub></span> ln <span class="m">p<sub>i</sub></span> + (1 − <span class="m">y<sub>i</sub></span>) ln(1 − <span class="m">p<sub>i</sub></span>)]</div>
+  <p>There is no closed form; iterative methods (Newton–Raphson, also called iteratively reweighted least squares, or gradient descent) find the minimum, which is unique because the loss is convex.</p>
+
+  <h3>21.3 Lab: churn</h3>
+  <p>20,000 simulated customers; true model logit = −1.0 − 0.04 × months + 0.5 × tickets (tenure in months, support tickets in the last quarter):</p>
+  {{F:logistic}}
+  <p>The estimates recover the true coefficients closely. Interpretation:</p>
+  <div class="steps">
+    <p>Tickets: +1 ticket multiplies the odds of churn by e<sup>0.483</sup> = 1.62 (+62 % odds), holding tenure fixed</p>
+    <p>Tenure: +12 months multiplies the odds by e<sup>12 × (−0.0417)</sup> = e<sup>−0.500</sup> = 0.61 (−39 % odds)</p>
+    <p>Customer with 6 months, 4 tickets: η = −0.908 − 0.0417 × 6 + 0.483 × 4 = −0.908 − 0.250 + 1.932 = 0.774</p>
+    <p>p = 1/(1 + e<sup>−0.774</sup>) = 1/(1 + 0.461) = 0.684</p>
+  </div>
+  <p>Odds ratios are not risk ratios: a 62 % increase in odds is a smaller relative increase in probability when the probability is high. For a customer at p = 0.684, one more ticket gives odds 2.165 × 1.62 = 3.51 and p = 3.51/4.51 = 0.778: +9.4 points, +14 % relative. Report predicted probabilities for typical cases when communicating results.</p>
+
+  <h3>21.4 Evaluating a classifier</h3>
+  <ul>
+    <li><b>Confusion matrix at a threshold</b>: predicting "churn" when p &gt; 0.5 gives true/false positives/negatives; precision = TP/(TP + FP), recall = TP/(TP + FN). The threshold should come from costs (a retention offer costs 2,000 HUF, a lost customer 40,000 HUF → act when p &gt; 2,000/40,000 = 0.05 if the offer always works), not from 0.5 by default.</li>
+    <li><b>ROC curve and AUC</b>: true positive rate vs false positive rate over all thresholds. AUC is the probability that a random churner gets a higher score than a random non-churner: 0.5 = random, 1 = perfect; the lab model reaches 0.735.</li>
+    <li><b>Calibration</b>: among customers given p ≈ 0.3, about 30 % should churn. Plot predicted vs observed rates by bins. Logistic regression is usually well calibrated; many machine learning models are not.</li>
+    <li><b>Class imbalance</b>: with 1 % fraud, accuracy of 99 % is achieved by predicting "no fraud" always; use precision–recall curves.</li>
+  </ul>
+  <figure>
+    <svg class="d" viewBox="0 0 900 260" role="img" aria-label="Left: ROC curve bowing above the diagonal, area 0.735. Right: calibration plot with points close to the 45 degree line, predicted probability against observed churn rate in ten bins.">
+      {{ROC}}
+    </svg>
+    <figcaption><b>Figure 21.2 — ROC curve and calibration.</b> Discrimination (AUC) and calibration are separate qualities.</figcaption>
+  </figure>
+
+  <h3>21.5 Pitfalls</h3>
+  <ul>
+    <li><b>Perfect separation</b>: if a predictor perfectly splits the classes, coefficients go to infinity; use regularisation (sklearn regularises by default: <code>C=1.0</code> means a penalty, which shrinks coefficients; the lab uses a huge C to match the unpenalised fit).</li>
+    <li><b>Events per variable</b>: with few events (say 50 churners), more than about 5 predictors overfits.</li>
+    <li><b>Interpretation is associational</b>: support tickets may be a symptom of a problem, not a cause of churn (Chapter 24).</li>
+  </ul>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Logistic regression is linear in log-odds; p = 1/(1 + e<sup>−η</sup>).</li>
+    <li>Fit by maximum likelihood (log loss); coefficients exponentiate to odds ratios.</li>
+    <li>Lab: odds ratio 1.62 per ticket, 0.61 per year of tenure, AUC 0.735, P(churn) 0.684 for a 6-month, 4-ticket customer.</li>
+    <li>Evaluate discrimination (AUC), calibration and cost-based thresholds; beware imbalance and separation.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Convert p = 0.1 to odds and log-odds.</li>
+    <li>A model has η = −2 + 0.8 × (number of past purchases). What is the purchase probability for a customer with 3 past purchases?</li>
+    <li>A fraud model has AUC 0.95 but flags 2,000 transactions a day for a team that can review 200. What should be adjusted?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Odds 0.1/0.9 = 0.111; log-odds ln 0.111 = −2.197.</li>
+    <li>η = −2 + 2.4 = 0.4; p = 1/(1 + e<sup>−0.4</sup>) = 1/(1 + 0.670) = 0.599.</li>
+    <li>The threshold: rank transactions by score and review the top 200 (or set the threshold where the expected number of flags is 200), optimising precision at that capacity; AUC alone does not determine operational usefulness.</li>
+  </ol></div>
+</div></section>

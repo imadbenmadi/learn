@@ -1,0 +1,4 @@
+adopters 32.9% of 50,000 users;  true effect of the feature: +5.0
+naive difference adopters - non-adopters:      +37.6
+regression adjusted for engagement:            +5.0  (SE 0.22)
+randomised experiment, difference in means:    +5.2

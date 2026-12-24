@@ -1,0 +1,71 @@
+
+<!-- ================= CHAPTER 12 ================= -->
+<section class="chapter" id="ch12"><div class="wrap">
+  <span class="chno">Part III · Inference · Chapter 12</span>
+  <h2 class="ch">Estimation and maximum likelihood</h2>
+  <p class="pre"><b>Read first:</b> Chapters 6, 7 and 11.</p>
+  <p class="lead">An estimator is a rule that turns data into a guess of a parameter. This chapter defines what makes an estimator good (bias, variance, mean squared error, consistency), derives estimators by the method of moments and by maximum likelihood (the principle behind most statistical and machine learning models), with every derivation step shown.</p>
+
+  <h3>12.1 Properties of estimators</h3>
+  <ul>
+    <li><b>Bias</b>: E[θ̂] − θ. Unbiased estimators are right on average (x̄ for μ; s² with n − 1 for σ², Chapter 2).</li>
+    <li><b>Variance</b>: how much θ̂ varies across samples (its squared standard error).</li>
+    <li><b>Mean squared error</b>: E[(θ̂ − θ)²] = bias² + variance. A slightly biased estimator with much lower variance can be better overall (the idea behind regularisation in machine learning, Book 11).</li>
+    <li><b>Consistency</b>: θ̂ converges to θ as n grows.</li>
+  </ul>
+  <figure>
+    <svg class="d" viewBox="0 0 900 220" role="img" aria-label="Four targets illustrating bias and variance. Low bias and low variance: shots clustered on the centre. Low bias, high variance: shots scattered around the centre. High bias, low variance: tight cluster away from the centre. High bias, high variance: scattered and off-centre.">
+      {{BIASVAR}}
+    </svg>
+    <figcaption><b>Figure 12.1 — Bias and variance.</b> MSE = bias² + variance: both matter.</figcaption>
+  </figure>
+
+  <h3>12.2 Method of moments</h3>
+  <p>Set the population moments (mean, variance) equal to the sample moments and solve for the parameters. For a Poisson model, E[X] = λ, so λ̂ = x̄. For an exponential waiting time, E[X] = 1/λ, so λ̂ = 1/x̄. Simple, but not always efficient.</p>
+
+  <h3>12.3 Maximum likelihood</h3>
+  <p>The <b>likelihood</b> L(θ) is the probability (or density) of the observed data viewed as a function of the parameter θ. The <b>maximum likelihood estimate (MLE)</b> is the θ that makes the observed data most probable. Because the data are independent, the likelihood is a product, and it is easier to maximise its logarithm (Chapter 0: logs turn products into sums).</p>
+  <h4>Worked derivation: conversion rate</h4>
+  <p>n visitors, k conversions, each visitor converts with probability p independently.</p>
+  <div class="steps">
+    <p>Step 1, likelihood: L(p) = p<sup>k</sup> (1 − p)<sup>n − k</sup>  (the binomial coefficient does not depend on p and can be dropped)</p>
+    <p>Step 2, log-likelihood: ℓ(p) = ln L(p) = k ln p + (n − k) ln(1 − p)</p>
+    <p>Step 3, derivative: dℓ/dp = k/p − (n − k)/(1 − p)  (d/dp ln p = 1/p; d/dp ln(1 − p) = −1/(1 − p))</p>
+    <p>Step 4, set to zero: k/p = (n − k)/(1 − p)</p>
+    <p>Step 5, cross-multiply: k(1 − p) = (n − k)p → k − kp = np − kp → k = np</p>
+    <p>Step 6, solve: p̂ = k/n  (the observed proportion, as intuition suggests)</p>
+  </div>
+  <h4>Worked derivation: Poisson rate</h4>
+  <div class="steps">
+    <p>Counts x<sub>1</sub>, …, x<sub>n</sub> ~ Poisson(λ). L(λ) = Π e<sup>−λ</sup> λ<sup>x<sub>i</sub></sup> / x<sub>i</sub>!</p>
+    <p>ℓ(λ) = Σ (−λ + x<sub>i</sub> ln λ − ln x<sub>i</sub>!) = −nλ + (Σ x<sub>i</sub>) ln λ − Σ ln x<sub>i</sub>!</p>
+    <p>dℓ/dλ = −n + (Σ x<sub>i</sub>)/λ = 0 → λ̂ = (Σ x<sub>i</sub>)/n = x̄</p>
+  </div>
+  <h4>Normal mean and variance</h4>
+  <p>For normal data the MLEs are μ̂ = x̄ and σ̂² = (1/n) Σ (x<sub>i</sub> − x̄)²: note the division by n, so the MLE of the variance is slightly biased (Chapter 2's n − 1 corrects it). MLEs are not always unbiased, but they are consistent and, for large samples, have the smallest possible variance among well-behaved estimators.</p>
+
+  <h3>12.4 Why maximum likelihood matters</h3>
+  <ul>
+    <li><b>Linear regression</b> with normal errors: maximising the likelihood is the same as minimising the sum of squared errors (Chapter 19).</li>
+    <li><b>Logistic regression</b> maximises the Bernoulli likelihood; its loss is the "log loss" or cross-entropy (Chapter 21).</li>
+    <li><b>Neural network training</b> with cross-entropy is maximum likelihood (Book 11).</li>
+    <li>The curvature of the log-likelihood at its maximum gives standard errors (Fisher information), and likelihood ratios give tests.</li>
+  </ul>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Good estimators have small MSE = bias² + variance; consistency means convergence with n.</li>
+    <li>Method of moments equates sample and population moments.</li>
+    <li>MLE maximises the (log-)likelihood: p̂ = k/n for conversions, λ̂ = x̄ for Poisson, x̄ and the n-divided variance for the normal.</li>
+    <li>Regression, logistic regression and neural network training are maximum likelihood estimation.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Waiting times 2, 5, 3, 6 minutes are modelled as exponential. Derive the MLE of λ and compute it.</li>
+    <li>Two estimators of a mean: A is unbiased with variance 4; B has bias 1 and variance 1. Which has the smaller MSE?</li>
+    <li>Why is it valid to maximise ln L instead of L?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>L(λ) = Π λe<sup>−λx<sub>i</sub></sup> = λ<sup>n</sup> e<sup>−λΣx<sub>i</sub></sup>; ℓ = n ln λ − λΣx<sub>i</sub>; dℓ/dλ = n/λ − Σx<sub>i</sub> = 0 → λ̂ = n/Σx<sub>i</sub> = 1/x̄. Here Σx = 16, n = 4, x̄ = 4, λ̂ = 0.25 per minute.</li>
+    <li>MSE(A) = 0 + 4 = 4; MSE(B) = 1² + 1 = 2: B is better on average despite its bias.</li>
+    <li>ln is strictly increasing, so the θ that maximises L also maximises ln L; logs turn products into sums, which are easier to differentiate and numerically stable.</li>
+  </ol></div>
+</div></section>

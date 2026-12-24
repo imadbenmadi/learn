@@ -1,0 +1,4 @@
+daily sales, 52 weeks: autocorrelation at lag 1 = 0.21, lag 7 = 0.93
+MAE on last 28 days: overall mean 66.9, naive (last day) 96.0, seasonal naive 13.4
+two independent random walks: |r| > 0.5 in 37.0% of 1000 pairs
+same pairs after differencing:   |r| > 0.5 in 0.0%

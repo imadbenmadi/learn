@@ -1,0 +1,90 @@
+
+<!-- ================= CHAPTER 25 ================= -->
+<section class="chapter" id="ch25"><div class="wrap">
+  <span class="chno">Part IV · Models · Chapter 25</span>
+  <h2 class="ch">Survival analysis: time until an event</h2>
+  <p class="pre"><b>Read first:</b> Chapters 8, 12 and 21.</p>
+  <p class="lead">Many data science questions are about time until something happens: how long customers stay before churning, how long until a machine fails, how long until a lead converts, how long a support ticket stays open. The difficulty is that for many units the event has not happened yet: they are <b>censored</b>. Ignoring or mishandling censoring gives badly wrong answers. This chapter explains censoring, the survival and hazard functions, the Kaplan–Meier estimator derived step by step and computed by hand in a lab, and the Cox proportional hazards model.</p>
+
+  <h3>25.1 Censoring</h3>
+  <p>A subscription service looks at customers who signed up over the last 24 months. Some have churned (the event time is known). Others are still active today: their tenure is at least their time so far, but the full value is unknown. These are <b>right-censored</b> observations. Two tempting shortcuts are both wrong:</p>
+  <ul>
+    <li><b>Averaging only the churned customers</b>: they are, by selection, the ones who left early; long-lived customers are excluded because they have not churned yet.</li>
+    <li><b>Treating censored times as event times</b>: a customer active for 3 months is counted as if they churned at 3 months, again biasing tenure downward.</li>
+  </ul>
+  <figure>
+    <svg class="d" viewBox="0 0 900 230" role="img" aria-label="Timeline of eight customers from sign-up to today. Each is drawn as a horizontal line starting at their sign-up date. Lines ending with a filled dot are churn events; lines that reach the vertical line labelled today and end with an open circle are censored: still active, true tenure unknown but at least that long.">
+      {{CENSOR}}
+    </svg>
+    <figcaption><b>Figure 25.1 — Right censoring.</b> Filled dots: observed churn. Open circles at "today": still active, tenure only known to be at least this long.</figcaption>
+  </figure>
+
+  <h3>25.2 Survival and hazard functions</h3>
+  <ul>
+    <li><b>Survival function</b> S(t) = P(T &gt; t): the probability of still being active (not having had the event) after time t. S(0) = 1 and S decreases.</li>
+    <li><b>Hazard</b> h(t): the instantaneous rate of the event at time t among those still at risk; for discrete time, the probability of churning in month t given active at the start of month t.</li>
+    <li>They are linked: S(t) = product over periods up to t of (1 − h). A constant hazard gives the exponential distribution (Chapter 8); a hazard that rises over time (wear-out) or falls (customers who survive the first months become loyal) is modelled by the <b>Weibull</b> distribution, S(t) = exp(−(t/λ)<sup>k</sup>), with k &gt; 1 rising and k &lt; 1 falling hazard.</li>
+  </ul>
+
+  <h3>25.3 The Kaplan–Meier estimator</h3>
+  <p>Kaplan–Meier estimates S(t) without assuming a distribution, using every customer for as long as they are observed. Order the distinct event times t<sub>1</sub> &lt; t<sub>2</sub> &lt; …. At each, let n<sub>i</sub> be the number <b>at risk</b> (still active and still observed just before t<sub>i</sub>) and d<sub>i</sub> the number of events at t<sub>i</sub>:</p>
+  <div class="eq"><span class="m">Ŝ</span>(<span class="m">t</span>) = Π<sub><span class="m">t<sub>i</sub></span> ≤ <span class="m">t</span></sub> (1 − <span class="frac"><span><span class="m">d<sub>i</sub></span></span><span><span class="m">n<sub>i</sub></span></span></span>)</div>
+  <p>Why it works: surviving past t means surviving each event time in turn, so S(t) is a product of conditional survival probabilities (multiplication rule, Chapter 4). Each factor is estimated from the people actually at risk then. Censored customers count in n<sub>i</sub> while they are observed and leave the risk set when their observation ends, without counting as events.</p>
+  <div class="steps">
+    <p>Six customers (months): 2, 3+, 4, 4, 6+, 8 (the "+" marks censored)</p>
+    <p>t = 2: at risk 6, events 1 → factor 1 − 1/6 = 0.833; Ŝ = 0.833</p>
+    <p>t = 3+: censored, no factor; the risk set drops to 4</p>
+    <p>t = 4: at risk 4, events 2 → factor 1 − 2/4 = 0.5; Ŝ = 0.833 × 0.5 = 0.417</p>
+    <p>t = 6+: censored; the risk set drops to 1</p>
+    <p>t = 8: at risk 1, events 1 → factor 0; Ŝ = 0</p>
+  </div>
+
+  <h3>25.4 Lab: churn with censoring</h3>
+  <p>2,000 simulated customers who signed up uniformly over 24 months; true tenure is Weibull (shape 1.3, scale 20 months). Today, 62.5 % are still active (censored). The lab compares the naive averages with Kaplan–Meier, implemented in a dozen lines:</p>
+  {{F:survival}}
+  <p>The naive average of churned customers says 7.8 months; the true median tenure is 15.1 months. Kaplan–Meier recovers the true survival curve closely (S(12) 0.593 vs 0.598, median 15.2 vs 15.1) although most customers have not churned yet. Customer lifetime value calculations built on the naive numbers would undervalue customers by half.</p>
+<pre><code>def kaplan_meier(time, event):
+    order = np.argsort(time)
+    at_risk, S, out = len(time), 1.0, []
+    for t, e in zip(time[order], event[order]):
+        if e:
+            S *= 1 - 1 / at_risk         # one churn among those still at risk
+        at_risk -= 1                     # churned or censored: leaves the risk set
+        out.append((t, S))
+    return out</code></pre>
+  <p>Ties are handled correctly by this loop for continuous times (one event at a time gives the same product). Libraries (<code>lifelines</code>, R's <code>survival</code>) add confidence bands (Greenwood's formula) and handle ties and delayed entry.</p>
+
+  <h3>25.5 Comparing groups and the Cox model</h3>
+  <p>To compare retention between plans, draw a Kaplan–Meier curve per group and test with the <b>log-rank test</b>, which compares observed and expected events in each group at each event time. To include several predictors, the <b>Cox proportional hazards model</b> assumes:</p>
+  <div class="eq"><span class="m">h</span>(<span class="m">t</span> | <span class="m">x</span>) = <span class="m">h</span><sub>0</sub>(<span class="m">t</span>) · exp(<span class="m">β</span><sub>1</sub><span class="m">x</span><sub>1</sub> + … + <span class="m">β<sub>k</sub>x<sub>k</sub></span>)</div>
+  <p>The baseline hazard h<sub>0</sub>(t) is left unspecified; e<sup>β</sup> is a <b>hazard ratio</b>: e<sup>0.4</sup> = 1.49 means 49 % higher churn rate at every point in time. The key assumption is proportionality (the ratio is constant over time); check it with Schoenfeld residuals or by plotting log(−log Ŝ) curves, which should be parallel.</p>
+
+  <h3>25.6 Where survival analysis appears</h3>
+  <table class="stack">
+    <tr><th>Domain</th><th>Event</th><th>Censoring</th></tr>
+    <tr><td>Subscriptions</td><td>churn</td><td>still subscribed today</td></tr>
+    <tr><td>Sales</td><td>lead converts</td><td>still open in the pipeline</td></tr>
+    <tr><td>Reliability</td><td>component fails</td><td>still running, or replaced preventively</td></tr>
+    <tr><td>Operations</td><td>ticket resolved</td><td>still open</td></tr>
+    <tr><td>Credit</td><td>default</td><td>loan repaid or still running</td></tr>
+    <tr><td>Medicine</td><td>death, relapse</td><td>study ended, patient lost to follow-up</td></tr>
+  </table>
+  <p>The same tools apply to A/B tests whose metric is "time to first purchase": comparing conversion within a fixed window throws information away; comparing survival curves uses all of it.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Censored units have not had the event yet; dropping them or treating their times as events biases durations downward.</li>
+    <li>S(t) = P(T &gt; t); hazard is the event rate among those at risk; Weibull shape k sets rising or falling hazard.</li>
+    <li>Kaplan–Meier: Ŝ(t) = Π (1 − d<sub>i</sub>/n<sub>i</sub>); lab median 15.2 months vs truth 15.1, naive 7.8.</li>
+    <li>Log-rank compares groups; Cox models give hazard ratios under proportional hazards.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Compute the Kaplan–Meier curve for times 1, 2+, 3, 3, 5, 7+ (months).</li>
+    <li>Why is "average time to churn among churned customers" a biased estimate of customer lifetime?</li>
+    <li>A Cox model gives β = −0.69 for the annual plan. Interpret it.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>t = 1: at risk 6, 1 event → Ŝ = 5/6 = 0.833. t = 2+: censored, risk set 4. t = 3: at risk 4, 2 events → Ŝ = 0.833 × 2/4 = 0.417. t = 5: at risk 2, 1 event → Ŝ = 0.417 × 1/2 = 0.208. t = 7+: censored; Ŝ stays 0.208 after month 5.</li>
+    <li>It includes only customers who already churned, who are by selection the short-lived ones; long-tenure customers are still active and excluded, so the estimate is biased downward.</li>
+    <li>Hazard ratio e<sup>−0.69</sup> ≈ 0.50: annual-plan customers churn at about half the rate of others at any given tenure, holding other variables fixed (an association unless plan choice is randomised).</li>
+  </ol></div>
+</div></section>

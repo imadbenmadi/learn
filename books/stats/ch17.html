@@ -1,0 +1,70 @@
+
+<!-- ================= CHAPTER 17 ================= -->
+<section class="chapter" id="ch17"><div class="wrap">
+  <span class="chno">Part III · Inference · Chapter 17</span>
+  <h2 class="ch">Resampling: the bootstrap and permutation tests</h2>
+  <p class="pre"><b>Read first:</b> Chapters 11, 13 and 14.</p>
+  <p class="lead">Formulas for standard errors exist for means and proportions, but not for medians, percentiles, ratios, or the output of a complicated pipeline. Resampling methods replace formulas with computation: the bootstrap estimates a sampling distribution by resampling the data itself, and permutation tests build the null distribution by shuffling labels. This chapter explains why they work, shows the algorithms in code, and checks coverage by simulation.</p>
+
+  <h3>17.1 The bootstrap idea</h3>
+  <p>The sampling distribution describes how a statistic varies across samples from the population. The population is unknown, but the sample is the best available picture of it. The bootstrap treats the sample as a stand-in population: draw many samples of the same size <b>with replacement</b> from the data, compute the statistic on each, and use the spread of those values as the sampling distribution.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 230" role="img" aria-label="Bootstrap diagram: the original sample of n values on the left; arrows to several resamples drawn with replacement, each of size n, in which some values repeat and others are missing; each resample gives a statistic such as a median; the statistics form a histogram whose 2.5 and 97.5 percentiles give the confidence interval.">
+      {{BOOT}}
+    </svg>
+    <figcaption><b>Figure 17.1 — The bootstrap.</b> Resample with replacement, recompute, read percentiles.</figcaption>
+  </figure>
+<pre><code>import numpy as np
+rng = np.random.default_rng(1)
+
+def bootstrap_ci(data, stat=np.median, B=20_000, level=0.95):
+    n = len(data)
+    idx = rng.integers(0, n, size=(B, n))       # B resamples of n indices, with replacement
+    stats = stat(data[idx], axis=1)              # statistic of each resample
+    lo, hi = np.percentile(stats, [(1 - level) / 2 * 100, (1 + level) / 2 * 100])
+    return lo, hi</code></pre>
+
+  <h3>17.2 Lab: median order value</h3>
+  <p>The lab takes 400 log-normal order values (heavily right-skewed, like real baskets), computes a percentile bootstrap interval for the median, and checks how often such intervals contain the true median over 400 repeated studies:</p>
+  {{F:bootstrap}}
+  <p>The median of 12,620 HUF is much lower than the mean of 17,979 HUF because of the long right tail; the bootstrap gives a 95 % interval for it with no formula. The interval is asymmetric (about 900 below, 1,700 above), reflecting the skew. Its coverage in repeated studies was 96 %, close to the nominal 95 %.</p>
+
+  <h3>17.3 Variants and limits</h3>
+  <ul>
+    <li><b>Percentile interval</b> (above): simple; good when the bootstrap distribution is roughly symmetric and unbiased.</li>
+    <li><b>BCa</b> (bias-corrected and accelerated): adjusts for bias and skew; the default in <code>scipy.stats.bootstrap</code>.</li>
+    <li><b>Clustered or block bootstrap</b>: resample whole customers (all their orders) or blocks of consecutive days, so dependence is preserved. Resampling individual orders from repeat customers understates uncertainty.</li>
+    <li>Fails for extremes (the maximum: a resample can never exceed the sample maximum), for very small samples (n &lt; 15 or so), and for heavy tails with infinite variance.</li>
+  </ul>
+
+  <h3>17.4 Permutation tests</h3>
+  <p>To test whether two groups differ, the null hypothesis says the group labels are arbitrary. So shuffle the labels many times, recompute the difference each time, and see how extreme the observed difference is among the shuffled ones:</p>
+<pre><code>def permutation_test(a, b, B=20_000):
+    observed = a.mean() - b.mean()
+    pooled = np.concatenate([a, b])
+    count = 0
+    for _ in range(B):
+        rng.shuffle(pooled)                              # random relabelling
+        diff = pooled[:len(a)].mean() - pooled[len(a):].mean()
+        if abs(diff) &gt;= abs(observed):
+            count += 1
+    return observed, (count + 1) / (B + 1)              # +1: count the observed labelling itself</code></pre>
+  <p>The p-value is exact under the null (up to Monte Carlo noise), requires no normality, and works for any statistic (difference of medians, of 90th percentiles, of conversion rates). For randomised experiments, the permutation test is the natural test: the randomisation itself justifies it.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>The bootstrap resamples the data with replacement to approximate a sampling distribution; percentiles give intervals.</li>
+    <li>Lab: bootstrap CI for the median of skewed orders 11,734–14,314 HUF, coverage 96 % in repeated studies.</li>
+    <li>Use BCa for skewed statistics, cluster/block bootstraps for dependent data; it fails for extremes and tiny samples.</li>
+    <li>Permutation tests shuffle labels to build the null distribution; valid for any statistic under randomisation.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Why must bootstrap resamples be drawn with replacement and of the same size n?</li>
+    <li>Write the steps of a bootstrap CI for the ratio total revenue / total sessions from per-user data.</li>
+    <li>A permutation test with B = 999 shuffles finds 12 shuffled differences at least as extreme as the observed one. What is the p-value?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Sampling without replacement at size n reproduces the original sample exactly (no variation). With replacement, each resample mimics a new independent draw of n observations from the population represented by the sample; the size n matters because the standard error depends on n.</li>
+    <li>Resample users (not sessions) with replacement; for each resample compute Σ revenue / Σ sessions over the resampled users; repeat B times; take the 2.5th and 97.5th percentiles. Resampling users keeps each user's sessions and revenue together.</li>
+    <li>p = (12 + 1)/(999 + 1) = 0.013.</li>
+  </ol></div>
+</div></section>

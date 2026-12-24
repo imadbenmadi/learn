@@ -1,0 +1,5 @@
+2,000 customers, churn observed for 750, censored (still active) 1,250
+naive mean tenure of churned customers only:   7.8 months
+naive mean of all observed times:              8.9 months
+Kaplan-Meier: S(6) = 0.808, S(12) = 0.593, median 15.2 months
+truth:        S(6) = 0.811, S(12) = 0.598, median 15.1 months

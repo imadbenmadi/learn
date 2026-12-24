@@ -1,0 +1,6 @@
+rule                               alerts  drops caught  spike caught  false alarms
+raw, |z| > 3 (mean, SD)                 1        0 of 5           yes             0
+raw, |z| > 2 (mean, SD)                 2        1 of 5           yes             0
+deseasonalised, |z| > 3                 2        1 of 5           yes             0
+deseasonalised, robust |z| > 3.5        6        5 of 5           yes             0
+spread of deseasonalised ratio: SD 0.0542, MAD-based 0.0294 (true noise 0.03)

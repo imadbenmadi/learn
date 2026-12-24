@@ -1,0 +1,64 @@
+
+<!-- ================= CHAPTER 10 ================= -->
+<section class="chapter" id="ch10"><div class="wrap">
+  <span class="chno">Part II · Probability · Chapter 10</span>
+  <h2 class="ch">The law of large numbers and the central limit theorem</h2>
+  <p class="pre"><b>Read first:</b> Chapters 6 and 8.</p>
+  <p class="lead">Two theorems connect probability to data. The law of large numbers says sample averages settle at the expected value as samples grow. The central limit theorem says how they are distributed on the way: approximately normally, with a spread that shrinks like 1/√n, whatever the shape of the original data. Almost all of classical inference rests on these results, so this chapter states them precisely and checks them by simulation.</p>
+
+  <h3>10.1 The mean of a sample is a random variable</h3>
+  <p>Draw n independent values X<sub>1</sub>, …, X<sub>n</sub> from a distribution with mean μ and standard deviation σ. The sample mean X̄ = (X<sub>1</sub> + … + X<sub>n</sub>)/n changes from sample to sample. Its mean and variance follow from the rules of Chapter 6:</p>
+  <div class="steps">
+    <p>E[X̄] = (1/n) · E[X<sub>1</sub> + … + X<sub>n</sub>] = (1/n) · nμ = μ  (rule 1 and linearity)</p>
+    <p>Var(X̄) = (1/n)² · Var(X<sub>1</sub> + … + X<sub>n</sub>) = (1/n²) · nσ² = σ²/n  (rule 2, then rule 5 for independent terms)</p>
+    <p>SD(X̄) = σ/√n  (the <b>standard error</b> of the mean)</p>
+  </div>
+
+  <h3>10.2 Law of large numbers</h3>
+  <p>As n grows, X̄ converges to μ: for any tolerance ε &gt; 0, P(|X̄ − μ| &gt; ε) → 0. Intuitively, Var(X̄) = σ²/n shrinks to zero. This justifies estimating expected values by averages and probabilities by frequencies, and it is why casinos and insurers, with very many independent bets or policies, have predictable results. It requires a finite mean; for very heavy tails (Chapter 8), convergence can be extremely slow.</p>
+
+  <h3>10.3 Central limit theorem</h3>
+  <p>For independent observations with finite variance, the standardised mean is approximately standard normal for large n:</p>
+  <div class="eq">Z = <span class="frac"><span>X̄ − <span class="m">μ</span></span><span><span class="m">σ</span> / √<span class="m">n</span></span></span> ≈ N(0, 1)</div>
+  <p>The striking part is "whatever the shape": the lab draws samples from an exponential distribution (strongly right-skewed, skewness 2) and looks at the distribution of their means:</p>
+  {{F:clt}}
+  <p>Reading the table: the mean of the sample means is 1 for every n (E[X̄] = μ); their standard deviation matches σ/√n exactly (0.447 for n = 5, 0.183 for n = 30, 0.100 for n = 100); the skewness falls from 2 toward 0 roughly like 2/√n; and the tails approach the normal 2.5 % each. For n = 1 there is no left tail at all (a single exponential value cannot be below its mean by 1.96σ), at n = 30 the tails are 1.4 % and 3.5 %, at n = 100 they are 1.9 % and 3.0 %. The popular rule "n ≥ 30 is enough" is a rough guide: for skewed data, approximations are still visibly off at 30, and for heavy-tailed data much larger n is needed.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 240" role="img" aria-label="Histograms of sample means from an exponential distribution for n equal to 1, 5, 30 and 100. For n 1 the histogram is the skewed exponential shape. As n increases, the histogram becomes narrower and more symmetric and bell-shaped, centred at 1.">
+      {{CLTFIG}}
+    </svg>
+    <figcaption><b>Figure 10.1 — Sample means become normal.</b> Means of exponential samples narrow like 1/√n and lose their skew.</figcaption>
+  </figure>
+
+  <h3>10.4 Why it matters</h3>
+  <ul>
+    <li>Confidence intervals and tests for means and proportions (Chapters 13–15) use the normal approximation to X̄ even when individual data is not normal.</li>
+    <li>The 1/√n law sets sample sizes: to halve the uncertainty of an average, quadruple the sample.</li>
+    <li>A/B tests on conversion rates use the normal approximation to the binomial proportion (Chapter 18).</li>
+    <li>Errors that are sums of many small causes are approximately normal, which motivates normal error models in regression (Chapter 19).</li>
+  </ul>
+
+  <h3>10.5 Where it fails</h3>
+  <ul>
+    <li><b>Dependence</b>: time series, clustered data (several orders per customer), network effects; the effective sample size is smaller than n and naive standard errors are too small.</li>
+    <li><b>Heavy tails</b>: infinite-variance distributions have no CLT of this form; a few extreme values dominate averages.</li>
+    <li><b>Small n with skew</b>: use the bootstrap (Chapter 17), transformations (logs) or exact methods.</li>
+  </ul>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>The sample mean has mean μ and standard error σ/√n.</li>
+    <li>Law of large numbers: averages converge to the expected value.</li>
+    <li>Central limit theorem: standardised means are approximately N(0, 1); simulated exponential means matched σ/√n and lost skew (2.0 → 0.2 at n = 100).</li>
+    <li>"n ≥ 30" is only a rough rule; dependence and heavy tails break the approximation.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Individual order values have mean 18,000 HUF and SD 15,000 HUF. What is the approximate probability that the average of 100 orders exceeds 21,000 HUF?</li>
+    <li>How many orders must be averaged so that the standard error is at most 500 HUF?</li>
+    <li>A dashboard averages response times of the last 50 requests from the same user session. Why might the CLT-based uncertainty be too optimistic?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>SE = 15,000/√100 = 1,500. z = (21,000 − 18,000)/1,500 = 2. P(Z &gt; 2) = 1 − 0.9772 = 0.0228.</li>
+    <li>σ/√n ≤ 500 → √n ≥ 15,000/500 = 30 → n ≥ 900 orders.</li>
+    <li>Requests in one session are correlated (same device, network, cache state), so they are not independent; the effective sample size is smaller than 50 and the true uncertainty is larger than σ/√50.</li>
+  </ol></div>
+</div></section>

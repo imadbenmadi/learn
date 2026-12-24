@@ -1,0 +1,70 @@
+
+<!-- ================= CHAPTER 8 ================= -->
+<section class="chapter" id="ch8"><div class="wrap">
+  <span class="chno">Part II · Probability · Chapter 8</span>
+  <h2 class="ch">Continuous distributions and the normal</h2>
+  <p class="pre"><b>Read first:</b> Chapters 6 and 7.</p>
+  <p class="lead">Continuous quantities (times, amounts, measurements) are described by densities. This chapter covers the distributions used constantly in data science: uniform, exponential, normal and log-normal, plus the heavy-tailed families that break naive assumptions. The normal distribution gets the most attention: its rules (68–95–99.7), z-scores and how to read probabilities from it, step by step.</p>
+
+  <h3>8.1 Density and cumulative distribution</h3>
+  <p>A continuous random variable has a <b>density</b> f(x) ≥ 0 with total area 1. Probabilities are areas: P(a ≤ X ≤ b) = ∫<sub>a</sub><sup>b</sup> f(x) dx, and P(X = a) = 0 for any single value. The <b>cumulative distribution function</b> F(x) = P(X ≤ x) rises from 0 to 1; percentiles are its inverse (the p-quantile is the x with F(x) = p).</p>
+
+  <h3>8.2 Uniform and exponential</h3>
+  <ul>
+    <li><b>Uniform(a, b)</b>: every value in [a, b] equally likely; f(x) = 1/(b − a); mean (a + b)/2; variance (b − a)²/12. Random numbers in simulations start here.</li>
+    <li><b>Exponential(λ)</b>: waiting time between Poisson events with rate λ (time to the next order, to the next failure); f(x) = λe<sup>−λx</sup> for x ≥ 0; F(x) = 1 − e<sup>−λx</sup>; mean 1/λ; SD 1/λ; memoryless like the geometric.</li>
+  </ul>
+  <div class="steps">
+    <p>Orders arrive at λ = 3 per minute. P(no order in the next 30 seconds)?</p>
+    <p>X ~ Exponential(3) minutes; P(X &gt; 0.5) = 1 − F(0.5) = e<sup>−3 × 0.5</sup> = e<sup>−1.5</sup> ≈ 0.223</p>
+  </div>
+
+  <h3>8.3 The normal distribution</h3>
+  <div class="eq"><span class="m">f</span>(<span class="m">x</span>) = <span class="frac"><span>1</span><span><span class="m">σ</span>√(2π)</span></span> exp(−<span class="frac"><span>(<span class="m">x</span> − <span class="m">μ</span>)²</span><span>2<span class="m">σ</span>²</span></span>)</div>
+  <p>X ~ N(μ, σ²) is symmetric and bell-shaped around μ with spread σ. It arises whenever a quantity is the sum of many small independent effects (measurement errors, heights, averages of samples: Chapter 10's central limit theorem). Every normal is a shifted and scaled <b>standard normal</b> Z ~ N(0, 1): if X ~ N(μ, σ²), then Z = (X − μ)/σ is standard normal.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 250" role="img" aria-label="Standard normal curve with shaded bands: 68.3 percent of the area within one standard deviation of the mean, 95.4 percent within two, 99.7 percent within three. The points minus 1.96 and plus 1.96 mark the central 95 percent.">
+      {{NORMAL}}
+    </svg>
+    <figcaption><b>Figure 8.1 — The 68–95–99.7 rule.</b> Central areas within 1, 2 and 3 standard deviations; ±1.96 contains exactly 95 %.</figcaption>
+  </figure>
+  <p>Key values of the standard normal (from tables or <code>scipy.stats.norm</code>): P(|Z| ≤ 1) ≈ 0.683, P(|Z| ≤ 1.96) = 0.95, P(|Z| ≤ 2.576) = 0.99, P(|Z| ≤ 3) ≈ 0.997.</p>
+
+  <h3>8.4 Computing normal probabilities</h3>
+  <div class="steps">
+    <p>Delivery times are approximately N(μ = 48 h, σ = 8 h). What share takes more than 60 hours?</p>
+    <p>Step 1, standardise: z = (60 − 48) / 8 = 12 / 8 = 1.5</p>
+    <p>Step 2, cumulative probability: P(Z ≤ 1.5) = Φ(1.5) ≈ 0.9332 (Φ is the standard normal CDF: <code>stats.norm.cdf(1.5)</code>)</p>
+    <p>Step 3, complement: P(X &gt; 60) = 1 − 0.9332 = 0.0668, about 6.7 %</p>
+  </div>
+  <div class="steps">
+    <p>Inverse question: which delivery time is exceeded only 5 % of the time (the 95th percentile)?</p>
+    <p>Φ(z) = 0.95 gives z = 1.645 (<code>stats.norm.ppf(0.95)</code>)</p>
+    <p>x = μ + zσ = 48 + 1.645 × 8 = 48 + 13.16 = 61.2 hours</p>
+  </div>
+
+  <h3>8.5 When data is not normal</h3>
+  <ul>
+    <li><b>Log-normal</b>: X is log-normal if ln X is normal. Products of many positive factors (growth rates, prices, incomes, order values, file sizes, response times) are log-normal-like: skewed right, positive. Analyse on the log scale, where averages and intervals behave (the bootstrap lab of Chapter 17 uses log-normal order values).</li>
+    <li><b>Heavy-tailed (power-law, Pareto)</b>: P(X &gt; x) decays like x<sup>−α</sup>. Wealth, city sizes, follower counts (Book 12, Chapter 22), insurance claims. With α ≤ 2 the variance is infinite and sample standard deviations never settle; with α ≤ 1 even the mean is infinite. Use medians, quantiles and log scales.</li>
+    <li><b>Bounded and discrete-like data</b>: ratings, percentages near 0 or 100, counts with many zeros.</li>
+  </ul>
+  <p>Checks for normality: a histogram, and a <b>Q–Q plot</b> (sample quantiles against normal quantiles: points on a straight line mean normal-like; curvature shows skew; ends bending away show heavy tails). Formal tests (Shapiro–Wilk) reject normality for tiny deviations in large samples, so plots are usually more useful.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Densities give probabilities as areas; the CDF F and its inverse give percentiles.</li>
+    <li>Uniform for simulations; exponential for waiting times (mean 1/λ, memoryless).</li>
+    <li>Normal N(μ, σ²): standardise with z = (x − μ)/σ; 68–95–99.7; ±1.96 for 95 %; percentiles x = μ + zσ.</li>
+    <li>Many business quantities are log-normal or heavy-tailed: use logs, medians and quantiles; check with Q–Q plots.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Exam scores are N(70, 10²). What fraction scores between 60 and 85?</li>
+    <li>Server response times are log-normal with ln-time ~ N(4, 0.5²) (milliseconds). What is the median response time? The 95th percentile?</li>
+    <li>Requests arrive at 20 per second. What is the probability that the gap between two requests exceeds 200 ms?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>z<sub>1</sub> = (60 − 70)/10 = −1; z<sub>2</sub> = (85 − 70)/10 = 1.5. P = Φ(1.5) − Φ(−1) = 0.9332 − 0.1587 = 0.7745.</li>
+    <li>Median: e<sup>4</sup> ≈ 54.6 ms (the median of ln-time is 4). 95th percentile: e<sup>4 + 1.645 × 0.5</sup> = e<sup>4.8225</sup> ≈ 124.3 ms.</li>
+    <li>Gap ~ Exponential(20 per second); P(gap &gt; 0.2 s) = e<sup>−20 × 0.2</sup> = e<sup>−4</sup> ≈ 0.018.</li>
+  </ol></div>
+</div></section>
