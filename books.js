@@ -26,9 +26,10 @@ window.BOOKS = [
     about: "Numbers, building blocks with real simulations, reliability, and 20 real systems designed end to end." },
   { n: 13, dir: "13-software-design-and-testing", title: "Software Design and Testing Under the Hood", pages: 121,
     about: "Coupling, SOLID, patterns, hexagonal and DDD, refactoring and legacy code, and the full testing stack with real runs." },
+  { n: 14, dir: "14-algorithms-and-data-structures", title: "Algorithms, Data Structures and Complexity (Java and JavaScript)", pages: 124,
+    about: "Complexity analysis from counting to the master theorem, every core structure and algorithm in Java and JavaScript, measured." },
 ];
 // Books being written: shown greyed out until their folder exists.
 window.PLANNED = [
-  { n: 14, title: "Algorithms, Data Structures and Complexity (Java and JavaScript)", about: "Every core structure and algorithm, side by side in Java and JavaScript, with complexity analysis." },
   { n: 15, title: "Statistics and Probability for Data Science", about: "Probability, distributions, inference, testing, regression, Bayesian methods, experiments." },
 ];
