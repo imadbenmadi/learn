@@ -1,0 +1,8 @@
+$ node --test
+✔ refactored calc matches legacy on 2,000 recorded cases (4.7 ms)
+✔ VAT for food is 5 % (0.1 ms)
+✔ large orders get a 2,000 rebate (0.1 ms)
+ℹ tests 3
+ℹ pass 3
+ℹ fail 0
+ℹ duration_ms 54

@@ -1,0 +1,5 @@
+real timers, sleep(27) vs TTL 30 ms, idle machine:
+   passed 199/200 runs (1 failures)
+real timers, sleep(27) vs TTL 30 ms, 3 busy processes on 2 cores:
+   passed 180/200 runs (20 failures)
+injected fake clock: passed 200/200 runs, and tests the exact boundary

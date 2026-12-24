@@ -1,0 +1,24 @@
+✖ bad: boolean assertion hides the difference (3.9 ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(order.status === 'DELIVERED')
+  
+    actual: false,
+    expected: true,
+✖ good: compares values and shows a diff (1.2 ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      id: 'o-81',
+      lines: [
+        {
+          qty: 2,
+  ...
+      ],
+  +   status: 'SHIPPED'
+  -   status: 'DELIVERED'
+    }
+  
+    actual: { id: 'o-81', status: 'SHIPPED', lines: [ [Object], [Object] ] },
+    expected: { id: 'o-81', status: 'DELIVERED', lines: [ [Object], [Object] ] },

@@ -1,0 +1,4 @@
+same call, 20 rounds of 2,000,000 iterations (microseconds per round):
+    3503  2369  1860  1539  1467  1470  1477  1477  1473  1470
+    1456  1489  1457  1493  1464  1463  1497  1463  1450  1484
+after warm-up: result ignored 1467 us/call, result used 1511 us/call (sink 0)

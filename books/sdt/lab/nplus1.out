@@ -1,0 +1,8 @@
+in-process SQLite, no network:
+   N+1 (one query per customer)     501 queries      1.7 ms  rows 500
+   single JOIN + GROUP BY             1 queries      0.7 ms  rows 500
+   batched IN (2 queries)             2 queries      0.9 ms  rows 500
+with a simulated 0.5 ms network round trip per query:
+   N+1 (one query per customer)     501 queries    298.5 ms  rows 500
+   single JOIN + GROUP BY             1 queries      1.6 ms  rows 500
+   batched IN (2 queries)             2 queries      3.3 ms  rows 500
