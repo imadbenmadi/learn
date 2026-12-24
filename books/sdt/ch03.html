@@ -1,0 +1,86 @@
+
+<!-- ================= CHAPTER 3 ================= -->
+<section class="chapter" id="ch3"><div class="wrap">
+  <span class="chno">Part I · Designing code · Chapter 3</span>
+  <h2 class="ch">Object-oriented design and SOLID</h2>
+  <p class="pre"><b>Read first:</b> Chapters 1 and 2.</p>
+  <p class="lead">Object-oriented design groups data with the behaviour that protects it, hides implementation behind interfaces, and lets new behaviour be added by adding classes rather than editing existing ones. The five SOLID principles summarise how to do this well. This chapter explains each principle with Java and TypeScript examples from business software, including when following a principle blindly makes code worse.</p>
+
+  <h3>3.1 Encapsulation: objects protect their rules</h3>
+  <p>An object should keep itself valid. An "anemic" object with public setters lets any caller put it into an invalid state, and the rules end up scattered across services:</p>
+  <pre><code><span class="c">// Anemic: anyone can set any status at any time</span>
+invoice.setStatus("PAID"); invoice.setPaidAmount(invoice.getTotal());
+
+<span class="c">// Encapsulated: the object enforces its state machine</span>
+public final class Invoice {
+    private InvoiceStatus status = InvoiceStatus.DRAFT;
+    private Money paid = Money.zero(Currency.HUF);
+    private final Money total;
+
+    public void issue(LocalDate date) {
+        if (status != InvoiceStatus.DRAFT) throw new IllegalStateException("only drafts can be issued");
+        status = InvoiceStatus.ISSUED; issuedOn = date;
+    }
+    public void registerPayment(Money amount) {
+        if (status != InvoiceStatus.ISSUED &amp;&amp; status != InvoiceStatus.PARTIALLY_PAID)
+            throw new IllegalStateException("invoice not payable in status " + status);
+        paid = paid.plus(amount);
+        status = paid.isGreaterOrEqual(total) ? InvoiceStatus.PAID : InvoiceStatus.PARTIALLY_PAID;
+    }
+}</code></pre>
+  <p>"Tell, don't ask": callers tell the object what happened (<code>registerPayment</code>) instead of asking for its data and deciding themselves. Getters for display are fine; setters for state transitions are not.</p>
+
+  <h3>3.2 S: single responsibility</h3>
+  <p>A module should have one reason to change, meaning one actor or concern that drives its changes. A class that calculates payroll, formats the payslip PDF and saves to the database changes when HR rules, document layout or persistence change: three reasons, three teams, merge conflicts. Split by reason to change: <code>PayrollCalculator</code>, <code>PayslipRenderer</code>, <code>PayslipRepository</code>. The principle is about change, not size; splitting a cohesive class into many tiny ones only to have "one method per class" creates shallow modules.</p>
+
+  <h3>3.3 O: open/closed</h3>
+  <p>Modules should be open for extension and closed for modification: new behaviour is added by adding code, not by editing a growing <code>switch</code>. The pricing engine in the lab of Chapter 18 applies a list of <code>PricingRule</code> objects; a new promotion is a new class registered in configuration, and the engine is untouched. Apply this where variation is real and expected (payment providers, export formats, tax rules per country), not everywhere "just in case".</p>
+
+  <h3>3.4 L: Liskov substitution</h3>
+  <p>A subtype must be usable wherever its parent is expected, without surprises: no stronger preconditions, no weaker guarantees, no new exceptions. A <code>ReadOnlyList</code> that extends <code>List</code> and throws on <code>add</code> violates it; so does a <code>DiscountedProduct</code> whose <code>getPrice()</code> can return a negative value where callers assume non-negative. Violations usually mean inheritance was used for code reuse rather than for a true "is-a substitutable" relationship; composition is the fix.</p>
+
+  <h3>3.5 I: interface segregation</h3>
+  <p>Clients should not depend on methods they do not use. A fat <code>CustomerService</code> interface with forty methods forces every consumer (and every test double) to know all forty. Narrow, role-based interfaces (<code>CustomerLookup</code>, <code>CreditLimitChecker</code>) let each client depend on just what it needs, and make fakes trivial to write.</p>
+
+  <h3>3.6 D: dependency inversion</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 250" role="img" aria-label="Dependency inversion. Left: the OrderService depends directly on a concrete PostgresOrderRepository and an SmtpMailer, so business code depends on technical details. Right: the OrderService depends on interfaces OrderRepository and Notifier that belong to the business layer; PostgresOrderRepository and SmtpMailer implement them, so the arrows from technical code point toward the business layer.">
+      {{DIP}}
+    </svg>
+    <figcaption><b>Figure 3.1 — Dependency inversion.</b> Business code owns the interfaces; technical code implements them, so dependencies point inward.</figcaption>
+  </figure>
+  <p>High-level policy (business rules) should not depend on low-level details (databases, HTTP clients, frameworks); both should depend on abstractions owned by the policy side. The order service declares an <code>OrderRepository</code> interface in its own package; the PostgreSQL implementation lives in an infrastructure package and depends on that interface. Business code can then be tested with an in-memory repository, and the database can change without touching business rules.</p>
+  <pre><code>// TypeScript (Node or Angular): the port belongs to the domain
+export interface OrderRepository {
+  findById(id: OrderId): Promise&lt;Order | undefined&gt;;
+  save(order: Order): Promise&lt;void&gt;;
+}
+export class PlaceOrder {
+  constructor(private readonly orders: OrderRepository, private readonly notifier: Notifier) {}
+  async execute(cmd: PlaceOrderCommand): Promise&lt;OrderId&gt; { /* business rules only */ }
+}
+// infrastructure/postgres-order-repository.ts implements OrderRepository</code></pre>
+
+  <h3>3.7 Composition over inheritance</h3>
+  <p>Inheritance couples a subclass to its parent's implementation: changes in the parent ripple down ("fragile base class"), and deep hierarchies (<code>BaseEntity → AuditableEntity → TenantEntity → Document → Invoice</code>) become hard to follow. Composition assembles behaviour from small objects passed in or held as fields (an <code>Invoice</code> has an <code>AuditInfo</code> and uses a <code>NumberingPolicy</code>). Inheritance remains appropriate for genuine type hierarchies with stable parents and for frameworks that require it.</p>
+
+  <h3>3.8 When principles conflict</h3>
+  <p>SOLID principles are heuristics serving the goals of Chapter 0, not laws. Interfaces for every class (<code>IUserService</code> with one implementation forever) add files without decoupling anything; strict single responsibility can produce dozens of shallow classes; open/closed for variation that never comes is speculative generality. The question is always: does this make the next likely change cheaper and the code easier to understand?</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Objects enforce their own rules ("tell, don't ask"); avoid anemic objects with state-changing setters.</li>
+    <li>S: one reason to change. O: extend by adding code where variation is expected. L: subtypes keep the parent's promises.</li>
+    <li>I: small role interfaces. D: business code owns interfaces; infrastructure implements them.</li>
+    <li>Prefer composition; use principles as heuristics toward cheaper change, not as rules.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>A <code>ReportService</code> loads data from the database, computes statistics, renders an Excel file and emails it. Split it by reasons to change.</li>
+    <li>A <code>Square extends Rectangle</code> class overrides <code>setWidth</code> to also set the height. Which principle is violated and why does it matter?</li>
+    <li>Design the abstraction for sending invoices to tax authorities in Hungary, Algeria and Germany so that a new country needs no change to invoice code.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li><code>ReportDataQuery</code> (data access), <code>StatisticsCalculator</code> (pure computation, easy to unit test), <code>ExcelRenderer</code> (format), <code>ReportMailer</code> (delivery); a small <code>MonthlyReportJob</code> orchestrates them.</li>
+    <li>Liskov substitution: code that sets width and height independently on a <code>Rectangle</code> breaks when given a <code>Square</code>. Model them as separate immutable shapes (or a <code>Shape</code> interface) instead of inheritance.</li>
+    <li>An interface <code>TaxAuthorityGateway { submit(Invoice): SubmissionResult; status(ref): Status }</code> owned by the invoicing module; one adapter per country selected by the company's country from a registry; country-specific mapping and protocol live inside each adapter.</li>
+  </ol></div>
+</div></section>

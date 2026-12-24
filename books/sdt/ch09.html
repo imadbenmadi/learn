@@ -1,0 +1,72 @@
+
+<!-- ================= CHAPTER 9 ================= -->
+<section class="chapter" id="ch9"><div class="wrap">
+  <span class="chno">Part I · Designing code · Chapter 9</span>
+  <h2 class="ch">Behavioural patterns</h2>
+  <p class="pre"><b>Read first:</b> Chapters 7 and 8.</p>
+  <p class="lead">Behavioural patterns organise how objects decide and communicate: choosing an algorithm at runtime, reacting to events, representing actions as objects, and changing behaviour with state. Together with the patterns of the previous two chapters, they cover most of the structures found in well-designed business code.</p>
+
+  <h3>9.1 Strategy</h3>
+  <p>A <b>strategy</b> is an interchangeable algorithm behind an interface: pricing rules, shipping cost calculations, rounding rules per country, export formats. It replaces <code>switch</code> statements on a type code that would otherwise be repeated in many places. In TypeScript and modern Java a strategy is often just a function (<code>(order) =&gt; Money</code>); a class is useful when the strategy has configuration or several methods. The Java lab in Chapter 18 tests a pricing engine built from strategies.</p>
+
+  <h3>9.2 Observer and domain events</h3>
+  <p>The <b>observer</b> pattern lets objects subscribe to changes of another object without the publisher knowing them. In applications it appears as event emitters, RxJS subjects, Angular signals and outputs, and Spring's <code>ApplicationEventPublisher</code>. At the domain level, <b>domain events</b> ("InvoiceIssued", "StockBelowMinimum") decouple the code that makes a change from the code that reacts (send email, update dashboard, create a reorder suggestion):</p>
+  <pre><code>// Spring: publish inside the use case, react elsewhere
+public void issue(InvoiceId id) {
+    Invoice inv = invoices.get(id); inv.issue(clock.today()); invoices.save(inv);
+    events.publishEvent(new InvoiceIssued(inv.id(), inv.customerId(), inv.total()));
+}
+@Component class SendInvoiceEmail {
+    @TransactionalEventListener(phase = AFTER_COMMIT)       <span class="c">// only after the data is committed</span>
+    void on(InvoiceIssued e) { mailer.sendInvoice(e.invoiceId()); }
+}</code></pre>
+  <p>The catch: observers make flow implicit. Too many listeners reacting to each other produce "event spaghetti" that nobody can trace. Use events for genuinely independent reactions, keep listeners few and documented, and use the transactional outbox (Book 12, Chapter 9) when events cross process boundaries.</p>
+
+  <h3>9.3 Command</h3>
+  <p>A <b>command</b> turns a request into an object: <code>PlaceOrderCommand { customerId, lines, idempotencyKey }</code>. Commands can be validated, queued, logged, retried, authorised and undone uniformly. Use-case handlers (<code>PlaceOrderHandler.handle(cmd)</code>) are the application layer of Chapter 10; CQRS separates command handlers (changes) from query handlers (reads). In UIs, commands implement undo/redo stacks.</p>
+
+  <h3>9.4 State</h3>
+  <p>When behaviour differs substantially per state, the <b>state</b> pattern gives each state its own class implementing the operations (<code>DraftState.issue()</code> works, <code>PaidState.issue()</code> throws). For most business entities, a status enum plus guarded methods (Chapter 3) or a transition table is simpler; the full pattern pays off when states have rich, different behaviour (a document workflow with many actions per state).</p>
+  <pre><code>// transition table: data, easy to review and test
+const transitions: Record&lt;OrderStatus, Partial&lt;Record&lt;OrderAction, OrderStatus&gt;&gt;&gt; = {
+  DRAFT:   { place: 'PLACED', cancel: 'CANCELLED' },
+  PLACED:  { pay: 'PAID', cancel: 'CANCELLED' },
+  PAID:    { ship: 'SHIPPED', refund: 'REFUNDED' },
+  SHIPPED: { deliver: 'DELIVERED' }, DELIVERED: {}, CANCELLED: {}, REFUNDED: {},
+};
+export function next(status: OrderStatus, action: OrderAction): OrderStatus {
+  const to = transitions[status][action];
+  if (!to) throw new InvalidTransition(status, action);
+  return to;
+}</code></pre>
+
+  <h3>9.5 Template method and its functional replacement</h3>
+  <p>The <b>template method</b> defines an algorithm's skeleton in a base class with steps overridden by subclasses (an import job: read → validate → transform → save, with per-format reading). It couples subclasses to the base class; the same flexibility is usually achieved more simply by passing the varying steps as strategies or functions (composition, Chapter 3).</p>
+
+  <h3>9.6 Chain of responsibility and pipelines</h3>
+  <p>A request passes through a chain of handlers, each deciding to handle it, modify it or pass it on: HTTP middleware, validation chains, discount rules applied in order, approval escalation (team lead, then department head, then CFO, by amount). Each handler is small and independently testable; the order of the chain is explicit configuration.</p>
+
+  <h3>9.7 Specification</h3>
+  <p>A <b>specification</b> is a reusable, combinable business predicate: <code>overdue.and(highValue).and(not(disputed))</code>. Specifications can be evaluated in memory and, with care, translated into database queries (Spring Data JPA's <code>Specification</code>, criteria builders), keeping the rule defined once.</p>
+
+  <h3>9.8 Pattern overuse</h3>
+  <p>Patterns are vocabulary, not goals. Code with an <code>AbstractFactoryProviderStrategyManager</code> for one implementation is harder to read than a function. Introduce a pattern when the problem it solves is present: real variation (strategy), real need to decouple reactions (observer), real need to queue or audit requests (command). Removing an unnecessary pattern is a legitimate refactoring.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Strategy replaces repeated type switches with interchangeable algorithms (often plain functions).</li>
+    <li>Observer and domain events decouple reactions; publish after commit; avoid event spaghetti.</li>
+    <li>Command objects make requests validatable, queueable, auditable; they form the application layer.</li>
+    <li>State: enums with guarded transitions or tables for most entities, state classes for rich behaviour.</li>
+    <li>Prefer composition to template methods; chains and specifications keep rules small and combinable; avoid pattern overuse.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>An invoice can be sent by email, by post via a printing partner, or uploaded to a customer portal, chosen per customer. Which pattern and what interface?</li>
+    <li>Why should the "send invoice email" listener run after commit rather than inside the transaction?</li>
+    <li>Write an approval chain for purchase requests: under €1,000 auto-approve, under €10,000 manager, otherwise CFO.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Strategy: <code>interface InvoiceDelivery { DeliveryResult deliver(Invoice inv, Customer c); }</code> with <code>EmailDelivery</code>, <code>PrintDelivery</code>, <code>PortalDelivery</code>; the customer's preference selects the implementation from a registry.</li>
+    <li>Inside the transaction, the email could be sent and then the transaction roll back, so the customer receives an invoice that does not exist; and a slow mail server would hold database locks. After commit, the data is durable before the side effect (and failures of the email are retried separately).</li>
+    <li>Handlers <code>AutoApprove(limit 1000)</code> → <code>ManagerApproval(limit 10000)</code> → <code>CfoApproval</code>; each handler checks <code>if (req.amount &lt; limit) return decide(req); else return next.handle(req)</code>; the chain is built in configuration so limits can change without code changes.</li>
+  </ol></div>
+</div></section>

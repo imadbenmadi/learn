@@ -1,0 +1,66 @@
+
+<!-- ================= CHAPTER 13 ================= -->
+<section class="chapter" id="ch13"><div class="wrap">
+  <span class="chno">Part II · Architecture inside a service · Chapter 13</span>
+  <h2 class="ch">Data access design</h2>
+  <p class="pre"><b>Read first:</b> Chapters 10 and 11. Book 4 explains database internals, indexes and isolation levels.</p>
+  <p class="lead">Most performance problems and many correctness bugs in business applications live in the data access layer: N+1 queries, missing transactions, lazy loading surprises, lost updates. This chapter covers repository design, ORMs and their traps, transaction boundaries, optimistic locking and query design, with a lab that measures the N+1 problem.</p>
+
+  <h3>13.1 Repositories</h3>
+  <p>A repository presents a collection-like interface for aggregates (<code>get</code>, <code>save</code>, a few domain-specific finders) and hides the storage technology. Good repository interfaces speak the domain language (<code>findOverdueInvoices(today)</code>) and return domain objects. Generic repositories exposing every possible query (<code>findAll(Specification, Pageable, Sort)</code> to all callers) leak storage concerns everywhere; read-heavy screens are often better served by dedicated <b>query services</b> returning DTOs directly (the read side of CQRS), while repositories handle writes to aggregates.</p>
+
+  <h3>13.2 ORMs: power and traps</h3>
+  <p>ORMs (JPA/Hibernate, TypeORM, Prisma, MikroORM) map objects to tables and remove boilerplate. Their traps:</p>
+  <ul>
+    <li><b>N+1 queries</b>: loading 500 customers, then lazily loading each customer's orders: 501 queries.</li>
+    <li><b>Lazy loading outside transactions</b>: <code>LazyInitializationException</code>, or, with "open session in view", queries fired during JSON serialisation in the controller.</li>
+    <li><b>Dirty checking surprises</b>: in JPA, modifying a managed entity inside a transaction updates the database at commit even without calling <code>save</code>.</li>
+    <li><b>Huge object graphs</b>: eager associations loading half the database.</li>
+    <li><b>Generated SQL</b> nobody reads: inefficient joins, missing indexes, unexpected updates of all columns.</li>
+  </ul>
+  <p>The lab loads a page of 500 customers with their order totals from SQLite in three ways and counts statements:</p>
+  {{F:nplus1}}
+  <p>In-process, all three approaches look fast, which is why N+1 problems pass developer testing with a local database. Once each statement costs a network round trip (0.5 ms here, simulated; often 1–2 ms in clouds), N+1 takes about 300 ms against 2–3 ms for a join or a batched <code>IN</code> query: a hundredfold difference that grows with page size. Fixes in practice: fetch joins or entity graphs in JPA (<code>JOIN FETCH</code>, <code>@EntityGraph</code>), batch fetching (<code>hibernate.default_batch_fetch_size</code>), DataLoader-style batching in GraphQL and Node, or dedicated query DTOs. Tests can count statements (Hibernate statistics, a query-counting datasource proxy) and fail when a page exceeds a budget.</p>
+
+  <h3>13.3 Transaction boundaries</h3>
+  <ul>
+    <li>A transaction belongs to the <b>use case</b> (application layer), not to repositories or controllers: everything one business operation changes commits or rolls back together.</li>
+    <li>Keep transactions short: no remote HTTP calls, email sending or user think time inside; they hold locks and connections.</li>
+    <li>Read-only transactions for queries (<code>@Transactional(readOnly = true)</code>) can route to replicas and skip dirty checking.</li>
+    <li>Side effects after commit (events after commit, outbox, Chapter 9) so rolled-back work never triggers emails.</li>
+    <li>Know the isolation level (PostgreSQL defaults to Read Committed) and which anomalies it allows; use <code>SELECT … FOR UPDATE</code>, conditional updates or serializable transactions where invariants require them.</li>
+  </ul>
+
+  <h3>13.4 Optimistic locking</h3>
+  <p>Two users edit the same order; the second save silently overwrites the first ("lost update"). A version column fixes this: each update includes <code>WHERE version = :read_version</code> and increments it; if no row matches, someone else changed it and the save fails (<code>OptimisticLockException</code> in JPA with <code>@Version</code>). The UI then reloads and shows the conflict. This holds no locks during user editing and is the default for aggregates (Chapter 11).</p>
+
+  <h3>13.5 Query design</h3>
+  <ul>
+    <li>Select only needed columns for lists (projections, DTO queries), not whole entities with associations.</li>
+    <li>Paginate with keyset pagination for large lists (Book 12, Chapter 3).</li>
+    <li>Push filtering, sorting and aggregation into the database; never load all rows to filter in memory.</li>
+    <li>Check execution plans (<code>EXPLAIN ANALYZE</code>) for important queries and keep their indexes in migrations.</li>
+    <li>Use the SQL the database is good at (window functions, CTEs, upserts) through native queries or query builders when the ORM gets in the way.</li>
+  </ul>
+
+  <h3>13.6 Migrations</h3>
+  <p>Schema changes are code: versioned migration files (Flyway, Liquibase, Prisma Migrate, Knex) applied automatically on deploy, reviewed like code, and backward compatible with the previous application version during rolling deploys (expand and contract, Book 12, Chapter 4). Integration tests run against a database built from the same migrations (Chapter 21).</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Repositories per aggregate speak domain language; query services return DTOs for screens.</li>
+    <li>ORM traps: N+1, lazy loading, dirty checking, large graphs, unread SQL.</li>
+    <li>N+1 cost 501 statements and ~300 ms with a 0.5 ms round trip vs 1–2 statements and 2–3 ms batched; count queries in tests.</li>
+    <li>Transactions per use case, short, without remote calls; side effects after commit; know isolation levels.</li>
+    <li>Optimistic locking with versions; projections, keyset pagination, database-side work, plans; migrations as code.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>A list page of invoices shows each invoice's customer name and number of lines. With JPA lazy associations, how many queries for 50 invoices, and how to reduce them?</li>
+    <li>A use case saves an order, calls the payment provider over HTTP and then updates the order status, all in one transaction. What problems can occur?</li>
+    <li>Two warehouse clerks adjust the same stock item at the same moment. Which mechanism prevents a lost update, and what does the user see?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>1 query for invoices + 50 for customers + 50 for line counts = 101. Use a DTO query with a join to customers and a grouped count of lines (1 query), or a fetch join plus batch size for lines.</li>
+    <li>The transaction holds locks and a connection during a slow external call; a timeout may roll back the order while the payment succeeded (inconsistent); retries may double-charge. Split: save order PENDING and commit; call the provider with an idempotency key outside the transaction; update status in a second transaction (or via webhook), as in Book 12, Chapter 27.</li>
+    <li>Either a conditional atomic update (<code>UPDATE stock SET qty = qty + :delta WHERE id = ?</code>, which serialises increments correctly) or optimistic locking with a version on the stock item; with versions, the second clerk gets "this item was changed by someone else, please review" and reloads.</li>
+  </ol></div>
+</div></section>

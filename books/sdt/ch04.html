@@ -1,0 +1,91 @@
+
+<!-- ================= CHAPTER 4 ================= -->
+<section class="chapter" id="ch4"><div class="wrap">
+  <span class="chno">Part I · Designing code · Chapter 4</span>
+  <h2 class="ch">Functional design</h2>
+  <p class="pre"><b>Read first:</b> Chapter 3.</p>
+  <p class="lead">Functional programming contributes three ideas that make any codebase easier to reason about and test: pure functions, immutable data, and composition of small transformations. Java (streams, records, lambdas) and TypeScript (array methods, readonly types, RxJS) support them directly. This chapter shows how to use them in everyday business code, including the "functional core, imperative shell" structure.</p>
+
+  <h3>4.1 Pure functions</h3>
+  <p>A <b>pure function</b> returns a result that depends only on its arguments and has no side effects: no I/O, no mutation of shared state, no reading the clock or random numbers. Pure functions are trivially testable (input → expected output), safe to call in any order and from any thread, and easy to cache. Business calculations (prices, taxes, schedules, eligibility, report aggregations) should be pure.</p>
+  <pre><code><span class="c">// Impure: reads the clock and a global config, mutates its argument</span>
+function lateFee(invoice) { const days = (Date.now() - invoice.due) / 864e5;
+  invoice.fee = days &gt; 0 ? days * CONFIG.dailyRate : 0; }
+
+<span class="c">// Pure: everything it needs is a parameter, the result is returned</span>
+const lateFee = (dueDate: Date, today: Date, dailyRate: Money): Money =&gt; {
+  const days = Math.max(0, daysBetween(dueDate, today));
+  return dailyRate.times(days);
+};</code></pre>
+
+  <h3>4.2 Immutability</h3>
+  <p>Immutable objects cannot change after creation; "changing" produces a new object. This removes a whole family of bugs (an object modified by someone else while in use, a shared list mutated during iteration, a cached value altered by a caller) and makes concurrency safe without locks.</p>
+  <pre><code>// Java 16+ records: immutable value carriers with equals/hashCode
+public record Money(BigDecimal amount, Currency currency) {
+    public Money { Objects.requireNonNull(amount); if (amount.scale() &gt; 2) throw new IllegalArgumentException(); }
+    public Money plus(Money o) { requireSameCurrency(o); return new Money(amount.add(o.amount), currency); }
+}
+
+// TypeScript: readonly types and spreading
+type Address = Readonly&lt;{ street: string; city: string; zip: string }&gt;;
+const moved: Address = { ...address, city: 'Budapest' };</code></pre>
+  <p>Collections should be immutable at boundaries: return <code>List.copyOf(...)</code> or unmodifiable views in Java, <code>ReadonlyArray&lt;T&gt;</code> in TypeScript. Angular's OnPush change detection and NgRx/signals rely on immutability: a new object reference signals a change.</p>
+
+  <h3>4.3 Composition and pipelines</h3>
+  <p>Small functions combine into pipelines that read like a description of the transformation:</p>
+  <pre><code>// Java streams: overdue amount per customer
+Map&lt;CustomerId, Money&gt; overdue = invoices.stream()
+    .filter(inv -&gt; inv.isOverdue(today))
+    .collect(groupingBy(Invoice::customerId, reducing(Money.ZERO_HUF, Invoice::openAmount, Money::plus)));
+
+// TypeScript
+const overdueByCustomer = invoices
+  .filter(i =&gt; isOverdue(i, today))
+  .reduce((acc, i) =&gt; acc.set(i.customerId, (acc.get(i.customerId) ?? 0) + openAmount(i)), new Map&lt;string, number&gt;());</code></pre>
+  <p>Pipelines are clearest when each step is a named function; deeply nested lambdas with side effects hidden inside are harder to read than a simple loop. Use whichever is clearer for the case.</p>
+
+  <h3>4.4 Functional core, imperative shell</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 240" role="img" aria-label="Functional core and imperative shell. The outer shell handles HTTP requests, reads from the database, reads the clock and sends emails. It passes plain data into the inner core of pure functions that compute decisions, such as which invoices get reminders and what fee applies, and returns decisions as data. The shell then performs the side effects. Most logic and tests live in the core; the shell is thin and tested with a few integration tests.">
+      {{CORESHELL}}
+    </svg>
+    <figcaption><b>Figure 4.1 — Functional core, imperative shell.</b> Decisions are pure and unit-tested; effects happen at the edges.</figcaption>
+  </figure>
+  <p>Structure each use case as: (1) the shell gathers inputs (load data, read time); (2) the pure core computes a decision as data (which reminders to send, which state changes to make); (3) the shell executes effects (save, send). The dunning example:</p>
+  <pre><code>// core: pure
+function planReminders(invoices: Invoice[], today: Date, policy: DunningPolicy): ReminderPlan[] {
+  return invoices.filter(i =&gt; i.status === 'ISSUED')
+                 .map(i =&gt; policy.nextStep(i, today))
+                 .filter((p): p is ReminderPlan =&gt; p !== null);
+}
+// shell: effects
+async function runDunning(): Promise&lt;void&gt; {
+  const plans = planReminders(await invoices.open(), clock.today(), await policies.current());
+  for (const p of plans) { await mailer.send(p.email); await invoices.recordReminder(p.invoiceId, p.level); }
+}</code></pre>
+  <p>Hundreds of fast unit tests cover <code>planReminders</code>; a few integration tests cover <code>runDunning</code>. This structure is the single most effective way to make business code testable.</p>
+
+  <h3>4.5 Optional values and errors as values</h3>
+  <p>Instead of returning <code>null</code>, functional style uses types that make absence explicit: <code>Optional&lt;T&gt;</code> in Java (for return values, not fields or parameters), <code>T | undefined</code> with strict null checks in TypeScript. Some codebases also return errors as values (<code>Result&lt;T, E&gt;</code>, Either) for expected failures, so callers must handle them; Chapter 6 compares this with exceptions.</p>
+
+  <h3>4.6 Reactive streams</h3>
+  <p>RxJS in Angular (and Project Reactor in Spring WebFlux) apply functional composition to asynchronous event streams: <code>searchInput$.pipe(debounceTime(250), distinctUntilChanged(), switchMap(q =&gt; api.search(q)))</code>. The same rules apply: keep operators pure, put side effects in <code>tap</code> or subscribers at the edge, and test pipelines with virtual time (marble tests, Chapter 26).</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Pure functions are deterministic and side-effect free: the easiest code to test and reuse.</li>
+    <li>Immutable values (records, readonly types, copied collections) remove aliasing and concurrency bugs.</li>
+    <li>Compose small named functions into pipelines; prefer clarity over cleverness.</li>
+    <li>Functional core, imperative shell: pure decisions inside, effects at the edges.</li>
+    <li>Make absence and expected failures explicit in types; apply the same rules to reactive streams.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Make this pure: <code>function isWorkingHour() { const h = new Date().getHours(); return h &gt;= 8 &amp;&amp; h &lt; 17 &amp;&amp; !holidays.includes(today()); }</code></li>
+    <li>Restructure a "monthly payroll" job into core and shell. What are the inputs and outputs of the core?</li>
+    <li>Why can a mutable object used as a key in a <code>HashMap</code> cause bugs?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li><code>const isWorkingHour = (at: Date, holidays: ReadonlySet&lt;string&gt;, tz: string) =&gt; { const local = toZoned(at, tz); return local.hour &gt;= 8 &amp;&amp; local.hour &lt; 17 &amp;&amp; !holidays.has(local.isoDate); }</code>: the time, holidays and time zone are parameters.</li>
+    <li>Core input: employees with contracts, timesheets, absences, tax and contribution tables, the period. Core output: payslip data per employee (gross, deductions, net) and ledger postings. Shell: load inputs, call the core, store payslips, post to accounting, render and send PDFs.</li>
+    <li>Its hash code is computed from fields when inserted; if the fields change, the map looks in the wrong bucket and cannot find the entry (or finds duplicates). Keys must be immutable.</li>
+  </ol></div>
+</div></section>

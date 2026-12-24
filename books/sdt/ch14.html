@@ -1,0 +1,62 @@
+
+<!-- ================= CHAPTER 14 ================= -->
+<section class="chapter" id="ch14"><div class="wrap">
+  <span class="chno">Part II · Architecture inside a service · Chapter 14</span>
+  <h2 class="ch">Concurrency in code</h2>
+  <p class="pre"><b>Read first:</b> Chapters 4 and 13. Book 3 explains the JVM thread model and the Node.js event loop.</p>
+  <p class="lead">Servers handle many requests at once, so almost all backend code runs concurrently, whether the developer thinks about it or not. Shared mutable state accessed from several threads (in Java) or interleaved asynchronous callbacks (in Node.js) produce bugs that appear rarely, under load, and are hard to reproduce. This chapter shows the main hazards with a measured race condition and the design techniques that avoid them.</p>
+
+  <h3>14.1 Race conditions</h3>
+  <p>A race condition occurs when the result depends on the timing of concurrent operations. <code>count++</code> looks atomic but is three steps (read, add, write); two threads can read the same value and both write value + 1, losing an increment. The lab runs 8 threads each incrementing a shared counter one million times:</p>
+  {{F:race}}
+  <p>The plain counter lost 1.27 million of 8 million increments, about 16 %, with no error or exception, just a wrong number. Both a <code>synchronized</code> block and <code>AtomicLong</code> were exact; the atomic version was faster because it uses a single hardware compare-and-swap instruction instead of a lock. The same pattern appears in real code as "check then act" (if the slot is free, book it), "read-modify-write" (load balance, add, save) and lazy initialisation of shared objects. Book 12 showed the database version of the same bug (overselling, Chapter 28).</p>
+
+  <h3>14.2 The Java memory model in one paragraph</h3>
+  <p>Without synchronisation, one thread's writes are not guaranteed to become visible to other threads, and the compiler and CPU may reorder operations. <code>synchronized</code>, <code>volatile</code>, locks, atomics and concurrent collections create <b>happens-before</b> relationships that guarantee visibility and ordering. A flag set in one thread and read in a loop in another must be <code>volatile</code> (or atomic), or the loop may never see the change.</p>
+
+  <h3>14.3 Design techniques</h3>
+  <ul>
+    <li><b>Avoid shared mutable state</b>: Spring singleton beans and Angular root services are shared by all requests or components; they must be stateless or hold only thread-safe state. A field like <code>private Order currentOrder;</code> in a Spring service is a bug waiting for concurrent users.</li>
+    <li><b>Immutability</b> (Chapter 4): immutable objects can be shared freely.</li>
+    <li><b>Confinement</b>: data used by only one thread (local variables, request-scoped objects) needs no synchronisation.</li>
+    <li><b>Use proven concurrent structures</b>: <code>ConcurrentHashMap</code>, atomics, <code>ExecutorService</code>, <code>CompletableFuture</code>; avoid hand-made locking where possible.</li>
+    <li><b>Push coordination into the database</b>: conditional updates, unique constraints and transactions enforce invariants across all instances of a service, which in-memory locks cannot (Book 12, Chapters 9 and 28).</li>
+    <li><b>Single writer</b>: route all changes for one key to one worker (a partitioned queue, an actor), so no two threads modify the same entity at once.</li>
+  </ul>
+
+  <h3>14.4 Virtual threads and structured concurrency</h3>
+  <p>Java 21 virtual threads let blocking code (JDBC, HTTP calls) scale to many thousands of concurrent requests without reactive programming: each request gets a cheap virtual thread that unmounts from the OS thread while it waits. They do not make shared-state races disappear, and code that holds locks while blocking ("pinning" with <code>synchronized</code> in some JDK versions) or exhausts connection pools still limits throughput. Structured concurrency (<code>StructuredTaskScope</code>, preview) runs sub-tasks with clear lifetimes: if one fails, siblings are cancelled.</p>
+
+  <h3>14.5 Concurrency in Node.js and the browser</h3>
+  <p>JavaScript runs on one thread per event loop, so <code>count++</code> is safe, but <b>interleaving at <code>await</code> points</b> creates the same check-then-act races:</p>
+  <pre><code>async function reserveSeat(seatId: string, userId: string) {
+  const seat = await seats.get(seatId);          <span class="c">// both requests read "free"</span>
+  if (seat.status !== 'FREE') throw new Error('taken');
+  await seats.update(seatId, { status: 'HELD', userId });   <span class="c">// both write: last one wins</span>
+}</code></pre>
+  <p>The fix is the same as on the JVM: an atomic conditional update in the store (<code>UPDATE … WHERE status = 'FREE'</code>), or serialising operations per key. In Angular, the analogous problem is racing HTTP responses (a slow response for an old search arriving after a newer one); RxJS <code>switchMap</code> cancels stale requests. CPU-heavy work belongs in worker threads (Node <code>worker_threads</code>, Web Workers) so it does not block the event loop.</p>
+
+  <h3>14.6 Deadlocks and timeouts</h3>
+  <p>Two threads (or transactions) each holding a lock the other needs wait forever. Prevention: acquire locks in a consistent global order (by id), keep lock scopes small, use timeouts (<code>tryLock</code>, database lock timeouts) and retry. Databases detect deadlocks and abort one transaction; the application must retry it.</p>
+
+  <h3>14.7 Testing concurrent code</h3>
+  <p>Ordinary unit tests rarely expose races. Techniques: stress tests running many threads many times (like the lab), tools such as jcstress for the JVM, deterministic schedulers that explore interleavings, database-level tests with real concurrent transactions, and, above all, designs that leave few places where races are possible.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Unsynchronised <code>count++</code> lost 16 % of 8 million increments silently; synchronized and AtomicLong were exact.</li>
+    <li>Visibility and ordering need happens-before edges: locks, volatile, atomics, concurrent collections.</li>
+    <li>Stateless singletons, immutability, confinement, proven structures, database-enforced invariants and single writers avoid races by design.</li>
+    <li>Virtual threads scale blocking code but do not remove races; Node has races at await points; switchMap cancels stale requests.</li>
+    <li>Consistent lock order and timeouts prevent deadlocks; stress tests and jcstress expose races.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>A Spring <code>@Service</code> has a field <code>private List&lt;String&gt; errors = new ArrayList&lt;&gt;();</code> filled during validation. Explain the bug and fix it.</li>
+    <li>An Angular typeahead sometimes shows results for an older query. Why, and what operator fixes it?</li>
+    <li>Two transactions update accounts A then B and B then A respectively and deadlock. Fix it.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>The service is a singleton shared by all requests, so concurrent validations mix their errors (and <code>ArrayList</code> is not thread-safe). Make the list a local variable inside the method and return it, keeping the service stateless.</li>
+    <li>Responses can arrive out of order; with <code>mergeMap</code> or plain subscriptions, the last response to arrive wins even if it belongs to an older query. <code>switchMap</code> unsubscribes from the previous request when a new query arrives.</li>
+    <li>Always lock (update) accounts in a consistent order, for example by account id ascending, regardless of transfer direction; then both transactions lock A first and one simply waits.</li>
+  </ol></div>
+</div></section>

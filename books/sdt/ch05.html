@@ -1,0 +1,101 @@
+
+<!-- ================= CHAPTER 5 ================= -->
+<section class="chapter" id="ch5"><div class="wrap">
+  <span class="chno">Part I · Designing code · Chapter 5</span>
+  <h2 class="ch">Types and modelling the domain in code</h2>
+  <p class="pre"><b>Read first:</b> Chapters 3 and 4.</p>
+  <p class="lead">A type system is a free, always-running test suite: every compile checks that values are used consistently. The more business meaning is captured in types, the more mistakes become impossible to write. This chapter shows how to replace primitive values with domain types, make illegal states unrepresentable, and model state machines and variants in Java and TypeScript.</p>
+
+  <h3>5.1 Primitive obsession</h3>
+  <p>Using <code>String</code>, <code>int</code> and <code>double</code> for everything means the compiler cannot tell a customer id from an invoice id, cents from forints, or a VAT number from an email:</p>
+  <pre><code>void transfer(String fromAccount, String toAccount, double amount)   <span class="c">// easy to swap arguments</span>
+transfer(customer.getId(), invoice.getId(), 12.5);                     <span class="c">// compiles, wrong</span></code></pre>
+  <p><b>Value objects</b> fix this: small immutable types with validation at construction and meaningful operations.</p>
+  <pre><code>public record AccountId(String value) {
+    public AccountId { if (!value.matches("ACC-\\d{8}")) throw new IllegalArgumentException(value); }
+}
+public record Money(long minorUnits, Currency currency) { ... }   <span class="c">// exact, currency-aware</span>
+void transfer(AccountId from, AccountId to, Money amount);           <span class="c">// swapping ids no longer compiles</span></code></pre>
+  <p>In TypeScript, structural typing means two <code>string</code> aliases are interchangeable; <b>branded types</b> restore distinction:</p>
+  <pre><code>type Brand&lt;T, B&gt; = T &amp; { readonly __brand: B };
+type CustomerId = Brand&lt;string, 'CustomerId'&gt;;
+type InvoiceId  = Brand&lt;string, 'InvoiceId'&gt;;
+const asCustomerId = (s: string): CustomerId =&gt; { if (!/^C\d+$/.test(s)) throw new Error(s); return s as CustomerId; };
+declare function loadInvoices(c: CustomerId): Promise&lt;Invoice[]&gt;;
+loadInvoices(someInvoiceId);   <span class="c">// compile error</span></code></pre>
+
+  <h3>5.2 Parse, don't validate</h3>
+  <p>Validation that returns <code>true</code>/<code>false</code> leaves the rest of the program holding an unchecked string that it must trust. <b>Parsing</b> turns unstructured input into a typed value once, at the boundary, and fails there if the input is invalid. Inside the system, every <code>EmailAddress</code> is valid by construction, so no function needs to re-check it. Request DTOs are parsed into domain types in the controller or mapper layer (with libraries such as Zod in TypeScript or Bean Validation plus constructors in Java).</p>
+
+  <h3>5.3 Making illegal states unrepresentable</h3>
+  <p>A shipment modelled with nullable fields allows nonsense combinations:</p>
+  <pre><code>class Shipment { status: string; trackingNo?: string; deliveredAt?: Date; failureReason?: string; }
+<span class="c">// status = 'PENDING' with deliveredAt set? status = 'FAILED' without a reason? All compile.</span></code></pre>
+  <p>A discriminated union makes each state carry exactly its own data:</p>
+  <pre><code>type Shipment =
+  | { status: 'PENDING' }
+  | { status: 'IN_TRANSIT'; trackingNo: string }
+  | { status: 'DELIVERED'; trackingNo: string; deliveredAt: Date }
+  | { status: 'FAILED'; reason: string };
+
+function label(s: Shipment): string {
+  switch (s.status) {
+    case 'PENDING': return 'Waiting for pickup';
+    case 'IN_TRANSIT': return `On the way (${s.trackingNo})`;
+    case 'DELIVERED': return `Delivered ${s.deliveredAt.toLocaleDateString()}`;
+    case 'FAILED': return `Failed: ${s.reason}`;
+    default: { const never: never = s; return never; }   <span class="c">// compile error if a state is added and not handled</span>
+  }
+}</code></pre>
+  <p>Java 21 expresses the same with <b>sealed interfaces, records and pattern matching</b>:</p>
+  <pre><code>sealed interface Shipment permits Pending, InTransit, Delivered, Failed {}
+record Pending() implements Shipment {}
+record InTransit(String trackingNo) implements Shipment {}
+record Delivered(String trackingNo, Instant at) implements Shipment {}
+record Failed(String reason) implements Shipment {}
+
+static String label(Shipment s) {
+    return switch (s) {                                 <span class="c">// exhaustive: the compiler checks all cases</span>
+        case Pending p -&gt; "Waiting for pickup";
+        case InTransit t -&gt; "On the way (" + t.trackingNo() + ")";
+        case Delivered d -&gt; "Delivered " + d.at();
+        case Failed f -&gt; "Failed: " + f.reason();
+    };
+}</code></pre>
+
+  <h3>5.4 State machines in types</h3>
+  <p>Transitions can be typed too: a function <code>ship(order: PaidOrder): ShippedOrder</code> cannot be called with an unpaid order. For persistence and APIs a single entity with a status field is still common; the typed variants are then produced when loading and used inside the domain logic. Either way, state transitions should be methods that check the current state (Chapter 3), and the allowed transitions should be documented as a table or diagram.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 220" role="img" aria-label="Order state machine: DRAFT to PLACED by place, PLACED to PAID by registerPayment, PAID to SHIPPED by ship, SHIPPED to DELIVERED by confirmDelivery; DRAFT and PLACED can go to CANCELLED by cancel; PAID can go to REFUNDED by refund. Each arrow is one method that checks the current state.">
+      {{STATES}}
+    </svg>
+    <figcaption><b>Figure 5.1 — An order's state machine.</b> Each arrow is one method; any other transition is rejected.</figcaption>
+  </figure>
+
+  <h3>5.5 Units, time and money</h3>
+  <ul>
+    <li><b>Time</b>: <code>Instant</code> for moments, <code>LocalDate</code> for calendar dates (due dates, birthdays), <code>ZonedDateTime</code> with a <code>ZoneId</code> for local appointments, <code>Duration</code>/<code>Period</code> for spans. In TypeScript, the Temporal API (or date-fns-tz/Luxon) rather than raw <code>Date</code> arithmetic.</li>
+    <li><b>Money</b>: <code>BigDecimal</code> or integer minor units with a currency; rounding mode explicit (<code>HALF_EVEN</code> or legal rules); never <code>double</code> or JavaScript <code>number</code> for amounts that must be exact (0.1 + 0.2 = 0.30000000000000004).</li>
+    <li><b>Quantities</b>: a <code>Weight</code> or <code>Quantity(value, unit)</code> type prevents adding kilograms to pieces.</li>
+  </ul>
+
+  <h3>5.6 Costs of rich types</h3>
+  <p>Every type is code to maintain and map (to JSON, database columns, forms). Introduce domain types where confusion is likely and costly: identifiers that appear together, money, time, quantities with units, values with validation rules, and states. Plain primitives are fine for local variables and truly free-form values (a comment text).</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Replace primitives with value objects (records in Java, branded types in TypeScript) where values are easily confused.</li>
+    <li>Parse input into valid domain types once at the boundary.</li>
+    <li>Discriminated unions and sealed hierarchies make illegal states unrepresentable; exhaustive switches catch unhandled cases at compile time.</li>
+    <li>Model state machines explicitly; use proper types for time, money and quantities.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Model a payment that can be card (last four digits, brand), bank transfer (IBAN, reference) or cash (received by staff id), in TypeScript and in Java.</li>
+    <li>Why is <code>0.1 + 0.2 !== 0.3</code> a problem for invoices, and what types should be used instead?</li>
+    <li>A form accepts a Hungarian tax number as a string. Design the parsing step and the type used afterwards.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>TypeScript: <code>type Payment = { kind: 'CARD'; last4: string; brand: 'VISA'|'MC' } | { kind: 'TRANSFER'; iban: Iban; reference: string } | { kind: 'CASH'; receivedBy: StaffId }</code>. Java: <code>sealed interface Payment permits Card, Transfer, Cash</code> with records <code>Card(String last4, Brand brand)</code>, <code>Transfer(Iban iban, String reference)</code>, <code>Cash(StaffId receivedBy)</code>.</li>
+    <li>Binary floating point cannot represent most decimal fractions exactly, so sums and roundings drift by fractions of a cent and totals stop matching line sums or the tax authority's checks. Use <code>BigDecimal</code> with explicit scale and rounding, or integer minor units with a currency.</li>
+    <li><code>TaxNumber.parse(raw: string): TaxNumber</code> trims, removes separators, checks the pattern (8+1+2 digits) and the check digit, and throws a validation error otherwise; the form shows the error. After parsing, code uses the <code>TaxNumber</code> type, which can format itself (<code>12345678-1-42</code>) and expose parts.</li>
+  </ol></div>
+</div></section>

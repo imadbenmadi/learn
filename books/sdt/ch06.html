@@ -1,0 +1,82 @@
+
+<!-- ================= CHAPTER 6 ================= -->
+<section class="chapter" id="ch6"><div class="wrap">
+  <span class="chno">Part I · Designing code · Chapter 6</span>
+  <h2 class="ch">Error handling</h2>
+  <p class="pre"><b>Read first:</b> Chapters 4 and 5.</p>
+  <p class="lead">Error handling code is often the least designed and least tested part of a system, yet it decides what users see when things go wrong and whether failures are diagnosable. This chapter separates kinds of errors, compares exceptions with result types, and gives rules for where to catch, how to report, and how to reduce the number of error cases in the first place.</p>
+
+  <h3>6.1 Kinds of errors</h3>
+  <table class="stack">
+    <tr><th>Kind</th><th>Examples</th><th>Handling</th></tr>
+    <tr><td><b>Validation / user errors</b></td><td>Invalid email, quantity below zero, slot already taken</td><td>Expected; return a clear message to the user (HTTP 400/409/422); not logged as errors</td></tr>
+    <tr><td><b>Business rule violations</b></td><td>Credit limit exceeded, invoice already paid</td><td>Expected; domain-specific error types with codes; the UI explains what to do</td></tr>
+    <tr><td><b>Transient infrastructure failures</b></td><td>Timeout, connection reset, 503 from a dependency</td><td>Retry with backoff where safe (Book 12, Chapter 11); then fail cleanly</td></tr>
+    <tr><td><b>Bugs and invariant violations</b></td><td>Null where impossible, unexpected enum value, state machine bypassed</td><td>Fail fast, log with context, alert; do not hide</td></tr>
+    <tr><td><b>Fatal conditions</b></td><td>Out of memory, corrupted configuration at startup</td><td>Crash and let the orchestrator restart; refuse to start with bad configuration</td></tr>
+  </table>
+
+  <h3>6.2 Exceptions or result values</h3>
+  <p><b>Exceptions</b> separate the error path from the normal path and propagate automatically to a handler; they suit bugs, infrastructure failures and errors that most callers cannot handle locally. Their weakness is invisibility: a TypeScript or (unchecked) Java signature does not say what can go wrong. <b>Result types</b> (<code>Result&lt;T, E&gt;</code>, <code>Either</code>, or a discriminated union in TypeScript) make expected failures part of the return type, so callers must handle them:</p>
+  <pre><code>type PlaceOrderResult =
+  | { ok: true; orderId: OrderId }
+  | { ok: false; error: 'OUT_OF_STOCK' | 'CREDIT_LIMIT' | 'CUSTOMER_BLOCKED'; details?: string };
+
+const r = await placeOrder(cmd);
+if (!r.ok) return showError(messages[r.error]);   <span class="c">// the compiler forces this branch</span></code></pre>
+  <p>A practical rule: expected business outcomes as values (or as specific checked/domain exception types caught at one boundary), unexpected failures as exceptions. Java's checked exceptions encode expected failures in signatures but are awkward with lambdas and streams; most modern Java code uses unchecked domain exceptions with a central handler, and records or sealed types for expected outcomes.</p>
+
+  <h3>6.3 Where to catch</h3>
+  <ul>
+    <li><b>Catch where something useful can be done</b>: retry, fallback, translate to a user message, or add context. Catching only to log and rethrow everywhere produces the same stack trace ten times.</li>
+    <li><b>Translate at boundaries</b>: a repository turns <code>SQLException</code> with a unique violation into <code>DuplicateEmailException</code>; an HTTP adapter turns a 404 from a partner into <code>SupplierNotFound</code>. Business code never sees driver-specific errors.</li>
+    <li><b>One global handler per entry point</b>: Spring's <code>@ControllerAdvice</code>, an Express/Nest error middleware, Angular's <code>ErrorHandler</code> and HTTP interceptors map exceptions to responses and log unexpected ones once, with a correlation id.</li>
+    <li><b>Never swallow</b>: <code>catch (e) {}</code> turns failures into silent wrong behaviour, the hardest bugs to find.</li>
+  </ul>
+  <pre><code>@RestControllerAdvice
+class ApiErrors {
+    @ExceptionHandler(DomainException.class)
+    ResponseEntity&lt;ErrorBody&gt; domain(DomainException e) {           <span class="c">// expected: 409/422, no stack trace logged</span>
+        return ResponseEntity.status(e.httpStatus()).body(new ErrorBody(e.code(), e.getMessage()));
+    }
+    @ExceptionHandler(Exception.class)
+    ResponseEntity&lt;ErrorBody&gt; unexpected(Exception e, HttpServletRequest req) {
+        String id = MDC.get("traceId");
+        log.error("unhandled error on {} trace={}", req.getRequestURI(), id, e);   <span class="c">// logged once</span>
+        return ResponseEntity.status(500).body(new ErrorBody("INTERNAL", "Unexpected error, reference " + id));
+    }
+}</code></pre>
+
+  <h3>6.4 Define errors out of existence</h3>
+  <p>The best error handling is not needing it. Many error cases come from interfaces that are too strict:</p>
+  <ul>
+    <li><code>removeItem(id)</code> that throws if the item is absent can instead guarantee "afterwards, the item is not in the cart", making it idempotent and removing an error case.</li>
+    <li><code>substring</code>-like operations can clamp ranges rather than throw.</li>
+    <li>Defaults (empty list instead of null, a neutral configuration) remove null checks.</li>
+    <li>Types (Chapter 5) remove "invalid argument" errors entirely.</li>
+  </ul>
+  <p>This must not hide real problems: a payment amount mismatch must fail loudly; an extra call to "mark notification read" need not.</p>
+
+  <h3>6.5 Error messages and context</h3>
+  <p>A good error message for developers says what happened, with which identifiers, and what was expected: <code>"Invoice INV-2027-0042 cannot be issued: status PAID, expected DRAFT"</code>. For users, messages say what to do next and avoid internal details. Logs carry structured context (tenant, user, request id, entity ids), never secrets or full personal data. Error codes (<code>SLOT_TAKEN</code>) give clients something stable to switch on and translations something to map.</p>
+
+  <h3>6.6 Resource cleanup and partial failure</h3>
+  <p>Errors in the middle of an operation must not leave resources open or data half-written: <code>try-with-resources</code> in Java, <code>try/finally</code> and <code>using</code>-style disposables in TypeScript, transactions around multi-step database changes, and idempotent retries for multi-system operations (Book 12, Chapter 9).</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Distinguish validation, business, transient, bug and fatal errors; each has a different handling.</li>
+    <li>Expected outcomes as values or domain exception types handled at one boundary; unexpected failures as exceptions.</li>
+    <li>Catch where action is possible, translate at boundaries, handle globally per entry point, never swallow.</li>
+    <li>Design interfaces that remove error cases; write messages with identifiers and expectations; clean up resources.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>A service catches every exception, logs "error" and returns <code>null</code>. List the problems and the fix.</li>
+    <li>Design the error responses for "book appointment" covering: invalid date, slot taken, patient blocked, database timeout.</li>
+    <li>Rewrite <code>cancelOrder(id)</code>, which throws when the order is already cancelled, to remove the error case. When would that be wrong?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Callers cannot distinguish "not found" from "database down"; null propagates and fails later far from the cause; logs lack context and are duplicated; bugs are hidden. Fix: let unexpected exceptions propagate to the global handler; translate known failures into specific types; return Optional/union types for absence.</li>
+    <li>Invalid date → 400 <code>INVALID_DATE</code> with field details; slot taken → 409 <code>SLOT_TAKEN</code> with suggested alternatives; patient blocked → 422 <code>PATIENT_BLOCKED</code> with a message for the receptionist; database timeout → retry once internally, then 503 <code>TEMPORARILY_UNAVAILABLE</code> with Retry-After and a trace id logged as an error.</li>
+    <li>Make it idempotent: if already cancelled, return success with the current state. It would be wrong if cancelling has effects that must be reported differently (a second cancel from another user after a refund was already processed should perhaps show who cancelled), or if the order is in a state that cannot be cancelled (shipped), which must still be an error.</li>
+  </ol></div>
+</div></section>

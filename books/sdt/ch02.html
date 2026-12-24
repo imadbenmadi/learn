@@ -1,0 +1,96 @@
+
+<!-- ================= CHAPTER 2 ================= -->
+<section class="chapter" id="ch2"><div class="wrap">
+  <span class="chno">Part I · Designing code · Chapter 2</span>
+  <h2 class="ch">Readable code: names, functions and comments</h2>
+  <p class="pre"><b>Read first:</b> Chapter 1.</p>
+  <p class="lead">Code is read far more often than it is written. Most of the reading happens during changes, under time pressure, by someone who did not write it. Readability is therefore not a style preference but a cost driver. This chapter gives concrete rules for names, functions, control flow and comments, with before-and-after examples.</p>
+
+  <h3>2.1 Names</h3>
+  <ul>
+    <li><b>Use the domain's words</b>: <code>invoice.isOverdue()</code>, not <code>inv.chk2()</code>. If the business says "dunning level", the code says <code>dunningLevel</code>.</li>
+    <li><b>Precision over brevity</b>: <code>elapsedMs</code>, <code>timeoutSeconds</code>, <code>priceGrossHuf</code>. Units and meanings in names prevent whole classes of bugs.</li>
+    <li><b>Booleans read as questions</b>: <code>isPaid</code>, <code>hasOpenTasks</code>, <code>canBeCancelled()</code>.</li>
+    <li><b>Functions are verbs, classes are nouns</b>: <code>calculateTax</code>, <code>TaxCalculator</code>; avoid vague nouns (<code>Manager</code>, <code>Processor</code>, <code>Data</code>, <code>Info</code>) that hide what something does.</li>
+    <li><b>Consistent vocabulary</b>: one word per concept (do not mix <code>fetch</code>, <code>get</code>, <code>retrieve</code> and <code>load</code> for the same operation).</li>
+    <li><b>Scope sets length</b>: a loop index can be <code>i</code>; a field used across a module deserves a full name.</li>
+  </ul>
+  <p>A name that is hard to choose is a design signal: the thing probably does too much or is not a clear concept yet.</p>
+
+  <h3>2.2 Functions</h3>
+  <p>A good function does one thing at one level of abstraction, has a name that says what, few parameters, and no surprising side effects.</p>
+  <pre><code><span class="c">// Before: mixed levels, nested conditions, side effects hidden in the middle</span>
+async function handle(o: any) {
+  if (o) {
+    if (o.items && o.items.length > 0) {
+      let t = 0;
+      for (const i of o.items) { t += i.price * i.qty; }
+      if (o.customer.type === 'B2B' &amp;&amp; t > 1000) { t = t * 0.95; }
+      o.total = t;
+      await db.save(o);
+      await mail.send(o.customer.email, 'Order received');
+    } else { throw new Error('empty'); }
+  }
+}
+
+<span class="c">// After: guard clauses, named steps at one level, side effects visible in the top function</span>
+async function placeOrder(order: Order): Promise&lt;void&gt; {
+  if (order.items.length === 0) throw new EmptyOrderError(order.id);
+  order.total = applyB2bDiscount(order.customer, subtotal(order.items));
+  await orders.save(order);
+  await notifications.orderReceived(order);
+}
+const subtotal = (items: OrderItem[]) =&gt; items.reduce((s, i) =&gt; s + i.price * i.qty, 0);
+function applyB2bDiscount(c: Customer, amount: number): number {
+  return c.type === 'B2B' &amp;&amp; amount &gt; 1000 ? amount * 0.95 : amount;
+}</code></pre>
+  <ul>
+    <li><b>Guard clauses</b> handle invalid cases first and return early, removing nesting.</li>
+    <li><b>Command–query separation</b>: a function either answers a question (no side effects) or performs an action, not both; <code>getUser()</code> that also updates "last seen" surprises readers.</li>
+    <li><b>Parameters</b>: more than three suggest a missing object (<code>DateRange</code>, <code>Pagination</code>); boolean parameters suggest two functions.</li>
+    <li><b>Length</b> is a symptom, not the rule: a 40-line function with one clear purpose is fine; a 10-line function mixing three concerns is not.</li>
+  </ul>
+
+  <h3>2.3 Control flow and state</h3>
+  <ul>
+    <li>Prefer expressions and immutable locals (<code>const</code>, <code>final</code>) to variables reassigned across a function.</li>
+    <li>Replace long <code>if/else</code> chains on a type code with polymorphism or a lookup table (Chapter 9's strategy).</li>
+    <li>Keep the "happy path" at the left margin; nested blocks deeper than two levels deserve extraction.</li>
+    <li>Avoid output parameters and functions that modify their arguments unexpectedly.</li>
+  </ul>
+
+  <h3>2.4 Comments</h3>
+  <p>Comments should say what the code cannot: <b>why</b> a decision was made, what is non-obvious, what the interface promises. They should not repeat what the code says.</p>
+  <pre><code><span class="c">// Bad: repeats the code</span>
+i++; <span class="c">// increment i</span>
+
+<span class="c">// Good: explains a non-obvious reason</span>
+<span class="c">// NAV (Hungarian tax authority) rejects invoices whose line totals differ from the</span>
+<span class="c">// header total by more than 1 HUF, so round per line, then sum, never the reverse.</span>
+const total = lines.map(roundHuf).reduce(add, 0);
+
+<span class="c">/** Returns the customer's open invoices, oldest first. Never null; empty when none.</span>
+<span class="c"> *  Includes partially paid invoices. Throws CustomerNotFound if the id is unknown. */</span>
+List&lt;Invoice&gt; openInvoices(CustomerId id);</code></pre>
+  <p>Interface comments (Javadoc, TSDoc) document contracts: inputs, outputs, errors, side effects, thread safety, performance. Writing them first is a design technique: if the comment is long and complicated, the interface is probably wrong.</p>
+
+  <h3>2.5 Formatting and consistency</h3>
+  <p>Automatic formatters (Prettier for TypeScript, google-java-format or Spotless for Java) and linters (ESLint, Checkstyle, SpotBugs, Sonar rules) end style debates and let reviews focus on design. Consistency with the surrounding code beats personal preference; a codebase with three styles is harder to read than one with a style one disagrees with.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Names use domain language, include units and meanings, and stay consistent; hard-to-name things are design smells.</li>
+    <li>Functions do one thing at one level, use guard clauses, separate commands from queries, and take few parameters.</li>
+    <li>Prefer immutable locals, flat control flow and polymorphism over type-code conditionals.</li>
+    <li>Comments explain why and document contracts; formatters and linters handle style.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Rename: <code>int d; // days until due</code>, <code>boolean flag</code> on an invoice that becomes true after a reminder is sent, method <code>process()</code> that validates and stores a timesheet.</li>
+    <li>Rewrite with guard clauses: a function that returns a shipping price only when the order exists, has an address, the country is supported and the weight is positive.</li>
+    <li>Which of these comments are useful? (a) <code>// loop over items</code>; (b) <code>// must run before 02:00 because the bank cut-off is 02:00 CET</code>; (c) <code>// TODO fix</code>.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li><code>daysUntilDue</code>; <code>reminderSent</code> (or <code>dunningLevel</code> if there are several reminders); <code>validateAndSaveTimesheet()</code>, or better two functions <code>validate()</code> and <code>save()</code> called by <code>submitTimesheet()</code>.</li>
+    <li><code>if (!order) throw new NotFound(); if (!order.address) throw new MissingAddress(); if (!SUPPORTED.has(order.address.country)) throw new UnsupportedCountry(); if (order.weightKg &lt;= 0) throw new InvalidWeight(); return rate(order.address.country, order.weightKg);</code></li>
+    <li>(a) useless, repeats the code; (b) useful, explains a non-obvious constraint; (c) useless as written, should say what and why, ideally with a ticket reference, or be fixed now.</li>
+  </ol></div>
+</div></section>

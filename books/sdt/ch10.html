@@ -1,0 +1,92 @@
+
+<!-- ================= CHAPTER 10 ================= -->
+<section class="chapter" id="ch10"><div class="wrap">
+  <span class="chno">Part II · Architecture inside a service · Chapter 10</span>
+  <h2 class="ch">Layers, hexagonal and clean architecture</h2>
+  <p class="pre"><b>Read first:</b> Chapters 3, 4 and 7.</p>
+  <p class="lead">Inside one service, code must be arranged so that business rules are easy to find, change and test, and technical details (web framework, database, message broker, external APIs) can change without rewriting them. Layered, hexagonal (ports and adapters), onion and clean architecture are variations of one idea: dependencies point toward the business core. This chapter explains the idea, shows a concrete package layout for Spring Boot and for a Node/NestJS or Angular-backed service, and discusses when lighter structures are better.</p>
+
+  <h3>10.1 Classic layers</h3>
+  <p>The traditional layered architecture has presentation (controllers), business (services), and data access (repositories), each calling only the layer below. It is simple and familiar. Its weakness is that the business layer depends on the data layer: business code imports JPA entities, SQL types and repository implementations, so it cannot be tested or understood without them, and database structure leaks into business rules.</p>
+
+  <h3>10.2 Hexagonal architecture (ports and adapters)</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 330" role="img" aria-label="Hexagonal architecture. At the centre is the domain model with entities, value objects and domain services. Around it, the application layer contains use cases. The application defines ports: inbound ports such as PlaceOrder, and outbound ports such as OrderRepository, PaymentGateway and EventPublisher. Outside, adapters connect the ports to the world: a REST controller and a message consumer drive inbound ports; a JPA repository, a Stripe client and a Kafka publisher implement outbound ports. All dependencies point inward.">
+      {{HEX}}
+    </svg>
+    <figcaption><b>Figure 10.1 — Ports and adapters.</b> The core defines what it needs (ports); adapters at the edge plug the core into HTTP, databases and other systems.</figcaption>
+  </figure>
+  <ul>
+    <li><b>Domain</b>: entities, value objects, domain services and domain events; pure business logic, no framework imports.</li>
+    <li><b>Application</b>: use cases (one class or function per operation: <code>PlaceOrder</code>, <code>CancelOrder</code>) that load domain objects through ports, call domain logic, save, and publish events; owns transactions.</li>
+    <li><b>Ports</b>: interfaces owned by the core. <i>Inbound</i> ports describe what the application offers; <i>outbound</i> ports describe what it needs (<code>OrderRepository</code>, <code>PaymentGateway</code>, <code>Clock</code>).</li>
+    <li><b>Adapters</b>: technology-specific code. <i>Driving</i> adapters call inbound ports (REST controllers, GraphQL resolvers, message consumers, scheduled jobs, CLI); <i>driven</i> adapters implement outbound ports (JPA or SQL repositories, HTTP clients, Kafka producers).</li>
+  </ul>
+  <p>Onion and clean architecture draw the same rings with different names; the rule that matters is the <b>dependency rule</b>: source code dependencies point inward only.</p>
+
+  <h3>10.3 Package layout</h3>
+  <pre><code>com.example.erp.ordering
+├── domain/            Order, OrderLine, OrderStatus, Money, OrderPolicy, OrderPlaced (event)
+├── application/       PlaceOrder, CancelOrder, OrderQueries
+│   └── port/          OrderRepository, PaymentGateway, StockReservations, EventPublisher
+└── adapter/
+    ├── in/web/        OrderController, OrderRequest/Response DTOs, mappers
+    ├── in/messaging/  PaymentEventsListener
+    └── out/
+        ├── persistence/   JpaOrderRepository, OrderEntity, OrderEntityMapper
+        └── payment/       StripePaymentGateway</code></pre>
+  <p>Organising by business module first (<code>ordering</code>, <code>invoicing</code>, <code>inventory</code>) and by layer inside each module keeps related code together ("package by feature"). Packaging by layer at the top (<code>controllers/</code>, <code>services/</code>, <code>repositories/</code> for the whole application) scatters each feature over the codebase.</p>
+
+  <h3>10.4 A use case end to end</h3>
+  <pre><code>@Service
+@Transactional
+public class PlaceOrder {                                  <span class="c">// application layer</span>
+    private final OrderRepository orders;  private final StockReservations stock;
+    private final EventPublisher events;   private final Clock clock;
+
+    public OrderId execute(PlaceOrderCommand cmd) {
+        Order order = Order.place(cmd.customerId(), cmd.lines(), Instant.now(clock));   <span class="c">// domain rules</span>
+        stock.reserve(order.id(), order.lines());                                        <span class="c">// port</span>
+        orders.save(order);                                                               <span class="c">// port</span>
+        events.publish(new OrderPlaced(order.id(), order.total()));                      <span class="c">// port (outbox)</span>
+        return order.id();
+    }
+}
+@RestController
+class OrderController {                                    <span class="c">// driving adapter</span>
+    private final PlaceOrder placeOrder;
+    @PostMapping("/v1/orders")
+    ResponseEntity&lt;OrderCreated&gt; create(@Valid @RequestBody OrderRequest req) {
+        OrderId id = placeOrder.execute(OrderRequestMapper.toCommand(req));
+        return ResponseEntity.status(201).body(new OrderCreated(id.value()));
+    }
+}</code></pre>
+  <p>Tests follow the structure: domain unit tests with no mocks at all; use-case tests with in-memory fakes for ports; adapter tests (repository against a real database, controller with a web test slice); a few end-to-end tests through HTTP.</p>
+
+  <h3>10.5 Mapping between layers</h3>
+  <p>Separate models per layer (request DTOs, domain objects, persistence entities) cost mapping code but prevent leaks: API changes do not force database changes, JPA annotations and lazy loading do not appear in domain logic, and internal fields are not accidentally exposed in JSON. The cost is justified for core business modules; for simple CRUD modules, a single model shared across layers is a reasonable shortcut (Chapter 12 discusses choosing per module). Mapping libraries (MapStruct in Java) or small hand-written mappers keep it manageable.</p>
+
+  <h3>10.6 The frontend view</h3>
+  <p>An Angular application benefits from the same rule: components (presentation) should not contain business rules or HTTP details. A common structure: <b>presentational components</b> (inputs/outputs only), <b>container components</b> or route components that connect to state, <b>facades/stores</b> holding state and use cases (signals, NgRx or services), and <b>API services</b> (adapters) wrapping <code>HttpClient</code>. Business calculations (totals, validation rules) live in plain TypeScript functions that are unit-tested without TestBed.</p>
+
+  <h3>10.7 When lighter is better</h3>
+  <p>Full ports and adapters for a CRUD admin screen with no rules is ceremony. Use the structure where business logic is substantial and long-lived; use a simple controller–repository structure for thin modules; keep the dependency rule in both. Architecture tests (ArchUnit, dependency-cruiser) enforce the rules automatically (Chapter 29).</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Classic layers make business code depend on data access; hexagonal architecture inverts this.</li>
+    <li>Domain at the centre, application use cases around it, ports as core-owned interfaces, adapters at the edge; dependencies point inward.</li>
+    <li>Package by business module, then by layer; one class per use case owning the transaction.</li>
+    <li>Separate DTO, domain and persistence models where the module is important; map at the edges.</li>
+    <li>Apply the same rule in Angular; use lighter structures for thin CRUD modules; enforce with architecture tests.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>An OrderService imports <code>org.springframework.web</code>, <code>javax.persistence</code> and the Stripe SDK. Restructure it into domain, application, ports and adapters.</li>
+    <li>Where should these go: VAT calculation, HTTP 409 mapping, a SQL query for "orders by customer", sending an SMS, the rule "orders above the credit limit need approval"?</li>
+    <li>Why is a use-case test with fake ports faster and more stable than a test through the REST API with a real database? What does it not cover?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Domain: <code>Order</code> with rules, no imports from Spring, JPA or Stripe. Application: <code>PlaceOrder</code> using ports <code>OrderRepository</code> and <code>PaymentGateway</code>. Adapters: <code>OrderController</code> (web), <code>JpaOrderRepository</code> with <code>OrderEntity</code> (persistence), <code>StripePaymentGateway</code> (payment). Each adapter imports its framework; the core imports none.</li>
+    <li>VAT calculation and the credit-limit rule: domain. HTTP 409 mapping: web adapter (error handler). SQL query: persistence adapter implementing a repository port method. Sending an SMS: an outbound port (<code>Notifier</code>) implemented by an SMS adapter, called by the application layer or an event listener.</li>
+    <li>No network, framework startup or database I/O: milliseconds per test and no shared state. It does not cover the controller mapping, validation annotations, SQL correctness, transactions and serialisation, which need adapter and a few end-to-end tests.</li>
+  </ol></div>
+</div></section>

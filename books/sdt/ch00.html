@@ -1,0 +1,60 @@
+
+<!-- ================= CHAPTER 0 ================= -->
+<section class="chapter" id="ch0"><div class="wrap">
+  <span class="chno">Before Part I · Chapter 0</span>
+  <h2 class="ch">What software design is for</h2>
+  <p class="pre"><b>Read first:</b> Nothing. Basic programming in Java or JavaScript/TypeScript is assumed; Book 12 covers design across services, this book covers design inside them.</p>
+  <p class="lead">Software that works today is the easy part. Software design is about tomorrow: how expensive the next change will be, how many bugs it will introduce, and how quickly a new developer can understand the code. Testing is the safety net that makes change possible at all. This chapter defines what "good design" means in practical terms and how the rest of the book is organised.</p>
+
+  <h3>0.1 The cost of change</h3>
+  <p>Most of the cost of software is spent after its first release: fixing, extending, adapting to new rules, integrating with new systems. In a well-designed codebase, the cost of a typical change stays roughly constant as the system grows. In a poorly designed one, every change touches more places, breaks more things and needs more people to understand it, so the cost per change rises until the team spends most of its time on accidental work.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 260" role="img" aria-label="Cost of a typical change over the life of a codebase. Without design attention, cost rises steeply as features accumulate. With continuous design and tests, cost rises slowly. Early on, the careless approach is slightly cheaper; after a crossover point, usually within months, the designed codebase is much cheaper to change.">
+      {{COSTCHANGE}}
+    </svg>
+    <figcaption><b>Figure 0.1 — Cost of change over time.</b> Skipping design and tests is cheaper for a few weeks and much more expensive afterwards.</figcaption>
+  </figure>
+
+  <h3>0.2 Complexity is the enemy</h3>
+  <p>Complexity is anything in the structure of software that makes it hard to understand or change. It shows up in three ways:</p>
+  <ul>
+    <li><b>Change amplification</b>: a simple change requires edits in many places (a VAT rate hard-coded in fifteen files).</li>
+    <li><b>Cognitive load</b>: a developer must know many things to make a change safely (which flags interact, which global state is touched).</li>
+    <li><b>Unknown unknowns</b>: it is not obvious which code must change or what a change will break; the worst kind, because it causes bugs nobody predicted.</li>
+  </ul>
+  <p>Complexity comes from two sources: <b>dependencies</b> (code that cannot be understood or changed without other code) and <b>obscurity</b> (important information that is not obvious: unclear names, hidden side effects, implicit rules). Almost every principle in this book reduces one or the other.</p>
+
+  <h3>0.3 What good design looks like</h3>
+  <ul>
+    <li>A change in requirements maps to a change in one place, or a small number of obvious places.</li>
+    <li>Modules can be understood from their interface without reading their implementation.</li>
+    <li>Business rules are visible in the code, named in the language of the business, and not mixed with technical plumbing.</li>
+    <li>Code can be tested in small pieces, quickly, without starting the whole application.</li>
+    <li>Wrong usage is hard: types, constructors and APIs prevent invalid states.</li>
+    <li>The structure matches the team: modules that change together are owned together.</li>
+  </ul>
+  <div class="key"><b>Key idea</b><p>Design and testing are one subject. Code that is easy to test is almost always well designed (small units, explicit dependencies, clear inputs and outputs), and code that is hard to test is telling something about its design.</p></div>
+
+  <h3>0.4 Tactical and strategic programming</h3>
+  <p>A <b>tactical</b> programmer aims to make the current task work as fast as possible: copy a block, add a flag, patch the symptom. Each shortcut is small; together they create the rising cost curve. A <b>strategic</b> programmer treats working code as necessary but not sufficient, and invests a little in every change (10–20 % extra) to leave the design better: a clearer name, an extracted function, a missing test. The investment pays for itself within months, and it is the main practical habit this book tries to build.</p>
+
+  <h3>0.5 How the book is organised</h3>
+  <p>Part I designs code: complexity, readability, object-oriented and functional design, modelling with types, error handling and the patterns that matter. Part II designs a service: layering, hexagonal architecture, domain-driven design, module boundaries, data access, concurrency, refactoring and legacy code. Part III covers testing from unit tests to CI, with real runs showing what each technique catches and what it misses. Part IV applies everything to an ERP module. Examples use Java (the backend language of many enterprises, and Spring Boot) and TypeScript (Angular and Node.js), side by side where useful.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Most software cost is spent on change; design keeps the cost per change flat.</li>
+    <li>Complexity appears as change amplification, cognitive load and unknown unknowns, caused by dependencies and obscurity.</li>
+    <li>Good design: local changes, understandable interfaces, visible business rules, testable units, hard-to-misuse APIs.</li>
+    <li>Invest strategically in every change; design and testing reinforce each other.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Find an example of change amplification in a codebase you know. What single change would remove it?</li>
+    <li>A teammate says tests slow the team down. Under what conditions is that true, and when is it false?</li>
+    <li>Name three sources of "unknown unknowns" in a typical Angular or Spring application.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Typical example: a status string such as "SHIPPED" compared in many components and SQL queries. Replace with one enum or constant module and a single function deciding "can this order be cancelled?", so the rule lives in one place.</li>
+    <li>True for throwaway prototypes and for tests that are slow, flaky or coupled to implementation details. False for code that lives longer than a few weeks: tests catch regressions before users do, allow refactoring and document behaviour, so they speed up every later change.</li>
+    <li>Global mutable state (singletons, shared caches), side effects hidden in getters or lifecycle hooks (an Angular ngOnInit that triggers several HTTP calls, a JPA entity listener), implicit configuration (Spring auto-configuration, environment variables), and magic strings linking code and templates.</li>
+  </ol></div>
+</div></section>

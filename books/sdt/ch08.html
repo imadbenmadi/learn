@@ -1,0 +1,80 @@
+
+<!-- ================= CHAPTER 8 ================= -->
+<section class="chapter" id="ch8"><div class="wrap">
+  <span class="chno">Part I · Designing code · Chapter 8</span>
+  <h2 class="ch">Structural patterns</h2>
+  <p class="pre"><b>Read first:</b> Chapter 7.</p>
+  <p class="lead">Structural patterns describe how objects are combined: wrapping one to change its interface, adding behaviour around it, or hiding a complicated subsystem behind a simple front. They are everywhere in frameworks (Spring proxies, Angular interceptors, HTTP middleware), so understanding them explains a lot of "magic".</p>
+
+  <h3>8.1 Adapter</h3>
+  <p>An <b>adapter</b> converts one interface into another that the client expects. Integrations are full of adapters: the domain defines <code>TaxAuthorityGateway</code>; the Hungarian adapter speaks the authority's XML API; the Algerian adapter speaks a different protocol. Adapters also isolate legacy libraries and third-party SDKs so they can be replaced.</p>
+  <pre><code>// Domain port
+public interface ShippingRates { Money quote(Parcel parcel, Address to); }
+// Adapter around a carrier SDK with its own types and units
+final class GlsRatesAdapter implements ShippingRates {
+    private final GlsClient client;
+    public Money quote(Parcel p, Address to) {
+        GlsQuote q = client.getQuote(new GlsRequest(p.weightGrams() / 1000.0, to.countryCode(), to.zip()));
+        return Money.ofMinor(q.priceCents(), Currency.getInstance(q.currency()));   <span class="c">// convert units at the edge</span>
+    }
+}</code></pre>
+
+  <h3>8.2 Decorator</h3>
+  <p>A <b>decorator</b> implements the same interface as the object it wraps and adds behaviour before or after delegating: caching, retries, logging, metrics, authorisation. Decorators compose, and each stays small and testable:</p>
+  <pre><code>class CachingRates implements ShippingRates {
+  constructor(private inner: ShippingRates, private cache: Cache) {}
+  async quote(p: Parcel, to: Address) {
+    const key = `${p.weightGrams}|${to.country}|${to.zip}`;
+    return (await this.cache.get(key)) ?? this.cache.set(key, await this.inner.quote(p, to), 3600);
+  }
+}
+const rates = new MetricsRates(new RetryingRates(new CachingRates(new GlsRatesAdapter(client), cache)));</code></pre>
+  <p>Angular HTTP interceptors, Express/Nest middleware and Java servlet filters are decorators around request handling; Spring's <code>@Transactional</code>, <code>@Cacheable</code> and <code>@Retryable</code> work by generating decorator proxies around beans.</p>
+
+  <h3>8.3 Proxy</h3>
+  <p>A <b>proxy</b> stands in for another object to control access: lazy loading (a JPA entity's collection loaded on first access), remote calls (a gRPC stub), security checks. Spring's proxies explain a classic surprise: annotations such as <code>@Transactional</code> on a method called from <i>another method of the same class</i> do nothing, because the call does not go through the proxy.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 230" role="img" aria-label="Spring proxy behaviour. A controller calls placeOrder on the OrderService proxy; the proxy starts a transaction and delegates to the real object. Inside, the real object calls its own method recalculate annotated with Transactional REQUIRES_NEW; this self-call bypasses the proxy, so no new transaction starts.">
+      {{PROXY}}
+    </svg>
+    <figcaption><b>Figure 8.1 — Proxies and self-invocation.</b> Annotations implemented by proxies only apply to calls that enter through the proxy.</figcaption>
+  </figure>
+
+  <h3>8.4 Facade</h3>
+  <p>A <b>facade</b> offers a simple interface to a complex subsystem: <code>DocumentService.generateInvoicePdf(invoiceId)</code> hides template lookup, data loading, rendering, font embedding, storage and signing. Facades are the public API of modules in a modular monolith (Chapter 12): other modules call the facade, never the internals.</p>
+
+  <h3>8.5 Composite</h3>
+  <p>A <b>composite</b> treats individual objects and groups uniformly: a bill of materials where a product consists of parts and sub-assemblies, each with <code>cost()</code>; an approval rule made of nested AND/OR conditions; a menu tree. The client calls <code>cost()</code> on the top and recursion handles the rest.</p>
+  <pre><code>sealed interface Component permits Part, Assembly { Money cost(); }
+record Part(String sku, Money unitCost) implements Component { public Money cost() { return unitCost; } }
+record Assembly(String sku, List&lt;Component&gt; children, Money labour) implements Component {
+    public Money cost() { return children.stream().map(Component::cost).reduce(labour, Money::plus); }
+}</code></pre>
+
+  <h3>8.6 Choosing among them</h3>
+  <table class="stack">
+    <tr><th>Need</th><th>Pattern</th></tr>
+    <tr><td>Use a class whose interface does not match</td><td>Adapter</td></tr>
+    <tr><td>Add cross-cutting behaviour without changing the class</td><td>Decorator (or framework interceptors/AOP)</td></tr>
+    <tr><td>Control access, load lazily, call remotely</td><td>Proxy</td></tr>
+    <tr><td>Simplify a complicated subsystem for its users</td><td>Facade</td></tr>
+    <tr><td>Treat trees of objects uniformly</td><td>Composite</td></tr>
+  </table>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Adapters translate external interfaces into domain ports and isolate third parties.</li>
+    <li>Decorators stack cross-cutting behaviour; interceptors, middleware and Spring annotations are decorators.</li>
+    <li>Proxies control access; Spring annotations do not apply to self-invocation.</li>
+    <li>Facades are module front doors; composites handle part-whole trees.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Add request logging, a 2-second timeout and retry for an external exchange-rate API without modifying the client class. Which pattern and in what order?</li>
+    <li>A developer adds <code>@Transactional</code> to a private method and calls it from a public method of the same bean. What happens?</li>
+    <li>Model an approval rule "amount &gt; 10,000 AND (department = IT OR supplier is new)" with the composite pattern.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Decorators wrapping the client interface: <code>Logging(Retrying(Timeout(client)))</code> so each attempt has its own timeout, retries are visible in one log entry per call (or log inside for per-attempt detail).</li>
+    <li>Nothing: private methods are not proxied and self-calls bypass the proxy, so no transaction is started. Put the transactional boundary on the public entry method, or move the method to another bean.</li>
+    <li><code>interface Rule { boolean matches(Request r); }</code> with leaves <code>AmountGreaterThan(10000)</code>, <code>DepartmentIs("IT")</code>, <code>SupplierIsNew()</code> and composites <code>And(List&lt;Rule&gt;)</code>, <code>Or(List&lt;Rule&gt;)</code>: <code>new And(List.of(new AmountGreaterThan(10000), new Or(List.of(new DepartmentIs("IT"), new SupplierIsNew()))))</code>; rules can be stored as data and parsed into this tree.</li>
+  </ol></div>
+</div></section>

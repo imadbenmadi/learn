@@ -1,0 +1,92 @@
+
+<!-- ================= CHAPTER 7 ================= -->
+<section class="chapter" id="ch7"><div class="wrap">
+  <span class="chno">Part I · Designing code · Chapter 7</span>
+  <h2 class="ch">Creational patterns and dependency injection</h2>
+  <p class="pre"><b>Read first:</b> Chapter 3. Design patterns are named solutions to recurring problems; this and the next two chapters cover the ones that matter in business software.</p>
+  <p class="lead">How objects are created decides how tightly they are coupled. Code that calls <code>new PostgresOrderRepository()</code> inside a business class is welded to PostgreSQL; code that receives an <code>OrderRepository</code> from outside is not. This chapter covers factories, builders and the most important creational technique in modern frameworks: dependency injection, in Spring and in Angular.</p>
+
+  <h3>7.1 Factory method and simple factories</h3>
+  <p>A factory hides which concrete class is created, choosing by input or configuration:</p>
+  <pre><code>// TypeScript: choose an exporter by format
+interface ReportExporter { export(report: Report): Promise&lt;Blob&gt; }
+const exporters: Record&lt;ExportFormat, () =&gt; ReportExporter&gt; = {
+  xlsx: () =&gt; new XlsxExporter(), pdf: () =&gt; new PdfExporter(), csv: () =&gt; new CsvExporter(),
+};
+export const exporterFor = (f: ExportFormat): ReportExporter =&gt; exporters[f]();</code></pre>
+  <p><b>Static factory methods</b> with names are clearer than overloaded constructors: <code>Money.ofHuf(1500)</code>, <code>Invoice.draftFor(customer)</code>, <code>Duration.ofMinutes(30)</code>. They can validate, return cached instances, or return subtypes.</p>
+
+  <h3>7.2 Builder</h3>
+  <p>Objects with many optional fields are awkward to construct (constructors with eight parameters, half of them <code>null</code>). A <b>builder</b> collects values step by step and validates once in <code>build()</code>:</p>
+  <pre><code>Invoice inv = Invoice.builder()
+    .customer(customerId)
+    .issueDate(LocalDate.of(2027, 1, 12))
+    .dueInDays(15)
+    .line("Consulting", 10, Money.ofHuf(25_000))
+    .note("PO 4471")
+    .build();                                   <span class="c">// validates: at least one line, due after issue</span></code></pre>
+  <p>Builders are also the standard tool for test data (Chapter 18's test data builders), where most fields take sensible defaults and each test sets only what matters to it.</p>
+
+  <h3>7.3 Singletons, and why to avoid hand-made ones</h3>
+  <p>A singleton ensures one instance per process. Hand-written singletons (<code>static getInstance()</code>) are global state with hidden dependencies: hard to replace in tests, prone to initialisation-order bugs, unsafe if mutable. In frameworks, "singleton" is a <b>scope</b> managed by the container (Spring beans are singletons by default; Angular <code>providedIn: 'root'</code> services are application-wide), which gives one instance without global access.</p>
+
+  <h3>7.4 Dependency injection</h3>
+  <p><b>Dependency injection (DI)</b> means an object receives its collaborators from outside instead of creating or looking them up. The simplest form is constructor injection with plain code:</p>
+  <pre><code>// composition root: the one place that knows concrete classes
+const db = new Pool(config.database);
+const orders = new PostgresOrderRepository(db);
+const notifier = new EmailNotifier(new SmtpClient(config.smtp));
+const placeOrder = new PlaceOrder(orders, notifier, systemClock);</code></pre>
+  <p>Frameworks automate the wiring. <b>Spring</b> scans classes annotated as components and injects constructor parameters by type:</p>
+  <pre><code>@Service
+public class PlaceOrder {
+    private final OrderRepository orders;
+    private final Notifier notifier;
+    private final Clock clock;
+    public PlaceOrder(OrderRepository orders, Notifier notifier, Clock clock) {   <span class="c">// constructor injection</span>
+        this.orders = orders; this.notifier = notifier; this.clock = clock;
+    }
+}
+@Configuration
+class TimeConfig { @Bean Clock clock() { return Clock.systemUTC(); } }</code></pre>
+  <p><b>Angular</b> has a hierarchical injector: services provided in root are shared app-wide, services provided in a component are created per component instance; <code>inject()</code> or constructor parameters request them, and <code>InjectionToken</code>s provide configuration values and interfaces (which do not exist at runtime in TypeScript):</p>
+  <pre><code>export const CLOCK = new InjectionToken&lt;() =&gt; Date&gt;('clock', { providedIn: 'root', factory: () =&gt; () =&gt; new Date() });
+@Injectable({ providedIn: 'root' })
+export class DueDateService {
+  private now = inject(CLOCK);
+  isOverdue(inv: Invoice) { return inv.dueDate &lt; this.now(); }
+}
+// in a test: TestBed.configureTestingModule({ providers: [{ provide: CLOCK, useValue: () =&gt; new Date('2027-01-12') }] })</code></pre>
+
+  <h3>7.5 DI rules that keep code clean</h3>
+  <ul>
+    <li><b>Constructor injection</b> over field injection (<code>@Autowired</code> on fields): dependencies are visible, objects are complete after construction, fields can be final, and tests can construct objects without the container.</li>
+    <li><b>Few dependencies per class</b>: more than four or five constructor parameters usually means the class has several responsibilities.</li>
+    <li><b>Inject abstractions for volatile details</b> (repositories, gateways, clocks, random generators, configuration), not for stable value objects and pure functions.</li>
+    <li><b>No service locator</b>: code that pulls dependencies from a global container (<code>ApplicationContext.getBean</code>, <code>Injector.get</code> scattered through logic) hides dependencies like a singleton does.</li>
+    <li><b>Inject time and randomness</b>: a <code>Clock</code> and an id or random source make time-dependent logic testable (Chapter 26).</li>
+  </ul>
+  <figure>
+    <svg class="d" viewBox="0 0 900 220" role="img" aria-label="Composition root. In production, the container wires PlaceOrder with PostgresOrderRepository, EmailNotifier and the system clock. In a unit test, the test wires the same PlaceOrder class with an in-memory repository, a recording notifier and a fixed clock. The class itself is identical in both cases.">
+      {{DIWIRE}}
+    </svg>
+    <figcaption><b>Figure 7.1 — One class, two wirings.</b> Injection lets the same business class run with real infrastructure in production and fakes in tests.</figcaption>
+  </figure>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Factories hide concrete classes; named static factories beat overloaded constructors; builders handle many optional fields and test data.</li>
+    <li>Avoid hand-written singletons; use container scopes.</li>
+    <li>Dependency injection: collaborators come from outside; a composition root (or the container) knows concrete classes.</li>
+    <li>Constructor injection, few dependencies, abstractions for volatile details, no service locator, inject clocks and randomness.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>A Spring service has nine <code>@Autowired</code> fields. What does this suggest and how would you refactor?</li>
+    <li>Write an Angular provider configuration that uses a fake <code>PaymentGateway</code> in development and the real one in production.</li>
+    <li>Why is <code>LocalDate.now()</code> inside a business method a testing problem, and what is the fix in Java and TypeScript?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Too many responsibilities and hidden dependencies. Switch to constructor injection to make the count visible, group related collaborators, and split the class by reasons to change (Chapter 3); facades may combine dependencies that are always used together.</li>
+    <li><code>providers: [{ provide: PaymentGateway, useClass: environment.production ? StripePaymentGateway : FakePaymentGateway }]</code> where <code>PaymentGateway</code> is an abstract class used as the token; the fake records payments and returns configurable results.</li>
+    <li>The result depends on the real date, so tests pass or fail depending on when they run and cannot test boundaries (month end, leap years). Java: inject a <code>java.time.Clock</code> and call <code>LocalDate.now(clock)</code>; tests pass <code>Clock.fixed(...)</code>. TypeScript: inject a clock function or service and use a fixed value or fake timers in tests.</li>
+  </ol></div>
+</div></section>

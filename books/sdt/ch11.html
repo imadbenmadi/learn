@@ -1,0 +1,78 @@
+
+<!-- ================= CHAPTER 11 ================= -->
+<section class="chapter" id="ch11"><div class="wrap">
+  <span class="chno">Part II · Architecture inside a service · Chapter 11</span>
+  <h2 class="ch">Domain-driven design</h2>
+  <p class="pre"><b>Read first:</b> Chapters 5 and 10.</p>
+  <p class="lead">Domain-driven design (DDD) is a set of practices for software whose main difficulty is the business domain itself: ERP, banking, logistics, healthcare. Its strategic part divides a large domain into bounded contexts with their own language; its tactical part provides building blocks (entities, value objects, aggregates, domain events, repositories) for modelling rules in code. This chapter covers both, with ERP examples.</p>
+
+  <h3>11.1 Ubiquitous language</h3>
+  <p>Developers and domain experts use the same words, and those words appear in the code. If accountants say "posting", "ledger", "period close" and "reversal", the code has <code>Posting</code>, <code>Ledger</code>, <code>closePeriod()</code> and <code>reverse()</code>, not <code>TransactionRecord</code> and <code>updateStatus(3)</code>. Language mismatches are where requirements get lost; discovering them (often in workshops such as event storming) is the cheapest bug prevention there is.</p>
+
+  <h3>11.2 Bounded contexts</h3>
+  <p>The same word means different things in different parts of a business. "Product" in the catalogue has descriptions and images; in inventory it has stock locations and batch numbers; in accounting it has revenue accounts and VAT categories. A single shared <code>Product</code> class serving all three becomes enormous and constantly contested. A <b>bounded context</b> is a boundary within which one model and one language apply consistently; each context has its own <code>Product</code> model, and contexts translate at their boundaries.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 270" role="img" aria-label="Context map of an ERP. Bounded contexts: Sales (customer, order, quote), Inventory (stock item, location, movement), Invoicing (invoice, tax, numbering), Accounting (ledger, posting, period) and Identity. Sales publishes OrderConfirmed events consumed by Inventory and Invoicing; Invoicing publishes InvoiceIssued consumed by Accounting; an anti-corruption layer translates the external tax authority API into Invoicing's model.">
+      {{CONTEXTS}}
+    </svg>
+    <figcaption><b>Figure 11.1 — A context map.</b> Each context owns its model; events and translation layers connect them.</figcaption>
+  </figure>
+  <p>Context relationships have names: one context may conform to another's model, they may share a small kernel, a context may publish a stable "published language" (events, an API), and an <b>anti-corruption layer</b> translates a foreign model (a legacy system, a tax authority API) so its concepts do not leak in. Bounded contexts are natural module boundaries in a modular monolith (Chapter 12) and natural service boundaries if services are ever split out.</p>
+
+  <h3>11.3 Entities and value objects</h3>
+  <ul>
+    <li><b>Entities</b> have identity that persists through changes: a customer remains the same customer after changing address. Equality is by id.</li>
+    <li><b>Value objects</b> are defined by their values and are immutable: <code>Money</code>, <code>Address</code>, <code>DateRange</code>, <code>TaxNumber</code>. Equality is by value. Most of a good model's richness is in value objects (Chapter 5).</li>
+  </ul>
+
+  <h3>11.4 Aggregates</h3>
+  <p>An <b>aggregate</b> is a cluster of objects treated as one unit for changes, with one <b>root</b> entity through which all modifications pass. The root enforces the invariants that span the cluster. An <code>Order</code> aggregate contains its <code>OrderLine</code>s; the rule "an order's total may not exceed the customer's approved limit for this order type" or "no more than 200 lines" is enforced by <code>Order</code>, because nobody can add a line except through <code>order.addLine()</code>.</p>
+  <pre><code>public class Order {                                     <span class="c">// aggregate root</span>
+    private final OrderId id; private final CustomerId customer;
+    private final List&lt;OrderLine&gt; lines = new ArrayList&lt;&gt;();
+    private OrderStatus status = OrderStatus.DRAFT;
+
+    public void addLine(ProductId p, Quantity q, Money unitPrice) {
+        requireStatus(OrderStatus.DRAFT);
+        if (lines.size() == 200) throw new DomainException("ORDER_TOO_LARGE");
+        lines.stream().filter(l -&gt; l.product().equals(p)).findFirst()
+             .ifPresentOrElse(l -&gt; l.increase(q), () -&gt; lines.add(new OrderLine(p, q, unitPrice)));
+    }
+    public List&lt;OrderLine&gt; lines() { return List.copyOf(lines); }   <span class="c">// no external mutation</span>
+}</code></pre>
+  <p>Aggregate design rules:</p>
+  <ul>
+    <li><b>Small aggregates</b>: include only what must be consistent immediately. A customer and all their orders are not one aggregate; an order references the customer by id.</li>
+    <li><b>One aggregate per transaction</b> as a default: changes to several aggregates are coordinated by domain events and eventual consistency (or, inside one database, a use case may update a few with care).</li>
+    <li><b>Reference other aggregates by id</b>, not by object pointers, which keeps loading and boundaries clear.</li>
+    <li><b>Concurrency</b> is controlled per aggregate with a version field (optimistic locking).</li>
+  </ul>
+
+  <h3>11.5 Repositories, domain services and events</h3>
+  <ul>
+    <li><b>Repositories</b> load and save whole aggregates (<code>orders.get(id)</code>, <code>orders.save(order)</code>), one per aggregate root, defined as ports in the domain or application layer.</li>
+    <li><b>Domain services</b> hold logic that does not belong to one entity: transferring stock between warehouses, computing a price from several aggregates' data.</li>
+    <li><b>Domain events</b> record that something happened (<code>OrderConfirmed</code>), carry the data consumers need, and connect aggregates and contexts.</li>
+  </ul>
+
+  <h3>11.6 When DDD is worth it</h3>
+  <p>The strategic part (language, bounded contexts) is valuable for any non-trivial business system. The tactical part pays off in modules with real rules and invariants (ordering, invoicing, accounting, scheduling) and is overkill for reference-data CRUD (lists of countries, units of measure). Many teams apply DDD tactically only to their "core domain", the part that differentiates the business.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Use the business's language in code; find mismatches early.</li>
+    <li>Bounded contexts give each part of the domain its own model; context maps describe their relationships; anti-corruption layers keep foreign models out.</li>
+    <li>Entities have identity; value objects are immutable values; aggregates are small consistency units changed through their root.</li>
+    <li>One aggregate per transaction, references by id, versioned for concurrency; repositories per root; events between aggregates.</li>
+    <li>Apply tactical DDD to the core domain, not to simple CRUD.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Identify bounded contexts for a clinic management system (appointments, patients, billing, medical records, staff scheduling).</li>
+    <li>Should <code>Invoice</code> and <code>Payment</code> be one aggregate? Discuss with the rule "an invoice's paid amount equals the sum of payments allocated to it".</li>
+    <li>A warehouse transfer moves stock from warehouse A to B. Design it with aggregates and events.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Scheduling (doctors' calendars, slots, bookings), Patient registry (identity, contact, consent), Clinical records (encounters, diagnoses; strict access), Billing (services, invoices, insurers), Staff management (rosters, contracts), Notifications. "Patient" exists in several with different data; contexts share a patient id.</li>
+    <li>Usually not: payments arrive independently (bank imports), can be allocated to several invoices, and would make the invoice aggregate large and contended. Keep <code>Payment</code> as its own aggregate with allocations; the invoice's paid amount is updated by handling <code>PaymentAllocated</code> events (or computed), with reconciliation checks.</li>
+    <li>Option: a <code>StockTransfer</code> aggregate (requested → shipped → received). Shipping reduces stock at A (StockItem A aggregate) and emits <code>TransferShipped</code>; receiving increases stock at B and emits <code>TransferReceived</code>; in-transit quantity is visible in between. Each step changes one stock aggregate in its own transaction.</li>
+  </ol></div>
+</div></section>

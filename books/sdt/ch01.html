@@ -1,0 +1,78 @@
+
+<!-- ================= CHAPTER 1 ================= -->
+<section class="chapter" id="ch1"><div class="wrap">
+  <span class="chno">Part I · Designing code · Chapter 1</span>
+  <h2 class="ch">Complexity, coupling and cohesion</h2>
+  <p class="pre"><b>Read first:</b> Chapter 0.</p>
+  <p class="lead">Two words describe most of what makes code easy or hard to change. <b>Coupling</b> is how much one piece of code depends on another; <b>cohesion</b> is how much the parts inside one piece belong together. Good design has low coupling between modules and high cohesion inside them. This chapter makes these ideas concrete, introduces information hiding and "deep modules", and shows how to recognise each kind of coupling in Java and TypeScript code.</p>
+
+  <h3>1.1 Modules and interfaces</h3>
+  <p>A <b>module</b> is any unit with an interface and an implementation: a function, a class, a package, an Angular service, a Spring bean, a whole service. The <b>interface</b> is everything a user of the module must know: method signatures, but also side effects, preconditions, performance, error behaviour. The <b>implementation</b> is everything else. The goal is to make interfaces small and simple relative to the functionality behind them.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 240" role="img" aria-label="Deep and shallow modules drawn as rectangles whose width is the interface and height is the functionality. A deep module has a narrow interface and a tall body: much functionality behind a simple interface, like a file system read call. A shallow module has a wide interface and a short body: users must learn almost as much as the module does, like a class with many getters and setters that just pass through.">
+      {{DEEP}}
+    </svg>
+    <figcaption><b>Figure 1.1 — Deep and shallow modules.</b> The interface is a cost every user pays; the functionality behind it is the benefit.</figcaption>
+  </figure>
+  <p>A <b>deep module</b> hides a lot behind a little: <code>fs.readFile(path)</code> hides disk blocks, caching, permissions and encodings; <code>repository.findOpenOrders(customerId)</code> hides SQL, mapping and pagination. A <b>shallow module</b> exposes almost as much as it hides: a "service" whose methods each forward one call to a repository, or a class with twenty getters and setters. Shallow modules add interfaces without removing complexity, so many small pass-through layers can make code harder to follow, not easier.</p>
+
+  <h3>1.2 Information hiding</h3>
+  <p>Each module should encapsulate decisions that are likely to change: a storage format, an algorithm, an external API's quirks, a business rule. If the decision changes, only the module changes. <b>Information leakage</b> is the opposite: the same knowledge spread over several modules. Classic leaks:</p>
+  <ul>
+    <li>Two classes both knowing the layout of a CSV file (reader and writer written separately).</li>
+    <li>A status code ("P" for paid) interpreted in the backend, the frontend and SQL reports.</li>
+    <li>Splitting code by execution order (read, then process, then write) when all three steps need the same format knowledge; <b>temporal decomposition</b> leaks the format into three places.</li>
+  </ul>
+
+  <h3>1.3 Kinds of coupling</h3>
+  <table class="stack">
+    <tr><th>Coupling</th><th>Example</th><th>Remedy</th></tr>
+    <tr><td><b>Content</b> (worst)</td><td>One module modifies another's internal state or private fields (reflection, shared mutable objects)</td><td>Go through the interface</td></tr>
+    <tr><td><b>Global</b></td><td>Several modules read and write a global variable, singleton or static cache</td><td>Pass dependencies explicitly; encapsulate state</td></tr>
+    <tr><td><b>Control</b></td><td>A caller passes a flag that selects what the callee does (<code>save(order, true, false)</code>)</td><td>Separate operations; strategy objects</td></tr>
+    <tr><td><b>Stamp</b></td><td>Passing a whole object when the callee needs one field, binding it to the object's structure</td><td>Pass what is needed</td></tr>
+    <tr><td><b>Data</b> (good)</td><td>Passing simple values or well-defined objects through parameters</td><td>-</td></tr>
+    <tr><td><b>Temporal</b></td><td>Methods must be called in a hidden order (<code>init()</code> before <code>load()</code>)</td><td>Constructors that produce ready objects; builders</td></tr>
+    <tr><td><b>Semantic</b></td><td>Two modules rely on the same implicit assumption (amounts in cents, dates in UTC)</td><td>Make the assumption a type (<code>Money</code>, <code>Instant</code>)</td></tr>
+  </table>
+  <p>A practical measure is <b>connascence</b>: two pieces of code are connascent if changing one requires changing the other. Connascence of name (both use the method name) is weak and unavoidable; connascence of position (argument order), meaning (magic values) and timing are stronger and should be reduced, especially across module boundaries.</p>
+
+  <h3>1.4 Cohesion</h3>
+  <p>A module is cohesive when its parts serve one purpose and change for the same reasons. Low cohesion appears as "utility" classes (<code>Helpers</code>, <code>CommonService</code>) that collect unrelated functions, or classes whose methods use disjoint sets of fields (a sign the class is two classes). High cohesion means a reader who opens the module finds everything about one concept, and nothing else.</p>
+  <pre><code><span class="c">// Low cohesion: one Angular service doing four unrelated things</span>
+@Injectable({ providedIn: 'root' })
+export class AppService {
+  formatDate(d: Date) { /* ... */ }
+  login(user: string, pw: string) { /* ... */ }
+  getInvoices(customerId: string) { /* ... */ }
+  exportCsv(rows: unknown[]) { /* ... */ }
+}
+<span class="c">// Cohesive: each service owns one concept</span>
+export class AuthService { login(...) {} logout() {} currentUser$ = ... }
+export class InvoiceApi  { list(customerId: string) {} get(id: string) {} }
+export function toCsv(rows: unknown[]): string { /* pure helper in its own module */ }</code></pre>
+
+  <h3>1.5 Dependencies have direction</h3>
+  <p>Coupling is not symmetric. If module A depends on B, a change in B may break A, but not the other way around. Good structures make dependencies point toward stable things: business rules should not depend on frameworks, user interfaces or databases, which change more often; frameworks and databases should depend on (plug into) business rules. This is the <b>dependency inversion principle</b> (Chapter 3) and the basis of hexagonal architecture (Chapter 10). Cycles between modules are the strongest form of tangling: two modules in a cycle are effectively one module and must be changed and tested together.</p>
+
+  <h3>1.6 Measuring, roughly</h3>
+  <p>Tools report afferent coupling (who depends on me), efferent coupling (whom I depend on), instability, cyclomatic complexity, package cycles (JDepend, ArchUnit for Java; madge and dependency-cruiser for TypeScript). Numbers alone do not make good design, but rules such as "no cycles between packages" and "domain packages must not import framework packages" can be enforced automatically in tests (Chapter 29).</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Modules have interfaces (what users must know) and implementations; aim for deep modules with small interfaces.</li>
+    <li>Hide decisions likely to change; avoid information leakage and temporal decomposition.</li>
+    <li>Prefer data coupling; remove global, control, temporal and semantic coupling at boundaries.</li>
+    <li>Cohesive modules change for one reason; utility grab-bags are low cohesion.</li>
+    <li>Dependencies should point toward stable business rules; cycles merge modules in practice.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>A method <code>createInvoice(order, sendEmail, isDraft, skipValidation)</code> exists. Identify the coupling and redesign it.</li>
+    <li>An Angular component reads <code>localStorage.getItem('tenant')</code> in twelve places. What kind of coupling is this and what is the fix?</li>
+    <li>Give an example of a shallow class in a Spring codebase and how to make it deeper or remove it.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Control coupling through boolean flags (and connascence of position). Split into intention-revealing operations: <code>createDraftInvoice(order)</code>, <code>issueInvoice(order)</code>; sending email becomes a separate step or event listener; skipping validation should not be possible for callers (or is a separate, explicitly named import path).</li>
+    <li>Global and semantic coupling to a storage detail. Create a <code>TenantContext</code> service that owns where the tenant comes from and exposes <code>currentTenant()</code> or an observable; components depend on the service, and the storage choice can change in one place.</li>
+    <li>A <code>CustomerService</code> whose methods only call <code>customerRepository.findById</code>, <code>save</code> and <code>delete</code>. Either remove it and use the repository directly where no logic exists, or move real customer logic (validation, merge duplicates, credit checks) into it so it hides something.</li>
+  </ol></div>
+</div></section>

@@ -1,0 +1,90 @@
+
+<!-- ================= CHAPTER 16 ================= -->
+<section class="chapter" id="ch16"><div class="wrap">
+  <span class="chno">Part II · Architecture inside a service · Chapter 16</span>
+  <h2 class="ch">Working with legacy code</h2>
+  <p class="pre"><b>Read first:</b> Chapter 15.</p>
+  <p class="lead">Legacy code is code without tests, or code nobody dares to change. Most developers spend most of their careers in it. The way forward is not a rewrite but a disciplined process: find seams, get the code under test, make changes safely, and replace parts incrementally. This chapter describes that process and the techniques that make untestable code testable.</p>
+
+  <h3>16.1 Why rewrites fail</h3>
+  <p>Full rewrites take longer than planned, must chase a moving target (the old system keeps changing), and lose undocumented behaviour that users rely on (rounding quirks, special cases for one customer). During the rewrite, the business gets no improvements. Incremental replacement delivers value continuously and keeps risk small; full rewrites are justified only when the platform itself is dead (unsupported language, impossible hosting).</p>
+
+  <h3>16.2 The change algorithm</h3>
+  <ol>
+    <li>Identify the change point.</li>
+    <li>Find test points: where behaviour can be observed.</li>
+    <li>Break dependencies that prevent testing (seams).</li>
+    <li>Write characterization tests capturing current behaviour.</li>
+    <li>Make the change, test-first where possible, and refactor.</li>
+  </ol>
+
+  <h3>16.3 Seams</h3>
+  <p>A <b>seam</b> is a place where behaviour can be changed without editing the code there. Typical seams and how to create them:</p>
+  <ul>
+    <li><b>Object seams</b>: a class that calls <code>new SmtpMailer()</code> internally can be changed to receive a <code>Mailer</code> through its constructor (with the old default kept for existing callers): "parameterise constructor".</li>
+    <li><b>Extract and override</b>: move a problematic call (database, clock, static method) into a protected method; in tests, subclass and override it. A stepping stone to proper injection.</li>
+    <li><b>Wrap static and global calls</b>: replace <code>DateTime.now()</code>, <code>SomeSdk.call()</code> with an injectable wrapper.</li>
+    <li><b>Module seams</b> in JavaScript: dependency injection via parameters, or module mocking (Jest/Vitest <code>vi.mock</code>) as a temporary measure.</li>
+    <li><b>Configuration seams</b>: environment variables or profiles that switch an external service to a local fake.</li>
+  </ul>
+  <pre><code>// Before: untestable, creates its own dependencies and reads the clock
+public class InvoiceReminderJob {
+    public void run() {
+        var db = new JdbcTemplate(DataSourceFactory.production());
+        var mailer = new SmtpMailer("smtp.company.local");
+        var today = LocalDate.now();
+        ...
+    }
+}
+// After "parameterise constructor": existing callers unchanged, tests can inject fakes
+public class InvoiceReminderJob {
+    private final InvoiceQueries invoices; private final Mailer mailer; private final Clock clock;
+    public InvoiceReminderJob() { this(new JdbcInvoiceQueries(DataSourceFactory.production()),
+                                      new SmtpMailer("smtp.company.local"), Clock.systemDefaultZone()); }
+    InvoiceReminderJob(InvoiceQueries invoices, Mailer mailer, Clock clock) { ... }
+}</code></pre>
+
+  <h3>16.4 Characterization tests at different levels</h3>
+  <p>When units cannot be isolated yet, test at a higher level: run a whole batch job against a database with known data and compare the output tables or files with a saved "golden master"; record HTTP responses of the existing system for a set of requests and compare after changes (approval or snapshot testing). These tests are coarse but give immediate protection; finer unit tests follow as seams appear.</p>
+
+  <h3>16.5 Sprout and wrap</h3>
+  <ul>
+    <li><b>Sprout method/class</b>: write new functionality as a new, tested method or class and call it from the legacy code with a one-line change, instead of adding more lines to a 500-line method.</li>
+    <li><b>Wrap method/class</b>: to add behaviour before or after an existing method (logging, auditing), wrap it with a new method or decorator (Chapter 8) instead of editing it.</li>
+  </ul>
+
+  <h3>16.6 The strangler fig</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 260" role="img" aria-label="Strangler fig migration in three stages. Stage 1: all requests go through a routing facade to the legacy system. Stage 2: the facade routes the invoices feature to the new module and everything else to the legacy system. Stage 3: most features are routed to new modules and only a small remainder reaches the legacy system, which is finally removed.">
+      {{STRANGLER}}
+    </svg>
+    <figcaption><b>Figure 16.1 — Strangler fig.</b> A routing layer moves features one by one from the old system to the new until the old one can be removed.</figcaption>
+  </figure>
+  <p>For replacing whole systems or large modules: put a facade or router in front (an API gateway, a reverse proxy, or a module facade inside the application), implement one feature in the new code, route that feature's traffic to it, verify (shadow traffic, comparing results), and continue until the legacy part handles nothing and can be removed. Data migration follows the same incremental path, often with change data capture keeping old and new stores in sync during the transition.</p>
+
+  <h3>16.7 Working habits</h3>
+  <ul>
+    <li>Leave every touched area slightly better (a test, a rename, an extracted function): the "boy scout rule".</li>
+    <li>Record discovered rules and surprises as tests, not just as comments.</li>
+    <li>Prioritise areas that change often and break often (hotspots from version control history) over areas that are ugly but stable.</li>
+    <li>Delete dead code: unused features, flags and branches are complexity with no value; version control remembers them.</li>
+  </ul>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Prefer incremental replacement to rewrites; rewrites lose hidden behaviour and delay value.</li>
+    <li>Change algorithm: change point, test points, break dependencies, characterize, change and refactor.</li>
+    <li>Seams: parameterise constructor, extract and override, wrap statics, module and configuration seams.</li>
+    <li>Golden-master and snapshot tests protect code that cannot yet be unit-tested; sprout and wrap add behaviour safely.</li>
+    <li>Strangler fig replaces systems feature by feature; improve hotspots first and delete dead code.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>A 2,000-line Angular component calls <code>HttpClient</code> directly in 40 places. Outline a safe path to make it testable.</li>
+    <li>Describe a golden-master test for a nightly payroll batch job.</li>
+    <li>How would you use version-control history to decide where to start improving a legacy codebase?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Add a few end-to-end or component tests for the main user flows (snapshot of rendered output with mocked HTTP via <code>HttpTestingController</code>); extract an API service wrapping the HTTP calls (one method per endpoint) and replace calls one by one; then extract business logic into pure functions with unit tests; then split the component into container and presentational components.</li>
+    <li>Prepare an anonymised database snapshot with a representative month; run the job; export payslip tables and generated files to a canonical text form; save as the golden master; after each change, rerun on the same snapshot and diff; investigate every difference (intentional changes update the master explicitly).</li>
+    <li>Count changes and bug-fix commits per file over the last year (hotspots), combine with file complexity; files that are complex and change often are where tests and refactoring pay off fastest; also look for files that always change together (temporal coupling) as candidates to merge or restructure.</li>
+  </ol></div>
+</div></section>

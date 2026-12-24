@@ -1,0 +1,93 @@
+
+<!-- ================= CHAPTER 15 ================= -->
+<section class="chapter" id="ch15"><div class="wrap">
+  <span class="chno">Part II · Architecture inside a service · Chapter 15</span>
+  <h2 class="ch">Refactoring</h2>
+  <p class="pre"><b>Read first:</b> Chapters 1–4. Chapter 18 introduces the test runner used in the lab.</p>
+  <p class="lead">Refactoring is changing the structure of code without changing its behaviour, in small, safe steps, each verified by tests. It is how design improves continuously instead of in risky rewrites. This chapter lists the code smells that signal a need for refactoring, the most useful refactorings, and a lab that refactors a legacy function under the protection of characterization tests.</p>
+
+  <h3>15.1 Code smells</h3>
+  <table class="stack">
+    <tr><th>Smell</th><th>Symptom</th><th>Typical refactoring</th></tr>
+    <tr><td>Long function</td><td>Scrolling, comments separating sections</td><td>Extract function</td></tr>
+    <tr><td>Large class</td><td>Many fields used by disjoint methods</td><td>Extract class</td></tr>
+    <tr><td>Duplicated code</td><td>Same logic in several places, slightly different</td><td>Extract and parameterise</td></tr>
+    <tr><td>Primitive obsession</td><td>Strings and numbers for ids, money, codes</td><td>Introduce value object (Chapter 5)</td></tr>
+    <tr><td>Long parameter list / flag arguments</td><td>Calls like <code>f(a, b, true, null, 3)</code></td><td>Introduce parameter object; split function</td></tr>
+    <tr><td>Feature envy</td><td>A method mostly uses another object's data</td><td>Move method</td></tr>
+    <tr><td>Switch on type code</td><td>Same switch in several places</td><td>Replace conditional with polymorphism or a table</td></tr>
+    <tr><td>Shotgun surgery</td><td>One change requires edits in many files</td><td>Move related code together</td></tr>
+    <tr><td>Divergent change</td><td>One class changes for many unrelated reasons</td><td>Split by responsibility</td></tr>
+    <tr><td>Mutable shared data</td><td>Bugs depend on who changed it last</td><td>Encapsulate; make immutable</td></tr>
+    <tr><td>Speculative generality</td><td>Abstractions with one implementation "for later"</td><td>Inline; remove</td></tr>
+  </table>
+
+  <h3>15.2 The refactoring loop</h3>
+  <ol>
+    <li>Make sure behaviour is covered by tests; if not, add characterization tests first.</li>
+    <li>Make one small structural change (rename, extract, move, inline), using the IDE's automated refactorings where possible: they are faster and safer than manual edits.</li>
+    <li>Run the tests. Green: commit. Red: undo and take a smaller step.</li>
+    <li>Repeat. Separate refactoring commits from behaviour changes so reviews can trust "no behaviour change" commits.</li>
+  </ol>
+  <p>The "preparatory refactoring" habit is the most valuable: before adding a feature, refactor so the feature becomes easy to add, then add it. "Make the change easy, then make the easy change."</p>
+
+  <h3>15.3 Lab: refactoring a legacy invoice calculation</h3>
+  <p>The starting point is a function written years ago: short variable names, magic numbers, a flag parameter selecting VAT, discount rules mixed in:</p>
+  <pre><code>function calc(o, t, c) {
+  let s = 0;
+  for (let i = 0; i &lt; o.l.length; i++) {
+    let x = o.l[i];
+    let p = x.p * x.q;
+    if (x.d) p = p - p * x.d / 100;
+    if (t == 1 &amp;&amp; x.c == 'food') p = p * 1.05; else if (t == 1) p = p * 1.27;
+    s += p;
+  }
+  if (c &amp;&amp; c.vip) s = s * 0.97;
+  if (s &gt; 100000) s = s - 2000;
+  return Math.round(s);
+}</code></pre>
+  <p>Nobody fully knows its rules, so the first step is <b>characterization tests</b>: generate many realistic inputs, record what the existing code returns, and assert that the refactored code returns exactly the same. The refactored version names the concepts and turns rules into data:</p>
+  <pre><code>const VAT_RATE = { food: 0.05, default: 0.27 };      <span class="c">// Hungarian reduced and standard VAT</span>
+const VIP_DISCOUNT = 0.03;
+const LARGE_ORDER = { threshold: 100_000, rebate: 2_000 };
+
+const lineNet = ({ p: unitPrice, q: qty, d: discountPct = 0 }) =&gt; unitPrice * qty * (1 - discountPct / 100);
+const withVat = (amount, category, vatApplies) =&gt;
+  vatApplies ? amount * (1 + (VAT_RATE[category] ?? VAT_RATE.default)) : amount;
+
+function invoiceTotal(order, { vatApplies = false, customer = {} } = {}) {
+  let total = order.l.reduce((sum, line) =&gt; sum + withVat(lineNet(line), line.c, vatApplies), 0);
+  if (customer.vip) total *= 1 - VIP_DISCOUNT;
+  if (total &gt; LARGE_ORDER.threshold) total -= LARGE_ORDER.rebate;
+  return Math.round(total);
+}
+<span class="c">// Adapter keeps the old signature for existing callers during migration</span>
+const calc = (o, t, c) =&gt; invoiceTotal(o, { vatApplies: t == 1, customer: c || {} });</code></pre>
+  {{F:refactor}}
+  <p>The first test compares old and new on 2,000 generated cases; the other two document rules in readable form. One detail deserves attention: the rewritten discount computes <code>p × (1 − d/100)</code> while the original computed <code>p − p × d/100</code>; mathematically equal, but floating-point results can differ in the last bit and change a rounded total. The characterization test is exactly what catches such differences; here, all 2,000 cases matched. The adapter <code>calc</code> lets callers migrate gradually to the clearer <code>invoiceTotal</code> signature. Money stays in JavaScript numbers here only to match the legacy behaviour; the next refactoring step would introduce integer minor units (Chapter 5) as a deliberate, tested behaviour change.</p>
+
+  <h3>15.4 Refactoring at larger scale</h3>
+  <ul>
+    <li><b>Branch by abstraction</b>: introduce an interface in front of the old implementation, build the new one behind it, switch callers gradually (often with a feature flag), then delete the old one, all on the main branch.</li>
+    <li><b>Parallel change (expand and contract)</b> for APIs and schemas: add the new form, migrate users, remove the old.</li>
+    <li><b>Strangler fig</b> for systems: route functionality piece by piece to new code (Chapter 16).</li>
+    <li><b>Mikado method</b>: when a refactoring reveals prerequisites, record them as a graph, revert, and do the leaves first.</li>
+  </ul>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Smells point to refactorings: extract, move, rename, introduce value objects, replace conditionals.</li>
+    <li>Refactor in small, tested steps with IDE support; keep refactoring commits separate; refactor before adding features.</li>
+    <li>Characterization tests (2,000 recorded cases in the lab) make legacy refactoring safe, including floating-point subtleties.</li>
+    <li>Large refactorings use branch by abstraction, parallel change, strangler fig and the Mikado method.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Identify three smells in the legacy <code>calc</code> function and the refactoring applied to each.</li>
+    <li>Plan a branch-by-abstraction migration from a hand-written SQL report generator to a new reporting library.</li>
+    <li>Why should refactoring and behaviour changes be in separate commits?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Cryptic names (renamed to <code>unitPrice</code>, <code>qty</code>, <code>discountPct</code>); magic numbers (extracted to named constants and a VAT table); flag argument <code>t</code> (replaced by an options object with <code>vatApplies</code>); mixed concerns in one loop (extracted <code>lineNet</code> and <code>withVat</code>).</li>
+    <li>Define <code>ReportGenerator</code> interface; wrap the existing code as <code>LegacyReportGenerator</code>; switch all callers to the interface; implement <code>NewReportGenerator</code> report by report, enabled per report by a flag; compare outputs in tests or shadow mode; when all reports use the new one, delete the legacy class and the flags.</li>
+    <li>Reviewers can verify a pure refactoring by checking that tests are unchanged and pass, and a behaviour change is small and visible on its own; if something breaks later, bisecting finds whether structure or behaviour caused it; reverting one does not revert the other.</li>
+  </ol></div>
+</div></section>

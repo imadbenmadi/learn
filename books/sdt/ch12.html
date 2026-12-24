@@ -1,0 +1,64 @@
+
+<!-- ================= CHAPTER 12 ================= -->
+<section class="chapter" id="ch12"><div class="wrap">
+  <span class="chno">Part II · Architecture inside a service · Chapter 12</span>
+  <h2 class="ch">Modular monoliths and boundaries</h2>
+  <p class="pre"><b>Read first:</b> Chapters 10 and 11. Book 12, Chapters 31 and 38, discuss the same topic at system level.</p>
+  <p class="lead">A modular monolith is one deployable application divided into modules with strict boundaries: each module owns its data and exposes a small public API. It keeps the simplicity of one process (one deployment, local calls, database transactions) while getting most of the independence that teams seek from microservices. This chapter shows how to define modules, enforce boundaries, share data safely and decide when to extract a service.</p>
+
+  <h3>12.1 Why not a "big ball of mud"</h3>
+  <p>Without boundaries, any class can call any other and any code can query any table. Over time, every change touches unpredictable places and nobody can say what depends on what. Microservices impose boundaries through the network, but bring distributed transactions, network failures, deployment orchestration and observability costs. A modular monolith imposes boundaries through code structure and tooling, at a fraction of the cost.</p>
+
+  <h3>12.2 Defining modules</h3>
+  <ul>
+    <li><b>Module = bounded context</b> (Chapter 11) or a cohesive business capability: ordering, invoicing, inventory, accounting, identity, notifications.</li>
+    <li><b>Public API</b>: a facade (Chapter 8) with commands and queries, plus published events. Everything else is internal (package-private in Java, not exported from the module's <code>index.ts</code> in TypeScript).</li>
+    <li><b>Data ownership</b>: each module owns its tables (or schema); other modules never read or write them directly.</li>
+    <li><b>Communication</b>: synchronous calls through the public API for queries and commands that need an answer; events for reactions.</li>
+  </ul>
+  <figure>
+    <svg class="d" viewBox="0 0 900 280" role="img" aria-label="A modular monolith in one deployable. Modules Ordering, Invoicing, Inventory and Accounting each have a public API facade, internal code and their own database schema. Ordering calls Inventory's public API to reserve stock; Ordering publishes OrderConfirmed through an in-process event bus backed by an outbox; Invoicing and Accounting subscribe. A crossed-out arrow shows Invoicing directly reading Ordering's tables, which is forbidden.">
+      {{MODMONO}}
+    </svg>
+    <figcaption><b>Figure 12.1 — Modular monolith.</b> Modules talk only through public APIs and events; each owns its schema.</figcaption>
+  </figure>
+
+  <h3>12.3 Enforcing boundaries</h3>
+  <ul>
+    <li><b>Java</b>: one top-level package per module with internals in package-private classes; Java modules (JPMS) or separate Maven/Gradle modules for compile-time enforcement; <b>Spring Modulith</b> verifies module dependencies in a test and supports module-level event publication and integration tests; ArchUnit rules such as "classes in <code>..invoicing.internal..</code> are only accessed from <code>..invoicing..</code>".</li>
+    <li><b>TypeScript</b>: Nx or similar workspace tools with module boundary lint rules and tags; each library exports a public API from its <code>index.ts</code>; ESLint rules forbid deep imports.</li>
+    <li><b>Database</b>: separate schemas per module with separate database users or at least lint rules forbidding cross-schema queries in code.</li>
+  </ul>
+
+  <h3>12.4 Data that several modules need</h3>
+  <p>Invoicing needs customer names and addresses that Sales owns. Options:</p>
+  <ol>
+    <li><b>Query the owner's API</b> at the time of need (simple; couples availability and latency within the process, which is fine in a monolith).</li>
+    <li><b>Copy the data the module needs</b> into its own tables from events (<code>CustomerAddressChanged</code>), building a local read model; decoupled and fast, eventually consistent.</li>
+    <li><b>Copy historical facts deliberately</b>: an invoice stores the billing address as it was at issue time, which is a legal requirement anyway.</li>
+  </ol>
+  <p>Shared reference data (currencies, countries, units) can live in a small shared kernel module that everyone may depend on, kept stable and minimal.</p>
+
+  <h3>12.5 Transactions across modules</h3>
+  <p>In a monolith with one database, a use case could update several modules' tables in one transaction. This is tempting and convenient, but it couples modules' internals and makes later extraction impossible. A middle path: allow a single transaction only through public APIs (each module's API method joins the surrounding transaction), and prefer events with an outbox for reactions that can be asynchronous. Spring Modulith's event publication registry and <code>@ApplicationModuleListener</code> implement exactly this pattern.</p>
+
+  <h3>12.6 When to extract a service</h3>
+  <p>Extract a module into a separately deployed service when there is a concrete reason: very different scaling needs (OCR and PDF rendering), different availability or security requirements (payment integration, public API gateway), a different technology (a Python ML model), or a team that needs an independent release cycle. A module with clean boundaries, its own schema and event-based integration can be extracted in weeks; a tangled one cannot be extracted at all without a rewrite. The modular monolith therefore keeps the option open without paying for it upfront.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Modules align with bounded contexts, expose facades and events, and own their data.</li>
+    <li>Enforce boundaries with package visibility, build modules, Spring Modulith or ArchUnit in Java, Nx/ESLint rules in TypeScript, and schemas in the database.</li>
+    <li>Share data via owner APIs, event-fed local copies, or deliberate historical copies.</li>
+    <li>Prefer events and outboxes over cross-module transactions; extract services only for concrete reasons.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Write an ArchUnit-style rule (in words) that prevents the accounting module from accessing ordering internals.</li>
+    <li>The reporting module runs SQL joins across all modules' tables. Is this acceptable? Propose an alternative.</li>
+    <li>Which module of an ERP you know would you extract first, and why?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>"No class in package <code>..accounting..</code> may depend on classes in <code>..ordering..</code> except those in <code>..ordering.api..</code>"; plus "no cycles between top-level module packages".</li>
+    <li>It couples reporting to every module's internal schema, so any schema change can break reports silently. Better: modules publish events or CDC feeds into a reporting store (warehouse or read-model tables owned by reporting), or expose reporting views as part of their public contract.</li>
+    <li>Typical answer: document generation/OCR (CPU-heavy, asynchronous, stateless, different scaling) or the tax-authority integration (strict reliability, separate failure isolation, specialised protocol). Both have narrow interfaces and little shared data.</li>
+  </ol></div>
+</div></section>
