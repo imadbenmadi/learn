@@ -30,6 +30,8 @@ window.BOOKS = [
     about: "Complexity analysis from counting to the master theorem, every core structure and algorithm in Java and JavaScript, measured." },
   { n: 15, dir: "15-statistics-and-probability", title: "Statistics and Probability for Data Science Under the Hood", pages: 115,
     about: "Probability, distributions, CLT, inference and tests, A/B testing, regression, Bayesian methods, survival, causality, simulated." },
+  { n: 16, dir: "16-mathematics", title: "Mathematics Under the Hood", pages: 147,
+    about: "From fractions to eigenvectors: algebra, logs, geometry, sin/cos/tan, calculus, matrices, numerical methods, mapped to statistics."},
 ];
 // Books being written: shown greyed out until their folder exists.
 window.PLANNED = [
