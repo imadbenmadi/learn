@@ -1,0 +1,68 @@
+
+<!-- ================= CHAPTER 17 ================= -->
+<section class="chapter" id="ch17"><div class="wrap">
+  <span class="chno">Part III · Applied mathematics · Chapter 17</span>
+  <h2 class="ch">Counting and chance</h2>
+  <p class="pre"><b>Read first:</b> Chapters 3 and 5.</p>
+  <p class="lead">Probability starts with counting: if all outcomes are equally likely, a probability is favourable outcomes divided by all outcomes. Counting large sets without listing them needs a few principles: multiplication, permutations and combinations. This chapter builds them and connects them to the probability rules developed fully in Book 15.</p>
+
+  <h3>17.1 The multiplication principle</h3>
+  <p>If one choice can be made in <span class="m">a</span> ways and, after it, a second in <span class="m">b</span> ways, the pair can be made in <span class="m">a</span> × <span class="m">b</span> ways. 3 shirts and 4 trousers give 12 outfits. A 4-digit PIN has 10 × 10 × 10 × 10 = 10<sup>4</sup> = 10,000 possibilities; an 8-character password from 62 letters and digits has 62<sup>8</sup> ≈ 2.2 × 10<sup>14</sup>.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 220" role="img" aria-label="A tree diagram: a start node branches into three shirts, each shirt branches into four trousers, giving twelve leaves, illustrating 3 times 4 equals 12 outfits.">
+      {{CTREE}}
+    </svg>
+    <figcaption><b>Figure 17.1 — Counting with a tree.</b> 3 first choices × 4 second choices = 12 paths.</figcaption>
+  </figure>
+
+  <h3>17.2 Factorials and permutations</h3>
+  <p>The number of ways to arrange <span class="m">n</span> different objects in order is <span class="m">n</span>! ("n factorial") = <span class="m">n</span> × (<span class="m">n</span> − 1) × … × 2 × 1: <span class="m">n</span> choices for the first place, <span class="m">n</span> − 1 for the second, and so on. 3! = 6 (ABC, ACB, BAC, BCA, CAB, CBA); 10! = 3,628,800; by convention 0! = 1. Factorials grow faster than any exponential: this is why trying every route of a travelling salesman is hopeless (Book 14).</p>
+  <p>Arranging only <span class="m">k</span> of <span class="m">n</span> objects in order (<b>permutations</b>):</p>
+  <div class="eq"><span class="m">P</span>(<span class="m">n</span>, <span class="m">k</span>) = <span class="m">n</span> × (<span class="m">n</span> − 1) × … × (<span class="m">n</span> − <span class="m">k</span> + 1) = <span class="frac"><span><span class="m">n</span>!</span><span>(<span class="m">n</span> − <span class="m">k</span>)!</span></span></div>
+  <p>Gold, silver and bronze among 8 runners: 8 × 7 × 6 = 336 ways.</p>
+
+  <h3>17.3 Combinations</h3>
+  <p>When order does not matter (choosing a team, a hand of cards, a sample), each group of <span class="m">k</span> has been counted <span class="m">k</span>! times among the permutations, so divide:</p>
+  <div class="eq">(<span class="m">n</span> choose <span class="m">k</span>) = <span class="m">C</span>(<span class="m">n</span>, <span class="m">k</span>) = <span class="frac"><span><span class="m">n</span>!</span><span><span class="m">k</span>! (<span class="m">n</span> − <span class="m">k</span>)!</span></span></div>
+  <div class="steps">
+    <p>Choose 3 people from 8 for a committee: 336/3! = 336/6 = 56</p>
+    <p>Lottery 5 numbers out of 90 (Hungarian Ötöslottó): C(90, 5) = (90 × 89 × 88 × 87 × 86)/(5 × 4 × 3 × 2 × 1)</p>
+    <p>= 5,273,912,160/120 = 43,949,268 → chance of the jackpot with one ticket ≈ 1 in 44 million</p>
+  </div>
+  <p>Combinations appear in the binomial distribution (Book 15 Chapter 7): the number of ways to get <span class="m">k</span> successes in <span class="m">n</span> trials is C(<span class="m">n</span>, <span class="m">k</span>). Pascal's triangle lists them: each entry is the sum of the two above (1; 1 1; 1 2 1; 1 3 3 1; 1 4 6 4 1), and row <span class="m">n</span> gives the coefficients of (<span class="m">a</span> + <span class="m">b</span>)<sup><span class="m">n</span></sup>.</p>
+
+  <h3>17.4 From counting to probability</h3>
+  <p>When all outcomes are equally likely, P(event) = (number of favourable outcomes)/(number of all outcomes). Probabilities lie between 0 (impossible) and 1 (certain), and P(not A) = 1 − P(A).</p>
+  <div class="steps">
+    <p>Two dice: probability the total is 7?</p>
+    <p>All outcomes: 6 × 6 = 36 equally likely pairs</p>
+    <p>Favourable: (1,6), (2,5), (3,4), (4,3), (5,2), (6,1) = 6</p>
+    <p>P = 6/36 = 1/6</p>
+  </div>
+  <div class="steps">
+    <p>Birthday problem: probability that among 23 people at least two share a birthday?</p>
+    <p>P(all different) = (365 × 364 × … × 343)/365<sup>23</sup> ≈ 0.4927  (multiplication principle, top and bottom)</p>
+    <p>P(at least one shared) = 1 − 0.4927 = 0.5073: more likely than not</p>
+  </div>
+  <p>Independent events multiply: two fair coins both heads with probability 1/2 × 1/2 = 1/4. Conditional probability, Bayes' theorem and distributions continue in Book 15, Chapters 4–8.</p>
+
+  <div class="try"><b>Try it.</b> How many ways to choose 2 toppings from 6? <i>Answer: C(6, 2) = 15.</i></div>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Multiplication principle: a ways then b ways = ab ways.</li>
+    <li>n! arrangements; ordered selections n!/(n − k)!; unordered selections n!/(k!(n − k)!).</li>
+    <li>Equally likely outcomes: probability = favourable / total; P(not A) = 1 − P(A); independent events multiply.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>How many different 3-letter codes from 26 letters if letters may repeat? If they may not?</li>
+    <li>Compute C(10, 3) and C(10, 7). Why are they equal?</li>
+    <li>From 5 women and 4 men, how many 4-person teams have exactly 2 women?</li>
+    <li>Probability of at least one six in four rolls of a die?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>26³ = 17,576; 26 × 25 × 24 = 15,600.</li>
+    <li>C(10, 3) = 720/6 = 120; C(10, 7) = 120: choosing 3 to take is the same as choosing 7 to leave.</li>
+    <li>C(5, 2) × C(4, 2) = 10 × 6 = 60.</li>
+    <li>1 − (5/6)<sup>4</sup> = 1 − 625/1296 = 671/1296 ≈ 0.518.</li>
+  </ol></div>
+</div></section>

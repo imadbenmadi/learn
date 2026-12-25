@@ -1,0 +1,5 @@
+intercept, slope via normal equations: [1.916524 0.501749]
+                 via QR              : [1.916524 0.501749]
+                 via lstsq           : [1.916524 0.501749]
+condition number of X: 10.2, of X^T X: 104.1
+polynomial degree 11 design: cond(V) = 1.23e+08, cond(V^T V) = 1.43e+16

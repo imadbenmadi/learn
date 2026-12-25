@@ -1,0 +1,104 @@
+
+<!-- ================= CHAPTER 21 ================= -->
+<section class="chapter" id="ch21"><div class="wrap">
+  <span class="chno">Part IV · Geometry and trigonometry · Chapter 21</span>
+  <h2 class="ch">Trigonometry in right triangles</h2>
+  <p class="pre"><b>Read first:</b> Chapter 19 (similar triangles, Pythagoras).</p>
+  <p class="lead">Sine, cosine and tangent look mysterious but are nothing more than names for three ratios of side lengths in a right-angled triangle. Because all right triangles with the same angle are similar, these ratios depend only on the angle. That single fact lets an angle and one side determine all the others: the height of a building from its shadow, the slope of a road, the position of a robot arm. This chapter builds the three ratios slowly, from one example.</p>
+
+  <h3>21.1 The idea, before any names</h3>
+  <p>Take a ramp rising at 30°. Wherever a vertical line is drawn under it, the right triangle formed has the same shape, only a different size. Measured carefully, the height is always exactly half the length of the slope: 1 m up for every 2 m along the ramp, 5 m up for every 10 m. The ratio height/slope length is fixed by the angle (0.5 for 30°). Change the angle and the ratio changes: for 45°, the height is about 0.707 of the slope length. Trigonometry gives these fixed ratios names.</p>
+
+  <h3>21.2 Naming the sides</h3>
+  <p>In a right triangle, pick one of the two acute angles and call it θ (theta). Relative to θ:</p>
+  <ul>
+    <li><b>Hypotenuse</b>: the longest side, opposite the right angle (always the same side).</li>
+    <li><b>Opposite</b>: the side across from θ, not touching it.</li>
+    <li><b>Adjacent</b>: the side next to θ that is not the hypotenuse.</li>
+  </ul>
+  <figure>
+    <svg class="d" viewBox="0 0 900 260" role="img" aria-label="A right-angled triangle with the angle theta at the bottom left. The hypotenuse runs from the bottom left corner to the top right. The side next to theta along the bottom is labelled adjacent. The vertical side across from theta is labelled opposite. Next to it the three definitions: sine equals opposite over hypotenuse, cosine equals adjacent over hypotenuse, tangent equals opposite over adjacent.">
+      {{SOHCAHTOA}}
+    </svg>
+    <figcaption><b>Figure 21.1 — SOH CAH TOA.</b> Which side is "opposite" and which "adjacent" depends on the chosen angle.</figcaption>
+  </figure>
+
+  <h3>21.3 The three ratios</h3>
+  <div class="eq">sin <span class="m">θ</span> = <span class="frac"><span>opposite</span><span>hypotenuse</span></span> &nbsp;&nbsp; cos <span class="m">θ</span> = <span class="frac"><span>adjacent</span><span>hypotenuse</span></span> &nbsp;&nbsp; tan <span class="m">θ</span> = <span class="frac"><span>opposite</span><span>adjacent</span></span></div>
+  <p>The mnemonic <b>SOH CAH TOA</b>: Sine = Opposite/Hypotenuse, Cosine = Adjacent/Hypotenuse, Tangent = Opposite/Adjacent. Notice that tan <span class="m">θ</span> = sin <span class="m">θ</span>/cos <span class="m">θ</span> (divide the first two ratios; the hypotenuse cancels), and that tan is the <b>slope</b> of the hypotenuse (rise over run, Chapter 9).</p>
+  <div class="steps">
+    <p>The 3-4-5 triangle, θ opposite the side 3:</p>
+    <p>sin θ = 3/5 = 0.6; cos θ = 4/5 = 0.8; tan θ = 3/4 = 0.75</p>
+    <p>θ itself: the angle whose sine is 0.6, θ = sin<sup>−1</sup>(0.6) ≈ 36.87°</p>
+  </div>
+  {{F:trig_lab}}
+  <p>Since the hypotenuse is the longest side, sin and cos of an acute angle are always between 0 and 1. Tan can be any positive number: a steep angle has a large slope.</p>
+
+  <h3>21.4 Finding a side</h3>
+  <ol>
+    <li>Label the sides relative to the known angle.</li>
+    <li>Choose the ratio that links the side you know with the side you want.</li>
+    <li>Write the equation and solve it (Chapter 8).</li>
+  </ol>
+  <div class="steps">
+    <p>A tree casts a 20 m shadow when the sun is 35° above the horizon. How tall is the tree?</p>
+    <p>Known: adjacent (shadow) = 20 m. Wanted: opposite (tree height) <span class="m">h</span>. The ratio with opposite and adjacent is tan.</p>
+    <p>tan 35° = <span class="m">h</span>/20 → <span class="m">h</span> = 20 × tan 35° = 20 × 0.7002 = 14.0 m</p>
+  </div>
+  <div class="steps">
+    <p>A 6 m ladder leans at 70° to the ground. How high up the wall does it reach?</p>
+    <p>Known: hypotenuse 6. Wanted: opposite. Ratio: sin.</p>
+    <p>sin 70° = <span class="m">h</span>/6 → <span class="m">h</span> = 6 × 0.9397 = 5.64 m</p>
+  </div>
+
+  <h3>21.5 Finding an angle: inverse functions</h3>
+  <p>If the sides are known, the inverse functions sin<sup>−1</sup> (also arcsin), cos<sup>−1</sup> (arccos) and tan<sup>−1</sup> (arctan) return the angle. A road rising 12 m over 100 m horizontally has tan θ = 0.12, so θ = tan<sup>−1</sup>(0.12) ≈ 6.84°. Road signs say "12 %": that is the tangent. In code, <code>Math.atan2(y, x)</code> returns the angle of the point (<span class="m">x</span>, <span class="m">y</span>), handling all four quadrants.</p>
+
+  <h3>21.6 Special angles worth knowing</h3>
+  <table class="stack">
+    <tr><th>θ</th><th>sin θ</th><th>cos θ</th><th>tan θ</th><th>Where it comes from</th></tr>
+    <tr><td>0°</td><td>0</td><td>1</td><td>0</td><td>flat: no height</td></tr>
+    <tr><td>30°</td><td>1/2 = 0.5</td><td>√3/2 ≈ 0.866</td><td>1/√3 ≈ 0.577</td><td>half of an equilateral triangle</td></tr>
+    <tr><td>45°</td><td>√2/2 ≈ 0.707</td><td>√2/2 ≈ 0.707</td><td>1</td><td>half of a square (legs 1, 1, hypotenuse √2)</td></tr>
+    <tr><td>60°</td><td>√3/2 ≈ 0.866</td><td>1/2</td><td>√3 ≈ 1.732</td><td>half of an equilateral triangle</td></tr>
+    <tr><td>90°</td><td>1</td><td>0</td><td>undefined</td><td>vertical: no run</td></tr>
+  </table>
+  <div class="steps">
+    <p>Derivation for 30° and 60°: an equilateral triangle with sides 2 cut in half gives a right triangle with hypotenuse 2, short side 1 and height √(2² − 1²) = √3.</p>
+    <p>At the 30° corner: opposite = 1, adjacent = √3 → sin 30° = 1/2, cos 30° = √3/2</p>
+    <p>At the 60° corner the roles swap → sin 60° = √3/2, cos 60° = 1/2</p>
+  </div>
+
+  <h3>21.7 The Pythagorean identity</h3>
+  <div class="steps">
+    <p>(opposite)² + (adjacent)² = (hypotenuse)²  (Pythagoras)</p>
+    <p>Divide by (hypotenuse)²: (opp/hyp)² + (adj/hyp)² = 1</p>
+    <p>sin²θ + cos²θ = 1  (sin²θ means (sin θ)²)</p>
+  </div>
+  <p>Check with 3-4-5: 0.6² + 0.8² = 0.36 + 0.64 = 1 ✓. The lab confirms it at every angle.</p>
+
+  <div class="warn"><b>Common mistake.</b> Calculators and programming languages work in <b>radians</b> by default (Chapter 22): <code>Math.sin(30)</code> is sin of 30 radians = −0.988, not 0.5. Convert first: <code>Math.sin(30 * Math.PI / 180)</code>.</div>
+
+  <div class="try"><b>Try it.</b> In a right triangle the hypotenuse is 10 and one angle is 30°. Find the side opposite it. <i>Answer: 10 × sin 30° = 5.</i></div>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>In a right triangle the side ratios depend only on the angle (similar triangles).</li>
+    <li>SOH CAH TOA: sin = opp/hyp, cos = adj/hyp, tan = opp/adj = sin/cos = slope.</li>
+    <li>Find sides by choosing the ratio linking known and wanted sides; find angles with sin<sup>−1</sup>, cos<sup>−1</sup>, tan<sup>−1</sup>.</li>
+    <li>Special angles 30°, 45°, 60° come from half-squares and half-equilateral triangles; sin²θ + cos²θ = 1.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>In a right triangle the legs are 5 and 12. Find the hypotenuse and the sine, cosine and tangent of the angle opposite the side 5.</li>
+    <li>A plane climbs at 8° for 15 km along its path. How much height does it gain?</li>
+    <li>A ramp must rise 0.9 m and may not be steeper than 5°. How long must its horizontal run be?</li>
+    <li>Find the angle of a slope that rises 3 m over a horizontal distance of 4 m.</li>
+    <li>If sin θ = 0.28 for an acute angle, find cos θ without a calculator for θ.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Hypotenuse √(25 + 144) = 13. sin = 5/13 ≈ 0.385; cos = 12/13 ≈ 0.923; tan = 5/12 ≈ 0.417.</li>
+    <li>Opposite = 15 × sin 8° = 15 × 0.1392 ≈ 2.09 km.</li>
+    <li>tan 5° = 0.9/run → run = 0.9/0.0875 ≈ 10.3 m.</li>
+    <li>tan θ = 3/4 → θ ≈ 36.87°.</li>
+    <li>cos²θ = 1 − 0.0784 = 0.9216 → cos θ = 0.96.</li>
+  </ol></div>
+</div></section>

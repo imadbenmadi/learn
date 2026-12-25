@@ -1,0 +1,79 @@
+
+<!-- ================= CHAPTER 26 ================= -->
+<section class="chapter" id="ch26"><div class="wrap">
+  <span class="chno">Part V · Calculus · Chapter 26</span>
+  <h2 class="ch">Using derivatives: optimisation</h2>
+  <p class="pre"><b>Read first:</b> Chapter 25.</p>
+  <p class="lead">The most important use of derivatives is finding the best value of something: the cheapest design, the largest profit, the model parameters with the smallest error. At a peak or a valley the tangent is flat, so the derivative is zero. This chapter turns that observation into a method, applies it to classic problems, and proves two statistical facts with it: the mean minimises squared error and the median minimises absolute error.</p>
+
+  <h3>26.1 Critical points</h3>
+  <p>At a smooth maximum or minimum the slope changes sign, passing through zero. So candidates for extremes are where <span class="m">f</span>′(<span class="m">x</span>) = 0 (<b>critical points</b>), plus the ends of the allowed interval. To tell which kind a critical point is:</p>
+  <ul>
+    <li><b>Second-derivative test</b>: <span class="m">f</span>″ &gt; 0 means a cup shape → minimum; <span class="m">f</span>″ &lt; 0 a cap → maximum; <span class="m">f</span>″ = 0 → inconclusive.</li>
+    <li><b>Sign test</b>: <span class="m">f</span>′ changes from + to − → maximum; from − to + → minimum.</li>
+  </ul>
+  <figure>
+    <svg class="d" viewBox="0 0 900 250" role="img" aria-label="Graph of a cubic curve with a local maximum and a local minimum. At both turning points the tangent line is horizontal, labelled f prime equals 0. Below, a sign chart shows f prime positive, then negative between the turning points, then positive again.">
+      {{CRITICAL}}
+    </svg>
+    <figcaption><b>Figure 26.1 — Flat tangents at turning points.</b> f′ changes sign at a maximum (+ to −) and a minimum (− to +).</figcaption>
+  </figure>
+  <div class="steps">
+    <p><span class="m">f</span>(<span class="m">x</span>) = <span class="m">x</span>³ − 3<span class="m">x</span>. <span class="m">f</span>′(<span class="m">x</span>) = 3<span class="m">x</span>² − 3 = 3(<span class="m">x</span> − 1)(<span class="m">x</span> + 1) = 0 → <span class="m">x</span> = −1 or 1</p>
+    <p><span class="m">f</span>″(<span class="m">x</span>) = 6<span class="m">x</span>: <span class="m">f</span>″(−1) = −6 &lt; 0 → local maximum <span class="m">f</span>(−1) = 2; <span class="m">f</span>″(1) = 6 &gt; 0 → local minimum <span class="m">f</span>(1) = −2</p>
+  </div>
+  <p>"Local" means best in the neighbourhood; the <b>global</b> best over a whole interval may be at an end point or elsewhere. Functions shaped like a single cup (<b>convex</b>, <span class="m">f</span>″ ≥ 0 everywhere) have only one minimum, which is global; this is why convex loss functions are prized in machine learning (Chapter 32).</p>
+
+  <h3>26.2 The method</h3>
+  <ol>
+    <li>Write the quantity to optimise as a function of one variable (use constraints to eliminate others).</li>
+    <li>Differentiate and solve <span class="m">f</span>′ = 0.</li>
+    <li>Classify each critical point and compare with end points.</li>
+    <li>Answer the question in words, with units.</li>
+  </ol>
+  <div class="steps">
+    <p>A farmer has 400 m of fence for a rectangular field along a river (no fence needed on the river side). Maximise the area.</p>
+    <p>Sides: <span class="m">x</span> (two sides perpendicular to the river) and <span class="m">y</span> (parallel): 2<span class="m">x</span> + <span class="m">y</span> = 400 → <span class="m">y</span> = 400 − 2<span class="m">x</span></p>
+    <p>Area <span class="m">A</span>(<span class="m">x</span>) = <span class="m">x</span>(400 − 2<span class="m">x</span>) = 400<span class="m">x</span> − 2<span class="m">x</span>², for 0 ≤ <span class="m">x</span> ≤ 200</p>
+    <p><span class="m">A</span>′(<span class="m">x</span>) = 400 − 4<span class="m">x</span> = 0 → <span class="m">x</span> = 100; <span class="m">A</span>″ = −4 &lt; 0 → maximum</p>
+    <p><span class="m">y</span> = 200; area 20,000 m² (end points give area 0)</p>
+  </div>
+  <div class="steps">
+    <p>A shop sells 1,000 items a month at 5,000 HUF; each 100 HUF price cut adds 40 sales. Best price?</p>
+    <p>Price <span class="m">p</span> = 5000 − 100<span class="m">k</span>, sales 1000 + 40<span class="m">k</span>; revenue <span class="m">R</span>(<span class="m">k</span>) = (5000 − 100<span class="m">k</span>)(1000 + 40<span class="m">k</span>)</p>
+    <p><span class="m">R</span>(<span class="m">k</span>) = 5,000,000 + 200,000<span class="m">k</span> − 100,000<span class="m">k</span> − 4,000<span class="m">k</span>² = 5,000,000 + 100,000<span class="m">k</span> − 4,000<span class="m">k</span>²</p>
+    <p><span class="m">R</span>′(<span class="m">k</span>) = 100,000 − 8,000<span class="m">k</span> = 0 → <span class="m">k</span> = 12.5 → price 3,750 HUF, 1,500 sales, revenue 5,625,000 HUF</p>
+  </div>
+
+  <h3>26.3 The mean minimises squared error</h3>
+  <p>Which single number <span class="m">c</span> is "closest" to data <span class="m">x</span><sub>1</sub>, …, <span class="m">x<sub>n</sub></span>? Measured by the sum of squared distances:</p>
+  <div class="steps">
+    <p><span class="m">S</span>(<span class="m">c</span>) = Σ (<span class="m">x<sub>i</sub></span> − <span class="m">c</span>)²</p>
+    <p><span class="m">S</span>′(<span class="m">c</span>) = Σ 2(<span class="m">x<sub>i</sub></span> − <span class="m">c</span>)(−1) = −2 Σ (<span class="m">x<sub>i</sub></span> − <span class="m">c</span>)  (chain rule on each term)</p>
+    <p>= −2(Σ <span class="m">x<sub>i</sub></span> − <span class="m">nc</span>) = 0 → <span class="m">c</span> = Σ <span class="m">x<sub>i</sub></span>/<span class="m">n</span> = <span class="m">x̄</span></p>
+    <p><span class="m">S</span>″(<span class="m">c</span>) = 2<span class="m">n</span> &gt; 0 → minimum. The mean is the least-squares centre.</p>
+  </div>
+  <p>Measured by absolute distances Σ |<span class="m">x<sub>i</sub></span> − <span class="m">c</span>|, the slope is (number of points below <span class="m">c</span>) − (number above), which is zero when half the points are on each side: the <b>median</b>. This is why the median resists outliers: moving one extreme point does not change the balance of counts (Book 15 Chapter 2). Least squares regression extends the first argument to lines (Chapter 37).</p>
+
+  <h3>26.4 Related rates and sensitivity</h3>
+  <p>Derivatives also answer "how sensitive is the output to the input?". If the area of a circle is <span class="m">A</span> = <span class="m">πr</span>², then <span class="m">dA</span>/<span class="m">dr</span> = 2<span class="m">πr</span>: at <span class="m">r</span> = 10 cm an extra millimetre of radius adds about 2π × 10 × 0.1 ≈ 6.3 cm² of area. In economics this is the marginal value; in machine learning it is the gradient that tells how the loss changes with a weight.</p>
+
+  <div class="try"><b>Try it.</b> Minimise <span class="m">f</span>(<span class="m">x</span>) = <span class="m">x</span>² − 6<span class="m">x</span> + 11. <i>Answer: f′ = 2x − 6 = 0 → x = 3, f(3) = 2.</i></div>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Extremes occur where f′ = 0 or at the ends; f″ &gt; 0 minimum, f″ &lt; 0 maximum.</li>
+    <li>Method: one-variable function from the constraint, differentiate, solve, classify, answer.</li>
+    <li>The mean minimises Σ(x<sub>i</sub> − c)²; the median minimises Σ|x<sub>i</sub> − c|.</li>
+    <li>Convex functions have a single global minimum.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Find and classify the critical points of <span class="m">f</span>(<span class="m">x</span>) = 2<span class="m">x</span>³ − 9<span class="m">x</span>² + 12<span class="m">x</span>.</li>
+    <li>An open box is made from a 30 cm × 30 cm sheet by cutting squares of side <span class="m">x</span> from the corners and folding up. Which <span class="m">x</span> maximises the volume?</li>
+    <li>For data 2, 3, 10, find the <span class="m">c</span> minimising Σ(<span class="m">x<sub>i</sub></span> − <span class="m">c</span>)² and the <span class="m">c</span> minimising Σ|<span class="m">x<sub>i</sub></span> − <span class="m">c</span>|.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li><span class="m">f</span>′ = 6<span class="m">x</span>² − 18<span class="m">x</span> + 12 = 6(<span class="m">x</span> − 1)(<span class="m">x</span> − 2) = 0 → <span class="m">x</span> = 1, 2. <span class="m">f</span>″ = 12<span class="m">x</span> − 18: −6 at 1 (max, <span class="m">f</span> = 5), +6 at 2 (min, <span class="m">f</span> = 4).</li>
+    <li><span class="m">V</span> = <span class="m">x</span>(30 − 2<span class="m">x</span>)² = 900<span class="m">x</span> − 120<span class="m">x</span>² + 4<span class="m">x</span>³; <span class="m">V</span>′ = 900 − 240<span class="m">x</span> + 12<span class="m">x</span>² = 12(<span class="m">x</span>² − 20<span class="m">x</span> + 75) = 12(<span class="m">x</span> − 5)(<span class="m">x</span> − 15) = 0. <span class="m">x</span> = 15 gives no box; <span class="m">x</span> = 5 gives <span class="m">V</span> = 5 × 20² = 2,000 cm³ (maximum).</li>
+    <li>Mean 5; median 3.</li>
+  </ol></div>
+</div></section>

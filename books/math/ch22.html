@@ -1,0 +1,92 @@
+
+<!-- ================= CHAPTER 22 ================= -->
+<section class="chapter" id="ch22"><div class="wrap">
+  <span class="chno">Part IV · Geometry and trigonometry · Chapter 22</span>
+  <h2 class="ch">The unit circle, radians and waves</h2>
+  <p class="pre"><b>Read first:</b> Chapters 20 and 21.</p>
+  <p class="lead">Right triangles only allow angles between 0° and 90°. Placing the angle inside a circle of radius 1 extends sine and cosine to every angle, including obtuse, negative and many full turns. The result is a pair of smooth repeating waves that describe anything periodic: sound, seasons, alternating current, daily traffic cycles and the rotations in computer graphics. This chapter also introduces radians, the angle unit used by calculus and by every programming language.</p>
+
+  <h3>22.1 Radians</h3>
+  <p>A <b>radian</b> measures an angle by the arc it cuts out of a circle of radius 1: the angle whose arc has length 1 is 1 radian (about 57.3°). A full circle has circumference 2π, so a full turn is 2π radians:</p>
+  <div class="eq">360° = 2<span class="m">π</span> rad, &nbsp; 180° = <span class="m">π</span> rad, &nbsp; 90° = <span class="m">π</span>/2, &nbsp; 1 rad = 180°/<span class="m">π</span> ≈ 57.3°</div>
+  <div class="steps">
+    <p>Degrees → radians: multiply by π/180. 60° × π/180 = π/3 ≈ 1.047 rad</p>
+    <p>Radians → degrees: multiply by 180/π. 2.5 rad × 180/π ≈ 143.2°</p>
+  </div>
+  <p>Radians make formulas simpler: on a circle of radius <span class="m">r</span>, an angle θ (in radians) cuts an arc of length <span class="m">rθ</span> and a sector of area ½<span class="m">r</span>²<span class="m">θ</span> (compare the θ/360 fractions of Chapter 20). The derivative of sin <span class="m">x</span> is cos <span class="m">x</span> only when <span class="m">x</span> is in radians (Chapter 25), which is why code uses them.</p>
+
+  <h3>22.2 Sine and cosine on the unit circle</h3>
+  <p>Draw the circle of radius 1 centred at the origin. Start at the point (1, 0) and turn anticlockwise by the angle θ. The point reached has coordinates:</p>
+  <div class="eq">(<span class="m">x</span>, <span class="m">y</span>) = (cos <span class="m">θ</span>, sin <span class="m">θ</span>)</div>
+  <figure>
+    <svg class="d" viewBox="0 0 900 300" role="img" aria-label="The unit circle centred at the origin. A radius at angle theta reaches the point (cos theta, sin theta). A vertical segment from the point down to the x-axis has length sin theta; the horizontal distance from the origin is cos theta, forming a right triangle with hypotenuse 1. Labels in each quadrant show the signs of cosine and sine: plus plus, minus plus, minus minus, plus minus.">
+      {{UNITCIRCLE}}
+    </svg>
+    <figcaption><b>Figure 22.1 — The unit circle.</b> The point at angle θ is (cos θ, sin θ); the right triangle inside has hypotenuse 1.</figcaption>
+  </figure>
+  <p>For angles between 0 and 90° this agrees with Chapter 21: the triangle inside has hypotenuse 1, so opposite = sin θ and adjacent = cos θ. For larger angles the coordinates simply continue: at 90° the point is (0, 1), so cos 90° = 0 and sin 90° = 1; at 180° it is (−1, 0); at 270° it is (0, −1). In the second quadrant cos is negative and sin positive; in the third both are negative; in the fourth cos positive and sin negative. Since the point lies on the circle, <span class="m">x</span>² + <span class="m">y</span>² = 1 gives sin²θ + cos²θ = 1 for every angle.</p>
+  <p>Turning past 360° goes round again, so sin(θ + 2π) = sin θ: the functions are <b>periodic</b> with period 2π. Turning clockwise gives negative angles: sin(−θ) = −sin θ, cos(−θ) = cos θ.</p>
+
+  <h3>22.3 The graphs: waves</h3>
+  <p>Plotting the height sin θ as the angle grows gives the sine wave; plotting cos θ gives the same wave shifted left by π/2 (cos θ = sin(θ + π/2)).</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 260" role="img" aria-label="Graphs of sine and cosine from 0 to 4 pi. Both oscillate between minus 1 and 1. The sine starts at 0, the cosine starts at 1. Tick marks at pi over 2, pi, 3 pi over 2 and 2 pi. One full period of length 2 pi is marked.">
+      {{WAVES}}
+    </svg>
+    <figcaption><b>Figure 22.2 — sin and cos are waves.</b> Height between −1 and 1, repeating every 2π.</figcaption>
+  </figure>
+  <p>A general wave is <span class="m">y</span> = <span class="m">A</span> sin(<span class="m">ωt</span> + <span class="m">φ</span>) + <span class="m">c</span>:</p>
+  <ul>
+    <li><span class="m">A</span>, the <b>amplitude</b>: half the distance from peak to trough.</li>
+    <li><span class="m">ω</span> (omega), the angular frequency: the period is 2π/<span class="m">ω</span>.</li>
+    <li><span class="m">φ</span> (phi), the <b>phase</b>: shifts the wave left or right.</li>
+    <li><span class="m">c</span>: the midline.</li>
+  </ul>
+  <div class="steps">
+    <p>Website traffic averages 5,000 visits per hour, peaks at 8,000 at 20:00 and bottoms at 2,000 at 08:00, repeating daily.</p>
+    <p>Midline <span class="m">c</span> = 5,000; amplitude <span class="m">A</span> = 3,000; period 24 h → <span class="m">ω</span> = 2π/24 = π/12</p>
+    <p>Peak at <span class="m">t</span> = 20: use cosine, which peaks at 0: traffic(<span class="m">t</span>) = 5000 + 3000 cos(π(<span class="m">t</span> − 20)/12)</p>
+    <p>Check <span class="m">t</span> = 8: cos(π(−12)/12) = cos(−π) = −1 → 2,000 ✓</p>
+  </div>
+  <p>Seasonality in time series (Book 15 Chapter 23) is often modelled with sine and cosine terms; the Fourier transform writes any signal as a sum of waves of different frequencies (audio compression, image processing).</p>
+
+  <h3>22.4 Useful identities</h3>
+  <div class="steps">
+    <p>sin²θ + cos²θ = 1</p>
+    <p>tan θ = sin θ / cos θ</p>
+    <p>sin(<span class="m">a</span> + <span class="m">b</span>) = sin <span class="m">a</span> cos <span class="m">b</span> + cos <span class="m">a</span> sin <span class="m">b</span>; cos(<span class="m">a</span> + <span class="m">b</span>) = cos <span class="m">a</span> cos <span class="m">b</span> − sin <span class="m">a</span> sin <span class="m">b</span></p>
+    <p>Double angle: sin 2θ = 2 sin θ cos θ; cos 2θ = cos²θ − sin²θ</p>
+  </div>
+  <p>The addition formulas are what make rotation work: rotating the point (<span class="m">x</span>, <span class="m">y</span>) by angle θ about the origin gives (<span class="m">x</span> cos θ − <span class="m">y</span> sin θ, <span class="m">x</span> sin θ + <span class="m">y</span> cos θ), the rotation matrix of Chapter 29 that every game engine uses.</p>
+
+  <h3>22.5 Triangles that are not right-angled</h3>
+  <p>For any triangle with sides <span class="m">a</span>, <span class="m">b</span>, <span class="m">c</span> opposite angles <span class="m">A</span>, <span class="m">B</span>, <span class="m">C</span>:</p>
+  <ul>
+    <li><b>Law of cosines</b>: <span class="m">c</span>² = <span class="m">a</span>² + <span class="m">b</span>² − 2<span class="m">ab</span> cos <span class="m">C</span>. With <span class="m">C</span> = 90°, cos <span class="m">C</span> = 0 and it is Pythagoras.</li>
+    <li><b>Law of sines</b>: <span class="m">a</span>/sin <span class="m">A</span> = <span class="m">b</span>/sin <span class="m">B</span> = <span class="m">c</span>/sin <span class="m">C</span>.</li>
+  </ul>
+  <p>The law of cosines underlies cosine similarity (Chapter 23).</p>
+
+  <div class="try"><b>Try it.</b> What are cos π and sin(3π/2)? <i>Answer: the points at 180° and 270° are (−1, 0) and (0, −1), so cos π = −1, sin(3π/2) = −1.</i></div>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>2π radians = 360°; arc = rθ, sector = ½r²θ with θ in radians; code uses radians.</li>
+    <li>The point at angle θ on the unit circle is (cos θ, sin θ); signs follow the quadrants.</li>
+    <li>sin and cos are waves with period 2π; A sin(ωt + φ) + c sets amplitude, period, phase, midline.</li>
+    <li>Addition formulas give rotations; the law of cosines generalises Pythagoras.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Convert 225° to radians and 5π/6 to degrees.</li>
+    <li>Give sin and cos of 150° using the unit circle and the 30° values.</li>
+    <li>What are the amplitude and period of <span class="m">y</span> = 4 sin(3<span class="m">t</span>)?</li>
+    <li>Rotate the point (2, 0) by 90° anticlockwise using the rotation formula.</li>
+    <li>Two sides of a triangle are 7 and 10 with 60° between them. Find the third side.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>225 × π/180 = 5π/4 ≈ 3.927; 5π/6 × 180/π = 150°.</li>
+    <li>150° is 30° short of 180°: the point is (−cos 30°, sin 30°) → sin 150° = 1/2, cos 150° = −√3/2 ≈ −0.866.</li>
+    <li>Amplitude 4; period 2π/3 ≈ 2.094.</li>
+    <li>(2 cos 90° − 0 · sin 90°, 2 sin 90° + 0 · cos 90°) = (0, 2).</li>
+    <li><span class="m">c</span>² = 49 + 100 − 2 × 7 × 10 × 0.5 = 79 → <span class="m">c</span> ≈ 8.89.</li>
+  </ol></div>
+</div></section>

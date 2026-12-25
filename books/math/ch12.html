@@ -1,0 +1,67 @@
+
+<!-- ================= CHAPTER 12 ================= -->
+<section class="chapter" id="ch12"><div class="wrap">
+  <span class="chno">Part II · Algebra · Chapter 12</span>
+  <h2 class="ch">Polynomials and rational expressions</h2>
+  <p class="pre"><b>Read first:</b> Chapters 3, 7 and 11.</p>
+  <p class="lead">Polynomials generalise lines and parabolas to any power; rational expressions are fractions whose tops and bottoms are polynomials. Both appear in curve fitting, in algorithm running times (n² + 3n), in probability generating functions and in physics. The rules are those of whole numbers and fractions, applied to letters.</p>
+
+  <h3>12.1 Polynomials</h3>
+  <p>A polynomial is a sum of terms <span class="m">a<sub>k</sub>x<sup>k</sup></span> with whole-number powers: 4<span class="m">x</span>³ − 2<span class="m">x</span> + 7. Its <b>degree</b> is the highest power (here 3). Degree 1 gives lines, degree 2 parabolas, degree 3 S-shaped cubics. A polynomial of degree <span class="m">n</span> has at most <span class="m">n</span> roots and its graph turns at most <span class="m">n</span> − 1 times. For large |<span class="m">x</span>| the highest term dominates: <span class="m">n</span>² + 3<span class="m">n</span> + 100 behaves like <span class="m">n</span>² when <span class="m">n</span> is large, which is exactly what Big-O notation captures (Book 14).</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 240" role="img" aria-label="Three graphs side by side: a straight line of degree 1, a parabola of degree 2, and an S-shaped cubic of degree 3 crossing the x-axis three times.">
+      {{POLYS}}
+    </svg>
+    <figcaption><b>Figure 12.1 — Degrees 1, 2 and 3.</b> Each extra degree allows one more turn.</figcaption>
+  </figure>
+
+  <h3>12.2 Adding, multiplying and dividing polynomials</h3>
+  <p>Addition collects like terms; multiplication multiplies every term by every term (Chapter 7). Division works like long division of numbers. Dividing <span class="m">x</span>³ − 2<span class="m">x</span>² − 5<span class="m">x</span> + 6 by (<span class="m">x</span> − 1):</p>
+  <div class="steps">
+    <p><span class="m">x</span>³ ÷ <span class="m">x</span> = <span class="m">x</span>²; <span class="m">x</span>²(<span class="m">x</span> − 1) = <span class="m">x</span>³ − <span class="m">x</span>²; subtract: −2<span class="m">x</span>² − (−<span class="m">x</span>²) = −<span class="m">x</span>² → bring down: −<span class="m">x</span>² − 5<span class="m">x</span></p>
+    <p>−<span class="m">x</span>² ÷ <span class="m">x</span> = −<span class="m">x</span>; −<span class="m">x</span>(<span class="m">x</span> − 1) = −<span class="m">x</span>² + <span class="m">x</span>; subtract: −5<span class="m">x</span> − <span class="m">x</span> = −6<span class="m">x</span> → bring down: −6<span class="m">x</span> + 6</p>
+    <p>−6<span class="m">x</span> ÷ <span class="m">x</span> = −6; −6(<span class="m">x</span> − 1) = −6<span class="m">x</span> + 6; subtract: 0 (no remainder)</p>
+    <p>Result: <span class="m">x</span>³ − 2<span class="m">x</span>² − 5<span class="m">x</span> + 6 = (<span class="m">x</span> − 1)(<span class="m">x</span>² − <span class="m">x</span> − 6) = (<span class="m">x</span> − 1)(<span class="m">x</span> − 3)(<span class="m">x</span> + 2)</p>
+  </div>
+  <p><b>Factor theorem</b>: if <span class="m">p</span>(<span class="m">r</span>) = 0 then (<span class="m">x</span> − <span class="m">r</span>) is a factor. Here <span class="m">p</span>(1) = 1 − 2 − 5 + 6 = 0, which is how the factor (<span class="m">x</span> − 1) was found. Try small whole numbers that divide the constant term.</p>
+
+  <h3>12.3 Rational expressions</h3>
+  <p>Fractions of polynomials follow the fraction rules of Chapter 3. Simplify by factorising and cancelling common <b>factors</b> (never single terms):</p>
+  <div class="steps">
+    <p>(<span class="m">x</span>² − 9)/(<span class="m">x</span>² + 3<span class="m">x</span>) = (<span class="m">x</span> + 3)(<span class="m">x</span> − 3)/(<span class="m">x</span>(<span class="m">x</span> + 3)) = (<span class="m">x</span> − 3)/<span class="m">x</span>  (for <span class="m">x</span> ≠ −3, <span class="m">x</span> ≠ 0)</p>
+  </div>
+  <div class="warn"><b>Common mistake.</b> (<span class="m">x</span> + 3)/3 is not <span class="m">x</span>: the 3 in the top is a term, not a factor. Test with <span class="m">x</span> = 3: (3 + 3)/3 = 2, not 3. Only factors of the whole top and the whole bottom cancel.</div>
+  <div class="steps">
+    <p>Add 2/<span class="m">x</span> + 3/(<span class="m">x</span> + 1): common denominator <span class="m">x</span>(<span class="m">x</span> + 1)</p>
+    <p>= 2(<span class="m">x</span> + 1)/(<span class="m">x</span>(<span class="m">x</span> + 1)) + 3<span class="m">x</span>/(<span class="m">x</span>(<span class="m">x</span> + 1)) = (2<span class="m">x</span> + 2 + 3<span class="m">x</span>)/(<span class="m">x</span>(<span class="m">x</span> + 1)) = (5<span class="m">x</span> + 2)/(<span class="m">x</span>(<span class="m">x</span> + 1))</p>
+  </div>
+  <p>Equations with fractions: multiply every term by the common denominator, solve, and reject any solution that makes an original denominator zero.</p>
+  <div class="steps">
+    <p>Solve 6/<span class="m">x</span> = <span class="m">x</span> − 1 (<span class="m">x</span> ≠ 0)</p>
+    <p>6 = <span class="m">x</span>² − <span class="m">x</span> → <span class="m">x</span>² − <span class="m">x</span> − 6 = 0 → (<span class="m">x</span> − 3)(<span class="m">x</span> + 2) = 0 → <span class="m">x</span> = 3 or −2. Both allowed.</p>
+  </div>
+
+  <h3>12.4 Asymptotes and the hyperbola</h3>
+  <p>The graph of <span class="m">y</span> = 1/<span class="m">x</span> (a <b>hyperbola</b>) shoots up near <span class="m">x</span> = 0 and flattens towards 0 for large |<span class="m">x</span>|. Lines a graph approaches but never reaches are <b>asymptotes</b>: here <span class="m">x</span> = 0 (vertical) and <span class="m">y</span> = 0 (horizontal). Inverse proportion (Chapter 4), average cost per unit (fixed cost / quantity) and the 1/√<span class="m">n</span> shrinking of statistical error are all of this shape.</p>
+
+  <div class="try"><b>Try it.</b> Simplify (2<span class="m">x</span> + 6)/(<span class="m">x</span>² − 9). <i>Answer: 2(x + 3)/((x + 3)(x − 3)) = 2/(x − 3).</i></div>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Polynomials: sums of a<sub>k</sub>x<sup>k</sup>; degree n gives at most n roots; the top term dominates for large x.</li>
+    <li>Long division and the factor theorem (p(r) = 0 ⇒ (x − r) is a factor) break polynomials into factors.</li>
+    <li>Rational expressions: cancel factors, never terms; add with common denominators; exclude zeros of denominators.</li>
+    <li>y = 1/x has asymptotes x = 0 and y = 0.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>What is the degree of (2<span class="m">x</span>² + 1)(<span class="m">x</span>³ − <span class="m">x</span>)?</li>
+    <li>Show that (<span class="m">x</span> − 2) is a factor of <span class="m">x</span>³ − 7<span class="m">x</span> + 6 and factorise completely.</li>
+    <li>Simplify (<span class="m">x</span>² + 5<span class="m">x</span> + 6)/(<span class="m">x</span>² + 2<span class="m">x</span>).</li>
+    <li>Solve 1/<span class="m">x</span> + 1/(<span class="m">x</span> + 2) = 3/4.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>2 + 3 = 5.</li>
+    <li><span class="m">p</span>(2) = 8 − 14 + 6 = 0 ✓. Division gives <span class="m">x</span>² + 2<span class="m">x</span> − 3 = (<span class="m">x</span> + 3)(<span class="m">x</span> − 1); so (<span class="m">x</span> − 2)(<span class="m">x</span> − 1)(<span class="m">x</span> + 3).</li>
+    <li>(<span class="m">x</span> + 2)(<span class="m">x</span> + 3)/(<span class="m">x</span>(<span class="m">x</span> + 2)) = (<span class="m">x</span> + 3)/<span class="m">x</span>.</li>
+    <li>Multiply by 4<span class="m">x</span>(<span class="m">x</span> + 2): 4(<span class="m">x</span> + 2) + 4<span class="m">x</span> = 3<span class="m">x</span>(<span class="m">x</span> + 2) → 8<span class="m">x</span> + 8 = 3<span class="m">x</span>² + 6<span class="m">x</span> → 3<span class="m">x</span>² − 2<span class="m">x</span> − 8 = 0 → (3<span class="m">x</span> + 4)(<span class="m">x</span> − 2) = 0 → <span class="m">x</span> = 2 or −4/3.</li>
+  </ol></div>
+</div></section>

@@ -1,0 +1,80 @@
+
+<!-- ================= CHAPTER 1 ================= -->
+<section class="chapter" id="ch1"><div class="wrap">
+  <span class="chno">Part I · Numbers · Chapter 1</span>
+  <h2 class="ch">Numbers and the number line</h2>
+  <p class="pre"><b>Read first:</b> Chapter 0.</p>
+  <p class="lead">Every part of mathematics works with numbers, so it pays to know exactly what kinds of numbers exist and how they sit next to each other. This chapter builds the number line, the single picture behind negatives, fractions, decimals, inequalities and absolute values.</p>
+
+  <h3>1.1 Kinds of numbers</h3>
+  <table class="stack">
+    <tr><th>Name</th><th>Symbol</th><th>Examples</th><th>Why they were needed</th></tr>
+    <tr><td>Natural numbers</td><td>ℕ</td><td>0, 1, 2, 3, …</td><td>counting things</td></tr>
+    <tr><td>Integers</td><td>ℤ</td><td>…, −2, −1, 0, 1, 2, …</td><td>debts, temperatures below zero, going backwards</td></tr>
+    <tr><td>Rational numbers</td><td>ℚ</td><td>1/2, −3/4, 0.25, 7</td><td>sharing: dividing a whole into equal parts</td></tr>
+    <tr><td>Real numbers</td><td>ℝ</td><td>√2 = 1.41421…, π = 3.14159…</td><td>lengths that no fraction gives exactly</td></tr>
+  </table>
+  <p>Each kind contains the previous one: every natural number is an integer, every integer is a fraction (7 = 7/1), every fraction is a real number. Some books start the natural numbers at 1; whether 0 is included rarely matters.</p>
+  <p>A <b>rational</b> number is any number that can be written as a fraction <span class="m">a</span>/<span class="m">b</span> of two integers with <span class="m">b</span> ≠ 0. Its decimal expansion either stops (1/4 = 0.25) or repeats forever (1/3 = 0.333…, 1/7 = 0.142857142857…). An <b>irrational</b> number has a decimal expansion that never stops and never repeats: √2, π and <span class="m">e</span> are the famous ones. The ancient Greeks discovered √2 when they measured the diagonal of a square with side 1: no fraction gives that length exactly.</p>
+
+  <h3>1.2 The number line</h3>
+  <p>Draw a straight line, mark a point 0, choose a unit length, and mark 1, 2, 3 to the right and −1, −2, −3 to the left. Every real number is exactly one point on this line and every point is a real number. Larger numbers are further right.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 150" role="img" aria-label="A horizontal number line from minus 5 to 5 with integer tick marks. Marked points: minus 3.5, minus 1, one half, the square root of 2 at about 1.41, pi at about 3.14. An arrow shows that moving right means larger.">
+      {{NUMLINE}}
+    </svg>
+    <figcaption><b>Figure 1.1 — The number line.</b> Integers, fractions and irrational numbers all have a place.</figcaption>
+  </figure>
+
+  <h3>1.3 Order and inequality signs</h3>
+  <ul>
+    <li><span class="m">a</span> &lt; <span class="m">b</span> means "a is less than b": a is to the left of b. The open side of the sign faces the larger number.</li>
+    <li><span class="m">a</span> &gt; <span class="m">b</span>: a is greater than b. <span class="m">a</span> ≤ <span class="m">b</span>: less than or equal. <span class="m">a</span> ≥ <span class="m">b</span>: greater than or equal. <span class="m">a</span> ≠ <span class="m">b</span>: not equal.</li>
+  </ul>
+  <div class="warn"><b>Common mistake.</b> With negatives, "bigger digits" does not mean "bigger number": −7 &lt; −2, because −7 is further left. A temperature of −7 °C is colder than −2 °C.</div>
+
+  <h3>1.4 Negative numbers and the four operations</h3>
+  <p>On the number line, adding a positive number moves right and adding a negative number moves left. Subtracting a number is the same as adding its opposite: 5 − 8 = 5 + (−8) = −3 (start at 5, move 8 to the left).</p>
+  <div class="steps">
+    <p>−4 + 6 = 2  (start at −4, move 6 right)</p>
+    <p>−4 − 6 = −4 + (−6) = −10  (move 6 further left)</p>
+    <p>3 − (−5) = 3 + 5 = 8  (subtracting a negative = adding the positive)</p>
+  </div>
+  <p>Signs in multiplication and division follow two rules: <b>same signs give a positive result; different signs give a negative result.</b></p>
+  <div class="steps">
+    <p>(+3) × (+4) = +12; &nbsp; (−3) × (−4) = +12  (same signs)</p>
+    <p>(−3) × (+4) = −12; &nbsp; (+3) × (−4) = −12  (different signs)</p>
+    <p>(−12) ÷ (−4) = +3; &nbsp; (−12) ÷ (+4) = −3</p>
+  </div>
+  <p>Why is "negative times negative" positive? Multiplying by −1 means "flip to the other side of 0". Flipping twice returns to the original side: (−1) × (−1) = +1. A pattern shows the same thing: 3 × (−2) = −6, 2 × (−2) = −4, 1 × (−2) = −2, 0 × (−2) = 0; each step down in the first number adds 2 to the result, so (−1) × (−2) = +2.</p>
+  <p><b>Division by zero is undefined.</b> 12 ÷ 4 = 3 because 3 × 4 = 12. For 12 ÷ 0 there is no number that, multiplied by 0, gives 12. Programs report this as an error or as Infinity/NaN.</p>
+
+  <h3>1.5 Absolute value</h3>
+  <p>The <b>absolute value</b> |<span class="m">a</span>| is the distance from <span class="m">a</span> to 0 on the number line, so it is never negative: |5| = 5, |−5| = 5, |0| = 0. The distance between two numbers <span class="m">a</span> and <span class="m">b</span> is |<span class="m">a</span> − <span class="m">b</span>|: the distance between −3 and 4 is |−3 − 4| = |−7| = 7. In statistics, absolute values measure errors that should count the same whether too high or too low (the mean absolute error).</p>
+
+  <h3>1.6 Rounding and significant figures</h3>
+  <p>To round to a given place, look at the next digit: 5 or more rounds up, less than 5 rounds down. 3.14159 rounded to two decimals is 3.14 (next digit 1); to three decimals 3.142 (next digit 5). <b>Significant figures</b> count digits from the first non-zero one: 0.004 562 to two significant figures is 0.0046. Round only at the end of a calculation; rounding intermediate results accumulates error.</p>
+
+  <div class="try"><b>Try it.</b> Order from smallest to largest: 0.5, −2, −2.5, 1/3, √2. <i>Answer: −2.5, −2, 1/3, 0.5, √2.</i></div>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>ℕ ⊂ ℤ ⊂ ℚ ⊂ ℝ: counting numbers, integers, fractions, real numbers; irrational numbers such as √2 and π are not fractions.</li>
+    <li>Every real number is a point on the number line; further right means larger.</li>
+    <li>Subtracting is adding the opposite; same signs multiply to positive, different signs to negative; division by zero is undefined.</li>
+    <li>|a| is the distance to 0; |a − b| is the distance between a and b.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Compute: (a) −7 + 3, (b) −7 − 3, (c) 4 − (−9), (d) (−6) × (−5), (e) 36 ÷ (−4).</li>
+    <li>Which is larger, −0.1 or −0.01? Explain with the number line.</li>
+    <li>Find the distance between −12.5 and 3.</li>
+    <li>Is 0.121212… (repeating) rational? Is 0.1010010001… (one more zero each time) rational?</li>
+    <li>Round 2.71828 to (a) one decimal, (b) three decimals, (c) two significant figures.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>(a) −4; (b) −10; (c) 4 + 9 = 13; (d) +30 (same signs); (e) −9 (different signs).</li>
+    <li>−0.01 is larger: it is closer to 0, so it lies to the right of −0.1.</li>
+    <li>|−12.5 − 3| = |−15.5| = 15.5.</li>
+    <li>0.1212… repeats, so it is rational (it equals 12/99 = 4/33). 0.1010010001… never repeats a fixed block, so it is irrational.</li>
+    <li>(a) 2.7 (next digit 1); (b) 2.718 (next digit 2); (c) 2.7.</li>
+  </ol></div>
+</div></section>

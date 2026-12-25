@@ -1,0 +1,79 @@
+
+<!-- ================= CHAPTER 16 ================= -->
+<section class="chapter" id="ch16"><div class="wrap">
+  <span class="chno">Part III · Applied mathematics · Chapter 16</span>
+  <h2 class="ch">Money: interest, growth and discounting</h2>
+  <p class="pre"><b>Read first:</b> Chapters 4, 13 and 14.</p>
+  <p class="lead">Financial mathematics is percentages, powers, logarithms and geometric series applied to money. It answers everyday questions (how much will savings grow, what does a loan really cost, is an offer worth taking) and underlies the cost and ROI calculations engineers are asked for. This chapter derives each formula from the earlier chapters.</p>
+
+  <h3>16.1 Simple and compound interest</h3>
+  <ul>
+    <li><b>Simple interest</b>: interest only on the original amount. After <span class="m">t</span> years at rate <span class="m">r</span>: <span class="m">P</span>(1 + <span class="m">rt</span>). Linear.</li>
+    <li><b>Compound interest</b>: interest on the growing amount. <span class="m">P</span>(1 + <span class="m">r</span>)<sup><span class="m">t</span></sup>. Exponential.</li>
+    <li>Compounding <span class="m">m</span> times a year: <span class="m">P</span>(1 + <span class="m">r</span>/<span class="m">m</span>)<sup><span class="m">mt</span></sup>; continuously: <span class="m">Pe<sup>rt</sup></span> (Chapter 13).</li>
+  </ul>
+  <div class="steps">
+    <p>5,000 € at 4 % for 6 years:</p>
+    <p>Simple: 5,000 × (1 + 0.04 × 6) = 5,000 × 1.24 = 6,200 €</p>
+    <p>Yearly compounding: 5,000 × 1.04<sup>6</sup> = 5,000 × 1.26532 = 6,326.60 €</p>
+    <p>Monthly: 5,000 × (1 + 0.04/12)<sup>72</sup> = 5,000 × 1.27074 = 6,353.71 €</p>
+  </div>
+  <p>The <b>effective annual rate</b> compares offers: 4 % compounded monthly equals (1 + 0.04/12)<sup>12</sup> − 1 = 4.074 % per year.</p>
+
+  <h3>16.2 Inflation and real returns</h3>
+  <p>With 5 % nominal interest and 3 % inflation, money buys 1.05/1.03 = 1.0194 times as much after a year: a <b>real</b> return of about 1.94 % (roughly 5 − 3 = 2 % for small rates). Prices growing at 3 % double in about 72/3 = 24 years.</p>
+
+  <h3>16.3 Present value and discounting</h3>
+  <p>Money now is worth more than the same amount later, because it can earn interest. The <b>present value</b> of an amount <span class="m">F</span> received in <span class="m">t</span> years at discount rate <span class="m">r</span> is the amount that would grow to <span class="m">F</span>:</p>
+  <div class="eq"><span class="m">PV</span> = <span class="frac"><span><span class="m">F</span></span><span>(1 + <span class="m">r</span>)<sup><span class="m">t</span></sup></span></span></div>
+  <div class="steps">
+    <p>Which is better: 1,000,000 HUF today or 1,200,000 HUF in 3 years, if money earns 6 % a year?</p>
+    <p>PV of the later offer = 1,200,000/1.06³ = 1,200,000/1.19102 = 1,007,543 HUF</p>
+    <p>Slightly better to wait (if the 6 % is realistic and the payment certain).</p>
+  </div>
+  <p><b>Net present value</b> (NPV) of a project adds the discounted cash flows, costs negative: NPV = Σ <span class="m">C<sub>t</sub></span>/(1 + <span class="m">r</span>)<sup><span class="m">t</span></sup>. Positive NPV means the project beats putting the money in the bank at rate <span class="m">r</span>.</p>
+
+  <h3>16.4 Regular payments: savings plans and loans</h3>
+  <p>Equal payments every period form a geometric series (Chapter 14). Future value of <span class="m">n</span> end-of-period payments <span class="m">A</span> at rate <span class="m">i</span> per period:</p>
+  <div class="eq"><span class="m">FV</span> = <span class="m">A</span> · <span class="frac"><span>(1 + <span class="m">i</span>)<sup><span class="m">n</span></sup> − 1</span><span><span class="m">i</span></span></span></div>
+  <p>A loan of <span class="m">L</span> repaid in <span class="m">n</span> equal payments: the present values of the payments must add up to <span class="m">L</span>. Summing the geometric series and solving for <span class="m">A</span> gives the <b>annuity formula</b>:</p>
+  <div class="steps">
+    <p><span class="m">L</span> = <span class="m">A</span>/(1 + <span class="m">i</span>) + <span class="m">A</span>/(1 + <span class="m">i</span>)² + … + <span class="m">A</span>/(1 + <span class="m">i</span>)<sup><span class="m">n</span></sup></p>
+    <p>Geometric with first term <span class="m">A</span>/(1 + <span class="m">i</span>), ratio 1/(1 + <span class="m">i</span>): <span class="m">L</span> = <span class="m">A</span> · (1 − (1 + <span class="m">i</span>)<sup>−<span class="m">n</span></sup>)/<span class="m">i</span></p>
+    <p><span class="m">A</span> = <span class="m">L</span> · <span class="m">i</span> / (1 − (1 + <span class="m">i</span>)<sup>−<span class="m">n</span></sup>)</p>
+  </div>
+  <div class="steps">
+    <p>Loan 10,000,000 HUF, 8 % per year, 5 years, monthly payments: <span class="m">i</span> = 0.08/12 = 0.006667, <span class="m">n</span> = 60</p>
+    <p>(1 + <span class="m">i</span>)<sup>−60</sup> = 1/1.006667<sup>60</sup> = 1/1.48985 = 0.67121</p>
+    <p><span class="m">A</span> = 10,000,000 × 0.006667/(1 − 0.67121) = 66,667/0.32879 = 202,764 HUF per month</p>
+    <p>Total paid ≈ 60 × 202,764 = 12,165,840 HUF; interest cost ≈ 2,165,840 HUF</p>
+  </div>
+
+  <h3>16.5 Growth metrics in business</h3>
+  <ul>
+    <li><b>CAGR</b> (compound annual growth rate) from value <span class="m">V</span><sub>0</sub> to <span class="m">V<sub>n</sub></span> over <span class="m">n</span> years: (<span class="m">V<sub>n</sub></span>/<span class="m">V</span><sub>0</sub>)<sup>1/<span class="m">n</span></sup> − 1 (a geometric mean).</li>
+    <li><b>ROI</b>: (gain − cost)/cost. <b>Payback period</b>: time until cumulative gains cover the cost.</li>
+    <li><b>Churn and lifetime</b>: with monthly churn <span class="m">c</span>, the expected customer lifetime is 1/<span class="m">c</span> months (geometric distribution); 4 % churn means about 25 months.</li>
+  </ul>
+
+  <div class="try"><b>Try it.</b> Revenue grew from 2 to 5 million € in 4 years. CAGR? <i>Answer: 2.5<sup>1/4</sup> − 1 ≈ 0.257, about 25.7 % per year.</i></div>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Simple P(1 + rt) versus compound P(1 + r)<sup>t</sup>; effective rate (1 + r/m)<sup>m</sup> − 1.</li>
+    <li>Present value F/(1 + r)<sup>t</sup>; NPV adds discounted cash flows.</li>
+    <li>Savings FV = A((1 + i)<sup>n</sup> − 1)/i; loan payment A = Li/(1 − (1 + i)<sup>−n</sup>): geometric series.</li>
+    <li>CAGR is a geometric mean; lifetime ≈ 1/churn.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>What is 3,000 € worth after 10 years at 5 % compounded yearly?</li>
+    <li>Present value of 10,000 € due in 4 years at 7 %?</li>
+    <li>How much must be saved monthly to have 20,000 € after 5 years at 0.4 % per month?</li>
+    <li>A course costs 400 € and is expected to raise income by 60 € per month for 12 months. ROI and payback period?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>3,000 × 1.05<sup>10</sup> = 3,000 × 1.62889 = 4,886.68 €.</li>
+    <li>10,000/1.07<sup>4</sup> = 10,000/1.31080 = 7,628.95 €.</li>
+    <li>20,000 = <span class="m">A</span>(1.004<sup>60</sup> − 1)/0.004 = <span class="m">A</span> × (1.27064 − 1)/0.004 = <span class="m">A</span> × 67.66 → <span class="m">A</span> ≈ 295.60 €.</li>
+    <li>Gain 720 €; ROI (720 − 400)/400 = 80 %; payback after 400/60 ≈ 6.7 months.</li>
+  </ol></div>
+</div></section>

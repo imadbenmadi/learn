@@ -1,0 +1,74 @@
+
+<!-- ================= CHAPTER 10 ================= -->
+<section class="chapter" id="ch10"><div class="wrap">
+  <span class="chno">Part II · Algebra · Chapter 10</span>
+  <h2 class="ch">Systems of equations</h2>
+  <p class="pre"><b>Read first:</b> Chapters 8 and 9.</p>
+  <p class="lead">Many problems have two or more unknowns linked by several conditions: two prices from two receipts, the mix of two ingredients, the point where two lines cross. Solving the conditions together is solving a system of equations. This chapter covers substitution, elimination and the geometric picture, and prepares for matrices, which solve systems with thousands of unknowns (Chapter 30).</p>
+
+  <h3>10.1 Two equations, two unknowns</h3>
+  <p>Example: 2 coffees and 1 croissant cost 2,000 HUF; 1 coffee and 3 croissants cost 2,500 HUF. With <span class="m">c</span> = price of a coffee and <span class="m">k</span> = price of a croissant:</p>
+  <div class="eq">2<span class="m">c</span> + <span class="m">k</span> = 2000 &nbsp;&nbsp;&nbsp; (1)<br><span class="m">c</span> + 3<span class="m">k</span> = 2500 &nbsp;&nbsp;&nbsp; (2)</div>
+
+  <h3>10.2 Substitution</h3>
+  <div class="steps">
+    <p>From (1): <span class="m">k</span> = 2000 − 2<span class="m">c</span>  (make one letter the subject)</p>
+    <p>Substitute into (2): <span class="m">c</span> + 3(2000 − 2<span class="m">c</span>) = 2500</p>
+    <p><span class="m">c</span> + 6000 − 6<span class="m">c</span> = 2500 → −5<span class="m">c</span> = −3500 → <span class="m">c</span> = 700</p>
+    <p><span class="m">k</span> = 2000 − 2 × 700 = 600</p>
+    <p>Check in (2): 700 + 3 × 600 = 2500 ✓. A coffee costs 700 HUF, a croissant 600 HUF.</p>
+  </div>
+
+  <h3>10.3 Elimination</h3>
+  <p>Multiply equations so that one unknown has opposite (or equal) coefficients, then add (or subtract) to eliminate it:</p>
+  <div class="steps">
+    <p>Multiply (2) by 2: 2<span class="m">c</span> + 6<span class="m">k</span> = 5000  (2′)</p>
+    <p>(2′) − (1): (2<span class="m">c</span> − 2<span class="m">c</span>) + (6<span class="m">k</span> − <span class="m">k</span>) = 5000 − 2000 → 5<span class="m">k</span> = 3000 → <span class="m">k</span> = 600</p>
+    <p>Back into (1): 2<span class="m">c</span> + 600 = 2000 → <span class="m">c</span> = 700</p>
+  </div>
+  <p>Elimination scales to many unknowns: it is Gaussian elimination, the algorithm behind <code>numpy.linalg.solve</code> (Chapter 30).</p>
+
+  <h3>10.4 The picture: intersecting lines</h3>
+  <p>Each linear equation in two unknowns is a straight line. A solution satisfies both, so it is a point on both lines: their intersection.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 260" role="img" aria-label="Three small panels. First: two lines crossing at one point, labelled one solution. Second: two parallel lines that never meet, labelled no solution. Third: two identical lines drawn on top of each other, labelled infinitely many solutions.">
+      {{SYSTEMS}}
+    </svg>
+    <figcaption><b>Figure 10.1 — The three possible outcomes.</b> One crossing point, parallel lines, or the same line.</figcaption>
+  </figure>
+  <ul>
+    <li><b>One solution</b>: the lines cross (different slopes).</li>
+    <li><b>No solution</b>: parallel lines (same slope, different intercepts). Elimination produces a false statement such as 0 = 5.</li>
+    <li><b>Infinitely many</b>: the equations describe the same line. Elimination produces 0 = 0.</li>
+  </ul>
+
+  <h3>10.5 Three unknowns</h3>
+  <div class="steps">
+    <p><span class="m">x</span> + <span class="m">y</span> + <span class="m">z</span> = 6 (1); &nbsp; 2<span class="m">x</span> − <span class="m">y</span> + <span class="m">z</span> = 3 (2); &nbsp; <span class="m">x</span> + 2<span class="m">y</span> − <span class="m">z</span> = 2 (3)</p>
+    <p>(1) + (3): 2<span class="m">x</span> + 3<span class="m">y</span> = 8  (4)  (z eliminated)</p>
+    <p>(1) − (2): −<span class="m">x</span> + 2<span class="m">y</span> = 3  (5)  (z eliminated)</p>
+    <p>(4) + 2 × (5): 2<span class="m">x</span> − 2<span class="m">x</span> + 3<span class="m">y</span> + 4<span class="m">y</span> = 8 + 6 → 7<span class="m">y</span> = 14 → <span class="m">y</span> = 2</p>
+    <p>From (5): −<span class="m">x</span> + 4 = 3 → <span class="m">x</span> = 1. From (1): 1 + 2 + <span class="m">z</span> = 6 → <span class="m">z</span> = 3</p>
+    <p>Check (2): 2 − 2 + 3 = 3 ✓; (3): 1 + 4 − 3 = 2 ✓</p>
+  </div>
+  <p>The rule of thumb: <span class="m">n</span> unknowns need <span class="m">n</span> independent equations. Fewer equations leave infinitely many solutions; more than <span class="m">n</span> (as with noisy data) usually have no exact solution, and the best compromise is found by least squares (Chapter 37).</p>
+
+  <div class="try"><b>Try it.</b> Solve <span class="m">x</span> + <span class="m">y</span> = 10, <span class="m">x</span> − <span class="m">y</span> = 4. <i>Answer: adding gives 2x = 14, x = 7, y = 3.</i></div>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Substitution: solve one equation for a letter, insert into the other.</li>
+    <li>Elimination: scale and add equations to remove an unknown; generalises to Gaussian elimination.</li>
+    <li>Geometrically, solutions are intersections: one point, none (parallel), or infinitely many (same line).</li>
+    <li>n unknowns need n independent equations.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Solve 3<span class="m">x</span> + 2<span class="m">y</span> = 16, <span class="m">x</span> − <span class="m">y</span> = 2.</li>
+    <li>A cinema sold 300 tickets, adults at 2,500 HUF and children at 1,500 HUF, for 630,000 HUF. How many of each?</li>
+    <li>What happens when solving 2<span class="m">x</span> + 4<span class="m">y</span> = 6, <span class="m">x</span> + 2<span class="m">y</span> = 5? Explain with slopes.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li><span class="m">x</span> = <span class="m">y</span> + 2; 3(<span class="m">y</span> + 2) + 2<span class="m">y</span> = 16 → 5<span class="m">y</span> = 10 → <span class="m">y</span> = 2, <span class="m">x</span> = 4.</li>
+    <li><span class="m">a</span> + <span class="m">c</span> = 300 and 2500<span class="m">a</span> + 1500<span class="m">c</span> = 630,000. Substituting <span class="m">c</span> = 300 − <span class="m">a</span>: 2500<span class="m">a</span> + 450,000 − 1500<span class="m">a</span> = 630,000 → 1000<span class="m">a</span> = 180,000 → <span class="m">a</span> = 180 adults, <span class="m">c</span> = 120 children.</li>
+    <li>Doubling the second gives 2<span class="m">x</span> + 4<span class="m">y</span> = 10; subtracting the first gives 0 = 4: no solution. Both lines have slope −1/2 but different intercepts (1.5 and 2.5): parallel.</li>
+  </ol></div>
+</div></section>

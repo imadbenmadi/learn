@@ -1,0 +1,73 @@
+
+<!-- ================= CHAPTER 6 ================= -->
+<section class="chapter" id="ch6"><div class="wrap">
+  <span class="chno">Part I · Numbers · Chapter 6</span>
+  <h2 class="ch">Factors, primes and remainders</h2>
+  <p class="pre"><b>Read first:</b> Chapters 2 and 3.</p>
+  <p class="lead">Whole numbers have a structure of their own: which numbers divide which, how every number breaks into primes, what is left over after division. This structure simplifies fractions, synchronises schedules, and powers hashing, checksums and cryptography in software.</p>
+
+  <h3>6.1 Factors and multiples</h3>
+  <p><span class="m">a</span> is a <b>factor</b> (divisor) of <span class="m">b</span> when <span class="m">b</span> ÷ <span class="m">a</span> leaves no remainder; then <span class="m">b</span> is a <b>multiple</b> of <span class="m">a</span>. Factors of 12: 1, 2, 3, 4, 6, 12 (found in pairs: 1 × 12, 2 × 6, 3 × 4). Quick divisibility tests: by 2 if the last digit is even; by 3 if the digit sum is divisible by 3 (471: 4 + 7 + 1 = 12, so yes); by 5 if the last digit is 0 or 5; by 9 if the digit sum is divisible by 9; by 10 if it ends in 0.</p>
+
+  <h3>6.2 Prime numbers and prime factorisation</h3>
+  <p>A <b>prime</b> is a whole number greater than 1 whose only factors are 1 and itself: 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, … (2 is the only even prime). Every whole number greater than 1 can be written as a product of primes in exactly one way (the <b>fundamental theorem of arithmetic</b>). A factor tree finds it:</p>
+  <div class="steps">
+    <p>360 = 2 × 180 = 2 × 2 × 90 = 2 × 2 × 2 × 45 = 2 × 2 × 2 × 3 × 15 = 2 × 2 × 2 × 3 × 3 × 5</p>
+    <p>360 = 2³ × 3² × 5</p>
+  </div>
+  <p>To test whether <span class="m">n</span> is prime, try dividing by primes up to √<span class="m">n</span>: if <span class="m">n</span> = <span class="m">a</span> × <span class="m">b</span>, one of the two factors is at most √<span class="m">n</span>. For 97: √97 ≈ 9.8; 97 is not divisible by 2, 3, 5 or 7, so it is prime.</p>
+
+  <h3>6.3 Greatest common divisor and least common multiple</h3>
+  <ul>
+    <li><b>GCD</b> (greatest common divisor): the largest number dividing both. Used to simplify fractions.</li>
+    <li><b>LCM</b> (least common multiple): the smallest number both divide. Used for common denominators and for "when do two cycles meet again?".</li>
+  </ul>
+  <div class="steps">
+    <p>84 = 2² × 3 × 7; 90 = 2 × 3² × 5</p>
+    <p>GCD: shared primes with the smaller power: 2¹ × 3¹ = 6</p>
+    <p>LCM: all primes with the larger power: 2² × 3² × 5 × 7 = 1,260</p>
+    <p>Check: GCD × LCM = 6 × 1,260 = 7,560 = 84 × 90 ✓</p>
+  </div>
+  <p><b>Euclid's algorithm</b> finds the GCD without factorising, using the fact that gcd(<span class="m">a</span>, <span class="m">b</span>) = gcd(<span class="m">b</span>, <span class="m">a</span> mod <span class="m">b</span>):</p>
+  <div class="steps">
+    <p>gcd(90, 84) = gcd(84, 6)  (90 = 1 × 84 + 6)</p>
+    <p>gcd(84, 6) = gcd(6, 0)  (84 = 14 × 6 + 0)</p>
+    <p>gcd(6, 0) = 6</p>
+  </div>
+<pre><code>def gcd(a, b):
+    while b:
+        a, b = b, a % b
+    return a</code></pre>
+
+  <h3>6.4 Remainders and modular arithmetic</h3>
+  <p>Dividing 17 by 5 gives quotient 3 and remainder 2: 17 = 3 × 5 + 2. The remainder is written 17 mod 5 = 2 (<code>17 % 5</code> in code). Modular arithmetic is "clock arithmetic": 10 o'clock plus 5 hours is 3 o'clock because (10 + 5) mod 12 = 3. Sums and products can be reduced at any step: (123 × 456) mod 10 = (3 × 6) mod 10 = 8, the last digit of the product.</p>
+  <ul>
+    <li>Day of the week: if today is Wednesday (day 3), the day 100 days later is (3 + 100) mod 7 = 103 mod 7 = 5 (Friday), since 103 = 14 × 7 + 5.</li>
+    <li>Hash tables put a key with hash <span class="m">h</span> in bucket <span class="m">h</span> mod (number of buckets).</li>
+    <li>Check digits (IBAN, ISBN, card numbers) use remainders to catch typing errors.</li>
+    <li>Public-key cryptography (RSA) is arithmetic modulo a product of two huge primes.</li>
+  </ul>
+  <div class="warn"><b>Common mistake.</b> With negative numbers, languages disagree: Python gives <code>-7 % 3 == 2</code> (result has the sign of the divisor), JavaScript and Java give −1. Know which one the code uses.</div>
+
+  <div class="try"><b>Try it.</b> When do a bus every 12 minutes and a tram every 18 minutes next leave together, if both leave now? <i>Answer: LCM(12, 18) = 36 minutes.</i></div>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Every whole number &gt; 1 is a unique product of primes; test primality up to √n.</li>
+    <li>GCD: shared primes, smaller powers (or Euclid's algorithm); LCM: all primes, larger powers.</li>
+    <li>a mod n is the remainder; modular arithmetic underlies clocks, hashing, check digits and cryptography.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Find the prime factorisation of 1,176.</li>
+    <li>Find GCD and LCM of 48 and 180.</li>
+    <li>Use Euclid's algorithm for gcd(252, 105).</li>
+    <li>Is 221 prime?</li>
+    <li>What is 2<sup>10</sup> mod 7? (Hint: reduce at each step.)</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>1,176 = 2 × 588 = 2² × 294 = 2³ × 147 = 2³ × 3 × 49 = 2³ × 3 × 7².</li>
+    <li>48 = 2⁴ × 3; 180 = 2² × 3² × 5. GCD = 2² × 3 = 12; LCM = 2⁴ × 3² × 5 = 720.</li>
+    <li>252 = 2 × 105 + 42; 105 = 2 × 42 + 21; 42 = 2 × 21 + 0 → gcd = 21.</li>
+    <li>√221 ≈ 14.9; try 2, 3, 5, 7, 11, 13: 221 = 13 × 17, so not prime.</li>
+    <li>2³ = 8 ≡ 1 (mod 7), so 2<sup>9</sup> = (2³)³ ≡ 1, and 2<sup>10</sup> ≡ 2. Check: 1,024 = 146 × 7 + 2.</li>
+  </ol></div>
+</div></section>

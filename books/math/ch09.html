@@ -1,0 +1,78 @@
+
+<!-- ================= CHAPTER 9 ================= -->
+<section class="chapter" id="ch9"><div class="wrap">
+  <span class="chno">Part II · Algebra · Chapter 9</span>
+  <h2 class="ch">Functions and graphs</h2>
+  <p class="pre"><b>Read first:</b> Chapter 8.</p>
+  <p class="lead">A function is a rule that turns each input into exactly one output, exactly like a pure function in code. Drawing its inputs and outputs as points on a grid gives its graph, which shows at a glance how the output changes. This chapter introduces coordinates, functions, graphs, and the most important function of all: the straight line, with its slope and intercept.</p>
+
+  <h3>9.1 The coordinate plane</h3>
+  <p>Two perpendicular number lines, the horizontal <span class="m">x</span>-axis and the vertical <span class="m">y</span>-axis, cross at the <b>origin</b> (0, 0). Every point is a pair (<span class="m">x</span>, <span class="m">y</span>): go <span class="m">x</span> along, then <span class="m">y</span> up. (3, 2) is 3 right and 2 up; (−1, −4) is 1 left and 4 down. The axes split the plane into four quadrants. René Descartes' idea of describing points by numbers (Cartesian coordinates) joined algebra and geometry.</p>
+
+  <h3>9.2 Functions</h3>
+  <p>A function <span class="m">f</span> assigns to every allowed input <span class="m">x</span> exactly one output <span class="m">f</span>(<span class="m">x</span>) (read "f of x"). <span class="m">f</span>(<span class="m">x</span>) = <span class="m">x</span>² + 1 gives <span class="m">f</span>(3) = 10 and <span class="m">f</span>(−3) = 10. The set of allowed inputs is the <b>domain</b> (for <span class="m">g</span>(<span class="m">x</span>) = √<span class="m">x</span> it is <span class="m">x</span> ≥ 0; for 1/<span class="m">x</span> every <span class="m">x</span> ≠ 0); the set of outputs is the <b>range</b>. The <b>graph</b> of <span class="m">f</span> is all points (<span class="m">x</span>, <span class="m">f</span>(<span class="m">x</span>)).</p>
+  <p>Functions can be combined: if <span class="m">f</span>(<span class="m">x</span>) = 2<span class="m">x</span> and <span class="m">g</span>(<span class="m">x</span>) = <span class="m">x</span> + 3, the <b>composition</b> <span class="m">f</span>(<span class="m">g</span>(<span class="m">x</span>)) = 2(<span class="m">x</span> + 3) applies <span class="m">g</span> first, then <span class="m">f</span>; <span class="m">g</span>(<span class="m">f</span>(<span class="m">x</span>)) = 2<span class="m">x</span> + 3 is different. An <b>inverse</b> function undoes another: the inverse of <span class="m">f</span>(<span class="m">x</span>) = 2<span class="m">x</span> + 3 is found by solving <span class="m">y</span> = 2<span class="m">x</span> + 3 for <span class="m">x</span>: <span class="m">x</span> = (<span class="m">y</span> − 3)/2.</p>
+
+  <h3>9.3 Straight lines: slope and intercept</h3>
+  <div class="eq"><span class="m">y</span> = <span class="m">mx</span> + <span class="m">b</span></div>
+  <p><span class="m">b</span> is the <b>intercept</b>, the value of <span class="m">y</span> where the line crosses the <span class="m">y</span>-axis (at <span class="m">x</span> = 0). <span class="m">m</span> is the <b>slope</b> (gradient): how much <span class="m">y</span> changes when <span class="m">x</span> increases by 1. Between any two points on the line:</p>
+  <div class="eq"><span class="m">m</span> = <span class="frac"><span>change in <span class="m">y</span></span><span>change in <span class="m">x</span></span></span> = <span class="frac"><span><span class="m">y</span><sub>2</sub> − <span class="m">y</span><sub>1</sub></span><span><span class="m">x</span><sub>2</sub> − <span class="m">x</span><sub>1</sub></span></span> &nbsp; ("rise over run")</div>
+  <figure>
+    <svg class="d" viewBox="0 0 900 290" role="img" aria-label="Coordinate plane with the line y equals 2x plus 1. The intercept at (0, 1) is marked. Between the points (1, 3) and (3, 7) a right-angled step shows the run of 2 and the rise of 4, so the slope is 4 over 2 equals 2. A second, falling line y equals minus half x plus 4 is drawn dashed.">
+      {{LINES}}
+    </svg>
+    <figcaption><b>Figure 9.1 — Slope and intercept.</b> y = 2x + 1 rises 2 for every 1 to the right; a negative slope falls.</figcaption>
+  </figure>
+  <ul>
+    <li><span class="m">m</span> &gt; 0: the line rises; <span class="m">m</span> &lt; 0: it falls; <span class="m">m</span> = 0: horizontal. A vertical line <span class="m">x</span> = 4 has no slope (run is 0) and is not a function.</li>
+    <li>Parallel lines have equal slopes. Perpendicular lines have slopes whose product is −1 (2 and −1/2).</li>
+  </ul>
+  <div class="steps">
+    <p>Line through (1, 3) and (4, 12):</p>
+    <p><span class="m">m</span> = (12 − 3)/(4 − 1) = 9/3 = 3</p>
+    <p>Use one point to find <span class="m">b</span>: 3 = 3 × 1 + <span class="m">b</span> → <span class="m">b</span> = 0</p>
+    <p><span class="m">y</span> = 3<span class="m">x</span>. Check with (4, 12): 3 × 4 = 12 ✓</p>
+  </div>
+  <p>In applications, slope is a <b>rate</b>: a taxi fare 700 + 400<span class="m">d</span> has slope 400 HUF per km and intercept 700 HUF. Linear regression (Book 15, Chapter 19) finds the slope and intercept that best fit noisy data.</p>
+
+  <h3>9.4 Reading graphs</h3>
+  <ul>
+    <li><b>Zeros</b> (roots): where the graph crosses the <span class="m">x</span>-axis, <span class="m">f</span>(<span class="m">x</span>) = 0.</li>
+    <li><b>Increasing / decreasing</b>: rising or falling from left to right.</li>
+    <li><b>Maximum / minimum</b>: highest or lowest points (found with derivatives in Chapter 26).</li>
+    <li><b>Intersection</b> of two graphs: where <span class="m">f</span>(<span class="m">x</span>) = <span class="m">g</span>(<span class="m">x</span>), the solution of an equation (Chapter 10).</li>
+  </ul>
+
+  <h3>9.5 Transforming graphs</h3>
+  <table class="stack">
+    <tr><th>Change</th><th>Effect on the graph of f</th></tr>
+    <tr><td><span class="m">f</span>(<span class="m">x</span>) + <span class="m">c</span></td><td>moves up by <span class="m">c</span></td></tr>
+    <tr><td><span class="m">f</span>(<span class="m">x</span> − <span class="m">c</span>)</td><td>moves right by <span class="m">c</span> (note the minus)</td></tr>
+    <tr><td><span class="m">a</span>·<span class="m">f</span>(<span class="m">x</span>)</td><td>stretches vertically by <span class="m">a</span>; flips if <span class="m">a</span> &lt; 0</td></tr>
+    <tr><td><span class="m">f</span>(<span class="m">kx</span>)</td><td>squeezes horizontally by <span class="m">k</span></td></tr>
+  </table>
+  <p>The standardisation <span class="m">z</span> = (<span class="m">x</span> − <span class="m">μ</span>)/<span class="m">σ</span> used everywhere in statistics is exactly a shift by <span class="m">μ</span> followed by a squeeze by <span class="m">σ</span>.</p>
+
+  <div class="try"><b>Try it.</b> Slope of the line through (−2, 5) and (2, −3)? <i>Answer: (−3 − 5)/(2 − (−2)) = −8/4 = −2.</i></div>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Points are pairs (x, y); a function gives exactly one output per input; its graph is all (x, f(x)).</li>
+    <li>Lines y = mx + b: slope m = rise/run, intercept b; parallel lines share slopes, perpendicular slopes multiply to −1.</li>
+    <li>Composition applies one function after another; an inverse undoes a function.</li>
+    <li>f(x) + c shifts up, f(x − c) shifts right, a·f(x) stretches.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>For <span class="m">f</span>(<span class="m">x</span>) = 3 − 2<span class="m">x</span>, find <span class="m">f</span>(0), <span class="m">f</span>(4) and the <span class="m">x</span> with <span class="m">f</span>(<span class="m">x</span>) = 0.</li>
+    <li>Find the equation of the line through (2, −1) with slope 4.</li>
+    <li>A plant is 12 cm tall on day 3 and 20 cm on day 7, growing linearly. Find its height formula and its height on day 0.</li>
+    <li>If <span class="m">f</span>(<span class="m">x</span>) = <span class="m">x</span>² and <span class="m">g</span>(<span class="m">x</span>) = <span class="m">x</span> − 1, find <span class="m">f</span>(<span class="m">g</span>(3)) and <span class="m">g</span>(<span class="m">f</span>(3)).</li>
+    <li>Find the inverse of <span class="m">h</span>(<span class="m">x</span>) = (<span class="m">x</span> + 4)/3.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li><span class="m">f</span>(0) = 3; <span class="m">f</span>(4) = −5; 3 − 2<span class="m">x</span> = 0 → <span class="m">x</span> = 1.5.</li>
+    <li>−1 = 4 × 2 + <span class="m">b</span> → <span class="m">b</span> = −9; <span class="m">y</span> = 4<span class="m">x</span> − 9.</li>
+    <li>Slope (20 − 12)/(7 − 3) = 2 cm/day; 12 = 2 × 3 + <span class="m">b</span> → <span class="m">b</span> = 6. Height = 6 + 2<span class="m">t</span>; 6 cm on day 0.</li>
+    <li><span class="m">f</span>(<span class="m">g</span>(3)) = <span class="m">f</span>(2) = 4; <span class="m">g</span>(<span class="m">f</span>(3)) = <span class="m">g</span>(9) = 8.</li>
+    <li><span class="m">y</span> = (<span class="m">x</span> + 4)/3 → 3<span class="m">y</span> = <span class="m">x</span> + 4 → <span class="m">x</span> = 3<span class="m">y</span> − 4; inverse <span class="m">h</span><sup>−1</sup>(<span class="m">x</span>) = 3<span class="m">x</span> − 4.</li>
+  </ol></div>
+</div></section>

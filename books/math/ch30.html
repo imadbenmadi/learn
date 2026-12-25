@@ -1,0 +1,76 @@
+
+<!-- ================= CHAPTER 30 ================= -->
+<section class="chapter" id="ch30"><div class="wrap">
+  <span class="chno">Part VI · Advanced mathematics for data · Chapter 30</span>
+  <h2 class="ch">Linear systems, inverses and determinants</h2>
+  <p class="pre"><b>Read first:</b> Chapters 10 and 29.</p>
+  <p class="lead">Solving <span class="m">A</span><b>x</b> = <b>b</b> is the central computational problem of linear algebra: it fits regression models, solves circuits and balances supply chains. This chapter solves it with Gaussian elimination, introduces the inverse matrix and the determinant (and what each means geometrically), and explains rank: when a system has one, none, or infinitely many solutions.</p>
+
+  <h3>30.1 Gaussian elimination</h3>
+  <p>Elimination from Chapter 10, written on the <b>augmented matrix</b> [<span class="m">A</span> | <b>b</b>]. Allowed row operations (they do not change the solutions): swap rows, multiply a row by a non-zero number, add a multiple of one row to another.</p>
+  <div class="steps">
+    <p>2<span class="m">x</span> + <span class="m">y</span> = 5, <span class="m">x</span> + 3<span class="m">y</span> = 10 → [2 1 | 5 ; 1 3 | 10]</p>
+    <p>R2 ← R2 − ½R1: [2 1 | 5 ; 0 2.5 | 7.5]  (zero below the first pivot)</p>
+    <p>Back-substitute: 2.5<span class="m">y</span> = 7.5 → <span class="m">y</span> = 3; 2<span class="m">x</span> + 3 = 5 → <span class="m">x</span> = 1</p>
+  </div>
+  <p>For <span class="m">n</span> equations elimination takes about ⅔<span class="m">n</span>³ operations. Libraries (LAPACK, used by <code>numpy.linalg.solve</code>) also swap rows to put the largest available number in the pivot position ("partial pivoting") for numerical stability.</p>
+
+  <h3>30.2 The inverse matrix</h3>
+  <p>For a square matrix <span class="m">A</span>, the inverse <span class="m">A</span><sup>−1</sup> satisfies <span class="m">A</span><sup>−1</sup><span class="m">A</span> = <span class="m">AA</span><sup>−1</sup> = <span class="m">I</span>: it undoes the transformation. Then <span class="m">A</span><b>x</b> = <b>b</b> gives <b>x</b> = <span class="m">A</span><sup>−1</sup><b>b</b>, like dividing. For 2 × 2:</p>
+  <div class="eq">[<span class="m">a</span> <span class="m">b</span> ; <span class="m">c</span> <span class="m">d</span>]<sup>−1</sup> = <span class="frac"><span>1</span><span><span class="m">ad</span> − <span class="m">bc</span></span></span> [<span class="m">d</span> −<span class="m">b</span> ; −<span class="m">c</span> <span class="m">a</span>]</div>
+  <div class="steps">
+    <p><span class="m">A</span> = [2 1 ; 1 3]: <span class="m">ad</span> − <span class="m">bc</span> = 6 − 1 = 5 → <span class="m">A</span><sup>−1</sup> = (1/5)[3 −1 ; −1 2] = [0.6 −0.2 ; −0.2 0.4]</p>
+    <p><b>x</b> = <span class="m">A</span><sup>−1</sup>(5, 10) = (0.6 × 5 − 0.2 × 10, −0.2 × 5 + 0.4 × 10) = (1, 3) ✓</p>
+    <p>Check <span class="m">A</span><sup>−1</sup><span class="m">A</span>: row 1 · col 1 = 0.6 × 2 − 0.2 × 1 = 1; row 1 · col 2 = 0.6 × 1 − 0.2 × 3 = 0 ✓</p>
+  </div>
+  <p>In practice, never compute the inverse to solve a system: <code>solve(A, b)</code> is faster and more accurate than <code>inv(A) @ b</code>. The inverse is a concept more than a computation.</p>
+
+  <h3>30.3 The determinant</h3>
+  <p>The determinant det(<span class="m">A</span>) of a square matrix is the factor by which it scales areas (in 2-D) or volumes (in 3-D). For [2 1 ; 1 3] it is 5: the unit square becomes a parallelogram of area 5 (Figure 29.1). A negative determinant means the transformation also flips orientation (a mirror image).</p>
+  <ul>
+    <li>2 × 2: det [<span class="m">a</span> <span class="m">b</span> ; <span class="m">c</span> <span class="m">d</span>] = <span class="m">ad</span> − <span class="m">bc</span>.</li>
+    <li>det(<span class="m">AB</span>) = det(<span class="m">A</span>) det(<span class="m">B</span>): scaling factors multiply.</li>
+    <li><b>det(<span class="m">A</span>) = 0 ⇔ <span class="m">A</span> has no inverse</b> (it is <b>singular</b>): the transformation squashes space flat (area becomes 0), information is lost and cannot be undone. The system then has no solution or infinitely many.</li>
+  </ul>
+  <div class="steps">
+    <p>[1 2 ; 2 4]: det = 4 − 4 = 0. The second column is twice the first, so every output lies on one line. Singular.</p>
+  </div>
+  <p>The multivariate normal density contains det(Σ) of the covariance matrix: a measure of the "volume" of the data cloud.</p>
+
+  <h3>30.4 Linear independence and rank</h3>
+  <p>Vectors are <b>linearly independent</b> if none can be written as a combination of the others. The <b>rank</b> of a matrix is the number of independent columns (equal to the number of independent rows). An <span class="m">n</span> × <span class="m">n</span> matrix is invertible exactly when its rank is <span class="m">n</span> (full rank).</p>
+  <ul>
+    <li>In regression, a feature that is an exact combination of others (price in euros and the same price in forints; dummy variables for every category plus an intercept) makes <span class="m">X</span><sup>T</sup><span class="m">X</span> singular: the coefficients are not determined. Nearly dependent features make it nearly singular: perfect collinearity versus multicollinearity (Book 15 Chapter 20).</li>
+    <li>Low-rank matrices compress well: a ratings matrix of users × films is approximately low rank because tastes have few underlying factors; recommendation systems exploit this (Chapter 31, SVD).</li>
+  </ul>
+
+  <h3>30.5 Summary of outcomes</h3>
+  <table class="stack">
+    <tr><th>Situation</th><th>Solutions of <span class="m">A</span><b>x</b> = <b>b</b></th></tr>
+    <tr><td>Square, det ≠ 0 (full rank)</td><td>exactly one: <b>x</b> = <span class="m">A</span><sup>−1</sup><b>b</b></td></tr>
+    <tr><td>Square, det = 0</td><td>none or infinitely many</td></tr>
+    <tr><td>More equations than unknowns (tall <span class="m">A</span>, typical for data)</td><td>usually none exactly: use least squares (Chapter 37)</td></tr>
+    <tr><td>Fewer equations than unknowns (wide <span class="m">A</span>)</td><td>none or infinitely many: add a criterion (smallest norm, regularisation)</td></tr>
+  </table>
+
+  <div class="try"><b>Try it.</b> Is [3 6 ; 1 2] invertible? <i>Answer: det = 6 − 6 = 0, no.</i></div>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Gaussian elimination with row operations solves Ax = b in about ⅔n³ steps.</li>
+    <li>A<sup>−1</sup> undoes A; for 2 × 2, swap the diagonal, negate the off-diagonal, divide by ad − bc; in code use solve, not inv.</li>
+    <li>det(A) is the area/volume scale factor; det = 0 means singular, information lost.</li>
+    <li>Rank counts independent columns; dependent features break regression.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Solve by elimination: <span class="m">x</span> + 2<span class="m">y</span> = 8, 3<span class="m">x</span> − <span class="m">y</span> = 3.</li>
+    <li>Find the inverse of [4 7 ; 2 6] and check one entry of the product.</li>
+    <li>For which <span class="m">k</span> is [1 <span class="m">k</span> ; 2 6] singular?</li>
+    <li>A dataset has columns: intercept (all ones), "is_weekday" and "is_weekend". Why does linear regression fail?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>R2 − 3R1: −7<span class="m">y</span> = −21 → <span class="m">y</span> = 3, <span class="m">x</span> = 2.</li>
+    <li>det = 24 − 14 = 10; inverse = (1/10)[6 −7 ; −2 4] = [0.6 −0.7 ; −0.2 0.4]. Check: row 1 of A · column 1 of the inverse = 4 × 0.6 + 7 × (−0.2) = 1 ✓.</li>
+    <li>det = 6 − 2<span class="m">k</span> = 0 → <span class="m">k</span> = 3.</li>
+    <li>is_weekday + is_weekend = 1 = the intercept column: the columns are dependent, <span class="m">X</span><sup>T</sup><span class="m">X</span> is singular, so the coefficients are not unique. Drop one dummy.</li>
+  </ol></div>
+</div></section>

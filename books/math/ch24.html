@@ -1,0 +1,74 @@
+
+<!-- ================= CHAPTER 24 ================= -->
+<section class="chapter" id="ch24"><div class="wrap">
+  <span class="chno">Part V · Calculus · Chapter 24</span>
+  <h2 class="ch">Limits and continuity</h2>
+  <p class="pre"><b>Read first:</b> Chapters 9, 12 and 13.</p>
+  <p class="lead">Calculus is the mathematics of change, and it rests on one idea: the limit, the value a quantity approaches as something else gets closer and closer to a point. The derivative (Chapter 25) is a limit of slopes and the integral (Chapter 27) a limit of sums. This chapter explains limits informally but precisely, with tables of numbers rather than abstract definitions.</p>
+
+  <h3>24.1 The idea of a limit</h3>
+  <p>What happens to <span class="m">f</span>(<span class="m">x</span>) = (<span class="m">x</span>² − 1)/(<span class="m">x</span> − 1) near <span class="m">x</span> = 1? At <span class="m">x</span> = 1 itself the formula gives 0/0, which is undefined. But nearby:</p>
+  <table class="stack">
+    <tr><th><span class="m">x</span></th><td>0.9</td><td>0.99</td><td>0.999</td><td>1</td><td>1.001</td><td>1.01</td><td>1.1</td></tr>
+    <tr><th><span class="m">f</span>(<span class="m">x</span>)</th><td>1.9</td><td>1.99</td><td>1.999</td><td>undefined</td><td>2.001</td><td>2.01</td><td>2.1</td></tr>
+  </table>
+  <p>As <span class="m">x</span> approaches 1 from either side, <span class="m">f</span>(<span class="m">x</span>) approaches 2. We write:</p>
+  <div class="eq">lim<sub><span class="m">x</span>→1</sub> <span class="frac"><span><span class="m">x</span>² − 1</span><span><span class="m">x</span> − 1</span></span> = 2</div>
+  <p>Algebra explains it: <span class="m">x</span>² − 1 = (<span class="m">x</span> − 1)(<span class="m">x</span> + 1), so for <span class="m">x</span> ≠ 1 the fraction equals <span class="m">x</span> + 1, which approaches 2. The limit describes what happens <b>near</b> a point, not at it. The function value at the point may be different or may not exist.</p>
+  <p>Informal definition: lim<sub><span class="m">x</span>→<span class="m">a</span></sub> <span class="m">f</span>(<span class="m">x</span>) = <span class="m">L</span> means <span class="m">f</span>(<span class="m">x</span>) can be made as close to <span class="m">L</span> as wanted by taking <span class="m">x</span> close enough to <span class="m">a</span> (but not equal to it). The formal ε–δ definition makes "as close as wanted" precise; it is not needed for using calculus.</p>
+
+  <h3>24.2 Computing limits</h3>
+  <ol>
+    <li><b>Substitute</b>: if the formula gives a number at <span class="m">x</span> = <span class="m">a</span>, that is the limit for ordinary functions: lim<sub><span class="m">x</span>→3</sub> (<span class="m">x</span>² + 1) = 10.</li>
+    <li><b>Simplify a 0/0 form</b>: factorise and cancel, as above.</li>
+    <li><b>Limits at infinity</b>: divide by the highest power. lim<sub><span class="m">x</span>→∞</sub> (3<span class="m">x</span>² + 5)/(<span class="m">x</span>² − 2) = lim (3 + 5/<span class="m">x</span>²)/(1 − 2/<span class="m">x</span>²) = 3/1 = 3, since 5/<span class="m">x</span>² → 0.</li>
+  </ol>
+  <div class="steps">
+    <p>lim<sub><span class="m">h</span>→0</sub> ((3 + <span class="m">h</span>)² − 9)/<span class="m">h</span></p>
+    <p>= lim (9 + 6<span class="m">h</span> + <span class="m">h</span>² − 9)/<span class="m">h</span>  (expand)</p>
+    <p>= lim (6<span class="m">h</span> + <span class="m">h</span>²)/<span class="m">h</span> = lim (6 + <span class="m">h</span>)  (cancel <span class="m">h</span>, allowed since <span class="m">h</span> ≠ 0)</p>
+    <p>= 6  (now substitute <span class="m">h</span> = 0)</p>
+  </div>
+  <p>This particular limit is the slope of <span class="m">x</span>² at <span class="m">x</span> = 3; Chapter 25 explains why.</p>
+
+  <h3>24.3 Important limits</h3>
+  <ul>
+    <li>lim<sub><span class="m">x</span>→∞</sub> 1/<span class="m">x</span> = 0; lim<sub><span class="m">x</span>→0⁺</sub> 1/<span class="m">x</span> = +∞ (grows without bound; the + means from the right).</li>
+    <li>lim<sub><span class="m">n</span>→∞</sub> (1 + 1/<span class="m">n</span>)<sup><span class="m">n</span></sup> = <span class="m">e</span> (Chapter 13).</li>
+    <li>lim<sub><span class="m">x</span>→0</sub> sin <span class="m">x</span>/<span class="m">x</span> = 1 (with <span class="m">x</span> in radians): for small angles, sin <span class="m">x</span> ≈ <span class="m">x</span>. sin 0.01 = 0.0099998.</li>
+    <li>Exponentials beat powers, powers beat logs: <span class="m">x</span>¹⁰⁰/<span class="m">e<sup>x</sup></span> → 0 and ln <span class="m">x</span>/<span class="m">x</span> → 0 as <span class="m">x</span> → ∞. This is the ordering behind Big-O classes (log n &lt; n &lt; n² &lt; 2ⁿ).</li>
+  </ul>
+
+  <h3>24.4 One-sided limits and jumps</h3>
+  <p>A shipping fee of 1,500 HUF below 10,000 HUF and 0 from 10,000 HUF jumps at 10,000: approaching from the left the fee tends to 1,500, from the right it is 0. The two one-sided limits differ, so the limit at 10,000 does not exist.</p>
+
+  <h3>24.5 Continuity</h3>
+  <p>A function is <b>continuous</b> at <span class="m">a</span> if its graph has no break there: the limit exists and equals <span class="m">f</span>(<span class="m">a</span>). Polynomials, exponentials, sin and cos are continuous everywhere; 1/<span class="m">x</span> is continuous except at 0; the shipping fee jumps. The <b>intermediate value theorem</b> says a continuous function that is negative at one point and positive at another must be zero somewhere in between; the bisection method (Chapter 35) relies on it.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 230" role="img" aria-label="Three graphs. First: a smooth continuous curve. Second: a step function that jumps from 1500 to 0 at x equals 10000, with an open circle and a filled circle at the jump. Third: the curve y equals x plus 1 with a hole at x equals 1, showing a limit of 2 that exists although the function is undefined there.">
+      {{LIMITS}}
+    </svg>
+    <figcaption><b>Figure 24.1 — Continuous, a jump, and a hole.</b> The hole still has a limit; the jump does not.</figcaption>
+  </figure>
+
+  <div class="try"><b>Try it.</b> lim<sub><span class="m">x</span>→2</sub> (<span class="m">x</span>² − 4)/(<span class="m">x</span> − 2)? <i>Answer: (x − 2)(x + 2)/(x − 2) = x + 2 → 4.</i></div>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>A limit is the value approached near a point, regardless of the value at the point.</li>
+    <li>Compute by substitution, by simplifying 0/0 forms, or by dividing by the highest power at infinity.</li>
+    <li>Key limits: 1/x → 0, (1 + 1/n)<sup>n</sup> → e, sin x/x → 1; exponentials outgrow powers, powers outgrow logs.</li>
+    <li>Continuous means no break: the limit equals the value.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>lim<sub><span class="m">x</span>→−3</sub> (<span class="m">x</span>² + 5<span class="m">x</span> + 6)/(<span class="m">x</span> + 3).</li>
+    <li>lim<sub><span class="m">x</span>→∞</sub> (2<span class="m">x</span>³ − <span class="m">x</span>)/(5<span class="m">x</span>³ + 4).</li>
+    <li>lim<sub><span class="m">h</span>→0</sub> ((2 + <span class="m">h</span>)³ − 8)/<span class="m">h</span>.</li>
+    <li>Use a calculator to guess lim<sub><span class="m">x</span>→0</sub> (<span class="m">e<sup>x</sup></span> − 1)/<span class="m">x</span> with <span class="m">x</span> = 0.1, 0.01, 0.001.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>(<span class="m">x</span> + 2)(<span class="m">x</span> + 3)/(<span class="m">x</span> + 3) = <span class="m">x</span> + 2 → −1.</li>
+    <li>Divide by <span class="m">x</span>³: (2 − 1/<span class="m">x</span>²)/(5 + 4/<span class="m">x</span>³) → 2/5.</li>
+    <li>(8 + 12<span class="m">h</span> + 6<span class="m">h</span>² + <span class="m">h</span>³ − 8)/<span class="m">h</span> = 12 + 6<span class="m">h</span> + <span class="m">h</span>² → 12.</li>
+    <li>1.0517, 1.0050, 1.0005 → the limit is 1 (which is why <span class="m">e<sup>x</sup></span> is its own derivative).</li>
+  </ol></div>
+</div></section>

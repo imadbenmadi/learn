@@ -1,0 +1,96 @@
+
+<!-- ================= CHAPTER 20 ================= -->
+<section class="chapter" id="ch20"><div class="wrap">
+  <span class="chno">Part IV · Geometry and trigonometry · Chapter 20</span>
+  <h2 class="ch">Circles and π</h2>
+  <p class="pre"><b>Read first:</b> Chapter 19.</p>
+  <p class="lead">A circle is the set of all points at the same distance from a centre. Every circle, from a coin to a planet's orbit, has the same ratio between its circumference and its diameter: the number π. This chapter explains where π comes from, computes it the way Archimedes did, derives the area formula, and introduces the equation of a circle.</p>
+
+  <h3>20.1 Parts of a circle</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 260" role="img" aria-label="A circle with centre O. Labelled parts: the radius r from the centre to the edge; the diameter d through the centre, equal to 2r; the circumference, the distance around; a chord connecting two points on the circle; an arc, part of the circumference; and a sector, a pizza-slice region with angle theta at the centre.">
+      {{CIRCLEPARTS}}
+    </svg>
+    <figcaption><b>Figure 20.1 — Parts of a circle.</b></figcaption>
+  </figure>
+  <ul>
+    <li><b>Radius</b> <span class="m">r</span>: centre to edge. <b>Diameter</b> <span class="m">d</span> = 2<span class="m">r</span>: edge to edge through the centre.</li>
+    <li><b>Circumference</b> <span class="m">C</span>: the length all the way around.</li>
+    <li><b>Arc</b>: part of the circumference. <b>Sector</b>: the "pizza slice" between two radii. <b>Chord</b>: a straight line between two points on the circle.</li>
+  </ul>
+
+  <h3>20.2 What π is</h3>
+  <p>Wrap a string around a can and measure it, then measure the can's diameter: the string is always a little more than three diameters. For every circle, large or small, the ratio is the same number (circles are all similar, Chapter 19):</p>
+  <div class="eq"><span class="m">π</span> = <span class="frac"><span>circumference</span><span>diameter</span></span> = 3.141 592 653 589 79…, &nbsp; so &nbsp; <span class="m">C</span> = <span class="m">πd</span> = 2<span class="m">πr</span></div>
+  <p>π is irrational: its decimals never end or repeat. 22/7 ≈ 3.1429 and 3.14 are approximations; code uses <code>Math.PI</code> or <code>math.pi</code>.</p>
+  <p>Archimedes (about 250 BC) trapped π between the perimeters of regular polygons drawn inside and outside a circle. With 96 sides he proved 3.1408 &lt; π &lt; 3.1429. The lab repeats his doubling procedure for a circle of radius 1, where half the perimeter approximates π:</p>
+  {{F:pi_lab}}
+  <figure>
+    <svg class="d" viewBox="0 0 900 230" role="img" aria-label="Three circles, each with a regular polygon drawn inside and another outside: hexagons, 12-gons and 24-gons. As the number of sides grows the polygons hug the circle more tightly.">
+      {{ARCHI}}
+    </svg>
+    <figcaption><b>Figure 20.2 — Archimedes' squeeze.</b> More sides, tighter bounds on π.</figcaption>
+  </figure>
+
+  <h3>20.3 Area of a circle</h3>
+  <div class="eq"><span class="m">A</span> = <span class="m">πr</span>²</div>
+  <p><b>Why.</b> Cut the circle into many thin sectors and lay them alternately point up and point down. They form a shape close to a rectangle whose height is the radius <span class="m">r</span> and whose length is half the circumference, <span class="m">πr</span>. Its area is <span class="m">r</span> × <span class="m">πr</span> = <span class="m">πr</span>². The more sectors, the closer to an exact rectangle; this "slice into infinitely many pieces" argument is the idea of integration (Chapter 27).</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 200" role="img" aria-label="Left: a circle cut into 16 sectors like a pizza. Right: the same 16 sectors laid side by side alternately pointing up and down, forming an almost rectangular shape of height r and length pi times r.">
+      {{UNROLL}}
+    </svg>
+    <figcaption><b>Figure 20.3 — Unrolling a circle.</b> Sectors rearranged into a near-rectangle r high and πr long.</figcaption>
+  </figure>
+  <div class="steps">
+    <p>A pizza of diameter 32 cm vs two pizzas of 22 cm: which has more?</p>
+    <p>32 cm: <span class="m">r</span> = 16, <span class="m">A</span> = π × 256 ≈ 804 cm²</p>
+    <p>Two 22 cm: <span class="m">r</span> = 11, 2 × π × 121 ≈ 760 cm². The single large pizza wins.</p>
+  </div>
+  <div class="warn"><b>Common mistake.</b> Using the diameter in πr². Halve the diameter first. And πr² means π × (r²), not (πr)².</div>
+
+  <h3>20.4 Arcs and sectors</h3>
+  <p>A sector with central angle θ (in degrees) is the fraction θ/360 of the full circle:</p>
+  <div class="eq">arc length = <span class="frac"><span><span class="m">θ</span></span><span>360</span></span> × 2<span class="m">πr</span>, &nbsp; sector area = <span class="frac"><span><span class="m">θ</span></span><span>360</span></span> × <span class="m">πr</span>²</div>
+  <p>A 45° slice of a 16 cm-radius pizza: area = 45/360 × 804 = 100.5 cm²; crust length = 45/360 × 2π × 16 = 12.6 cm. Pie charts use this: a category with 25 % of the total gets a 90° sector.</p>
+
+  <h3>20.5 Spheres and cylinders</h3>
+  <table class="stack">
+    <tr><th>Solid</th><th>Volume</th><th>Surface area</th></tr>
+    <tr><td>Cylinder, radius <span class="m">r</span>, height <span class="m">h</span></td><td><span class="m">πr</span>²<span class="m">h</span></td><td>2<span class="m">πr</span>² + 2<span class="m">πrh</span></td></tr>
+    <tr><td>Sphere, radius <span class="m">r</span></td><td>(4/3)<span class="m">πr</span>³</td><td>4<span class="m">πr</span>²</td></tr>
+    <tr><td>Cone</td><td>(1/3)<span class="m">πr</span>²<span class="m">h</span></td><td>—</td></tr>
+  </table>
+
+  <h3>20.6 The equation of a circle</h3>
+  <p>A point (<span class="m">x</span>, <span class="m">y</span>) lies on the circle of radius <span class="m">r</span> centred at the origin exactly when its distance to the origin is <span class="m">r</span>. By Pythagoras:</p>
+  <div class="eq"><span class="m">x</span>² + <span class="m">y</span>² = <span class="m">r</span>²; &nbsp; centred at (<span class="m">a</span>, <span class="m">b</span>): (<span class="m">x</span> − <span class="m">a</span>)² + (<span class="m">y</span> − <span class="m">b</span>)² = <span class="m">r</span>²</div>
+  <p>The circle with <span class="m">r</span> = 1 is the <b>unit circle</b>, the key to sine and cosine (Chapter 22). Points with <span class="m">x</span>² + <span class="m">y</span>² &lt; <span class="m">r</span>² are inside: a "within 5 km of the shop" filter in a map application is exactly this test (on a flat approximation).</p>
+  <div class="steps">
+    <p>Estimating π by random points: throw random points into the square from (0, 0) to (1, 1).</p>
+    <p>The fraction landing inside the quarter circle <span class="m">x</span>² + <span class="m">y</span>² ≤ 1 approaches its area, π/4.</p>
+    <p>So π ≈ 4 × (fraction inside): a first Monte Carlo method (Book 15 Chapter 26).</p>
+  </div>
+
+  <div class="try"><b>Try it.</b> Circumference and area of a circle with radius 10 cm? <i>Answer: 2π × 10 ≈ 62.83 cm; π × 100 ≈ 314.16 cm².</i></div>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>π = circumference/diameter ≈ 3.14159 for every circle; C = 2πr.</li>
+    <li>A = πr², seen by unrolling sectors into a rectangle r by πr.</li>
+    <li>Arc length and sector area: fraction θ/360 of the whole.</li>
+    <li>Circle equation x² + y² = r² follows from Pythagoras; r = 1 gives the unit circle.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>A wheel has diameter 70 cm. How far does a bicycle travel in 100 turns?</li>
+    <li>A circular garden has area 50 m². Find its radius.</li>
+    <li>Find the area of a 120° sector of a circle with radius 9 cm.</li>
+    <li>Is the point (3, 4) inside, on or outside the circle (<span class="m">x</span> − 1)² + (<span class="m">y</span> − 1)² = 16?</li>
+    <li>What happens to the area when the radius triples?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>One turn = π × 70 ≈ 219.9 cm; 100 turns ≈ 219.9 m.</li>
+    <li><span class="m">πr</span>² = 50 → <span class="m">r</span>² = 15.92 → <span class="m">r</span> ≈ 3.99 m.</li>
+    <li>120/360 × π × 81 = 27π ≈ 84.8 cm².</li>
+    <li>(3 − 1)² + (4 − 1)² = 4 + 9 = 13 &lt; 16 → inside.</li>
+    <li>It becomes 3² = 9 times larger.</li>
+  </ol></div>
+</div></section>

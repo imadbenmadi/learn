@@ -1,0 +1,90 @@
+
+<!-- ================= CHAPTER 25 ================= -->
+<section class="chapter" id="ch25"><div class="wrap">
+  <span class="chno">Part V · Calculus · Chapter 25</span>
+  <h2 class="ch">Derivatives</h2>
+  <p class="pre"><b>Read first:</b> Chapters 9 (slope), 13 and 24.</p>
+  <p class="lead">The derivative measures how fast a function changes at a single point: the speedometer reading rather than the average speed of a trip, the slope of a curve at one spot rather than between two. It is the most used idea in applied mathematics, from physics to the training of every neural network. This chapter defines it as a limit, computes it from scratch for x², and then derives the rules that make computing derivatives routine.</p>
+
+  <h3>25.1 From average rate to instantaneous rate</h3>
+  <p>A car's position is <span class="m">s</span>(<span class="m">t</span>) = <span class="m">t</span>² metres after <span class="m">t</span> seconds. Its average speed between <span class="m">t</span> = 3 and <span class="m">t</span> = 3 + <span class="m">h</span> is the slope of the line joining the two points on the graph (a <b>secant</b>):</p>
+  <div class="eq">average rate = <span class="frac"><span><span class="m">s</span>(3 + <span class="m">h</span>) − <span class="m">s</span>(3)</span><span><span class="m">h</span></span></span></div>
+  <p>Making the time interval smaller and smaller, the secant turns into the <b>tangent line</b>, which just touches the curve at <span class="m">t</span> = 3. The lab computes the slopes:</p>
+  {{F:derivative_lab}}
+  <p>The slopes approach 6: at <span class="m">t</span> = 3 the car is moving at exactly 6 m/s. (The last row drifts to 6.0005 because subtracting two nearly equal floating-point numbers loses precision, a numerical issue explained in Chapter 34; mathematically the limit is exactly 6, as computed by algebra in Chapter 24.)</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 280" role="img" aria-label="Graph of y equals x squared. At the point (3, 9) a tangent line touches the curve with slope 6. Several secant lines from (3, 9) to points further along the curve, at x equals 5, 4 and 3.5, get steeper less and less and approach the tangent as the second point moves closer.">
+      {{TANGENT}}
+    </svg>
+    <figcaption><b>Figure 25.1 — Secants approach the tangent.</b> The derivative is the slope of the tangent: 6 at x = 3 for y = x².</figcaption>
+  </figure>
+
+  <h3>25.2 Definition</h3>
+  <div class="eq"><span class="m">f</span>′(<span class="m">x</span>) = lim<sub><span class="m">h</span>→0</sub> <span class="frac"><span><span class="m">f</span>(<span class="m">x</span> + <span class="m">h</span>) − <span class="m">f</span>(<span class="m">x</span>)</span><span><span class="m">h</span></span></span></div>
+  <p>Notations: <span class="m">f</span>′(<span class="m">x</span>) ("f prime"), <span class="m">dy</span>/<span class="m">dx</span> ("dee y by dee x", a tiny change in <span class="m">y</span> over a tiny change in <span class="m">x</span>), <span class="m">d</span>/<span class="m">dx</span> [<span class="m">f</span>(<span class="m">x</span>)]. All mean the same.</p>
+  <div class="steps">
+    <p>Derivative of <span class="m">f</span>(<span class="m">x</span>) = <span class="m">x</span>² at any <span class="m">x</span>:</p>
+    <p><span class="m">f</span>(<span class="m">x</span> + <span class="m">h</span>) − <span class="m">f</span>(<span class="m">x</span>) = (<span class="m">x</span> + <span class="m">h</span>)² − <span class="m">x</span>² = <span class="m">x</span>² + 2<span class="m">xh</span> + <span class="m">h</span>² − <span class="m">x</span>² = 2<span class="m">xh</span> + <span class="m">h</span>²</p>
+    <p>Divide by <span class="m">h</span>: 2<span class="m">x</span> + <span class="m">h</span></p>
+    <p>Let <span class="m">h</span> → 0: <span class="m">f</span>′(<span class="m">x</span>) = 2<span class="m">x</span>. At <span class="m">x</span> = 3: 6 ✓</p>
+  </div>
+  <p>The derivative is itself a function: for each <span class="m">x</span> it gives the slope there. Where <span class="m">f</span>′ &gt; 0, <span class="m">f</span> is increasing; where <span class="m">f</span>′ &lt; 0, decreasing; where <span class="m">f</span>′ = 0, the tangent is flat (a possible maximum or minimum, Chapter 26).</p>
+
+  <h3>25.3 The basic rules</h3>
+  <table class="stack">
+    <tr><th>Function</th><th>Derivative</th><th>Note</th></tr>
+    <tr><td><span class="m">c</span> (constant)</td><td>0</td><td>a flat line has slope 0</td></tr>
+    <tr><td><span class="m">x<sup>n</sup></span></td><td><span class="m">n x</span><sup><span class="m">n</span>−1</sup></td><td>power rule: bring the power down, reduce it by 1; works for any real <span class="m">n</span></td></tr>
+    <tr><td><span class="m">e<sup>x</sup></span></td><td><span class="m">e<sup>x</sup></span></td><td>its own derivative (that is what makes <span class="m">e</span> special)</td></tr>
+    <tr><td>ln <span class="m">x</span></td><td>1/<span class="m">x</span></td><td>for <span class="m">x</span> &gt; 0</td></tr>
+    <tr><td>sin <span class="m">x</span></td><td>cos <span class="m">x</span></td><td><span class="m">x</span> in radians</td></tr>
+    <tr><td>cos <span class="m">x</span></td><td>−sin <span class="m">x</span></td><td></td></tr>
+  </table>
+  <div class="steps">
+    <p>Power rule examples: (<span class="m">x</span>³)′ = 3<span class="m">x</span>²; (<span class="m">x</span>)′ = 1; (√<span class="m">x</span>)′ = (<span class="m">x</span><sup>1/2</sup>)′ = ½<span class="m">x</span><sup>−1/2</sup> = 1/(2√<span class="m">x</span>); (1/<span class="m">x</span>)′ = (<span class="m">x</span><sup>−1</sup>)′ = −<span class="m">x</span><sup>−2</sup> = −1/<span class="m">x</span>²</p>
+  </div>
+
+  <h3>25.4 Combining functions</h3>
+  <ul>
+    <li><b>Sum and constant multiple</b>: (<span class="m">af</span> + <span class="m">bg</span>)′ = <span class="m">af</span>′ + <span class="m">bg</span>′. So (4<span class="m">x</span>³ − 5<span class="m">x</span> + 7)′ = 12<span class="m">x</span>² − 5.</li>
+    <li><b>Product rule</b>: (<span class="m">fg</span>)′ = <span class="m">f</span>′<span class="m">g</span> + <span class="m">fg</span>′. (<span class="m">x</span>² sin <span class="m">x</span>)′ = 2<span class="m">x</span> sin <span class="m">x</span> + <span class="m">x</span>² cos <span class="m">x</span>.</li>
+    <li><b>Quotient rule</b>: (<span class="m">f</span>/<span class="m">g</span>)′ = (<span class="m">f</span>′<span class="m">g</span> − <span class="m">fg</span>′)/<span class="m">g</span>².</li>
+    <li><b>Chain rule</b> (composition): (<span class="m">f</span>(<span class="m">g</span>(<span class="m">x</span>)))′ = <span class="m">f</span>′(<span class="m">g</span>(<span class="m">x</span>)) · <span class="m">g</span>′(<span class="m">x</span>): derivative of the outside, evaluated at the inside, times the derivative of the inside.</li>
+  </ul>
+  <div class="steps">
+    <p>Chain rule: <span class="m">y</span> = (3<span class="m">x</span> + 1)<sup>5</sup>. Outside: <span class="m">u</span><sup>5</sup> with <span class="m">u</span> = 3<span class="m">x</span> + 1; inside derivative 3</p>
+    <p><span class="m">y</span>′ = 5(3<span class="m">x</span> + 1)<sup>4</sup> × 3 = 15(3<span class="m">x</span> + 1)<sup>4</sup></p>
+    <p><span class="m">y</span> = <span class="m">e</span><sup>−<span class="m">x</span>²/2</sup> (the shape of the normal distribution): <span class="m">y</span>′ = <span class="m">e</span><sup>−<span class="m">x</span>²/2</sup> × (−<span class="m">x</span>) = −<span class="m">x e</span><sup>−<span class="m">x</span>²/2</sup></p>
+    <p><span class="m">y</span> = ln(1 + <span class="m">e<sup>x</sup></span>): <span class="m">y</span>′ = <span class="m">e<sup>x</sup></span>/(1 + <span class="m">e<sup>x</sup></span>), which is the sigmoid function (Chapter 39)</p>
+  </div>
+  <p>In Leibniz notation the chain rule looks like cancelling fractions: <span class="m">dy</span>/<span class="m">dx</span> = (<span class="m">dy</span>/<span class="m">du</span>)(<span class="m">du</span>/<span class="m">dx</span>). Neural network training (backpropagation) is the chain rule applied through many layers (Chapter 28).</p>
+
+  <h3>25.5 Second derivative</h3>
+  <p>The derivative of the derivative, <span class="m">f</span>″(<span class="m">x</span>), measures how the slope changes: <b>curvature</b>. Position → velocity (first derivative) → acceleration (second). <span class="m">f</span>″ &gt; 0: the graph bends upwards like a cup (convex); <span class="m">f</span>″ &lt; 0: bends downwards like a cap. For <span class="m">x</span>², <span class="m">f</span>″ = 2 everywhere.</p>
+
+  <h3>25.6 Linear approximation and Taylor series</h3>
+  <p>Near a point <span class="m">a</span>, a function is close to its tangent line: <span class="m">f</span>(<span class="m">a</span> + <span class="m">h</span>) ≈ <span class="m">f</span>(<span class="m">a</span>) + <span class="m">f</span>′(<span class="m">a</span>)<span class="m">h</span>. √4.1 ≈ 2 + (1/4)(0.1) = 2.025 (exact 2.0248). Adding curvature terms gives the <b>Taylor series</b>:</p>
+  <div class="eq"><span class="m">f</span>(<span class="m">a</span> + <span class="m">h</span>) = <span class="m">f</span>(<span class="m">a</span>) + <span class="m">f</span>′(<span class="m">a</span>)<span class="m">h</span> + <span class="frac"><span><span class="m">f</span>″(<span class="m">a</span>)</span><span>2!</span></span><span class="m">h</span>² + <span class="frac"><span><span class="m">f</span>‴(<span class="m">a</span>)</span><span>3!</span></span><span class="m">h</span>³ + …</div>
+  <p>For <span class="m">e<sup>x</sup></span> at 0 every derivative is 1, giving <span class="m">e<sup>x</sup></span> = 1 + <span class="m">x</span> + <span class="m">x</span>²/2 + <span class="m">x</span>³/6 + …. Libraries compute exp, sin and cos with series like this. Newton's method (Chapter 35) and the delta method in statistics use the linear approximation.</p>
+
+  <div class="try"><b>Try it.</b> Differentiate <span class="m">f</span>(<span class="m">x</span>) = 2<span class="m">x</span>⁴ − 3<span class="m">x</span>² + <span class="m">x</span> − 9. <i>Answer: 8x³ − 6x + 1.</i></div>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>f′(x) = lim (f(x + h) − f(x))/h: the slope of the tangent, the instantaneous rate of change.</li>
+    <li>Rules: (x<sup>n</sup>)′ = nx<sup>n−1</sup>, (e<sup>x</sup>)′ = e<sup>x</sup>, (ln x)′ = 1/x, (sin x)′ = cos x, (cos x)′ = −sin x.</li>
+    <li>Sum, product, quotient and chain rules combine them; the chain rule is backpropagation.</li>
+    <li>f″ measures curvature; Taylor series approximate functions near a point.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Use the definition to find the derivative of <span class="m">f</span>(<span class="m">x</span>) = 3<span class="m">x</span> + 2. Why is the answer obvious?</li>
+    <li>Differentiate (a) 5<span class="m">x</span>³ − 2/<span class="m">x</span>, (b) <span class="m">x</span> <span class="m">e<sup>x</sup></span>, (c) sin(2<span class="m">x</span>), (d) ln(<span class="m">x</span>² + 1).</li>
+    <li>The cost of producing <span class="m">q</span> units is <span class="m">C</span>(<span class="m">q</span>) = 500 + 20<span class="m">q</span> + 0.1<span class="m">q</span>². Find the marginal cost <span class="m">C</span>′(<span class="m">q</span>) at <span class="m">q</span> = 100 and interpret it.</li>
+    <li>Find the equation of the tangent to <span class="m">y</span> = <span class="m">x</span>³ at <span class="m">x</span> = 2.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>(3(<span class="m">x</span> + <span class="m">h</span>) + 2 − 3<span class="m">x</span> − 2)/<span class="m">h</span> = 3<span class="m">h</span>/<span class="m">h</span> = 3. A straight line has the same slope everywhere.</li>
+    <li>(a) 15<span class="m">x</span>² + 2/<span class="m">x</span>²; (b) <span class="m">e<sup>x</sup></span> + <span class="m">x e<sup>x</sup></span> = (1 + <span class="m">x</span>)<span class="m">e<sup>x</sup></span>; (c) 2 cos(2<span class="m">x</span>); (d) 2<span class="m">x</span>/(<span class="m">x</span>² + 1).</li>
+    <li><span class="m">C</span>′(<span class="m">q</span>) = 20 + 0.2<span class="m">q</span>; at 100: 40. Producing the 101st unit costs about 40.</li>
+    <li>Point (2, 8); slope 3 × 4 = 12; <span class="m">y</span> − 8 = 12(<span class="m">x</span> − 2) → <span class="m">y</span> = 12<span class="m">x</span> − 16.</li>
+  </ol></div>
+</div></section>

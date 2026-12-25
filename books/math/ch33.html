@@ -1,0 +1,63 @@
+
+<!-- ================= CHAPTER 33 ================= -->
+<section class="chapter" id="ch33"><div class="wrap">
+  <span class="chno">Part VI · Advanced mathematics for data · Chapter 33</span>
+  <h2 class="ch">Complex numbers and Euler's formula</h2>
+  <p class="pre"><b>Read first:</b> Chapters 11, 22 and 25.</p>
+  <p class="lead">The equation <span class="m">x</span>² = −1 has no real solution. Inventing a number <span class="m">i</span> with <span class="m">i</span>² = −1 turns out to be enormously useful: it completes the quadratic formula, turns rotations into multiplications, and through Euler's formula connects exponentials with sine and cosine. Complex numbers are the language of signal processing (the Fourier transform), electrical engineering, quantum computing and the eigenvalues of rotation matrices.</p>
+
+  <h3>33.1 The imaginary unit</h3>
+  <p>Define <span class="m">i</span> by <span class="m">i</span>² = −1. A <b>complex number</b> is <span class="m">z</span> = <span class="m">a</span> + <span class="m">bi</span> with real numbers <span class="m">a</span> (the real part) and <span class="m">b</span> (the imaginary part). "Imaginary" is a historical name; these numbers are as legitimate as negative numbers, which were also once called absurd.</p>
+  <div class="steps">
+    <p>Add: (3 + 2<span class="m">i</span>) + (1 − 5<span class="m">i</span>) = 4 − 3<span class="m">i</span></p>
+    <p>Multiply (expand and use <span class="m">i</span>² = −1): (3 + 2<span class="m">i</span>)(1 − 5<span class="m">i</span>) = 3 − 15<span class="m">i</span> + 2<span class="m">i</span> − 10<span class="m">i</span>² = 3 − 13<span class="m">i</span> + 10 = 13 − 13<span class="m">i</span></p>
+    <p>Quadratic with <span class="m">D</span> &lt; 0: <span class="m">x</span>² + 2<span class="m">x</span> + 5 = 0 → <span class="m">x</span> = (−2 ± √(−16))/2 = (−2 ± 4<span class="m">i</span>)/2 = −1 ± 2<span class="m">i</span></p>
+  </div>
+  <p>The <b>conjugate</b> of <span class="m">a</span> + <span class="m">bi</span> is <span class="m">a</span> − <span class="m">bi</span>; their product <span class="m">a</span>² + <span class="m">b</span>² is real, which is how complex numbers are divided. In Python: <code>z = 3 + 2j</code>.</p>
+
+  <h3>33.2 The complex plane</h3>
+  <p>Plot <span class="m">a</span> + <span class="m">bi</span> as the point (<span class="m">a</span>, <span class="m">b</span>). Its distance from 0 is the <b>modulus</b> |<span class="m">z</span>| = √(<span class="m">a</span>² + <span class="m">b</span>²), and its angle with the positive real axis is the <b>argument</b> θ. So every complex number is also <span class="m">r</span>(cos θ + <span class="m">i</span> sin θ), its <b>polar form</b> (Chapter 22).</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 270" role="img" aria-label="The complex plane with real axis horizontal and imaginary axis vertical. The point z equals 3 plus 2i is plotted with an arrow from the origin of length r and angle theta. The unit circle is drawn, with i at the top, minus 1 on the left. Multiplying by i rotates the arrow by 90 degrees, shown as a second arrow at minus 2 plus 3i.">
+      {{COMPLEX}}
+    </svg>
+    <figcaption><b>Figure 33.1 — Complex numbers as points and arrows.</b> Multiplying by i turns an arrow by 90°.</figcaption>
+  </figure>
+  <p><b>Multiplication multiplies the lengths and adds the angles.</b> Multiplying by <span class="m">i</span> (length 1, angle 90°) rotates by 90°: <span class="m">i</span>(3 + 2<span class="m">i</span>) = 3<span class="m">i</span> + 2<span class="m">i</span>² = −2 + 3<span class="m">i</span>. Multiplying by <span class="m">i</span> twice rotates by 180°, which is multiplying by −1: that is the geometric meaning of <span class="m">i</span>² = −1.</p>
+
+  <h3>33.3 Euler's formula</h3>
+  <div class="eq"><span class="m">e</span><sup><span class="m">iθ</span></sup> = cos <span class="m">θ</span> + <span class="m">i</span> sin <span class="m">θ</span></div>
+  <p>Why it is plausible: substitute <span class="m">iθ</span> into the series <span class="m">e<sup>x</sup></span> = 1 + <span class="m">x</span> + <span class="m">x</span>²/2! + <span class="m">x</span>³/3! + … (Chapter 25). The powers of <span class="m">i</span> cycle through <span class="m">i</span>, −1, −<span class="m">i</span>, 1, so the real terms are 1 − θ²/2! + θ⁴/4! − …, the series for cos θ, and the imaginary terms θ − θ³/3! + …, the series for sin θ.</p>
+  <ul>
+    <li>As θ increases, <span class="m">e<sup>iθ</sup></span> walks around the unit circle: exponentials with imaginary exponents are rotations.</li>
+    <li>With θ = π: <span class="m">e<sup>iπ</sup></span> + 1 = 0, linking five fundamental constants.</li>
+    <li>Polar form becomes <span class="m">z</span> = <span class="m">re<sup>iθ</sup></span>, and multiplication <span class="m">r</span><sub>1</sub><span class="m">e</span><sup><span class="m">i</span>θ<sub>1</sub></sup> · <span class="m">r</span><sub>2</sub><span class="m">e</span><sup><span class="m">i</span>θ<sub>2</sub></sup> = <span class="m">r</span><sub>1</sub><span class="m">r</span><sub>2</sub><span class="m">e</span><sup><span class="m">i</span>(θ<sub>1</sub> + θ<sub>2</sub>)</sup> visibly multiplies lengths and adds angles (power rule, Chapter 5).</li>
+  </ul>
+
+  <h3>33.4 Where complex numbers are used</h3>
+  <ul>
+    <li><b>Fourier transform</b>: any signal is a sum of waves <span class="m">e</span><sup>2π<span class="m">ift</span></sup> of different frequencies <span class="m">f</span>; the FFT computes this in O(<span class="m">n</span> log <span class="m">n</span>) and underlies audio, image compression (JPEG uses a related cosine transform), and fast multiplication of large numbers.</li>
+    <li><b>Eigenvalues</b>: the rotation matrix has no real eigenvectors (every direction turns), but has complex eigenvalues <span class="m">e</span><sup>±<span class="m">iθ</span></sup>. Oscillating systems show complex eigenvalues.</li>
+    <li><b>Electrical engineering</b>: alternating currents as rotating arrows (phasors).</li>
+    <li><b>Quantum computing</b>: states are vectors of complex numbers.</li>
+  </ul>
+
+  <div class="try"><b>Try it.</b> Compute <span class="m">i</span>³ and <span class="m">i</span>⁴. <i>Answer: i³ = i² · i = −i; i⁴ = (i²)² = 1.</i></div>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>i² = −1; complex numbers a + bi add and multiply with ordinary algebra.</li>
+    <li>In the plane: modulus √(a² + b²) and argument θ; multiplication multiplies lengths and adds angles.</li>
+    <li>Euler: e<sup>iθ</sup> = cos θ + i sin θ, from the exponential series; e<sup>iπ</sup> + 1 = 0.</li>
+    <li>Used in Fourier analysis, oscillations, electrical engineering and quantum computing.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Compute (2 − <span class="m">i</span>)(4 + 3<span class="m">i</span>) and |3 − 4<span class="m">i</span>|.</li>
+    <li>Solve <span class="m">x</span>² − 4<span class="m">x</span> + 13 = 0.</li>
+    <li>Write 1 + <span class="m">i</span> in polar form and compute (1 + <span class="m">i</span>)<sup>8</sup> using it.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>8 + 6<span class="m">i</span> − 4<span class="m">i</span> − 3<span class="m">i</span>² = 11 + 2<span class="m">i</span>; √(9 + 16) = 5.</li>
+    <li><span class="m">x</span> = (4 ± √(16 − 52))/2 = (4 ± 6<span class="m">i</span>)/2 = 2 ± 3<span class="m">i</span>.</li>
+    <li>|1 + <span class="m">i</span>| = √2, angle 45° = π/4: √2 <span class="m">e</span><sup><span class="m">i</span>π/4</sup>. Eighth power: (√2)<sup>8</sup> <span class="m">e</span><sup><span class="m">i</span>2π</sup> = 16 × 1 = 16.</li>
+  </ol></div>
+</div></section>

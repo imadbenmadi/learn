@@ -1,0 +1,68 @@
+
+<!-- ================= CHAPTER 32 ================= -->
+<section class="chapter" id="ch32"><div class="wrap">
+  <span class="chno">Part VI · Advanced mathematics for data · Chapter 32</span>
+  <h2 class="ch">Optimisation and gradient descent</h2>
+  <p class="pre"><b>Read first:</b> Chapters 26 and 28.</p>
+  <p class="lead">Training a model means finding the parameters that minimise a loss. Chapter 26 solved small problems by setting a derivative to zero; with thousands or billions of parameters this is replaced by iterative methods that walk downhill. This chapter covers convexity (when a minimum is guaranteed to be the best one), gradient descent and its stochastic version, Newton's method, constraints with Lagrange multipliers, and regularisation.</p>
+
+  <h3>32.1 Convex functions</h3>
+  <p>A function is <b>convex</b> if the straight line between any two points of its graph lies on or above the graph: a single bowl, no bumps. For one variable this means <span class="m">f</span>″ ≥ 0. Convex functions have no false minima: any point with zero gradient is the global minimum.</p>
+  <ul>
+    <li>Convex: <span class="m">x</span>², |<span class="m">x</span>|, <span class="m">e<sup>x</sup></span>, the squared error of linear regression, the log loss of logistic regression.</li>
+    <li>Not convex: neural network losses, which have many valleys and saddle points. Gradient descent still works well in practice, but only a good local minimum is guaranteed.</li>
+  </ul>
+  <figure>
+    <svg class="d" viewBox="0 0 900 230" role="img" aria-label="Left: a convex bowl with a chord between two points lying above the curve and one global minimum. Right: a bumpy non-convex curve with two local minima and a local maximum; a ball rolling downhill from the left ends in the shallower local minimum instead of the global one.">
+      {{CONVEX}}
+    </svg>
+    <figcaption><b>Figure 32.1 — Convex versus non-convex.</b> Downhill always finds the best point only in the convex case.</figcaption>
+  </figure>
+
+  <h3>32.2 Gradient descent in practice</h3>
+  <p>Gradient descent (Chapter 28) repeats <b>w</b> ← <b>w</b> − <span class="m">η</span>∇<span class="m">L</span>(<b>w</b>). Practical points:</p>
+  <ul>
+    <li><b>Learning rate</b>: for the quadratic <span class="m">L</span> = ½<span class="m">a w</span>², each step multiplies <span class="m">w</span> by (1 − <span class="m">ηa</span>), so it converges only if 0 &lt; <span class="m">η</span> &lt; 2/<span class="m">a</span>. In the Chapter 28 lab the <span class="m">y</span> direction had <span class="m">a</span> = 4, so <span class="m">η</span> must be below 0.5; <span class="m">η</span> = 0.55 diverged.</li>
+    <li><b>Ill-conditioning</b>: when one direction is much steeper than another (a long narrow valley), a learning rate safe for the steep direction crawls along the flat one. Standardising features rounds the valley; momentum and adaptive methods (Adam) compensate.</li>
+    <li><b>Stopping</b>: when the gradient is tiny or the loss stops improving on validation data.</li>
+  </ul>
+
+  <h3>32.3 Stochastic gradient descent</h3>
+  <p>A loss averaged over <span class="m">n</span> data points, <span class="m">L</span> = (1/<span class="m">n</span>) Σ ℓ<sub><span class="m">i</span></sub>(<b>w</b>), has a gradient that is an average too. With millions of points, computing it exactly for every step is wasteful. <b>Stochastic gradient descent</b> (SGD) estimates it from a random <b>mini-batch</b> of, say, 32–512 points. The estimate is noisy but unbiased (its average is the true gradient), and many cheap noisy steps beat few exact ones. The noise even helps escape poor regions of non-convex losses. This is the statistics of sampling (Book 15 Chapter 11) inside an optimiser: the gradient's standard error falls like 1/√(batch size).</p>
+
+  <h3>32.4 Newton's method for optimisation</h3>
+  <p>Gradient descent uses only the slope. Newton's method also uses the curvature: in one dimension, it jumps to the minimum of the local parabola, <span class="m">w</span> ← <span class="m">w</span> − <span class="m">f</span>′(<span class="m">w</span>)/<span class="m">f</span>″(<span class="m">w</span>). On a quadratic it lands exactly on the minimum in one step; near a minimum it doubles the number of correct digits each step (Chapter 35 shows the same behaviour for root finding). In many dimensions <span class="m">f</span>″ becomes the Hessian matrix of second derivatives, which is expensive for large models; quasi-Newton methods (L-BFGS) approximate it and are the default in scikit-learn's logistic regression.</p>
+
+  <h3>32.5 Constraints and Lagrange multipliers</h3>
+  <p>To maximise <span class="m">f</span>(<span class="m">x</span>, <span class="m">y</span>) subject to <span class="m">g</span>(<span class="m">x</span>, <span class="m">y</span>) = <span class="m">c</span>: at the best point, the contour of <span class="m">f</span> just touches the constraint curve, so their gradients are parallel: ∇<span class="m">f</span> = <span class="m">λ</span>∇<span class="m">g</span>.</p>
+  <div class="steps">
+    <p>Maximise the area <span class="m">xy</span> of a rectangle with perimeter 2<span class="m">x</span> + 2<span class="m">y</span> = 40</p>
+    <p>∇<span class="m">f</span> = (<span class="m">y</span>, <span class="m">x</span>), ∇<span class="m">g</span> = (2, 2): <span class="m">y</span> = 2<span class="m">λ</span>, <span class="m">x</span> = 2<span class="m">λ</span> → <span class="m">x</span> = <span class="m">y</span></p>
+    <p>4<span class="m">x</span> = 40 → <span class="m">x</span> = <span class="m">y</span> = 10: a square, area 100</p>
+  </div>
+  <p>The multiplier <span class="m">λ</span> measures how much the optimum improves per unit of relaxed constraint (a "shadow price"). Support vector machines and many economic models are solved this way.</p>
+
+  <h3>32.6 Regularisation as optimisation</h3>
+  <p>Adding a penalty to the loss, <span class="m">L</span>(<b>w</b>) + <span class="m">α</span>‖<b>w</b>‖² (ridge) or + <span class="m">α</span> Σ|<span class="m">w<sub>j</sub></span>| (lasso), discourages large weights and reduces overfitting (Book 15 Chapter 29). The ridge penalty adds 2<span class="m">α</span><b>w</b> to the gradient, pulling every weight towards zero at each step ("weight decay"). Geometrically it is a soft constraint that the weights stay inside a ball (ridge) or a diamond (lasso); the corners of the diamond are why lasso sets some weights exactly to zero.</p>
+
+  <div class="try"><b>Try it.</b> One Newton step for <span class="m">f</span>(<span class="m">w</span>) = (<span class="m">w</span> − 4)² from <span class="m">w</span> = 0? <i>Answer: f′ = −8, f″ = 2 → w = 0 − (−8)/2 = 4, the exact minimum.</i></div>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Convex losses have one global minimum; neural network losses are not convex.</li>
+    <li>Gradient descent needs a learning rate below 2/curvature; ill-conditioning slows it; scaling helps.</li>
+    <li>SGD uses noisy, unbiased mini-batch gradients; Newton uses curvature and converges very fast near the optimum.</li>
+    <li>Constraints: ∇f = λ∇g; regularisation penalties shrink weights.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Is <span class="m">f</span>(<span class="m">x</span>) = <span class="m">x</span>⁴ − <span class="m">x</span>² convex? Check <span class="m">f</span>″.</li>
+    <li>For <span class="m">L</span>(<span class="m">w</span>) = 5<span class="m">w</span>², which learning rates make gradient descent converge?</li>
+    <li>Use a Lagrange multiplier to minimise <span class="m">x</span>² + <span class="m">y</span>² subject to <span class="m">x</span> + <span class="m">y</span> = 4.</li>
+    <li>Why is the mini-batch gradient an unbiased estimate of the full gradient?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li><span class="m">f</span>″ = 12<span class="m">x</span>² − 2, negative for |<span class="m">x</span>| &lt; 0.41: not convex (two minima at ±0.71).</li>
+    <li><span class="m">L</span>′ = 10<span class="m">w</span>; update <span class="m">w</span>(1 − 10<span class="m">η</span>) converges if |1 − 10<span class="m">η</span>| &lt; 1 → 0 &lt; <span class="m">η</span> &lt; 0.2.</li>
+    <li>(2<span class="m">x</span>, 2<span class="m">y</span>) = <span class="m">λ</span>(1, 1) → <span class="m">x</span> = <span class="m">y</span> = 2; minimum value 8.</li>
+    <li>A random mini-batch is a random sample of the data points; the average of sampled gradients has expected value equal to the average over all points (linearity of expectation).</li>
+  </ol></div>
+</div></section>

@@ -1,0 +1,106 @@
+
+<!-- ================= CHAPTER 38 ================= -->
+<section class="chapter" id="ch38"><div class="wrap">
+  <span class="chno">Part VIII · From mathematics to statistics and data science · Chapter 38</span>
+  <h2 class="ch">The map: where each topic appears in statistics</h2>
+  <p class="pre"><b>Read first:</b> Parts I–VII. Read alongside Book 15 (Statistics and Probability) and Book 11 (AI and ML).</p>
+  <p class="lead">This chapter closes the gap between "maths" and "statistics". Each statistical formula is built from pieces of this book; once the pieces are recognised, formulas that looked like magic become sentences. The chapter walks through the main statistical ideas and names the mathematics inside each, with chapter references in both books, then lists which topics matter most for a data science degree.</p>
+
+  <figure>
+    <svg class="d" viewBox="0 0 900 380" role="img" aria-label="A two-column map. Left column, mathematics topics: fractions and percentages, powers and logarithms, sums and sigma, functions and graphs, geometry and distance, derivatives, integrals, vectors and matrices, eigenvectors, optimisation, numerical methods. Right column, statistics and data science topics: probability, mean and variance, distributions, likelihood and estimation, regression, PCA, machine learning training, confidence intervals. Lines connect each mathematics topic to the statistics topics that use it.">
+      {{MAPFIG}}
+    </svg>
+    <figcaption><b>Figure 38.1 — Mathematics → statistics.</b> Each line means "is built from".</figcaption>
+  </figure>
+
+  <h3>38.1 Describing data</h3>
+  <table class="stack">
+    <tr><th>Statistical idea</th><th>Formula</th><th>Mathematics inside</th></tr>
+    <tr><td>Mean</td><td><span class="m">x̄</span> = (1/<span class="m">n</span>) Σ <span class="m">x<sub>i</sub></span></td><td>Σ notation (Ch 14); minimises squared error (Ch 26)</td></tr>
+    <tr><td>Median</td><td>middle value</td><td>ordering (Ch 1); minimises absolute error (Ch 26)</td></tr>
+    <tr><td>Variance, SD</td><td><span class="m">s</span>² = Σ(<span class="m">x<sub>i</sub></span> − <span class="m">x̄</span>)²/(<span class="m">n</span> − 1)</td><td>squares (Ch 5), deviations sum to 0 (Ch 14), square root; a Pythagorean length (Ch 19)</td></tr>
+    <tr><td>z-score</td><td>(<span class="m">x</span> − <span class="m">x̄</span>)/<span class="m">s</span></td><td>shift and scale of a function (Ch 9)</td></tr>
+    <tr><td>Percent change, growth</td><td>(new − old)/old; CAGR</td><td>fractions, percentages, geometric mean (Ch 4, 15, 16)</td></tr>
+    <tr><td>Log transform</td><td>log <span class="m">x</span></td><td>logarithms turn ratios into differences (Ch 13)</td></tr>
+    <tr><td>Correlation</td><td><span class="m">r</span> = Σ(<span class="m">x</span> − <span class="m">x̄</span>)(<span class="m">y</span> − <span class="m">ȳ</span>)/√(…)</td><td>the cosine of the angle between centred data vectors (Ch 23)</td></tr>
+  </table>
+  <p>The last row deserves a sentence: if the deviations of <span class="m">x</span> and <span class="m">y</span> from their means are written as vectors, Pearson's correlation is exactly their cosine similarity. <span class="m">r</span> = 1 means the vectors point the same way, <span class="m">r</span> = 0 that they are perpendicular.</p>
+
+  <h3>38.2 Probability</h3>
+  <table class="stack">
+    <tr><th>Idea</th><th>Mathematics inside</th></tr>
+    <tr><td>Probability of equally likely outcomes</td><td>fractions and counting (Ch 3, 17)</td></tr>
+    <tr><td>Union, intersection, complement of events</td><td>sets and logic (Ch 18)</td></tr>
+    <tr><td>Bayes' theorem</td><td>fractions of fractions; the converse of an implication is different (Ch 3, 18)</td></tr>
+    <tr><td>Binomial distribution</td><td>combinations C(<span class="m">n</span>, <span class="m">k</span>) and powers (Ch 5, 17)</td></tr>
+    <tr><td>Poisson and exponential distributions</td><td><span class="m">e</span>, factorials, series for <span class="m">e<sup>λ</sup></span> (Ch 13, 14, 17)</td></tr>
+    <tr><td>Expected value</td><td>a weighted sum Σ<span class="m">x</span>P(<span class="m">x</span>) or integral ∫<span class="m">x f</span>(<span class="m">x</span>)<span class="m">dx</span> (Ch 14, 27)</td></tr>
+    <tr><td>Densities and probabilities as areas</td><td>integrals (Ch 27); computed numerically (Ch 36)</td></tr>
+    <tr><td>The normal density</td><td><span class="m">e</span><sup>−<span class="m">z</span>²/2</sup>/√(2π): exponentials, squares, π from a double integral (Ch 13, 28)</td></tr>
+    <tr><td>Central limit theorem, 1/√<span class="m">n</span></td><td>limits, square roots, sums of variances (Ch 5, 24)</td></tr>
+    <tr><td>Covariance matrix, multivariate normal</td><td>matrices, transpose, determinant, inverse (Ch 29, 30)</td></tr>
+  </table>
+
+  <h3>38.3 The normal density, read as a sentence</h3>
+  <div class="eq"><span class="m">f</span>(<span class="m">x</span>) = <span class="frac"><span>1</span><span><span class="m">σ</span>√(2<span class="m">π</span>)</span></span> <span class="m">e</span><sup>−(<span class="m">x</span> − <span class="m">μ</span>)²/(2<span class="m">σ</span>²)</sup></div>
+  <ol>
+    <li>(<span class="m">x</span> − <span class="m">μ</span>)/<span class="m">σ</span>: how many standard deviations <span class="m">x</span> is from the mean (a z-score, Ch 9).</li>
+    <li>Squaring it makes the value the same on both sides of the mean and larger far away (Ch 5).</li>
+    <li><span class="m">e</span><sup>−something/2</sup>: falls from 1 towards 0 as the distance grows, very quickly in the tails (Ch 13). This gives the bell shape.</li>
+    <li>1/(<span class="m">σ</span>√(2π)): the constant that makes the total area exactly 1 (Ch 27, 28). A larger <span class="m">σ</span> spreads the bell, so it must be lower.</li>
+  </ol>
+  <p>"The density is highest at the mean and drops off like <span class="m">e</span> to minus half the squared z-score, scaled so the area is one." Every distribution formula can be read this way.</p>
+
+  <h3>38.4 Estimation and inference</h3>
+  <table class="stack">
+    <tr><th>Idea</th><th>Mathematics inside</th></tr>
+    <tr><td>Likelihood</td><td>a product Π of probabilities (Ch 14)</td></tr>
+    <tr><td>Log-likelihood</td><td>logs turn products into sums and prevent underflow (Ch 13, 34)</td></tr>
+    <tr><td>Maximum likelihood</td><td>set the derivative of the log-likelihood to zero (Ch 25, 26); or Newton / gradient methods (Ch 32, 35)</td></tr>
+    <tr><td>Standard error σ/√<span class="m">n</span></td><td>variance of a sum, square roots (Ch 5, 14)</td></tr>
+    <tr><td>Confidence interval x̄ ± 1.96·SE</td><td>inequalities and absolute values: |<span class="m">x̄</span> − <span class="m">μ</span>| &lt; 1.96·SE (Ch 8)</td></tr>
+    <tr><td>p-values, critical values</td><td>areas under curves (Ch 27), inverse functions (Ch 9), numerical integration (Ch 36)</td></tr>
+    <tr><td>Bootstrap, Monte Carlo</td><td>law of large numbers, 1/√<span class="m">N</span> error (Ch 24); π by random points (Ch 20)</td></tr>
+    <tr><td>Bayesian updating</td><td>fractions, powers; Beta prior × binomial likelihood: add exponents (Ch 5)</td></tr>
+  </table>
+
+  <h3>38.5 Models and machine learning</h3>
+  <table class="stack">
+    <tr><th>Model or method</th><th>Mathematics inside</th></tr>
+    <tr><td>Linear regression</td><td>lines (Ch 9), least squares (Ch 26, 37), matrices (Ch 29–30), projections (Ch 23, 37)</td></tr>
+    <tr><td>Multicollinearity</td><td>rank, determinant, condition number (Ch 30, 37)</td></tr>
+    <tr><td>Logistic regression</td><td>sigmoid from <span class="m">e<sup>x</sup></span>, log-odds (Ch 13), gradient descent, chain rule (Ch 28, 32)</td></tr>
+    <tr><td>Regularisation (ridge, lasso)</td><td>norms, penalties, constrained optimisation (Ch 23, 32)</td></tr>
+    <tr><td>PCA, embeddings compression</td><td>covariance matrix, eigenvectors, SVD (Ch 31)</td></tr>
+    <tr><td>k-nearest neighbours, k-means, vector search</td><td>Euclidean distance (Pythagoras), cosine similarity (Ch 19, 23)</td></tr>
+    <tr><td>Neural networks</td><td>matrix products, non-linear functions, chain rule (backpropagation), SGD (Ch 28, 29, 32)</td></tr>
+    <tr><td>Cross-entropy loss, information</td><td>logarithms and sums (Ch 13, 14)</td></tr>
+    <tr><td>Time series seasonality, Fourier features</td><td>sine and cosine waves, complex exponentials (Ch 22, 33)</td></tr>
+    <tr><td>Survival and growth models</td><td>exponentials, differential equations (Ch 13, 36)</td></tr>
+  </table>
+
+  <h3>38.6 What to master first for a data science degree</h3>
+  <ol>
+    <li><b>Non-negotiable</b>: fractions and percentages, powers and logs, Σ notation, functions and graphs, solving equations (Chapters 3–5, 8, 9, 13, 14).</li>
+    <li><b>Core</b>: derivatives and the chain rule, gradient descent, integrals as areas, vectors and dot products, matrix multiplication (Chapters 23, 25, 27, 28, 29).</li>
+    <li><b>Important</b>: eigenvectors and PCA, least squares and conditioning, floating point (Chapters 31, 34, 37).</li>
+    <li><b>Useful</b>: trigonometry and waves, complex numbers, differential equations (Chapters 21, 22, 33, 36) for signals, time series and simulation.</li>
+  </ol>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Descriptive statistics are sums, squares and square roots; correlation is a cosine between centred vectors.</li>
+    <li>Probability is fractions, counting, sets, exponentials and integrals; the normal density reads as a sentence.</li>
+    <li>Estimation is products turned into sums by logs, then optimised with derivatives.</li>
+    <li>Models are linear algebra plus calculus; PCA is eigenvectors; neural networks are matrix products and the chain rule.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Explain in words, naming the mathematics, why the standard error of a mean halves when the sample size is multiplied by 4.</li>
+    <li>Data vectors of deviations are (1, −1, 0) and (2, −2, 0). Compute their correlation as a cosine.</li>
+    <li>The exponential density is λ<span class="m">e</span><sup>−λ<span class="m">x</span></sup>. Read it as a sentence and say why the λ in front is needed.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>SE = σ/√<span class="m">n</span>; with 4<span class="m">n</span>, √(4<span class="m">n</span>) = 2√<span class="m">n</span> (root rule, Ch 5), so SE is divided by 2. Behind it: the variance of a sum of independent values adds up (Σ), and the mean divides by <span class="m">n</span>, giving σ²/<span class="m">n</span>.</li>
+    <li>Dot = 2 + 2 + 0 = 4; lengths √2 and √8; cos = 4/√16 = 1: perfect positive correlation.</li>
+    <li>"The density starts at λ at <span class="m">x</span> = 0 and decays exponentially at rate λ." The factor λ makes the area ∫<sub>0</sub><sup>∞</sup> λ<span class="m">e</span><sup>−λ<span class="m">x</span></sup> <span class="m">dx</span> = 1 (Ch 27).</li>
+  </ol></div>
+</div></section>

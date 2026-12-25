@@ -1,0 +1,74 @@
+
+<!-- ================= CHAPTER 37 ================= -->
+<section class="chapter" id="ch37"><div class="wrap">
+  <span class="chno">Part VII · Numerical mathematics · Chapter 37</span>
+  <h2 class="ch">Numerical linear algebra and least squares</h2>
+  <p class="pre"><b>Read first:</b> Chapters 26, 30 and 34.</p>
+  <p class="lead">Real data never fits a model exactly: 50 points do not lie on one line. Least squares finds the line (or plane, or polynomial) that comes closest, and it is the computational core of linear regression. This chapter derives the normal equations with calculus and with geometry, then shows why libraries solve them with QR or SVD instead, using the condition number to measure how much a problem amplifies errors.</p>
+
+  <h3>37.1 The least squares problem</h3>
+  <p>Given data points (<span class="m">x<sub>i</sub></span>, <span class="m">y<sub>i</sub></span>), find intercept <span class="m">b</span><sub>0</sub> and slope <span class="m">b</span><sub>1</sub> minimising the sum of squared vertical errors:</p>
+  <div class="eq"><span class="m">S</span>(<span class="m">b</span><sub>0</sub>, <span class="m">b</span><sub>1</sub>) = Σ (<span class="m">y<sub>i</sub></span> − <span class="m">b</span><sub>0</sub> − <span class="m">b</span><sub>1</sub><span class="m">x<sub>i</sub></span>)²</div>
+  <p>In matrix form with design matrix <span class="m">X</span> (a column of ones and a column of <span class="m">x</span> values) and <b>b</b> = (<span class="m">b</span><sub>0</sub>, <span class="m">b</span><sub>1</sub>): <span class="m">S</span> = ‖<b>y</b> − <span class="m">X</span><b>b</b>‖². With 50 points and 2 unknowns, <span class="m">X</span><b>b</b> = <b>y</b> has no exact solution (Chapter 30); least squares picks the best compromise.</p>
+
+  <h3>37.2 The normal equations by calculus</h3>
+  <div class="steps">
+    <p>∂<span class="m">S</span>/∂<span class="m">b</span><sub>0</sub> = −2 Σ (<span class="m">y<sub>i</sub></span> − <span class="m">b</span><sub>0</sub> − <span class="m">b</span><sub>1</sub><span class="m">x<sub>i</sub></span>) = 0 → Σ<span class="m">y<sub>i</sub></span> = <span class="m">nb</span><sub>0</sub> + <span class="m">b</span><sub>1</sub>Σ<span class="m">x<sub>i</sub></span></p>
+    <p>∂<span class="m">S</span>/∂<span class="m">b</span><sub>1</sub> = −2 Σ <span class="m">x<sub>i</sub></span>(<span class="m">y<sub>i</sub></span> − <span class="m">b</span><sub>0</sub> − <span class="m">b</span><sub>1</sub><span class="m">x<sub>i</sub></span>) = 0 → Σ<span class="m">x<sub>i</sub>y<sub>i</sub></span> = <span class="m">b</span><sub>0</sub>Σ<span class="m">x<sub>i</sub></span> + <span class="m">b</span><sub>1</sub>Σ<span class="m">x<sub>i</sub></span>²</p>
+    <p>In matrix form these two equations are <span class="m">X</span><sup>T</sup><span class="m">X</span><b>b</b> = <span class="m">X</span><sup>T</sup><b>y</b>  (the <b>normal equations</b>)</p>
+    <p>Solving them gives <span class="m">b</span><sub>1</sub> = Σ(<span class="m">x<sub>i</sub></span> − <span class="m">x̄</span>)(<span class="m">y<sub>i</sub></span> − <span class="m">ȳ</span>)/Σ(<span class="m">x<sub>i</sub></span> − <span class="m">x̄</span>)², <span class="m">b</span><sub>0</sub> = <span class="m">ȳ</span> − <span class="m">b</span><sub>1</sub><span class="m">x̄</span> (Book 15 Chapter 19)</p>
+  </div>
+  <div class="steps">
+    <p>Tiny example: points (0, 1), (1, 3), (2, 4). <span class="m">x̄</span> = 1, <span class="m">ȳ</span> = 8/3 ≈ 2.667</p>
+    <p>Σ(<span class="m">x</span> − <span class="m">x̄</span>)(<span class="m">y</span> − <span class="m">ȳ</span>) = (−1)(−1.667) + 0 + (1)(1.333) = 3; Σ(<span class="m">x</span> − <span class="m">x̄</span>)² = 2</p>
+    <p><span class="m">b</span><sub>1</sub> = 1.5; <span class="m">b</span><sub>0</sub> = 2.667 − 1.5 = 1.167. Line: <span class="m">y</span> = 1.167 + 1.5<span class="m">x</span></p>
+  </div>
+
+  <h3>37.3 The same answer by geometry</h3>
+  <p>All possible predictions <span class="m">X</span><b>b</b> form a flat subspace (a plane through the origin in <span class="m">n</span>-dimensional space). The closest point of that plane to <b>y</b> is its <b>orthogonal projection</b>: the residual <b>y</b> − <span class="m">X</span><b>b</b> must be perpendicular to every column of <span class="m">X</span>, that is <span class="m">X</span><sup>T</sup>(<b>y</b> − <span class="m">X</span><b>b</b>) = <b>0</b>, which is again the normal equations. Two consequences: residuals sum to zero (they are perpendicular to the column of ones) and are uncorrelated with every predictor.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 260" role="img" aria-label="A tilted plane representing all possible predictions X b. The data vector y sticks out above the plane. Its orthogonal projection onto the plane is the fitted vector y hat; the residual vector from y hat to y is perpendicular to the plane, marked with a right-angle symbol.">
+      {{PROJECTION}}
+    </svg>
+    <figcaption><b>Figure 37.1 — Least squares is a projection.</b> The fitted values are the shadow of y on the plane of possible predictions; the residual is perpendicular.</figcaption>
+  </figure>
+
+  <h3>37.4 Conditioning: why not just solve the normal equations</h3>
+  <p>The <b>condition number</b> κ(<span class="m">A</span>) measures how much relative errors in the input can be amplified in the solution: roughly, about log<sub>10</sub> κ decimal digits are lost. Forming <span class="m">X</span><sup>T</sup><span class="m">X</span> <b>squares</b> the condition number of <span class="m">X</span>:</p>
+  {{F:lstsq_lab}}
+  <p>For a well-behaved straight-line fit (κ = 10) all three methods agree to six digits. For a degree-11 polynomial on [0, 1], κ(<span class="m">X</span>) ≈ 10<sup>8</sup> loses about 8 of 16 digits, but κ(<span class="m">X</span><sup>T</sup><span class="m">X</span>) ≈ 10<sup>16</sup> loses all of them: the normal equations produce garbage. Libraries therefore use:</p>
+  <ul>
+    <li><b>QR decomposition</b>: <span class="m">X</span> = <span class="m">QR</span> with <span class="m">Q</span> having perpendicular unit columns and <span class="m">R</span> upper triangular; then <span class="m">R</span><b>b</b> = <span class="m">Q</span><sup>T</sup><b>y</b> is solved by back-substitution without squaring κ (used by R's <code>lm</code> and statsmodels).</li>
+    <li><b>SVD</b>: most robust; handles rank-deficient <span class="m">X</span> (<code>numpy.linalg.lstsq</code>).</li>
+  </ul>
+  <p>Practical defences against ill-conditioning: centre and scale features, avoid raw high-degree polynomials (use orthogonal polynomials or splines), remove redundant features, or regularise (ridge adds <span class="m">αI</span> to <span class="m">X</span><sup>T</sup><span class="m">X</span>, which also lowers κ).</p>
+
+  <h3>37.5 Other matrix factorisations at a glance</h3>
+  <table class="stack">
+    <tr><th>Factorisation</th><th>Form</th><th>Used for</th></tr>
+    <tr><td>LU</td><td><span class="m">A</span> = <span class="m">LU</span> (lower × upper triangular)</td><td>solving square systems (Gaussian elimination recorded)</td></tr>
+    <tr><td>Cholesky</td><td><span class="m">A</span> = <span class="m">LL</span><sup>T</sup></td><td>symmetric positive definite systems; sampling correlated normals</td></tr>
+    <tr><td>QR</td><td><span class="m">A</span> = <span class="m">QR</span></td><td>least squares, eigenvalue algorithms</td></tr>
+    <tr><td>Eigen</td><td><span class="m">A</span> = <span class="m">Q</span>Λ<span class="m">Q</span><sup>T</sup></td><td>PCA, dynamics, spectral clustering</td></tr>
+    <tr><td>SVD</td><td><span class="m">A</span> = <span class="m">U</span>Σ<span class="m">V</span><sup>T</sup></td><td>PCA, low-rank approximation, pseudo-inverse</td></tr>
+  </table>
+
+  <div class="try"><b>Try it.</b> For points (1, 2), (2, 2), (3, 5), find the least squares slope. <i>Answer: x̄ = 2, ȳ = 3; Σ(x − x̄)(y − ȳ) = (−1)(−1) + 0 + (1)(2) = 3; Σ(x − x̄)² = 2; slope 1.5.</i></div>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Least squares minimises ‖y − Xb‖²; setting the gradient to zero gives XᵀXb = Xᵀy.</li>
+    <li>Geometrically the fit is the orthogonal projection of y; residuals are perpendicular to the predictors.</li>
+    <li>The condition number measures error amplification; XᵀX squares it, so libraries use QR or SVD.</li>
+    <li>Scale features, avoid raw high-degree polynomials, or regularise.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Fit the least squares line to (1, 1), (2, 3), (3, 2), (4, 4).</li>
+    <li>Show that the residuals of the tiny example in 37.2 sum to zero.</li>
+    <li>A matrix has condition number 10<sup>12</sup>. Roughly how many correct digits can be expected in double precision?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li><span class="m">x̄</span> = 2.5, <span class="m">ȳ</span> = 2.5; Σ(<span class="m">x</span> − <span class="m">x̄</span>)(<span class="m">y</span> − <span class="m">ȳ</span>) = (−1.5)(−1.5) + (−0.5)(0.5) + (0.5)(−0.5) + (1.5)(1.5) = 2.25 − 0.25 − 0.25 + 2.25 = 4; Σ(<span class="m">x</span> − <span class="m">x̄</span>)² = 5; <span class="m">b</span><sub>1</sub> = 0.8, <span class="m">b</span><sub>0</sub> = 2.5 − 2 = 0.5.</li>
+    <li>Fitted: 1.167, 2.667, 4.167; residuals −0.167, 0.333, −0.167; sum 0.</li>
+    <li>About 16 − 12 = 4 digits.</li>
+  </ol></div>
+</div></section>

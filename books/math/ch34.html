@@ -1,0 +1,60 @@
+
+<!-- ================= CHAPTER 34 ================= -->
+<section class="chapter" id="ch34"><div class="wrap">
+  <span class="chno">Part VII · Numerical mathematics · Chapter 34</span>
+  <h2 class="ch">Numbers inside a computer</h2>
+  <p class="pre"><b>Read first:</b> Chapters 1, 5 and 13.</p>
+  <p class="lead">Mathematics works with exact real numbers; computers store numbers in a fixed number of bits. The gap between the two causes surprising results (0.1 + 0.2 ≠ 0.3), silent loss of precision, overflow and underflow. Numerical mathematics is the art of computing correctly anyway. This chapter explains how floating-point numbers work and the handful of rules that prevent most numerical bugs.</p>
+
+  <h3>34.1 Integers</h3>
+  <p>A 32-bit signed integer holds values from −2<sup>31</sup> to 2<sup>31</sup> − 1 (about ±2.1 billion); 64-bit about ±9.2 × 10<sup>18</sup>. Exceeding the range <b>overflows</b>: in Java, <code>Integer.MAX_VALUE + 1</code> wraps around to −2,147,483,648 without an error. Python integers grow as needed and never overflow; JavaScript numbers are all floating point, so integers are exact only up to 2<sup>53</sup> ≈ 9 × 10<sup>15</sup>.</p>
+
+  <h3>34.2 Floating point</h3>
+  <p>Real numbers are stored in binary scientific notation (Chapter 5): sign × 1.<span class="m">fraction</span> × 2<sup><span class="m">exponent</span></sup>. A 64-bit double (IEEE 754) uses 1 sign bit, 11 exponent bits and 52 fraction bits, giving about 15–16 significant decimal digits and a range up to about 1.8 × 10<sup>308</sup>.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 180" role="img" aria-label="The 64 bits of a double-precision floating-point number: 1 sign bit, 11 exponent bits and 52 fraction bits, with the formula value equals minus one to the sign, times 1 point fraction, times 2 to the exponent minus 1023.">
+      {{FLOATBITS}}
+    </svg>
+    <figcaption><b>Figure 34.1 — IEEE 754 double precision.</b> 1 + 11 + 52 bits.</figcaption>
+  </figure>
+  <p>Consequences:</p>
+  <ul>
+    <li><b>Most decimals are not exact.</b> 1/10 in binary is 0.000110011001100… repeating forever (like 1/3 in decimal), so 0.1 is stored as the nearest representable value. The errors of 0.1 and 0.2 do not cancel in their sum.</li>
+    <li><b>Relative precision is constant.</b> The gap between 1.0 and the next double is 2<sup>−52</sup> ≈ 2.2 × 10<sup>−16</sup> (<b>machine epsilon</b>); near 10<sup>16</sup> the gap is 2, so adding 1 to 10<sup>16</sup> changes nothing.</li>
+    <li><b>Special values</b>: <code>inf</code> (1/0 in floating point), <code>-inf</code>, and <code>NaN</code> ("not a number", e.g. 0/0 or √−1); NaN is not equal even to itself.</li>
+  </ul>
+  {{F:float_lab}}
+
+  <h3>34.3 The four classic pitfalls</h3>
+  <ol>
+    <li><b>Comparing with ==.</b> Test |<span class="m">a</span> − <span class="m">b</span>| &lt; tolerance (<code>math.isclose</code>, <code>np.allclose</code>), never <code>0.1 + 0.2 == 0.3</code>.</li>
+    <li><b>Accumulating error.</b> Adding 0.1 ten million times in a loop gave 999,999.99984 instead of 1,000,000 because each addition rounds. Compensated (Kahan) summation, <code>math.fsum</code> or pairwise summation (NumPy) fix it. Note: since Python 3.12 the built-in <code>sum()</code> of floats is also compensated.</li>
+    <li><b>Catastrophic cancellation.</b> Subtracting nearly equal numbers keeps only the noise: for <span class="m">x</span> = 10<sup>−8</sup>, cos <span class="m">x</span> rounds to exactly 1.0, so (1 − cos <span class="m">x</span>)/<span class="m">x</span>² gives 0 instead of 0.5. The identity 1 − cos <span class="m">x</span> = 2 sin²(<span class="m">x</span>/2) avoids the subtraction. The same effect spoiled the smallest-<span class="m">h</span> derivative in Chapter 25.</li>
+    <li><b>Overflow and underflow.</b> <span class="m">e</span><sup>1000</sup> overflows to inf; the product of 1,000 probabilities of 0.001 underflows to 0. Work with logarithms (log-likelihoods, Chapter 13) and use the <b>log-sum-exp trick</b>: log Σ <span class="m">e<sup>x<sub>i</sub></sup></span> = <span class="m">m</span> + log Σ <span class="m">e</span><sup><span class="m">x<sub>i</sub></span>−<span class="m">m</span></sup> with <span class="m">m</span> = max <span class="m">x<sub>i</sub></span>, which never overflows. Softmax in every deep learning library is computed this way.</li>
+  </ol>
+
+  <h3>34.4 Money and exact arithmetic</h3>
+  <p>Never store money in binary floats: 0.1 + 0.2 euros would not be 0.30 euros. Use integer cents (or fillér), a decimal type (<code>BigDecimal</code> in Java, <code>decimal.Decimal</code> in Python, <code>NUMERIC</code> in PostgreSQL), or exact fractions (Chapter 3), and round explicitly with a stated rule.</p>
+
+  <h3>34.5 Error analysis in one paragraph</h3>
+  <p>Two kinds of error appear in numerical work. <b>Rounding error</b> comes from finite precision. <b>Truncation error</b> comes from replacing an infinite process by a finite one (a limit by a small <span class="m">h</span>, an integral by a sum, a series by its first terms). Making <span class="m">h</span> smaller reduces truncation error but increases rounding error; the derivative lab shows the best <span class="m">h</span> is around 10<sup>−6</sup> to 10<sup>−8</sup>, not 10<sup>−12</sup>. Good algorithms balance the two, and <b>stable</b> algorithms do not amplify the rounding errors they cannot avoid. A problem is <b>ill-conditioned</b> when tiny input changes cause large output changes, whatever the algorithm (Chapter 37).</p>
+
+  <div class="try"><b>Try it.</b> What does <code>0.1 * 3 == 0.3</code> give in Python? <i>Answer: False (0.30000000000000004); use math.isclose.</i></div>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Fixed-size integers overflow; doubles have 52 fraction bits, about 16 significant digits, epsilon 2.2 × 10<sup>−16</sup>.</li>
+    <li>Most decimals are inexact in binary; compare with tolerances.</li>
+    <li>Avoid accumulated error (fsum), cancellation (rewrite formulas), overflow and underflow (logs, log-sum-exp).</li>
+    <li>Money: integers or decimal types; truncation versus rounding error decides step sizes.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Why can <code>2**53 + 1</code> not be stored exactly in a JavaScript number?</li>
+    <li>Rewrite √(<span class="m">x</span> + 1) − √<span class="m">x</span> to avoid cancellation for large <span class="m">x</span>. (Hint: multiply by the conjugate.)</li>
+    <li>Compute log(<span class="m">e</span><sup>1000</sup> + <span class="m">e</span><sup>1001</sup>) with the log-sum-exp trick.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>Doubles have 53 significant bits (52 stored plus an implicit leading 1); above 2<sup>53</sup> the gap between representable numbers is 2, so odd numbers are rounded.</li>
+    <li>(√(<span class="m">x</span> + 1) − √<span class="m">x</span>)(√(<span class="m">x</span> + 1) + √<span class="m">x</span>)/(√(<span class="m">x</span> + 1) + √<span class="m">x</span>) = 1/(√(<span class="m">x</span> + 1) + √<span class="m">x</span>): no subtraction of nearly equal numbers.</li>
+    <li><span class="m">m</span> = 1001: 1001 + log(<span class="m">e</span><sup>−1</sup> + <span class="m">e</span><sup>0</sup>) = 1001 + log(1.3679) = 1001.3133.</li>
+  </ol></div>
+</div></section>

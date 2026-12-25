@@ -1,0 +1,78 @@
+
+<!-- ================= CHAPTER 14 ================= -->
+<section class="chapter" id="ch14"><div class="wrap">
+  <span class="chno">Part II · Algebra · Chapter 14</span>
+  <h2 class="ch">Sequences, series and the sigma sign</h2>
+  <p class="pre"><b>Read first:</b> Chapters 5 and 13.</p>
+  <p class="lead">A sequence is a list of numbers following a rule; a series is the sum of a sequence. They describe savings plans, loan repayments, algorithm step counts and the sums at the heart of every statistical formula. This chapter introduces the Σ notation used throughout statistics, and derives the two classic sum formulas.</p>
+
+  <h3>14.1 Sequences</h3>
+  <p>A sequence <span class="m">a</span><sub>1</sub>, <span class="m">a</span><sub>2</sub>, <span class="m">a</span><sub>3</sub>, … is a function of the position <span class="m">n</span>. Two kinds matter most:</p>
+  <ul>
+    <li><b>Arithmetic</b>: add the same difference <span class="m">d</span> each time. 5, 8, 11, 14, …: <span class="m">a<sub>n</sub></span> = <span class="m">a</span><sub>1</sub> + (<span class="m">n</span> − 1)<span class="m">d</span> = 5 + 3(<span class="m">n</span> − 1). Linear growth.</li>
+    <li><b>Geometric</b>: multiply by the same ratio <span class="m">r</span> each time. 3, 6, 12, 24, …: <span class="m">a<sub>n</sub></span> = <span class="m">a</span><sub>1</sub> · <span class="m">r</span><sup><span class="m">n</span>−1</sup> = 3 · 2<sup><span class="m">n</span>−1</sup>. Exponential growth.</li>
+  </ul>
+
+  <h3>14.2 The sigma sign</h3>
+  <p>Σ (capital sigma) means "add up". It is a for-loop written in one symbol:</p>
+  <div class="eq">Σ<sub><span class="m">i</span>=1</sub><sup><span class="m">n</span></sup> <span class="m">x<sub>i</sub></span> = <span class="m">x</span><sub>1</sub> + <span class="m">x</span><sub>2</sub> + … + <span class="m">x<sub>n</sub></span> &nbsp;&nbsp; ⇔ &nbsp;&nbsp; <code>s = 0; for i in 1..n: s += x[i]</code></div>
+  <div class="steps">
+    <p>Σ<sub><span class="m">k</span>=1</sub><sup>4</sup> <span class="m">k</span>² = 1 + 4 + 9 + 16 = 30</p>
+    <p>Σ<sub><span class="m">i</span>=1</sub><sup>3</sup> (2<span class="m">i</span> + 1) = 3 + 5 + 7 = 15</p>
+    <p>Mean of data <span class="m">x</span><sub>1</sub>…<span class="m">x<sub>n</sub></span>: <span class="m">x̄</span> = (1/<span class="m">n</span>) Σ <span class="m">x<sub>i</sub></span>; for 4, 7, 10: (4 + 7 + 10)/3 = 7</p>
+  </div>
+  <p>Rules (each follows from writing the sum out): Σ <span class="m">c x<sub>i</sub></span> = <span class="m">c</span> Σ <span class="m">x<sub>i</sub></span>; Σ (<span class="m">x<sub>i</sub></span> + <span class="m">y<sub>i</sub></span>) = Σ <span class="m">x<sub>i</sub></span> + Σ <span class="m">y<sub>i</sub></span>; Σ<sub><span class="m">i</span>=1</sub><sup><span class="m">n</span></sup> <span class="m">c</span> = <span class="m">nc</span>. But Σ <span class="m">x<sub>i</sub></span>² ≠ (Σ <span class="m">x<sub>i</sub></span>)².</p>
+  <div class="steps">
+    <p>Why deviations from the mean sum to zero: Σ (<span class="m">x<sub>i</sub></span> − <span class="m">x̄</span>) = Σ <span class="m">x<sub>i</sub></span> − Σ <span class="m">x̄</span> = <span class="m">n x̄</span> − <span class="m">n x̄</span> = 0</p>
+    <p>(Σ <span class="m">x<sub>i</sub></span> = <span class="m">n x̄</span> by the definition of the mean; <span class="m">x̄</span> is a constant added <span class="m">n</span> times.)</p>
+  </div>
+  <p>Double sums are nested loops: Σ<sub><span class="m">i</span></sub> Σ<sub><span class="m">j</span></sub> <span class="m">a<sub>ij</sub></span> adds every entry of a table, as matrix multiplication does (Chapter 29). Π (capital pi) is the same for products: Π<sub><span class="m">i</span>=1</sub><sup>3</sup> <span class="m">i</span> = 1 × 2 × 3 = 6, used for likelihoods.</p>
+
+  <h3>14.3 Sum of an arithmetic series</h3>
+  <p>The young Gauss is said to have added 1 + 2 + … + 100 by pairing the first and last terms:</p>
+  <div class="steps">
+    <p><span class="m">S</span> = 1 + 2 + … + 99 + 100</p>
+    <p><span class="m">S</span> = 100 + 99 + … + 2 + 1  (same sum, reversed)</p>
+    <p>2<span class="m">S</span> = 101 + 101 + … + 101 = 100 × 101  (add the two lines column by column)</p>
+    <p><span class="m">S</span> = 100 × 101/2 = 5,050</p>
+  </div>
+  <div class="eq">1 + 2 + … + <span class="m">n</span> = <span class="frac"><span><span class="m">n</span>(<span class="m">n</span> + 1)</span><span>2</span></span>; &nbsp; in general <span class="m">S<sub>n</sub></span> = <span class="frac"><span><span class="m">n</span>(<span class="m">a</span><sub>1</sub> + <span class="m">a<sub>n</sub></span>)</span><span>2</span></span></div>
+  <p>This is why two nested loops <code>for i in range(n): for j in range(i):</code> do about <span class="m">n</span>²/2 steps: O(<span class="m">n</span>²).</p>
+
+  <h3>14.4 Sum of a geometric series</h3>
+  <div class="steps">
+    <p><span class="m">S</span> = <span class="m">a</span> + <span class="m">ar</span> + <span class="m">ar</span>² + … + <span class="m">ar</span><sup><span class="m">n</span>−1</sup></p>
+    <p><span class="m">rS</span> = <span class="m">ar</span> + <span class="m">ar</span>² + … + <span class="m">ar</span><sup><span class="m">n</span>−1</sup> + <span class="m">ar<sup>n</sup></span>  (multiply every term by <span class="m">r</span>)</p>
+    <p><span class="m">S</span> − <span class="m">rS</span> = <span class="m">a</span> − <span class="m">ar<sup>n</sup></span>  (subtract: all middle terms cancel)</p>
+    <p><span class="m">S</span>(1 − <span class="m">r</span>) = <span class="m">a</span>(1 − <span class="m">r<sup>n</sup></span>) → <span class="m">S</span> = <span class="m">a</span>(1 − <span class="m">r<sup>n</sup></span>)/(1 − <span class="m">r</span>)  (for <span class="m">r</span> ≠ 1)</p>
+  </div>
+  <p>If |<span class="m">r</span>| &lt; 1, <span class="m">r<sup>n</sup></span> shrinks to 0 as <span class="m">n</span> grows and the infinite sum has a finite value <span class="m">a</span>/(1 − <span class="m">r</span>): 1/2 + 1/4 + 1/8 + … = (1/2)/(1 − 1/2) = 1. A dynamic array that doubles its capacity copies 1 + 2 + 4 + … + <span class="m">n</span> &lt; 2<span class="m">n</span> elements in total, so appends cost O(1) on average (Book 14).</p>
+  <div class="steps">
+    <p>Saving 100 € at the end of each month at 0.5 % monthly interest for 120 months:</p>
+    <p>Final value = 100(1 + 1.005 + 1.005² + … + 1.005<sup>119</sup>) = 100 × (1.005<sup>120</sup> − 1)/(1.005 − 1)</p>
+    <p>= 100 × (1.8194 − 1)/0.005 = 100 × 163.88 = 16,388 € (12,000 € paid in)</p>
+  </div>
+
+  <h3>14.5 Convergence in one paragraph</h3>
+  <p>An infinite series <b>converges</b> when its partial sums approach a fixed number (1/2 + 1/4 + … → 1) and <b>diverges</b> otherwise. Terms shrinking to zero is necessary but not enough: the harmonic series 1 + 1/2 + 1/3 + 1/4 + … grows without limit (slowly, like ln <span class="m">n</span>). Series converge to the values of functions such as <span class="m">e<sup>x</sup></span> = 1 + <span class="m">x</span> + <span class="m">x</span>²/2! + <span class="m">x</span>³/3! + … (Chapter 25), which is how computers evaluate them.</p>
+
+  <div class="try"><b>Try it.</b> Compute Σ<sub><span class="m">i</span>=1</sub><sup>50</sup> <span class="m">i</span>. <i>Answer: 50 × 51/2 = 1,275.</i></div>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Arithmetic sequences add d; geometric sequences multiply by r.</li>
+    <li>Σ is a loop: Σ cx<sub>i</sub> = cΣx<sub>i</sub>, Σ(x<sub>i</sub> + y<sub>i</sub>) = Σx<sub>i</sub> + Σy<sub>i</sub>, Σc = nc; deviations from the mean sum to 0.</li>
+    <li>1 + … + n = n(n + 1)/2; geometric sum a(1 − r<sup>n</sup>)/(1 − r), infinite sum a/(1 − r) for |r| &lt; 1.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Find the 20th term and the sum of the first 20 terms of 7, 11, 15, ….</li>
+    <li>Evaluate Σ<sub><span class="m">k</span>=0</sub><sup>3</sup> 2<sup><span class="m">k</span></sup> directly and with the formula.</li>
+    <li>For data 2, 4, 9: compute Σ <span class="m">x<sub>i</sub></span>, Σ <span class="m">x<sub>i</sub></span>² and (Σ <span class="m">x<sub>i</sub></span>)².</li>
+    <li>Find 0.9 + 0.09 + 0.009 + … and explain why 0.999… = 1.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li><span class="m">a</span><sub>20</sub> = 7 + 19 × 4 = 83; <span class="m">S</span><sub>20</sub> = 20 × (7 + 83)/2 = 900.</li>
+    <li>1 + 2 + 4 + 8 = 15; formula with <span class="m">a</span> = 1, <span class="m">r</span> = 2, <span class="m">n</span> = 4: (1 − 16)/(1 − 2) = 15.</li>
+    <li>15; 4 + 16 + 81 = 101; 225.</li>
+    <li>Geometric with <span class="m">a</span> = 0.9, <span class="m">r</span> = 0.1: 0.9/(1 − 0.1) = 1. The infinite decimal 0.999… is exactly this sum, so it equals 1.</li>
+  </ol></div>
+</div></section>

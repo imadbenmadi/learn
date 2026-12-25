@@ -1,0 +1,77 @@
+
+<!-- ================= CHAPTER 31 ================= -->
+<section class="chapter" id="ch31"><div class="wrap">
+  <span class="chno">Part VI · Advanced mathematics for data · Chapter 31</span>
+  <h2 class="ch">Eigenvalues, eigenvectors and PCA</h2>
+  <p class="pre"><b>Read first:</b> Chapters 29 and 30.</p>
+  <p class="lead">Most vectors change direction when a matrix acts on them. A few special ones only get stretched: the eigenvectors. They reveal the natural axes of a transformation and, applied to a covariance matrix, the directions in which data varies most. That is principal component analysis (PCA), the standard way to compress, visualise and denoise high-dimensional data. This chapter builds the idea from a 2 × 2 example and runs PCA on simulated heights and weights.</p>
+
+  <h3>31.1 Definition</h3>
+  <div class="eq"><span class="m">A</span><b>v</b> = <span class="m">λ</span><b>v</b> &nbsp; (<b>v</b> ≠ <b>0</b>)</div>
+  <p><b>v</b> is an <b>eigenvector</b> and the number <span class="m">λ</span> (lambda) its <b>eigenvalue</b>: multiplying by <span class="m">A</span> only scales <b>v</b> by <span class="m">λ</span>. ("Eigen" is German for "own": the matrix's own directions.) If <span class="m">λ</span> = 3 the vector triples; if <span class="m">λ</span> = 0.5 it halves; if <span class="m">λ</span> &lt; 0 it flips.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 270" role="img" aria-label="A grid of arrows before and after applying the matrix [2 1; 1 3]. Most arrows change direction. Two special directions, drawn thick, keep their direction: one is stretched by 3.62, the other by 1.38. These are the eigenvectors.">
+      {{EIGEN}}
+    </svg>
+    <figcaption><b>Figure 31.1 — Eigenvectors keep their direction.</b> For A = [2 1 ; 1 3], two directions are only stretched, by 3.62 and 1.38.</figcaption>
+  </figure>
+
+  <h3>31.2 Finding eigenvalues by hand (2 × 2)</h3>
+  <div class="steps">
+    <p><span class="m">A</span><b>v</b> = <span class="m">λ</span><b>v</b> ⇔ (<span class="m">A</span> − <span class="m">λI</span>)<b>v</b> = <b>0</b>  (move everything to one side; <span class="m">λ</span><b>v</b> = <span class="m">λI</span><b>v</b>)</p>
+    <p>A non-zero <b>v</b> is sent to <b>0</b> only if <span class="m">A</span> − <span class="m">λI</span> is singular: det(<span class="m">A</span> − <span class="m">λI</span>) = 0 (Chapter 30)</p>
+    <p>For <span class="m">A</span> = [2 1 ; 1 3]: det [2−<span class="m">λ</span> 1 ; 1 3−<span class="m">λ</span>] = (2 − <span class="m">λ</span>)(3 − <span class="m">λ</span>) − 1 = <span class="m">λ</span>² − 5<span class="m">λ</span> + 5 = 0</p>
+    <p><span class="m">λ</span> = (5 ± √(25 − 20))/2 = (5 ± √5)/2 → <span class="m">λ</span><sub>1</sub> = 3.618, <span class="m">λ</span><sub>2</sub> = 1.382  (quadratic formula, Chapter 11)</p>
+    <p>Eigenvector for 3.618: first row (2 − 3.618)<span class="m">v</span><sub>1</sub> + <span class="m">v</span><sub>2</sub> = 0 → <span class="m">v</span><sub>2</sub> = 1.618<span class="m">v</span><sub>1</sub> → <b>v</b> ∝ (1, 1.618), unit length (0.526, 0.851)</p>
+  </div>
+  <p>The lab confirms both pairs: <span class="m">A</span><b>v</b> equals <span class="m">λ</span><b>v</b> (see the matrix lab in Chapter 29). Facts worth knowing: the eigenvalues add up to the sum of the diagonal (the trace: 2 + 3 = 5 = 3.618 + 1.382) and multiply to the determinant (3.618 × 1.382 = 5). <b>Symmetric</b> matrices, such as covariance matrices, always have real eigenvalues and perpendicular eigenvectors; here (0.526, 0.851) · (−0.851, 0.526) = 0.</p>
+
+  <h3>31.3 Why eigenvectors matter</h3>
+  <ul>
+    <li><b>Repeated application</b>: applying <span class="m">A</span> many times stretches along the eigenvector with the largest |<span class="m">λ</span>| fastest, so <span class="m">A<sup>k</sup></span><b>x</b> lines up with it. Google's original PageRank is the leading eigenvector of the link matrix, found by this "power iteration".</li>
+    <li><b>Stability</b>: a system <b>x</b><sub><span class="m">t</span>+1</sub> = <span class="m">A</span><b>x</b><sub><span class="m">t</span></sub> grows if some |<span class="m">λ</span>| &gt; 1 and dies out if all |<span class="m">λ</span>| &lt; 1 (population models, Markov chains, exploding gradients in recurrent networks).</li>
+    <li><b>Natural coordinates</b>: in the eigenvector basis a symmetric matrix is diagonal: <span class="m">A</span> = <span class="m">Q</span>Λ<span class="m">Q</span><sup>T</sup>, with the eigenvectors as columns of <span class="m">Q</span> and the eigenvalues on the diagonal of Λ.</li>
+  </ul>
+
+  <h3>31.4 Principal component analysis</h3>
+  <p>Data with many correlated columns usually varies mainly along a few directions. PCA finds them:</p>
+  <ol>
+    <li>Centre each column (subtract its mean).</li>
+    <li>Compute the covariance matrix <span class="m">C</span> = <span class="m">X</span><sub>c</sub><sup>T</sup><span class="m">X</span><sub>c</sub>/(<span class="m">n</span> − 1): variances on the diagonal, covariances off it.</li>
+    <li>Find its eigenvectors (the <b>principal components</b>) and eigenvalues (the variance along each).</li>
+    <li>Sort by eigenvalue; keep the top <span class="m">k</span>; project the data onto them.</li>
+  </ol>
+  {{F:pca_lab}}
+  <p>Height and weight are strongly correlated, so 94.1 % of the variance lies along one direction, roughly (0.70, 0.72): "overall body size". The second component (7.6 units of variance) is the remaining "heavy for one's height" variation. Projecting onto the first component compresses two numbers into one while keeping 94 % of the variation. With hundreds of features (pixels, genes, survey answers), keeping a few components compresses data, removes noise, and makes 2-D plots of high-dimensional data possible.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 290" role="img" aria-label="Scatter plot of 500 simulated people, height against weight, forming an elongated tilted cloud. Two arrows from the centre of the cloud show the principal components: a long arrow along the cloud (first component, 94 percent of the variance) and a short perpendicular arrow (second component).">
+      {{PCAFIG}}
+    </svg>
+    <figcaption><b>Figure 31.2 — Principal components.</b> The first eigenvector of the covariance matrix points along the cloud.</figcaption>
+  </figure>
+  <p>Caveats: PCA is sensitive to units (standardise columns first when units differ), finds only linear structure, and components are not always interpretable.</p>
+
+  <h3>31.5 The singular value decomposition</h3>
+  <p>Every matrix, square or not, can be written as <span class="m">X</span> = <span class="m">U</span>Σ<span class="m">V</span><sup>T</sup>: a rotation, a stretch along the axes (the <b>singular values</b> on the diagonal of Σ), and another rotation. For centred data, the columns of <span class="m">V</span> are the principal components and the squared singular values divided by <span class="m">n</span> − 1 are the eigenvalues, as the lab confirms. Libraries compute PCA through the SVD because it is numerically more stable than forming <span class="m">X</span><sup>T</sup><span class="m">X</span> (Chapter 37). Truncated SVD powers recommender systems, latent semantic analysis and image compression.</p>
+
+  <div class="try"><b>Try it.</b> Eigenvalues of [3 0 ; 0 7]? <i>Answer: 3 and 7, with eigenvectors along the axes: a diagonal matrix only stretches the axes.</i></div>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Av = λv: eigenvectors are only stretched; find λ from det(A − λI) = 0.</li>
+    <li>Trace = sum of eigenvalues, determinant = product; symmetric matrices have real eigenvalues and perpendicular eigenvectors.</li>
+    <li>PCA: eigenvectors of the covariance matrix, sorted by eigenvalue = variance explained; lab: 94.1 % on the first component.</li>
+    <li>SVD X = UΣV<sup>T</sup> generalises this to any matrix and is how PCA is computed.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Find the eigenvalues of [4 1 ; 2 3].</li>
+    <li>Verify that (1, −1) is an eigenvector of [2 1 ; 1 2] and give its eigenvalue.</li>
+    <li>A covariance matrix has eigenvalues 9, 0.8, 0.2. What share of variance do two components keep?</li>
+    <li>Why standardise features before PCA when one column is income in forints and another is age in years?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>(4 − <span class="m">λ</span>)(3 − <span class="m">λ</span>) − 2 = <span class="m">λ</span>² − 7<span class="m">λ</span> + 10 = (<span class="m">λ</span> − 5)(<span class="m">λ</span> − 2) → 5 and 2.</li>
+    <li>[2 1 ; 1 2](1, −1) = (1, −1) = 1 × (1, −1): eigenvalue 1.</li>
+    <li>(9 + 0.8)/10 = 98 %.</li>
+    <li>Income in forints has a variance millions of times larger, so the first component would simply be "income"; standardising puts the features on an equal footing.</li>
+  </ol></div>
+</div></section>

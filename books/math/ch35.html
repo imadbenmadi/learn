@@ -1,0 +1,71 @@
+
+<!-- ================= CHAPTER 35 ================= -->
+<section class="chapter" id="ch35"><div class="wrap">
+  <span class="chno">Part VII · Numerical mathematics · Chapter 35</span>
+  <h2 class="ch">Solving equations numerically</h2>
+  <p class="pre"><b>Read first:</b> Chapters 24 (continuity), 25 and 34.</p>
+  <p class="lead">Most equations cannot be solved with a formula: there is none for <span class="m">x</span> = cos <span class="m">x</span>, for the interest rate that makes a loan's payments match its price, or for the maximum likelihood estimate of most models. Numerical methods find the solution to any wanted accuracy by repeated improvement. This chapter compares the safe, slow bisection method with the fast Newton's method on √2.</p>
+
+  <h3>35.1 Root finding</h3>
+  <p>Any equation can be written as <span class="m">f</span>(<span class="m">x</span>) = 0 by moving everything to one side: <span class="m">x</span>² = 2 becomes <span class="m">f</span>(<span class="m">x</span>) = <span class="m">x</span>² − 2 = 0. A solution is a <b>root</b> of <span class="m">f</span>.</p>
+
+  <h3>35.2 Bisection</h3>
+  <p>If <span class="m">f</span> is continuous, <span class="m">f</span>(<span class="m">a</span>) &lt; 0 and <span class="m">f</span>(<span class="m">b</span>) &gt; 0, there is a root between <span class="m">a</span> and <span class="m">b</span> (intermediate value theorem, Chapter 24). Check the midpoint and keep the half where the sign changes:</p>
+<pre><code>def bisect(f, lo, hi, tol=1e-12):
+    while hi - lo &gt; tol:
+        mid = (lo + hi) / 2
+        if f(lo) * f(mid) &lt;= 0:     # sign change in the left half
+            hi = mid
+        else:
+            lo = mid
+    return (lo + hi) / 2</code></pre>
+  <p>Each step halves the interval, so after <span class="m">k</span> steps the error is at most (<span class="m">b</span> − <span class="m">a</span>)/2<sup><span class="m">k</span></sup>: about 3.3 steps per decimal digit (since 2<sup>3.32</sup> ≈ 10). Bisection always works if the initial interval brackets a root, but is slow. It is binary search on a continuous function (Book 14).</p>
+
+  <h3>35.3 Newton's method</h3>
+  <p>Replace the curve by its tangent line at the current guess and jump to where the tangent crosses zero (Chapter 25's linear approximation):</p>
+  <div class="steps">
+    <p>Tangent at <span class="m">x<sub>n</sub></span>: <span class="m">y</span> = <span class="m">f</span>(<span class="m">x<sub>n</sub></span>) + <span class="m">f</span>′(<span class="m">x<sub>n</sub></span>)(<span class="m">x</span> − <span class="m">x<sub>n</sub></span>)</p>
+    <p>Set <span class="m">y</span> = 0 and solve for <span class="m">x</span>: <span class="m">x</span><sub><span class="m">n</span>+1</sub> = <span class="m">x<sub>n</sub></span> − <span class="m">f</span>(<span class="m">x<sub>n</sub></span>)/<span class="m">f</span>′(<span class="m">x<sub>n</sub></span>)</p>
+    <p>For <span class="m">f</span>(<span class="m">x</span>) = <span class="m">x</span>² − 2: <span class="m">x</span><sub><span class="m">n</span>+1</sub> = <span class="m">x<sub>n</sub></span> − (<span class="m">x<sub>n</sub></span>² − 2)/(2<span class="m">x<sub>n</sub></span>) = (<span class="m">x<sub>n</sub></span> + 2/<span class="m">x<sub>n</sub></span>)/2</p>
+    <p>From <span class="m">x</span><sub>0</sub> = 1: <span class="m">x</span><sub>1</sub> = (1 + 2)/2 = 1.5; <span class="m">x</span><sub>2</sub> = (1.5 + 1.3333)/2 = 1.41667; <span class="m">x</span><sub>3</sub> = 1.4142157…</p>
+  </div>
+  <figure>
+    <svg class="d" viewBox="0 0 900 270" role="img" aria-label="Graph of f(x) equals x squared minus 2 between x equals 0.8 and 2.2. From the starting guess x0 equals 2, the tangent line is drawn down to where it crosses the x-axis at x1 equals 1.5; from there a second tangent reaches x2 equals 1.4167, already almost at the root square root of 2.">
+      {{NEWTON}}
+    </svg>
+    <figcaption><b>Figure 35.1 — Newton's method.</b> Follow the tangent to the axis, repeat.</figcaption>
+  </figure>
+  {{F:roots_lab}}
+  <p>Bisection needs 40 steps for 12 correct digits; Newton gets 16 digits in 5. Near the root Newton's error is roughly squared at each step (<b>quadratic convergence</b>): 10<sup>−2</sup>, 10<sup>−3</sup>, 10<sup>−6</sup>, 10<sup>−12</sup>. This formula, "average the guess and 2/guess", is the Babylonian method for square roots, 4,000 years old, and essentially how hardware computes square roots.</p>
+  <p>Newton's weaknesses: it needs the derivative; a bad starting point can send it far away or into a cycle; it fails where <span class="m">f</span>′ = 0. Robust solvers (Brent's method, <code>scipy.optimize.brentq</code>) combine bisection's safety with faster steps.</p>
+
+  <h3>35.4 Fixed-point iteration</h3>
+  <p>An equation written as <span class="m">x</span> = <span class="m">g</span>(<span class="m">x</span>) can be solved by repeating <span class="m">x</span> ← <span class="m">g</span>(<span class="m">x</span>). For <span class="m">x</span> = cos <span class="m">x</span>, pressing the cos key repeatedly on a calculator (in radians) converges to 0.739085. It converges when |<span class="m">g</span>′| &lt; 1 near the solution. Gradient descent and the EM algorithm are fixed-point iterations.</p>
+
+  <h3>35.5 Example: the interest rate of a loan</h3>
+  <div class="steps">
+    <p>A shop offers a 300,000 HUF laptop for 12 payments of 27,000 HUF. What monthly rate <span class="m">i</span> is hidden?</p>
+    <p>Solve <span class="m">f</span>(<span class="m">i</span>) = 27,000 × (1 − (1 + <span class="m">i</span>)<sup>−12</sup>)/<span class="m">i</span> − 300,000 = 0  (annuity formula, Chapter 16)</p>
+    <p>No algebraic solution; bisection on [0.001, 0.05] gives <span class="m">i</span> ≈ 0.01204 per month</p>
+    <p>Effective annual rate (1.01204)<sup>12</sup> − 1 ≈ 15.4 %</p>
+  </div>
+
+  <div class="try"><b>Try it.</b> One Newton step for √10 from 3. <i>Answer: (3 + 10/3)/2 = 3.1667 (√10 = 3.1623).</i></div>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Write equations as f(x) = 0 and find roots.</li>
+    <li>Bisection: always converges given a sign change, one bit per step (about 3.3 steps per digit).</li>
+    <li>Newton: x ← x − f(x)/f′(x), quadratic convergence near the root but can fail from bad starts.</li>
+    <li>Fixed-point iteration x ← g(x) converges when |g′| &lt; 1; robust library solvers combine methods.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>How many bisection steps reduce an interval of length 1 below 10<sup>−6</sup>?</li>
+    <li>Write Newton's iteration for the cube root of 5 and do two steps from 2.</li>
+    <li>Why does Newton's method fail for <span class="m">f</span>(<span class="m">x</span>) = <span class="m">x</span>² − 2 started at <span class="m">x</span><sub>0</sub> = 0?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>2<sup>−<span class="m">k</span></sup> &lt; 10<sup>−6</sup> → <span class="m">k</span> &gt; 6 × log<sub>2</sub> 10 ≈ 19.9 → 20 steps.</li>
+    <li><span class="m">f</span>(<span class="m">x</span>) = <span class="m">x</span>³ − 5, <span class="m">x</span> ← <span class="m">x</span> − (<span class="m">x</span>³ − 5)/(3<span class="m">x</span>²). From 2: 2 − 3/12 = 1.75; 1.75 − (5.359 − 5)/9.1875 = 1.7109 (true 1.70998).</li>
+    <li><span class="m">f</span>′(0) = 0: the tangent is horizontal and never crosses the axis (division by zero).</li>
+  </ol></div>
+</div></section>

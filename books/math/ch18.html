@@ -1,0 +1,72 @@
+
+<!-- ================= CHAPTER 18 ================= -->
+<section class="chapter" id="ch18"><div class="wrap">
+  <span class="chno">Part III · Applied mathematics · Chapter 18</span>
+  <h2 class="ch">Sets, logic and proof</h2>
+  <p class="pre"><b>Read first:</b> Chapter 17.</p>
+  <p class="lead">Sets and logic are the grammar of mathematics, and also of databases (SQL joins are set operations) and of every <code>if</code> statement. This chapter introduces set notation, Boolean logic, implication, and the main proof techniques, so that later chapters can say "for all", "there exists" and "therefore" precisely.</p>
+
+  <h3>18.1 Sets</h3>
+  <p>A set is a collection of distinct objects: <span class="m">A</span> = {1, 2, 3, 4}. <span class="m">x</span> ∈ <span class="m">A</span> means "<span class="m">x</span> is an element of <span class="m">A</span>"; 5 ∉ <span class="m">A</span>. Sets can be described by a rule: {<span class="m">x</span> ∈ ℤ : <span class="m">x</span>² &lt; 10} = {−3, −2, −1, 0, 1, 2, 3} ("integers whose square is less than 10"). The empty set is ∅. <span class="m">B</span> ⊆ <span class="m">A</span> means every element of <span class="m">B</span> is in <span class="m">A</span>.</p>
+  <table class="stack">
+    <tr><th>Operation</th><th>Notation</th><th>Meaning</th><th>SQL analogue</th></tr>
+    <tr><td>Union</td><td><span class="m">A</span> ∪ <span class="m">B</span></td><td>in A or B (or both)</td><td>UNION</td></tr>
+    <tr><td>Intersection</td><td><span class="m">A</span> ∩ <span class="m">B</span></td><td>in both</td><td>INTERSECT, INNER JOIN on keys</td></tr>
+    <tr><td>Difference</td><td><span class="m">A</span> ∖ <span class="m">B</span></td><td>in A but not B</td><td>EXCEPT, LEFT JOIN … WHERE b IS NULL</td></tr>
+    <tr><td>Complement</td><td><span class="m">A</span><sup>c</sup></td><td>not in A (within a universe)</td><td>NOT</td></tr>
+  </table>
+  <p>Size of a union (inclusion–exclusion): |<span class="m">A</span> ∪ <span class="m">B</span>| = |<span class="m">A</span>| + |<span class="m">B</span>| − |<span class="m">A</span> ∩ <span class="m">B</span>|, because elements in both were counted twice. 120 users bought a phone, 80 a case, 50 both: 120 + 80 − 50 = 150 bought at least one.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 200" role="img" aria-label="Four Venn diagrams of two overlapping circles A and B, with the shaded region showing in turn the union, the intersection, A minus B, and the complement of A.">
+      {{VENNS}}
+    </svg>
+    <figcaption><b>Figure 18.1 — Set operations.</b> Union, intersection, difference and complement.</figcaption>
+  </figure>
+
+  <h3>18.2 Logic</h3>
+  <p>A <b>proposition</b> is a statement that is true or false. Connectives build bigger statements, exactly like Boolean operators in code:</p>
+  <table class="stack">
+    <tr><th><span class="m">p</span></th><th><span class="m">q</span></th><th>not <span class="m">p</span> (¬<span class="m">p</span>)</th><th><span class="m">p</span> and <span class="m">q</span> (∧)</th><th><span class="m">p</span> or <span class="m">q</span> (∨)</th><th>if <span class="m">p</span> then <span class="m">q</span> (⇒)</th></tr>
+    <tr><td>T</td><td>T</td><td>F</td><td>T</td><td>T</td><td>T</td></tr>
+    <tr><td>T</td><td>F</td><td>F</td><td>F</td><td>T</td><td>F</td></tr>
+    <tr><td>F</td><td>T</td><td>T</td><td>F</td><td>T</td><td>T</td></tr>
+    <tr><td>F</td><td>F</td><td>T</td><td>F</td><td>F</td><td>T</td></tr>
+  </table>
+  <p><b>Implication</b> "if <span class="m">p</span> then <span class="m">q</span>" is false only when <span class="m">p</span> is true and <span class="m">q</span> false. "If it rains, the street is wet" is not broken by a wet street on a sunny day (someone washed it).</p>
+  <ul>
+    <li><b>De Morgan's laws</b>: not (<span class="m">p</span> and <span class="m">q</span>) = (not <span class="m">p</span>) or (not <span class="m">q</span>); not (<span class="m">p</span> or <span class="m">q</span>) = (not <span class="m">p</span>) and (not <span class="m">q</span>). They simplify conditions in code: <code>!(a &amp;&amp; b)</code> equals <code>!a || !b</code>.</li>
+    <li><b>Contrapositive</b>: "if <span class="m">p</span> then <span class="m">q</span>" is equivalent to "if not <span class="m">q</span> then not <span class="m">p</span>".</li>
+    <li>The <b>converse</b> "if <span class="m">q</span> then <span class="m">p</span>" is a different statement: "all squares are rectangles" does not mean all rectangles are squares. Confusing a statement with its converse is the logic behind the base-rate fallacy (Book 15 Chapter 5).</li>
+  </ul>
+
+  <h3>18.3 Quantifiers</h3>
+  <p>∀ means "for all", ∃ means "there exists". "∀<span class="m">x</span> ∈ ℝ: <span class="m">x</span>² ≥ 0" is true. "∃<span class="m">x</span> ∈ ℝ: <span class="m">x</span>² = −1" is false. Negation swaps them: "not all users are active" = "there exists an inactive user". To disprove a "for all" statement, one counterexample is enough; to prove it, an argument covering every case is needed.</p>
+
+  <h3>18.4 Proof techniques</h3>
+  <ul>
+    <li><b>Direct proof</b>: assume the premise, derive the conclusion. <i>Claim: the sum of two even numbers is even.</i> Even numbers are 2<span class="m">a</span> and 2<span class="m">b</span>; their sum is 2<span class="m">a</span> + 2<span class="m">b</span> = 2(<span class="m">a</span> + <span class="m">b</span>), which is even.</li>
+    <li><b>Proof by contradiction</b>: assume the opposite, derive something impossible. <i>Claim: √2 is irrational.</i> Suppose √2 = <span class="m">p</span>/<span class="m">q</span> in lowest terms. Then 2<span class="m">q</span>² = <span class="m">p</span>², so <span class="m">p</span>² is even, so <span class="m">p</span> is even: <span class="m">p</span> = 2<span class="m">k</span>. Then 2<span class="m">q</span>² = 4<span class="m">k</span>², so <span class="m">q</span>² = 2<span class="m">k</span>² and <span class="m">q</span> is even too. Both even contradicts "lowest terms". So no such fraction exists.</li>
+    <li><b>Proof by induction</b>: prove a statement for <span class="m">n</span> = 1, then prove "if true for <span class="m">n</span>, then true for <span class="m">n</span> + 1"; like dominoes, it holds for all <span class="m">n</span>. <i>Claim: 1 + 2 + … + n = n(n + 1)/2.</i> For <span class="m">n</span> = 1: 1 = 1 × 2/2 ✓. If true for <span class="m">n</span>, then 1 + … + <span class="m">n</span> + (<span class="m">n</span> + 1) = <span class="m">n</span>(<span class="m">n</span> + 1)/2 + (<span class="m">n</span> + 1) = (<span class="m">n</span> + 1)(<span class="m">n</span>/2 + 1) = (<span class="m">n</span> + 1)(<span class="m">n</span> + 2)/2, the formula for <span class="m">n</span> + 1 ✓. Induction is how recursive algorithms are proved correct.</li>
+  </ul>
+
+  <div class="try"><b>Try it.</b> Negate "every test passed". <i>Answer: at least one test failed.</i></div>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Sets: ∈, ⊆, ∪, ∩, ∖, complement; |A ∪ B| = |A| + |B| − |A ∩ B|; SQL is set algebra.</li>
+    <li>Logic: not, and, or, implication; De Morgan; a statement is equivalent to its contrapositive, not its converse.</li>
+    <li>∀ and ∃ swap under negation; one counterexample disproves "for all".</li>
+    <li>Proofs: direct, contradiction, induction.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li><span class="m">A</span> = {1, 2, 3, 4, 5}, <span class="m">B</span> = {4, 5, 6}. Find <span class="m">A</span> ∪ <span class="m">B</span>, <span class="m">A</span> ∩ <span class="m">B</span>, <span class="m">A</span> ∖ <span class="m">B</span>.</li>
+    <li>Simplify the condition <code>!(age &lt; 18 || !hasId)</code> with De Morgan.</li>
+    <li>Write the contrapositive and the converse of "if a number is divisible by 4, it is even". Which is true?</li>
+    <li>Prove by induction that 2<sup>0</sup> + 2<sup>1</sup> + … + 2<sup><span class="m">n</span></sup> = 2<sup><span class="m">n</span>+1</sup> − 1.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>{1, 2, 3, 4, 5, 6}; {4, 5}; {1, 2, 3}.</li>
+    <li><code>age &gt;= 18 &amp;&amp; hasId</code>.</li>
+    <li>Contrapositive: "if a number is not even, it is not divisible by 4" (true, equivalent). Converse: "if a number is even, it is divisible by 4" (false: 6).</li>
+    <li><span class="m">n</span> = 0: 1 = 2 − 1 ✓. If the sum up to 2<sup><span class="m">n</span></sup> is 2<sup><span class="m">n</span>+1</sup> − 1, adding 2<sup><span class="m">n</span>+1</sup> gives 2 × 2<sup><span class="m">n</span>+1</sup> − 1 = 2<sup><span class="m">n</span>+2</sup> − 1 ✓.</li>
+  </ol></div>
+</div></section>

@@ -1,0 +1,67 @@
+
+<!-- ================= CHAPTER 15 ================= -->
+<section class="chapter" id="ch15"><div class="wrap">
+  <span class="chno">Part III · Applied mathematics · Chapter 15</span>
+  <h2 class="ch">Units, rates and estimation</h2>
+  <p class="pre"><b>Read first:</b> Chapters 4 and 5.</p>
+  <p class="lead">Real numbers in real problems carry units: metres, seconds, euros, requests, bytes. Treating units as part of the algebra catches most errors before they happen, and quick order-of-magnitude estimates catch the rest. This chapter covers unit conversion, rates, averages of rates, and Fermi estimation as used in system design.</p>
+
+  <h3>15.1 Units are algebra</h3>
+  <p>Units multiply and divide like letters. A speed of 90 km/h for 2 h gives 90 km/h × 2 h = 180 km (the hours cancel). If the units of a result are wrong (km·h instead of km), the formula is wrong.</p>
+  <p><b>Converting</b> means multiplying by a fraction equal to 1 that cancels the unwanted unit:</p>
+  <div class="steps">
+    <p>90 km/h in m/s: 90 km/h × (1000 m / 1 km) × (1 h / 3600 s)</p>
+    <p>= 90 × 1000/3600 m/s = 25 m/s  (km and h cancel)</p>
+  </div>
+  <div class="steps">
+    <p>Area units square: 1 m² = (100 cm)² = 10,000 cm², not 100 cm²</p>
+    <p>Volume units cube: 1 m³ = 1,000,000 cm³ = 1,000 litres</p>
+  </div>
+
+  <h3>15.2 Rates</h3>
+  <p>A rate is a quantity per unit of another: requests per second, euros per hour, kilometres per litre. Rates are slopes (Chapter 9) and, when they change, derivatives (Chapter 25). Typical computations:</p>
+  <div class="steps">
+    <p>A service handles 1,200 requests/s; each request uses 15 ms of CPU. CPU cores needed?</p>
+    <p>CPU time per second = 1,200 /s × 0.015 s = 18 core-seconds per second = 18 cores fully busy</p>
+    <p>At a safe 60 % utilisation: 18/0.6 = 30 cores</p>
+  </div>
+  <p><b>Little's law</b> (queues): average number in the system = arrival rate × average time in system. 50 customers per hour staying 0.4 hours on average means 20 customers inside at a time. The same law sizes thread pools and connection pools.</p>
+
+  <h3>15.3 Averaging rates correctly</h3>
+  <div class="warn"><b>Common mistake.</b> Driving 60 km at 60 km/h and back at 40 km/h does not average 50 km/h. Times: 1 h and 1.5 h; total 120 km in 2.5 h = 48 km/h.</div>
+  <p>When the distance (the numerator) is fixed, average the rates with the <b>harmonic mean</b> <span class="m">n</span>/(1/<span class="m">r</span><sub>1</sub> + … + 1/<span class="m">r<sub>n</sub></span>): 2/(1/60 + 1/40) = 2/(5/120) = 48. For growth rates applied in sequence, use the <b>geometric mean</b>: +50 % then −50 % is × 1.5 × 0.5 = × 0.75, so the average yearly factor is √0.75 ≈ 0.866, a 13.4 % yearly loss, not 0 %. The F1 score in machine learning is the harmonic mean of precision and recall.</p>
+
+  <h3>15.4 Estimation (Fermi problems)</h3>
+  <p>Enrico Fermi estimated answers by chaining rough numbers. The result is usually within a factor of 2–3, which is enough to decide whether a design is plausible.</p>
+  <div class="steps">
+    <p>Storage for photos uploaded to an app with 2 million daily users per year?</p>
+    <p>Users uploading per day: assume 10 % → 200,000</p>
+    <p>Photos each: 3 → 600,000 photos/day; size 2 MB → 1.2 × 10<sup>6</sup> MB = 1.2 TB/day</p>
+    <p>Per year: 1.2 TB × 365 ≈ 440 TB; with 3 replicas ≈ 1.3 PB</p>
+  </div>
+  <p>Useful anchors: 1 day ≈ 10<sup>5</sup> s (86,400); 1 year ≈ 3 × 10<sup>7</sup> s; a million requests per day ≈ 12 per second on average; peaks are often 3–10 times the average.</p>
+
+  <h3>15.5 Significant figures and false precision</h3>
+  <p>A result cannot be more precise than its inputs. If the user count is "about 2 million", reporting 438.000 TB is false precision; "about 440 TB" or "0.4 PB" is honest. In data reports, round to what the uncertainty supports (Book 15 Chapter 13 makes "uncertainty" precise).</p>
+
+  <div class="try"><b>Try it.</b> Convert 5 GB/s into MB/ms. <i>Answer: 5,000 MB per 1,000 ms = 5 MB/ms.</i></div>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Units multiply and cancel; convert by multiplying by fractions equal to 1; squares and cubes square and cube the conversion.</li>
+    <li>Rates are slopes; Little's law: number in system = arrival rate × time in system.</li>
+    <li>Average rates over fixed amounts with the harmonic mean, growth factors with the geometric mean.</li>
+    <li>Fermi estimates chain rough numbers; report results with honest precision.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Convert 1.5 litres per minute into cm³ per second.</li>
+    <li>A web shop receives 300 orders per hour; an order is processed in 12 minutes on average. How many are being processed at once?</li>
+    <li>An investment returns +20 %, −10 %, +5 % in three years. What is the average yearly growth factor?</li>
+    <li>Estimate the number of piano tuners in Budapest (population 1.7 million). State each assumption.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>1.5 L = 1,500 cm³; per 60 s: 25 cm³/s.</li>
+    <li>Little's law: 300/h × 0.2 h = 60 orders.</li>
+    <li>1.2 × 0.9 × 1.05 = 1.134; cube root ≈ 1.0428, about +4.3 % per year.</li>
+    <li>One possible chain: 1.7 million people, about 2.5 per household → 680,000 households; 1 in 40 has a piano → 17,000 pianos; tuned once a year → 17,000 tunings; a tuner does 4 per day, 220 days → 880 per year; 17,000/880 ≈ 20 tuners. Any answer of the same order (10–50) from stated assumptions is good.</li>
+  </ol></div>
+</div></section>

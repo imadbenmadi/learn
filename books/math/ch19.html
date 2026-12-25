@@ -1,0 +1,86 @@
+
+<!-- ================= CHAPTER 19 ================= -->
+<section class="chapter" id="ch19"><div class="wrap">
+  <span class="chno">Part IV · Geometry and trigonometry · Chapter 19</span>
+  <h2 class="ch">Angles, triangles and Pythagoras</h2>
+  <p class="pre"><b>Read first:</b> Chapters 5 and 8.</p>
+  <p class="lead">Geometry studies shapes, sizes and positions. Everything later in this part, including circles, sine and cosine, vectors and distances between data points, rests on three ideas from this chapter: angles, the angle sum of a triangle, and Pythagoras' theorem. Each is explained with a picture and, where possible, a reason.</p>
+
+  <h3>19.1 Angles</h3>
+  <p>An angle measures a turn. A full turn is 360 degrees (360°), half a turn 180° (a straight line), a quarter turn 90° (a <b>right angle</b>, drawn as a small square in the corner). Angles below 90° are <b>acute</b>, between 90° and 180° <b>obtuse</b>. Chapter 22 introduces a second unit, the radian, which calculus and programming languages use.</p>
+  <ul>
+    <li>Angles on a straight line add to 180°; angles around a point add to 360°.</li>
+    <li>Where two lines cross, opposite angles are equal.</li>
+    <li>A line crossing two parallel lines makes equal angles with each (corresponding angles).</li>
+  </ul>
+
+  <h3>19.2 Triangles</h3>
+  <p><b>The angles of any triangle add to 180°.</b> Reason: draw a line through one corner parallel to the opposite side. The three angles at that corner lie on a straight line (180°), and the outer two equal the triangle's other two angles (parallel-line angles), so the three triangle angles together make 180°.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 230" role="img" aria-label="Left: a triangle with angles A, B and C, and a line through the top corner parallel to the base; the three angles at the top corner, A, C and B, lie on a straight line and add up to 180 degrees. Right: a right-angled triangle with legs a and b and hypotenuse c opposite the right angle.">
+      {{TRIANGLES}}
+    </svg>
+    <figcaption><b>Figure 19.1 — Why the angles add to 180°, and the parts of a right triangle.</b></figcaption>
+  </figure>
+  <ul>
+    <li><b>Equilateral</b>: three equal sides, three angles of 60°. <b>Isosceles</b>: two equal sides and two equal angles. <b>Right-angled</b>: one 90° angle; the side opposite it is the <b>hypotenuse</b>, the longest side; the other two are the <b>legs</b>.</li>
+    <li>Area of a triangle = ½ × base × height, where the height is measured perpendicular to the base. Reason: a triangle is half of a rectangle (or parallelogram) with the same base and height.</li>
+    <li><b>Similar triangles</b> have the same angles; their sides are in the same ratios. A 3-4-5 triangle and a 6-8-10 triangle are similar. Similarity is why trigonometry works (Chapter 21): the ratios of sides depend only on the angles, not on the size.</li>
+  </ul>
+
+  <h3>19.3 Pythagoras' theorem</h3>
+  <p>In a right-angled triangle with legs <span class="m">a</span>, <span class="m">b</span> and hypotenuse <span class="m">c</span>:</p>
+  <div class="eq"><span class="m">a</span>² + <span class="m">b</span>² = <span class="m">c</span>²</div>
+  <p><b>Why it is true</b> (one of hundreds of proofs). Place four copies of the triangle inside a square of side <span class="m">a</span> + <span class="m">b</span>, so their hypotenuses form a tilted square of side <span class="m">c</span> in the middle:</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 260" role="img" aria-label="A big square of side a plus b containing four identical right triangles in its corners, arranged so that the space left in the middle is a tilted square with side c. Labels show a and b along each outer side.">
+      {{PYTH}}
+    </svg>
+    <figcaption><b>Figure 19.2 — Proof by rearrangement.</b> Big square = four triangles + the middle square.</figcaption>
+  </figure>
+  <div class="steps">
+    <p>Area of the big square: (<span class="m">a</span> + <span class="m">b</span>)² = <span class="m">a</span>² + 2<span class="m">ab</span> + <span class="m">b</span>²  (Chapter 7)</p>
+    <p>Same area as pieces: 4 triangles of area ½<span class="m">ab</span> plus the middle square <span class="m">c</span>² = 2<span class="m">ab</span> + <span class="m">c</span>²</p>
+    <p><span class="m">a</span>² + 2<span class="m">ab</span> + <span class="m">b</span>² = 2<span class="m">ab</span> + <span class="m">c</span>² → <span class="m">a</span>² + <span class="m">b</span>² = <span class="m">c</span>²  (subtract 2<span class="m">ab</span>)</p>
+  </div>
+  <div class="steps">
+    <p>A ladder 5 m long stands 1.4 m from a wall. How high does it reach?</p>
+    <p><span class="m">h</span>² + 1.4² = 5² → <span class="m">h</span>² = 25 − 1.96 = 23.04 → <span class="m">h</span> = 4.8 m</p>
+  </div>
+  <p>Pythagoras is the formula for distance. Between points (<span class="m">x</span><sub>1</sub>, <span class="m">y</span><sub>1</sub>) and (<span class="m">x</span><sub>2</sub>, <span class="m">y</span><sub>2</sub>) the horizontal and vertical differences are the legs:</p>
+  <div class="eq"><span class="m">d</span> = √((<span class="m">x</span><sub>2</sub> − <span class="m">x</span><sub>1</sub>)² + (<span class="m">y</span><sub>2</sub> − <span class="m">y</span><sub>1</sub>)²)</div>
+  <p>In any number of dimensions the same formula, summed over all coordinates, is the <b>Euclidean distance</b> used by k-nearest neighbours, k-means clustering and vector search (Chapter 23 and Book 11). The standard deviation of data is also a Pythagoras-style "length" of the deviations from the mean.</p>
+
+  <h3>19.4 Areas and volumes of common shapes</h3>
+  <table class="stack">
+    <tr><th>Shape</th><th>Area or volume</th></tr>
+    <tr><td>Rectangle <span class="m">l</span> × <span class="m">w</span></td><td><span class="m">lw</span></td></tr>
+    <tr><td>Parallelogram, base <span class="m">b</span>, height <span class="m">h</span></td><td><span class="m">bh</span></td></tr>
+    <tr><td>Triangle</td><td>½<span class="m">bh</span></td></tr>
+    <tr><td>Trapezoid, parallel sides <span class="m">a</span>, <span class="m">b</span>, height <span class="m">h</span></td><td>½(<span class="m">a</span> + <span class="m">b</span>)<span class="m">h</span> (used in numerical integration, Chapter 36)</td></tr>
+    <tr><td>Box <span class="m">l</span> × <span class="m">w</span> × <span class="m">h</span></td><td><span class="m">lwh</span></td></tr>
+    <tr><td>Prism or cylinder</td><td>area of cross-section × length</td></tr>
+  </table>
+  <p>Scaling: if every length is multiplied by <span class="m">k</span>, areas multiply by <span class="m">k</span>² and volumes by <span class="m">k</span>³. A pizza of twice the diameter has four times the area.</p>
+
+  <div class="try"><b>Try it.</b> Distance between (1, 2) and (7, 10)? <i>Answer: √(6² + 8²) = √100 = 10.</i></div>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Full turn 360°, straight line 180°, right angle 90°; triangle angles sum to 180°.</li>
+    <li>Triangle area ½ × base × height; similar triangles have equal side ratios.</li>
+    <li>Pythagoras a² + b² = c², proved by rearranging four triangles; it gives the distance formula.</li>
+    <li>Scaling lengths by k scales areas by k² and volumes by k³.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>A triangle has angles 47° and 68°. Find the third.</li>
+    <li>Is a triangle with sides 7, 24, 25 right-angled?</li>
+    <li>A TV screen is 16:9 with a 55-inch diagonal. Find its width and height.</li>
+    <li>Find the distance between data points (2, −1, 4) and (5, 3, 4) in three dimensions.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>180 − 47 − 68 = 65°.</li>
+    <li>7² + 24² = 49 + 576 = 625 = 25² → yes.</li>
+    <li>Sides 16<span class="m">k</span> and 9<span class="m">k</span>: (16<span class="m">k</span>)² + (9<span class="m">k</span>)² = 337<span class="m">k</span>² = 55² → <span class="m">k</span> = 55/√337 = 2.996; width ≈ 47.9 in, height ≈ 27.0 in.</li>
+    <li>√(3² + 4² + 0²) = √25 = 5.</li>
+  </ol></div>
+</div></section>

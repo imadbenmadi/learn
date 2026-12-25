@@ -1,0 +1,87 @@
+
+<!-- ================= CHAPTER 13 ================= -->
+<section class="chapter" id="ch13"><div class="wrap">
+  <span class="chno">Part II · Algebra · Chapter 13</span>
+  <h2 class="ch">Exponentials and logarithms</h2>
+  <p class="pre"><b>Read first:</b> Chapters 4, 5 and 9.</p>
+  <p class="lead">An exponential function multiplies by the same factor at every step: compound interest, viral growth, radioactive decay, the doubling of transistors. Its inverse, the logarithm, answers "how many steps?" and turns multiplication into addition. Logarithms are everywhere in data science: log scales, log returns, log-likelihoods, information measured in bits, and the log n of binary search. This chapter builds both from scratch.</p>
+
+  <h3>13.1 Exponential functions</h3>
+  <p><span class="m">f</span>(<span class="m">x</span>) = <span class="m">a</span> · <span class="m">b<sup>x</sup></span> starts at <span class="m">a</span> (when <span class="m">x</span> = 0) and multiplies by <span class="m">b</span> for each unit of <span class="m">x</span>. If <span class="m">b</span> &gt; 1 it grows, if 0 &lt; <span class="m">b</span> &lt; 1 it decays. Compare linear and exponential growth: adding 100 per year versus multiplying by 1.1 per year. Linear growth wins at first; exponential growth always wins eventually.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 260" role="img" aria-label="Left: the exponential curve 2 to the x, rising slowly and then steeply, and its mirror image, the logarithm base 2 of x, rising quickly and then slowly; both reflected across the dashed diagonal line y equals x. Right: exponential decay, one half to the x, falling towards zero.">
+      {{EXPLOG}}
+    </svg>
+    <figcaption><b>Figure 13.1 — Exponential and logarithm are mirror images.</b> Reflecting y = 2<sup>x</sup> in the line y = x gives y = log<sub>2</sub> x.</figcaption>
+  </figure>
+
+  <h3>13.2 The number e</h3>
+  <p>Suppose 1 € earns 100 % interest per year. Paid once: 2 €. Paid twice (50 % each half year): 1.5² = 2.25 €. Paid monthly: (1 + 1/12)<sup>12</sup> ≈ 2.613 €. Daily: (1 + 1/365)<sup>365</sup> ≈ 2.7146 €. As the payments become continuous the amount approaches a limit:</p>
+  <div class="eq"><span class="m">e</span> = lim<sub><span class="m">n</span>→∞</sub> (1 + <span class="frac"><span>1</span><span><span class="m">n</span></span></span>)<sup><span class="m">n</span></sup> = 2.718 281 828…</div>
+  <p><span class="m">e</span> is the natural base for growth: <span class="m">e<sup>rt</sup></span> is continuous growth at rate <span class="m">r</span>, and (Chapter 25) <span class="m">e<sup>x</sup></span> is the only function that is its own derivative. In code: <code>Math.exp(x)</code>, <code>math.exp(x)</code>, <code>np.exp(x)</code>.</p>
+
+  <h3>13.3 Logarithms</h3>
+  <p>The logarithm answers: "to what power must the base be raised to get this number?"</p>
+  <div class="eq">log<sub><span class="m">b</span></sub>(<span class="m">y</span>) = <span class="m">x</span> &nbsp; means exactly &nbsp; <span class="m">b<sup>x</sup></span> = <span class="m">y</span></div>
+  <ul>
+    <li>log<sub>10</sub>(1000) = 3 because 10³ = 1000; log<sub>2</sub>(8) = 3; log<sub>2</sub>(1/4) = −2; log<sub><span class="m">b</span></sub>(1) = 0 for any base.</li>
+    <li>Common bases: 10 (orders of magnitude), 2 (bits, halving, binary search), <span class="m">e</span> (the <b>natural log</b>, written ln). In most programming languages and in statistics books, <code>log</code> means ln.</li>
+    <li>Logarithms of zero or negative numbers are undefined (no power of a positive base gives them).</li>
+  </ul>
+  <p>Intuition for log<sub>2</sub>: how many times can a number be halved before reaching 1? 1,024 → 512 → … → 1 takes 10 halvings, so log<sub>2</sub> 1024 = 10. Binary search in a sorted list of a million items needs about log<sub>2</sub> 10<sup>6</sup> ≈ 20 steps.</p>
+
+  <h3>13.4 The log rules, derived from the power rules</h3>
+  <div class="steps">
+    <p>Let <span class="m">u</span> = <span class="m">b<sup>m</sup></span> and <span class="m">v</span> = <span class="m">b<sup>n</sup></span>, so log<sub><span class="m">b</span></sub> <span class="m">u</span> = <span class="m">m</span> and log<sub><span class="m">b</span></sub> <span class="m">v</span> = <span class="m">n</span></p>
+    <p>(1) <span class="m">uv</span> = <span class="m">b</span><sup><span class="m">m</span>+<span class="m">n</span></sup> → log(<span class="m">uv</span>) = log <span class="m">u</span> + log <span class="m">v</span>  (products become sums)</p>
+    <p>(2) <span class="m">u</span>/<span class="m">v</span> = <span class="m">b</span><sup><span class="m">m</span>−<span class="m">n</span></sup> → log(<span class="m">u</span>/<span class="m">v</span>) = log <span class="m">u</span> − log <span class="m">v</span></p>
+    <p>(3) <span class="m">u<sup>k</sup></span> = <span class="m">b</span><sup><span class="m">mk</span></sup> → log(<span class="m">u<sup>k</sup></span>) = <span class="m">k</span> log <span class="m">u</span>  (powers come down)</p>
+    <p>(4) Change of base: log<sub><span class="m">b</span></sub> <span class="m">y</span> = ln <span class="m">y</span> / ln <span class="m">b</span>; e.g. log<sub>2</sub> 10 = 2.3026/0.6931 ≈ 3.32</p>
+  </div>
+  <div class="warn"><b>Common mistake.</b> log(<span class="m">u</span> + <span class="m">v</span>) is <b>not</b> log <span class="m">u</span> + log <span class="m">v</span>. Logs turn products into sums, not sums into anything simpler.</div>
+
+  <h3>13.5 Solving exponential equations</h3>
+  <div class="steps">
+    <p>How long until 1,000 € at 7 % per year doubles? Solve 1.07<sup><span class="m">t</span></sup> = 2</p>
+    <p>ln(1.07<sup><span class="m">t</span></sup>) = ln 2  (take ln of both sides)</p>
+    <p><span class="m">t</span> · ln 1.07 = ln 2  (rule 3)</p>
+    <p><span class="m">t</span> = ln 2/ln 1.07 = 0.6931/0.06766 = 10.24 years</p>
+    <p>Rule of 72: ln 2 ≈ 0.693 and ln(1 + <span class="m">r</span>) ≈ <span class="m">r</span> for small <span class="m">r</span>, so <span class="m">t</span> ≈ 0.69/<span class="m">r</span> ≈ 70/(rate in %); 72 is used because it divides evenly by many numbers.</p>
+  </div>
+  <div class="steps">
+    <p>Half-life: a quantity decays as <span class="m">N</span>(<span class="m">t</span>) = <span class="m">N</span><sub>0</sub><span class="m">e</span><sup>−<span class="m">kt</span></sup>. When is half left?</p>
+    <p><span class="m">e</span><sup>−<span class="m">kt</span></sup> = 1/2 → −<span class="m">kt</span> = ln(1/2) = −ln 2 → <span class="m">t</span><sub>1/2</sub> = ln 2/<span class="m">k</span></p>
+  </div>
+
+  <h3>13.6 Why data scientists love logarithms</h3>
+  <ul>
+    <li><b>Log scales</b> show data spanning many orders of magnitude (incomes, city sizes, website traffic); equal distances mean equal ratios.</li>
+    <li><b>Skewed data</b> becomes symmetric after taking logs (log-normal data, Book 15 Chapter 8).</li>
+    <li><b>Likelihoods</b> are products of many probabilities; their logs are sums, which are easier to maximise and do not underflow to 0 in a computer (Book 15 Chapter 12, and Chapter 34 here).</li>
+    <li><b>Information</b>: an event of probability <span class="m">p</span> carries −log<sub>2</sub> <span class="m">p</span> bits; entropy and cross-entropy loss are built from logs.</li>
+    <li><b>Relative changes</b>: ln(new/old) ≈ percentage change for small changes, and log changes add up over time.</li>
+  </ul>
+
+  <div class="try"><b>Try it.</b> Compute log<sub>3</sub> 81 and ln(<span class="m">e</span><sup>5</sup>). <i>Answer: 4 (3⁴ = 81) and 5.</i></div>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>a·b<sup>x</sup> multiplies by b per step; e = lim (1 + 1/n)<sup>n</sup> ≈ 2.71828 is the natural base.</li>
+    <li>log<sub>b</sub> y = x ⇔ b<sup>x</sup> = y; ln is log base e; log<sub>2</sub> counts halvings.</li>
+    <li>log(uv) = log u + log v; log(u/v) = log u − log v; log(u<sup>k</sup>) = k log u; change of base via ln.</li>
+    <li>Solve b<sup>t</sup> = c with t = ln c / ln b; doubling time ≈ 72/rate.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Evaluate log<sub>10</sub> 0.01, log<sub>2</sub> 64, ln 1.</li>
+    <li>Write as one logarithm: 2 ln <span class="m">x</span> + ln 3 − ln <span class="m">y</span>.</li>
+    <li>Solve 5 · 2<sup><span class="m">x</span></sup> = 160.</li>
+    <li>A user base grows 15 % per month from 2,000 users. When does it pass 50,000?</li>
+    <li>Why is ln(0.000001 × 0.000001 × …) computed as a sum of logs in practice?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>−2; 6; 0.</li>
+    <li>ln(3<span class="m">x</span>²/<span class="m">y</span>).</li>
+    <li>2<sup><span class="m">x</span></sup> = 32 = 2<sup>5</sup> → <span class="m">x</span> = 5.</li>
+    <li>2000 × 1.15<sup><span class="m">t</span></sup> = 50,000 → 1.15<sup><span class="m">t</span></sup> = 25 → <span class="m">t</span> = ln 25/ln 1.15 = 3.2189/0.1398 ≈ 23.03, so after 24 months (after 23 months it is just below 50,000).</li>
+    <li>The product of many small probabilities underflows to 0 in floating point; the sum of their logs (each about −13.8 here) stays a normal-sized number.</li>
+  </ol></div>
+</div></section>

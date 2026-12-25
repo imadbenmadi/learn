@@ -1,0 +1,83 @@
+
+<!-- ================= CHAPTER 2 ================= -->
+<section class="chapter" id="ch2"><div class="wrap">
+  <span class="chno">Part I · Numbers · Chapter 2</span>
+  <h2 class="ch">The rules of arithmetic</h2>
+  <p class="pre"><b>Read first:</b> Chapter 1.</p>
+  <p class="lead">A handful of rules govern how numbers combine. They decide what 2 + 3 × 4 means, they justify every algebraic manipulation in Part II, and they are why a computer evaluates an expression the way it does. This chapter states each rule, shows why it holds, and lists the mistakes they prevent.</p>
+
+  <h3>2.1 Order of operations</h3>
+  <p>An expression such as 2 + 3 × 4 could mean (2 + 3) × 4 = 20 or 2 + (3 × 4) = 14. Mathematics and every programming language agree on one order:</p>
+  <ol>
+    <li><b>Brackets</b> first (innermost first).</li>
+    <li><b>Exponents</b> (powers and roots).</li>
+    <li><b>Multiplication and division</b>, left to right.</li>
+    <li><b>Addition and subtraction</b>, left to right.</li>
+  </ol>
+  <p>The mnemonic is BODMAS or PEMDAS. So 2 + 3 × 4 = 2 + 12 = 14.</p>
+  <div class="steps">
+    <p>Evaluate 20 − 3 × (4 + 2)² ÷ 9</p>
+    <p>= 20 − 3 × 6² ÷ 9  (brackets: 4 + 2 = 6)</p>
+    <p>= 20 − 3 × 36 ÷ 9  (exponent: 6² = 36)</p>
+    <p>= 20 − 108 ÷ 9  (left to right: 3 × 36 = 108)</p>
+    <p>= 20 − 12 = 8  (division, then subtraction)</p>
+  </div>
+  <div class="warn"><b>Common mistake.</b> −3² is −9, not 9: the exponent applies to 3 before the minus sign is applied. (−3)² = 9. Python agrees: <code>-3**2</code> gives −9. Similarly 8 ÷ 2 × 4 = 16 (left to right), not 1.</div>
+
+  <h3>2.2 Commutative, associative and distributive laws</h3>
+  <table class="stack">
+    <tr><th>Law</th><th>Statement</th><th>Example</th></tr>
+    <tr><td>Commutative</td><td><span class="m">a</span> + <span class="m">b</span> = <span class="m">b</span> + <span class="m">a</span>; <span class="m">ab</span> = <span class="m">ba</span></td><td>3 + 5 = 5 + 3; 3 × 5 = 5 × 3</td></tr>
+    <tr><td>Associative</td><td>(<span class="m">a</span> + <span class="m">b</span>) + <span class="m">c</span> = <span class="m">a</span> + (<span class="m">b</span> + <span class="m">c</span>); (<span class="m">ab</span>)<span class="m">c</span> = <span class="m">a</span>(<span class="m">bc</span>)</td><td>(2 × 5) × 7 = 2 × (5 × 7) = 70</td></tr>
+    <tr><td>Distributive</td><td><span class="m">a</span>(<span class="m">b</span> + <span class="m">c</span>) = <span class="m">ab</span> + <span class="m">ac</span></td><td>3 × (10 + 2) = 30 + 6 = 36</td></tr>
+  </table>
+  <p>Subtraction and division are <b>not</b> commutative or associative: 5 − 3 ≠ 3 − 5 and (12 ÷ 6) ÷ 2 = 1 but 12 ÷ (6 ÷ 2) = 4.</p>
+  <p>The distributive law is the most important rule in algebra. A picture explains it: a rectangle of height 3 and width 10 + 2 has the same area as two rectangles 3 × 10 and 3 × 2 placed side by side.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 170" role="img" aria-label="A rectangle of height 3 split into two parts of widths 10 and 2. The left part has area 30, the right part area 6, total area 36, showing that 3 times (10 plus 2) equals 3 times 10 plus 3 times 2.">
+      {{DISTRIB}}
+    </svg>
+    <figcaption><b>Figure 2.1 — The distributive law as areas.</b> 3 × (10 + 2) = 3 × 10 + 3 × 2.</figcaption>
+  </figure>
+  <p>Mental arithmetic uses it constantly: 7 × 98 = 7 × (100 − 2) = 700 − 14 = 686.</p>
+
+  <h3>2.3 Identities and inverses</h3>
+  <ul>
+    <li>Adding 0 changes nothing: <span class="m">a</span> + 0 = <span class="m">a</span>. Multiplying by 1 changes nothing: <span class="m">a</span> × 1 = <span class="m">a</span>.</li>
+    <li>Every number has an opposite that adds to 0: <span class="m">a</span> + (−<span class="m">a</span>) = 0.</li>
+    <li>Every non-zero number has a <b>reciprocal</b> that multiplies to 1: <span class="m">a</span> × (1/<span class="m">a</span>) = 1. The reciprocal of 4 is 1/4; of 2/3 is 3/2.</li>
+    <li>Multiplying by 0 gives 0: <span class="m">a</span> × 0 = 0. If a product is 0, at least one factor is 0 (used to solve equations in Chapter 11).</li>
+  </ul>
+
+  <h3>2.4 Signs and brackets</h3>
+  <p>A minus sign in front of a bracket multiplies every term inside by −1 (distributive law with <span class="m">a</span> = −1):</p>
+  <div class="steps">
+    <p>−(4 − 7 + 2) = −4 + 7 − 2 = 1</p>
+    <p>Check: 4 − 7 + 2 = −1, and −(−1) = 1 ✓</p>
+    <p>10 − (3 + 5) = 10 − 3 − 5 = 2  (not 10 − 3 + 5)</p>
+  </div>
+
+  <h3>2.5 Long calculations by hand</h3>
+  <p>Writing one operation per line, as in the grey boxes, prevents almost all arithmetic errors. Check results by estimation: 48 × 21 should be near 50 × 20 = 1,000; the exact answer is 1,008. An answer of 10,080 or 100.8 is obviously wrong.</p>
+
+  <div class="try"><b>Try it.</b> 5 + 2 × (8 − 3)² = ? <i>Answer: 5 + 2 × 25 = 5 + 50 = 55.</i></div>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Order: brackets, exponents, × and ÷ left to right, + and − left to right; −3² = −9.</li>
+    <li>Addition and multiplication are commutative and associative; subtraction and division are not.</li>
+    <li>Distributive law a(b + c) = ab + ac: areas of rectangles; basis of algebra.</li>
+    <li>A minus before a bracket flips the sign of every term inside.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Evaluate (a) 18 − 12 ÷ 3 × 2, (b) (18 − 12) ÷ 3 × 2, (c) 2 × 3² − (5 − 9).</li>
+    <li>Use the distributive law to compute 6 × 103 and 9 × 49 mentally.</li>
+    <li>Remove the brackets: 20 − (6 − 2 + 3).</li>
+    <li>What does Python print for <code>2 + 3 * 4 ** 2</code>?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>(a) 12 ÷ 3 = 4, 4 × 2 = 8, 18 − 8 = 10. (b) 6 ÷ 3 = 2, 2 × 2 = 4. (c) 2 × 9 = 18; 5 − 9 = −4; 18 − (−4) = 22.</li>
+    <li>6 × 103 = 600 + 18 = 618. 9 × 49 = 9 × (50 − 1) = 450 − 9 = 441.</li>
+    <li>20 − 6 + 2 − 3 = 13.</li>
+    <li>4 ** 2 = 16, 3 * 16 = 48, 2 + 48 = 50.</li>
+  </ol></div>
+</div></section>

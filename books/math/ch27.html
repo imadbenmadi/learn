@@ -1,0 +1,81 @@
+
+<!-- ================= CHAPTER 27 ================= -->
+<section class="chapter" id="ch27"><div class="wrap">
+  <span class="chno">Part V · Calculus · Chapter 27</span>
+  <h2 class="ch">Integrals</h2>
+  <p class="pre"><b>Read first:</b> Chapters 14 (sums), 20 (circle area) and 25.</p>
+  <p class="lead">The integral adds up infinitely many infinitely small pieces: the area under a curve, the distance travelled from a changing speed, the total of a varying rate. It is the continuous version of Σ, and the fundamental theorem of calculus shows it is the reverse of differentiation. In statistics, probabilities of continuous variables are areas under density curves, so integrals are the language of the normal distribution and its relatives.</p>
+
+  <h3>27.1 Area under a curve as a limit of sums</h3>
+  <p>A car's speed is <span class="m">v</span>(<span class="m">t</span>) = <span class="m">t</span>² m/s. How far does it go between <span class="m">t</span> = 0 and 3 s? If the speed were constant, distance = speed × time, a rectangle's area. With changing speed, cut the time into <span class="m">n</span> short pieces of width Δ<span class="m">t</span> = 3/<span class="m">n</span>, treat the speed as constant on each, and add the rectangles:</p>
+  <div class="eq">distance ≈ Σ<sub><span class="m">i</span>=0</sub><sup><span class="m">n</span>−1</sup> <span class="m">v</span>(<span class="m">t<sub>i</sub></span>) Δ<span class="m">t</span></div>
+  <figure>
+    <svg class="d" viewBox="0 0 900 260" role="img" aria-label="Two panels showing the area under the curve y equals x squared from 0 to 3. Left: four wide rectangles under the curve, leaving visible gaps. Right: twenty narrow rectangles that fill the area much more closely.">
+      {{RIEMANN}}
+    </svg>
+    <figcaption><b>Figure 27.1 — Riemann sums.</b> Thinner rectangles approach the exact area.</figcaption>
+  </figure>
+  <p>As <span class="m">n</span> grows the rectangles fit the curve better and the sum approaches the exact area, the <b>definite integral</b>:</p>
+  <div class="eq">∫<sub><span class="m">a</span></sub><sup><span class="m">b</span></sup> <span class="m">f</span>(<span class="m">x</span>) <span class="m">dx</span> = lim<sub><span class="m">n</span>→∞</sub> Σ <span class="m">f</span>(<span class="m">x<sub>i</sub></span>) Δ<span class="m">x</span></div>
+  <p>The ∫ sign is a stretched S for "sum"; <span class="m">dx</span> is the infinitely thin width. The lab adds rectangles for <span class="m">f</span>(<span class="m">x</span>) = <span class="m">x</span>² on [0, 3]; the left-rectangle sums creep towards 9 (Chapter 36 compares better rules):</p>
+  {{F:integral_lab}}
+
+  <h3>27.2 The fundamental theorem of calculus</h3>
+  <p>Computing limits of sums every time would be painful. The fundamental theorem connects integrals to derivatives:</p>
+  <div class="eq">If <span class="m">F</span>′(<span class="m">x</span>) = <span class="m">f</span>(<span class="m">x</span>), then ∫<sub><span class="m">a</span></sub><sup><span class="m">b</span></sup> <span class="m">f</span>(<span class="m">x</span>) <span class="m">dx</span> = <span class="m">F</span>(<span class="m">b</span>) − <span class="m">F</span>(<span class="m">a</span>)</div>
+  <p><b>Why.</b> Let <span class="m">A</span>(<span class="m">x</span>) be the area under <span class="m">f</span> from <span class="m">a</span> up to <span class="m">x</span>. Moving <span class="m">x</span> a tiny step <span class="m">h</span> to the right adds a thin strip of width <span class="m">h</span> and height about <span class="m">f</span>(<span class="m">x</span>), so <span class="m">A</span>(<span class="m">x</span> + <span class="m">h</span>) − <span class="m">A</span>(<span class="m">x</span>) ≈ <span class="m">f</span>(<span class="m">x</span>)·<span class="m">h</span>. Dividing by <span class="m">h</span> and letting <span class="m">h</span> → 0 gives <span class="m">A</span>′(<span class="m">x</span>) = <span class="m">f</span>(<span class="m">x</span>): the rate at which area accumulates is the height of the curve. So the area function is an <b>antiderivative</b> of <span class="m">f</span>, and any antiderivative <span class="m">F</span> differs from it only by a constant, which cancels in <span class="m">F</span>(<span class="m">b</span>) − <span class="m">F</span>(<span class="m">a</span>).</p>
+  <div class="steps">
+    <p>∫<sub>0</sub><sup>3</sup> <span class="m">x</span>² <span class="m">dx</span>: an antiderivative of <span class="m">x</span>² is <span class="m">F</span>(<span class="m">x</span>) = <span class="m">x</span>³/3 (check: <span class="m">F</span>′ = 3<span class="m">x</span>²/3 = <span class="m">x</span>²)</p>
+    <p><span class="m">F</span>(3) − <span class="m">F</span>(0) = 27/3 − 0 = 9 ✓ (the car travels 9 m)</p>
+  </div>
+
+  <h3>27.3 Antiderivatives (indefinite integrals)</h3>
+  <p>∫ <span class="m">f</span>(<span class="m">x</span>) <span class="m">dx</span> without limits means "all functions whose derivative is <span class="m">f</span>", written with a constant <span class="m">C</span>. Each derivative rule read backwards gives an integral rule:</p>
+  <table class="stack">
+    <tr><th><span class="m">f</span>(<span class="m">x</span>)</th><th>∫ <span class="m">f</span>(<span class="m">x</span>) <span class="m">dx</span></th></tr>
+    <tr><td><span class="m">x<sup>n</sup></span> (<span class="m">n</span> ≠ −1)</td><td><span class="m">x</span><sup><span class="m">n</span>+1</sup>/(<span class="m">n</span> + 1) + <span class="m">C</span>: raise the power, divide by the new power</td></tr>
+    <tr><td>1/<span class="m">x</span></td><td>ln |<span class="m">x</span>| + <span class="m">C</span></td></tr>
+    <tr><td><span class="m">e<sup>x</sup></span>; <span class="m">e<sup>kx</sup></span></td><td><span class="m">e<sup>x</sup></span> + <span class="m">C</span>; <span class="m">e<sup>kx</sup></span>/<span class="m">k</span> + <span class="m">C</span></td></tr>
+    <tr><td>sin <span class="m">x</span>; cos <span class="m">x</span></td><td>−cos <span class="m">x</span> + <span class="m">C</span>; sin <span class="m">x</span> + <span class="m">C</span></td></tr>
+  </table>
+  <p>Integrals are linear: ∫ (<span class="m">af</span> + <span class="m">bg</span>) = <span class="m">a</span>∫<span class="m">f</span> + <span class="m">b</span>∫<span class="m">g</span>. Reversing the chain rule gives <b>substitution</b>, and reversing the product rule gives <b>integration by parts</b>; many functions (including <span class="m">e</span><sup>−<span class="m">x</span>²</sup>, the normal curve) have no antiderivative in terms of familiar functions and are integrated numerically (Chapter 36).</p>
+  <div class="steps">
+    <p>∫<sub>1</sub><sup>2</sup> (3<span class="m">x</span>² − 4<span class="m">x</span> + 1) <span class="m">dx</span> = [<span class="m">x</span>³ − 2<span class="m">x</span>² + <span class="m">x</span>]<sub>1</sub><sup>2</sup></p>
+    <p>= (8 − 8 + 2) − (1 − 2 + 1) = 2 − 0 = 2</p>
+  </div>
+  <p>Areas below the <span class="m">x</span>-axis count as negative: ∫<sub>0</sub><sup>2π</sup> sin <span class="m">x</span> <span class="m">dx</span> = [−cos <span class="m">x</span>]<sub>0</sub><sup>2π</sup> = −1 − (−1) = 0, because the hump above cancels the hump below.</p>
+
+  <h3>27.4 Integrals in probability</h3>
+  <p>For a continuous random variable with density <span class="m">f</span> (Book 15 Chapter 8):</p>
+  <ul>
+    <li>Probabilities are areas: P(<span class="m">a</span> ≤ <span class="m">X</span> ≤ <span class="m">b</span>) = ∫<sub><span class="m">a</span></sub><sup><span class="m">b</span></sup> <span class="m">f</span>(<span class="m">x</span>) <span class="m">dx</span>, and the total area is 1.</li>
+    <li>The mean is a weighted integral: E[<span class="m">X</span>] = ∫ <span class="m">x f</span>(<span class="m">x</span>) <span class="m">dx</span>, the continuous version of Σ <span class="m">x</span>·P(<span class="m">x</span>).</li>
+    <li>The cumulative distribution function <span class="m">F</span>(<span class="m">x</span>) = P(<span class="m">X</span> ≤ <span class="m">x</span>) is the integral of the density up to <span class="m">x</span>; the density is its derivative.</li>
+  </ul>
+  <div class="steps">
+    <p>Waiting time with density <span class="m">f</span>(<span class="m">t</span>) = 2<span class="m">e</span><sup>−2<span class="m">t</span></sup> (exponential, rate 2 per minute). P(wait &gt; 1 minute)?</p>
+    <p>∫<sub>1</sub><sup>∞</sup> 2<span class="m">e</span><sup>−2<span class="m">t</span></sup> <span class="m">dt</span> = [−<span class="m">e</span><sup>−2<span class="m">t</span></sup>]<sub>1</sub><sup>∞</sup> = 0 − (−<span class="m">e</span><sup>−2</sup>) = <span class="m">e</span><sup>−2</sup> ≈ 0.135</p>
+    <p>Mean: ∫<sub>0</sub><sup>∞</sup> <span class="m">t</span> · 2<span class="m">e</span><sup>−2<span class="m">t</span></sup> <span class="m">dt</span> = 1/2 minute (by parts)</p>
+  </div>
+
+  <div class="try"><b>Try it.</b> ∫<sub>0</sub><sup>1</sup> 4<span class="m">x</span>³ <span class="m">dx</span>. <i>Answer: [x⁴] from 0 to 1 = 1.</i></div>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>The definite integral is the limit of sums of thin rectangles: area, accumulated total.</li>
+    <li>Fundamental theorem: ∫<sub>a</sub><sup>b</sup> f = F(b) − F(a) for any antiderivative F; area accumulates at rate f.</li>
+    <li>Reverse the derivative rules: ∫x<sup>n</sup> = x<sup>n+1</sup>/(n + 1), ∫1/x = ln|x|, ∫e<sup>x</sup> = e<sup>x</sup>.</li>
+    <li>In probability: P(a ≤ X ≤ b) = ∫f, E[X] = ∫x f(x) dx.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Compute ∫<sub>0</sub><sup>2</sup> (<span class="m">x</span>³ + 1) <span class="m">dx</span>.</li>
+    <li>Find ∫ (6<span class="m">x</span>² − 2/<span class="m">x</span> + <span class="m">e</span><sup>3<span class="m">x</span></sup>) <span class="m">dx</span>.</li>
+    <li>Water flows into a tank at <span class="m">r</span>(<span class="m">t</span>) = 20 − 2<span class="m">t</span> litres per minute for 0 ≤ <span class="m">t</span> ≤ 10. How much flows in?</li>
+    <li>A density is <span class="m">f</span>(<span class="m">x</span>) = 3<span class="m">x</span>² on [0, 1]. Check it integrates to 1 and find P(<span class="m">X</span> &gt; 0.5) and E[<span class="m">X</span>].</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>[<span class="m">x</span>⁴/4 + <span class="m">x</span>]<sub>0</sub><sup>2</sup> = 4 + 2 = 6.</li>
+    <li>2<span class="m">x</span>³ − 2 ln|<span class="m">x</span>| + <span class="m">e</span><sup>3<span class="m">x</span></sup>/3 + <span class="m">C</span>.</li>
+    <li>[20<span class="m">t</span> − <span class="m">t</span>²]<sub>0</sub><sup>10</sup> = 200 − 100 = 100 litres.</li>
+    <li>[<span class="m">x</span>³]<sub>0</sub><sup>1</sup> = 1 ✓. P(<span class="m">X</span> &gt; 0.5) = 1 − 0.125 = 0.875. E[<span class="m">X</span>] = ∫ 3<span class="m">x</span>³ <span class="m">dx</span> = [3<span class="m">x</span>⁴/4]<sub>0</sub><sup>1</sup> = 0.75.</li>
+  </ol></div>
+</div></section>

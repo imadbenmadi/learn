@@ -1,0 +1,7 @@
+200 +25% = 250.00; then -25% = 187.50  (not back to 200)
+to undo +25% you need -20%: 200.00
+1,000 at 7 % a year after  1 years:   1070.00  (simple interest: 1070.00)
+1,000 at 7 % a year after  2 years:   1144.90  (simple interest: 1140.00)
+1,000 at 7 % a year after  5 years:   1402.55  (simple interest: 1350.00)
+1,000 at 7 % a year after 10 years:   1967.15  (simple interest: 1700.00)
+doubling time at 7 %: 10.24 years (rule of 72: 10.29)

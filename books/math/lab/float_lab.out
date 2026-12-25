@@ -1,0 +1,6 @@
+0.1 + 0.2       = 0.30000000000000004
+1e16 + 1 - 1e16 = 0.0
+smallest step above 1.0: 2.220446049250313e-16 (machine epsilon)
+adding 0.1 ten million times in a loop: 999999.9998389754
+same with math.fsum (exact rounding)  : 1000000.0
+(1 - cos x) / x^2 for x = 1e-8, direct: 0.0   stable 2 sin^2(x/2)/x^2: 0.5

@@ -1,0 +1,68 @@
+
+<!-- ================= CHAPTER 36 ================= -->
+<section class="chapter" id="ch36"><div class="wrap">
+  <span class="chno">Part VII · Numerical mathematics · Chapter 36</span>
+  <h2 class="ch">Numerical integration and differential equations</h2>
+  <p class="pre"><b>Read first:</b> Chapters 27 and 34.</p>
+  <p class="lead">Many integrals have no formula, including the area under the normal curve, and many processes are described by how they change rather than by what they are: populations, epidemics, cooling coffee, loan balances. This chapter computes integrals with three rules of increasing accuracy and solves differential equations step by step with Euler's method, measuring the error of each.</p>
+
+  <h3>36.1 Rectangles, trapezoids and Simpson's rule</h3>
+  <p>Divide [<span class="m">a</span>, <span class="m">b</span>] into <span class="m">n</span> strips of width <span class="m">h</span> = (<span class="m">b</span> − <span class="m">a</span>)/<span class="m">n</span>, with points <span class="m">x</span><sub>0</sub> = <span class="m">a</span>, …, <span class="m">x<sub>n</sub></span> = <span class="m">b</span>.</p>
+  <ul>
+    <li><b>Rectangles</b> (left endpoints): <span class="m">h</span>[<span class="m">f</span>(<span class="m">x</span><sub>0</sub>) + … + <span class="m">f</span>(<span class="m">x</span><sub><span class="m">n</span>−1</sub>)]. Error shrinks like <span class="m">h</span>: ten times more strips, ten times smaller error.</li>
+    <li><b>Trapezoids</b>: join the points with straight lines: <span class="m">h</span>[½<span class="m">f</span>(<span class="m">x</span><sub>0</sub>) + <span class="m">f</span>(<span class="m">x</span><sub>1</sub>) + … + <span class="m">f</span>(<span class="m">x</span><sub><span class="m">n</span>−1</sub>) + ½<span class="m">f</span>(<span class="m">x<sub>n</sub></span>)]. Error like <span class="m">h</span>²: ten times more strips, a hundred times smaller.</li>
+    <li><b>Simpson's rule</b> (even <span class="m">n</span>): fit parabolas through triples of points: (<span class="m">h</span>/3)[<span class="m">f</span><sub>0</sub> + 4<span class="m">f</span><sub>1</sub> + 2<span class="m">f</span><sub>2</sub> + 4<span class="m">f</span><sub>3</sub> + … + 4<span class="m">f</span><sub><span class="m">n</span>−1</sub> + <span class="m">f<sub>n</sub></span>]. Error like <span class="m">h</span>⁴, and exact for polynomials up to degree 3.</li>
+  </ul>
+  <figure>
+    <svg class="d" viewBox="0 0 900 230" role="img" aria-label="Three panels approximating the area under a curve with four strips: left rectangles leaving gaps; trapezoids with slanted tops hugging the curve more closely; and Simpson's rule with parabolic arcs that almost match the curve.">
+      {{QUAD}}
+    </svg>
+    <figcaption><b>Figure 36.1 — Three integration rules.</b> Flat tops, slanted tops, curved tops.</figcaption>
+  </figure>
+  <p>The lab in Chapter 27 computed ∫<sub>0</sub><sup>3</sup> <span class="m">x</span>² <span class="m">dx</span> = 9: with 100 strips rectangles give 8.865 (error 0.13), trapezoids 9.00045 (error 0.00045) and Simpson exactly 9 even with 4 strips (because <span class="m">x</span>² is a polynomial of degree 2). Library routines (<code>scipy.integrate.quad</code>) choose strip sizes adaptively, using more where the function bends sharply.</p>
+  <div class="steps">
+    <p>Area under the standard normal curve from 0 to 1, Simpson with <span class="m">n</span> = 4 (<span class="m">h</span> = 0.25), <span class="m">f</span>(<span class="m">x</span>) = <span class="m">e</span><sup>−<span class="m">x</span>²/2</sup>/√(2π):</p>
+    <p><span class="m">f</span>(0) = 0.39894, <span class="m">f</span>(0.25) = 0.38667, <span class="m">f</span>(0.5) = 0.35207, <span class="m">f</span>(0.75) = 0.30114, <span class="m">f</span>(1) = 0.24197</p>
+    <p>(0.25/3)[0.39894 + 4(0.38667) + 2(0.35207) + 4(0.30114) + 0.24197] = 0.08333 × 4.09627 = 0.34136</p>
+    <p>Exact value 0.34134: four strips already give four correct decimals. This is how normal tables were computed.</p>
+  </div>
+
+  <h3>36.2 Differential equations</h3>
+  <p>A <b>differential equation</b> relates a function to its derivatives. The simplest describes growth proportional to size:</p>
+  <div class="eq"><span class="frac"><span><span class="m">dy</span></span><span><span class="m">dt</span></span></span> = <span class="m">ky</span> &nbsp; with solution &nbsp; <span class="m">y</span>(<span class="m">t</span>) = <span class="m">y</span><sub>0</sub><span class="m">e<sup>kt</sup></span></div>
+  <p>Check: the derivative of <span class="m">y</span><sub>0</sub><span class="m">e<sup>kt</sup></span> is <span class="m">k</span> · <span class="m">y</span><sub>0</sub><span class="m">e<sup>kt</sup></span> = <span class="m">ky</span> (chain rule). With <span class="m">k</span> &gt; 0 this is continuous compound growth; with <span class="m">k</span> &lt; 0, decay (Chapter 13). Other famous examples:</p>
+  <ul>
+    <li><b>Logistic growth</b>: <span class="m">dy</span>/<span class="m">dt</span> = <span class="m">ky</span>(1 − <span class="m">y</span>/<span class="m">K</span>), growth that slows near a capacity <span class="m">K</span> (product adoption, populations). Its solution is the S-shaped logistic curve, the same sigmoid as in logistic regression.</li>
+    <li><b>Newton's law of cooling</b>: <span class="m">dT</span>/<span class="m">dt</span> = −<span class="m">k</span>(<span class="m">T</span> − <span class="m">T</span><sub>room</sub>).</li>
+    <li><b>SIR epidemic model</b>: three coupled equations for susceptible, infected and recovered people.</li>
+  </ul>
+
+  <h3>36.3 Euler's method</h3>
+  <p>Most differential equations have no formula solution. Euler's method follows the slope for a small step <span class="m">h</span>, then recomputes it:</p>
+  <div class="eq"><span class="m">y</span><sub><span class="m">n</span>+1</sub> = <span class="m">y<sub>n</sub></span> + <span class="m">h</span> · <span class="m">f</span>(<span class="m">t<sub>n</sub></span>, <span class="m">y<sub>n</sub></span>), &nbsp; where <span class="m">dy</span>/<span class="m">dt</span> = <span class="m">f</span>(<span class="m">t</span>, <span class="m">y</span>)</div>
+  <div class="steps">
+    <p><span class="m">dy</span>/<span class="m">dt</span> = 0.5<span class="m">y</span>, <span class="m">y</span>(0) = 100, step <span class="m">h</span> = 1:</p>
+    <p><span class="m">y</span>(1) ≈ 100 + 1 × 0.5 × 100 = 150; <span class="m">y</span>(2) ≈ 150 + 75 = 225; <span class="m">y</span>(3) ≈ 337.5; <span class="m">y</span>(4) ≈ 506.25</p>
+    <p>Exact: 100<span class="m">e</span><sup>2</sup> = 738.9. Large steps underestimate growth because the slope keeps increasing during each step.</p>
+  </div>
+  {{F:euler_lab}}
+  <p>Halving the step roughly halves the error: Euler's method is first order. The <b>Runge–Kutta</b> method (RK4), which averages four slope estimates per step, has error like <span class="m">h</span>⁴ and is the default in <code>scipy.integrate.solve_ivp</code>. Physics engines in games use Euler-like steps every frame; when the step is too large, simulations gain energy and objects fly apart.</p>
+
+  <div class="try"><b>Try it.</b> Trapezoid rule for ∫<sub>0</sub><sup>2</sup> <span class="m">x</span>³ <span class="m">dx</span> with 2 strips. <i>Answer: h = 1: 1 × (0/2 + 1 + 8/2) = 5 (exact 4).</i></div>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Rectangles (error ∝ h), trapezoids (∝ h²), Simpson (∝ h⁴); Simpson gave the normal area 0.34136 vs 0.34134 with four strips.</li>
+    <li>Differential equations describe change: dy/dt = ky gives y<sub>0</sub>e<sup>kt</sup>; logistic growth gives the sigmoid.</li>
+    <li>Euler: y ← y + h·f(t, y), error ∝ h; RK4 is far more accurate.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Use Simpson's rule with <span class="m">n</span> = 2 on ∫<sub>0</sub><sup>2</sup> <span class="m">x</span>³ <span class="m">dx</span>. Why is it exact?</li>
+    <li>Apply two Euler steps with <span class="m">h</span> = 0.5 to <span class="m">dy</span>/<span class="m">dt</span> = −2<span class="m">y</span>, <span class="m">y</span>(0) = 10, and compare with the exact <span class="m">y</span>(1).</li>
+    <li>Coffee at 90 °C cools in a 20 °C room with <span class="m">k</span> = 0.1 per minute. Write the differential equation and its solution, and find the temperature after 10 minutes.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li><span class="m">h</span> = 1: (1/3)(0 + 4 × 1 + 8) = 4, exact. Simpson is exact for cubics.</li>
+    <li><span class="m">y</span>(0.5) ≈ 10 + 0.5 × (−20) = 0; <span class="m">y</span>(1) ≈ 0. Exact 10<span class="m">e</span><sup>−2</sup> = 1.353. The step is too large for this fast decay.</li>
+    <li><span class="m">dT</span>/<span class="m">dt</span> = −0.1(<span class="m">T</span> − 20); <span class="m">T</span>(<span class="m">t</span>) = 20 + 70<span class="m">e</span><sup>−0.1<span class="m">t</span></sup>; <span class="m">T</span>(10) = 20 + 70<span class="m">e</span><sup>−1</sup> = 45.8 °C.</li>
+  </ol></div>
+</div></section>

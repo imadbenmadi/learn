@@ -1,0 +1,91 @@
+<style>
+.eq{display:block;text-align:center;font-family:"Times New Roman",Georgia,serif;font-size:16.5px;margin:14px 0;line-height:1.9}
+.eq .lbl{float:right;font-family:Inter,Arial,sans-serif;font-size:11px;color:var(--mut)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px}
+.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 3px}
+.frac>span:last-child{padding:0 3px}
+.m{font-family:"Times New Roman",Georgia,serif;font-style:italic;font-size:1.06em}
+.steps{background:#f6f8f9;border:1px solid var(--rule);border-radius:8px;padding:10px 18px;margin:12px 0}
+.steps p{margin:6px 0;font-family:"Times New Roman",Georgia,serif;font-size:15.5px}
+</style>
+<style>
+.try{border-left:4px solid var(--teal);background:#f3f8f8;padding:8px 16px;margin:14px 0;border-radius:0 8px 8px 0}
+.try b{color:var(--teal)}
+.warn{border-left:4px solid var(--hot);background:#fdf4f0;padding:8px 16px;margin:14px 0;border-radius:0 8px 8px 0}
+</style>
+<!-- ================= CHAPTER 0 ================= -->
+<section class="chapter" id="ch0"><div class="wrap">
+  <span class="chno">Before Part I · Chapter 0</span>
+  <h2 class="ch">How to learn mathematics from this book</h2>
+  <p class="pre"><b>Read first:</b> Nothing. This book assumes no mathematics at all.</p>
+  <p class="lead">Many capable programmers believe they are "bad at maths". In almost every case the real problem is a gap: one early idea (fractions, negative numbers, what a letter in an equation means) was never fully understood, and everything built on it later felt like magic. Magic cannot be learned, so people give up the moment sin, cos or π appear. This book removes the gaps by starting at the very beginning and never skipping a step. This chapter explains how to use it.</p>
+
+  <h3>0.1 Why mathematics feels hard</h3>
+  <ul>
+    <li><b>It is cumulative.</b> Algebra uses fractions; trigonometry uses algebra; calculus uses all of them. A missing brick low down makes every later wall wobble. The fix is to go back to the missing brick, not to push forward.</li>
+    <li><b>It is compressed.</b> A single line such as <span class="m">f</span>′(<span class="m">x</span>) = 2<span class="m">x</span> stands for a paragraph of meaning. Reading maths at the speed of prose guarantees confusion. One line can deserve five minutes.</li>
+    <li><b>It is written in a foreign alphabet.</b> Greek letters (π, σ, Σ, θ) look frightening but are only names, like variable names in code. Appendix B lists them all.</li>
+    <li><b>Teaching often shows results, not reasons.</b> This book always shows where a rule comes from, usually with a small example first and the general rule second.</li>
+  </ul>
+
+  <h3>0.2 Mathematics as a programmer already knows it</h3>
+  <table class="stack">
+    <tr><th>In code</th><th>In mathematics</th></tr>
+    <tr><td><code>let x = 5;</code></td><td>"let <span class="m">x</span> = 5": a variable is a name for a number</td></tr>
+    <tr><td><code>function f(x) { return 2*x + 1; }</code></td><td><span class="m">f</span>(<span class="m">x</span>) = 2<span class="m">x</span> + 1: a function</td></tr>
+    <tr><td><code>for (i = 1; i &lt;= n; i++) s += x[i];</code></td><td>Σ<sub>i=1</sub><sup>n</sup> <span class="m">x<sub>i</sub></span>: a sum (Chapter 14)</td></tr>
+    <tr><td><code>Math.sqrt(2)</code>, <code>Math.log(x)</code>, <code>Math.sin(t)</code></td><td>√2, ln <span class="m">x</span>, sin <span class="m">t</span></td></tr>
+    <tr><td><code>if (x &gt; 0 &amp;&amp; y &gt; 0)</code></td><td><span class="m">x</span> &gt; 0 ∧ <span class="m">y</span> &gt; 0 (Chapter 18)</td></tr>
+    <tr><td>an array <code>[3, 1, 4]</code></td><td>a vector (3, 1, 4) (Chapter 29)</td></tr>
+    <tr><td>a 2-D array</td><td>a matrix (Chapter 29)</td></tr>
+  </table>
+  <p>One difference matters: in code <code>x = x + 1</code> is an instruction (change x). In mathematics <span class="m">x</span> = <span class="m">x</span> + 1 is a <b>statement</b> claiming two things are equal, and it is false for every number. The equals sign in mathematics always means "these two sides are the same number".</p>
+
+  <h3>0.3 How to read a formula</h3>
+  <ol>
+    <li>Name every symbol: what is each letter, and what are its units (metres, euros, nothing)?</li>
+    <li>Find the main operation: is the whole thing a sum, a product, a fraction?</li>
+    <li>Put in small numbers and compute it by hand once.</li>
+    <li>Ask what happens when one input grows or shrinks: does the result grow, shrink, stay the same?</li>
+    <li>Say the formula aloud as a sentence: "the area of a circle is π times the radius squared".</li>
+  </ol>
+
+  <h3>0.4 How to practise</h3>
+  <ul>
+    <li><b>Write by hand.</b> Copy each worked example on paper before reading the explanation of the next step. Understanding happens in the hand, not the eyes.</li>
+    <li><b>Do every exercise</b> before looking at the answer, then compare line by line. A wrong answer found by checking teaches more than a right answer read passively.</li>
+    <li><b>Check with Python.</b> Every result can be checked in a Python shell; the "Real output" blocks show how.</li>
+    <li><b>Short daily sessions beat long weekly ones.</b> 60–90 focused minutes a day, with a break every 25 minutes, is more effective than one exhausting day. Appendix C gives a four-week plan.</li>
+    <li><b>Feeling stuck is normal.</b> When a page makes no sense, go back to the chapter named in its "Read first" line. The gap is almost always there.</li>
+  </ul>
+
+  <h3>0.5 Boxes used in this book</h3>
+  <div class="steps"><p>Grey boxes contain worked calculations, one step per line, with the reason for each step in brackets.</p></div>
+  <div class="try"><b>Try it.</b> Green-edged boxes are small exercises to do immediately, with the answer at the end of the box.</div>
+  <div class="warn"><b>Common mistake.</b> Orange-edged boxes show errors that almost everyone makes once.</div>
+
+  <h3>0.6 The road map</h3>
+  <figure>
+    <svg class="d" viewBox="0 0 900 250" role="img" aria-label="Road map of the book as a chain of boxes: Numbers leads to Algebra; Algebra leads to Applied maths, Geometry and trigonometry, and Calculus; Calculus and Algebra lead to Advanced maths for data (vectors, matrices, eigenvectors, optimisation); everything leads to Numerical mathematics and finally to Statistics and data science.">
+      {{ROADMAP}}
+    </svg>
+    <figcaption><b>Figure 0.1 — How the parts depend on each other.</b> Each arrow means "uses".</figcaption>
+  </figure>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Maths feels hard because it is cumulative and compressed; gaps in early topics cause later confusion.</li>
+    <li>Variables, functions, sums and arrays are already familiar from programming.</li>
+    <li>Read formulas slowly: name symbols, find the main operation, try small numbers, say it aloud.</li>
+    <li>Practise by hand, do every exercise, check with Python, study a little every day.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Translate into a mathematical function: <code>function g(t) { return 3 * t * t - 2; }</code></li>
+    <li>Why is <span class="m">x</span> = <span class="m">x</span> + 1 false in mathematics but fine in code?</li>
+    <li>Read aloud: <span class="m">A</span> = <span class="m">l</span> · <span class="m">w</span>, where <span class="m">l</span> is a length and <span class="m">w</span> a width. What happens to A when <span class="m">l</span> doubles?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li><span class="m">g</span>(<span class="m">t</span>) = 3<span class="m">t</span>² − 2.</li>
+    <li>In mathematics "=" claims equality; no number equals itself plus one. In code "=" is assignment: compute x + 1, then store it in x.</li>
+    <li>"The area equals length times width." If <span class="m">l</span> doubles, A doubles (2<span class="m">l</span> · <span class="m">w</span> = 2 · <span class="m">l</span> · <span class="m">w</span>).</li>
+  </ol></div>
+</div></section>

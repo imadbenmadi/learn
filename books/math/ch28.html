@@ -1,0 +1,82 @@
+
+<!-- ================= CHAPTER 28 ================= -->
+<section class="chapter" id="ch28"><div class="wrap">
+  <span class="chno">Part V · Calculus · Chapter 28</span>
+  <h2 class="ch">Functions of several variables and the gradient</h2>
+  <p class="pre"><b>Read first:</b> Chapters 23 (vectors) and 25.</p>
+  <p class="lead">Real quantities depend on many inputs: a house price on size, location and age; a model's error on thousands of weights. Calculus extends naturally: change one input at a time to get partial derivatives, collect them into a vector called the gradient, and that vector points uphill. Walking the other way, downhill, is gradient descent, the algorithm that trains almost every machine learning model. This chapter builds these ideas with surfaces and contour maps.</p>
+
+  <h3>28.1 Functions of two variables</h3>
+  <p><span class="m">f</span>(<span class="m">x</span>, <span class="m">y</span>) = (<span class="m">x</span> − 3)² + 2(<span class="m">y</span> + 1)² takes two inputs and gives one output. Its graph is a surface (here a bowl with its lowest point at (3, −1)). A <b>contour map</b> draws the curves where <span class="m">f</span> has the same value, like height lines on a hiking map: close lines mean steep ground.</p>
+  <figure>
+    <svg class="d" viewBox="0 0 900 290" role="img" aria-label="Contour map of the bowl f(x, y) equals (x minus 3) squared plus 2 (y plus 1) squared: nested ellipses around the minimum at (3, minus 1). Arrows at several points show the gradient pointing outward, perpendicular to the contours, uphill. A path of gradient descent steps from (0, 0) curves inward towards the minimum.">
+      {{CONTOUR}}
+    </svg>
+    <figcaption><b>Figure 28.1 — Contours, gradients and descent.</b> The gradient is perpendicular to the contours and points uphill; descent steps go the opposite way.</figcaption>
+  </figure>
+
+  <h3>28.2 Partial derivatives</h3>
+  <p>The <b>partial derivative</b> ∂<span class="m">f</span>/∂<span class="m">x</span> ("partial f by partial x") is the ordinary derivative with respect to <span class="m">x</span> while treating every other variable as a constant.</p>
+  <div class="steps">
+    <p><span class="m">f</span>(<span class="m">x</span>, <span class="m">y</span>) = <span class="m">x</span>²<span class="m">y</span> + 3<span class="m">y</span>² − 5<span class="m">x</span></p>
+    <p>∂<span class="m">f</span>/∂<span class="m">x</span> = 2<span class="m">xy</span> − 5  (<span class="m">y</span> treated as a number: <span class="m">x</span>²<span class="m">y</span> → 2<span class="m">x</span>·<span class="m">y</span>; 3<span class="m">y</span>² is a constant → 0)</p>
+    <p>∂<span class="m">f</span>/∂<span class="m">y</span> = <span class="m">x</span>² + 6<span class="m">y</span>  (<span class="m">x</span> treated as a number)</p>
+    <p>At (1, 2): ∂<span class="m">f</span>/∂<span class="m">x</span> = 4 − 5 = −1; ∂<span class="m">f</span>/∂<span class="m">y</span> = 1 + 12 = 13</p>
+  </div>
+  <p>Meaning: at (1, 2), increasing <span class="m">x</span> slightly decreases <span class="m">f</span> at rate 1; increasing <span class="m">y</span> slightly increases it at rate 13. In a regression model, a partial derivative is "the effect of one input with the others held fixed" (Book 15 Chapter 20).</p>
+
+  <h3>28.3 The gradient</h3>
+  <div class="eq">∇<span class="m">f</span> = (∂<span class="m">f</span>/∂<span class="m">x</span>, ∂<span class="m">f</span>/∂<span class="m">y</span>, …) &nbsp; ("nabla f" or "grad f")</div>
+  <p>Facts that make it useful:</p>
+  <ul>
+    <li>∇<span class="m">f</span> points in the direction of <b>steepest increase</b>; −∇<span class="m">f</span> points steepest downhill.</li>
+    <li>Its length is the steepness in that direction.</li>
+    <li>It is perpendicular to the contour lines.</li>
+    <li>At a minimum or maximum of a smooth function, ∇<span class="m">f</span> = 0 (every partial derivative is zero): the many-variable version of <span class="m">f</span>′ = 0.</li>
+  </ul>
+  <p>Why steepest: the rate of change in a unit direction <b>u</b> is the dot product ∇<span class="m">f</span> · <b>u</b> = ‖∇<span class="m">f</span>‖ cos θ (Chapter 23), largest when θ = 0, that is when <b>u</b> points along the gradient.</p>
+
+  <h3>28.4 Gradient descent</h3>
+  <p>To minimise <span class="m">f</span>, start somewhere and repeatedly take a small step downhill:</p>
+  <div class="eq"><b>w</b><sub>new</sub> = <b>w</b> − <span class="m">η</span> ∇<span class="m">f</span>(<b>w</b>)</div>
+  <p>where <span class="m">η</span> (eta) is the <b>learning rate</b>, the step size. For the bowl above, ∇<span class="m">f</span> = (2(<span class="m">x</span> − 3), 4(<span class="m">y</span> + 1)). The lab starts at (0, 0) with <span class="m">η</span> = 0.1:</p>
+  {{F:gd_lab}}
+  <div class="steps">
+    <p>First step by hand: at (0, 0) the gradient is (2(0 − 3), 4(0 + 1)) = (−6, 4)</p>
+    <p>(<span class="m">x</span>, <span class="m">y</span>) ← (0, 0) − 0.1 × (−6, 4) = (0.6, −0.4)  (matches step 1 above)</p>
+  </div>
+  <p>The value falls from 11 to almost 0 in 40 steps. With <span class="m">η</span> = 0.55 the <span class="m">y</span> direction (steeper, factor 4) overshoots further each step and diverges to 37: too large a learning rate makes training blow up, too small makes it crawl. Choosing and adapting step sizes (momentum, Adam) is a large part of practical deep learning (Book 11).</p>
+
+  <h3>28.5 The multivariable chain rule and backpropagation</h3>
+  <p>If <span class="m">L</span> depends on <span class="m">z</span>, and <span class="m">z</span> depends on a weight <span class="m">w</span>, then ∂<span class="m">L</span>/∂<span class="m">w</span> = (∂<span class="m">L</span>/∂<span class="m">z</span>)(∂<span class="m">z</span>/∂<span class="m">w</span>). A neural network is a long chain: input → layer 1 → layer 2 → … → loss. <b>Backpropagation</b> computes the gradient of the loss with respect to every weight by applying the chain rule from the loss backwards, reusing each intermediate product. Chapter 39 does it by hand for logistic regression, the one-layer case.</p>
+  <div class="steps">
+    <p>Tiny example: <span class="m">z</span> = <span class="m">wx</span> + <span class="m">b</span>, <span class="m">L</span> = (<span class="m">z</span> − <span class="m">y</span>)² with data <span class="m">x</span> = 2, <span class="m">y</span> = 7, current <span class="m">w</span> = 1, <span class="m">b</span> = 0</p>
+    <p>Forward: <span class="m">z</span> = 2; <span class="m">L</span> = (2 − 7)² = 25</p>
+    <p>Backward: ∂<span class="m">L</span>/∂<span class="m">z</span> = 2(<span class="m">z</span> − <span class="m">y</span>) = −10; ∂<span class="m">z</span>/∂<span class="m">w</span> = <span class="m">x</span> = 2; ∂<span class="m">z</span>/∂<span class="m">b</span> = 1</p>
+    <p>∂<span class="m">L</span>/∂<span class="m">w</span> = −10 × 2 = −20; ∂<span class="m">L</span>/∂<span class="m">b</span> = −10. Both negative: increasing <span class="m">w</span> and <span class="m">b</span> lowers the loss.</p>
+  </div>
+
+  <h3>28.6 Double integrals in one paragraph</h3>
+  <p>Integrating a function of two variables over a region gives a volume under a surface, computed as an integral of an integral. In probability, the joint density of two variables integrates over a region to give the probability of landing there. The famous result ∫ <span class="m">e</span><sup>−<span class="m">x</span>²</sup> <span class="m">dx</span> = √π over the whole line, which fixes the 1/√(2π) in the normal density, is proved with a double integral in polar coordinates.</p>
+
+  <div class="try"><b>Try it.</b> Gradient of <span class="m">f</span>(<span class="m">x</span>, <span class="m">y</span>) = <span class="m">x</span>² + <span class="m">y</span>² at (3, 4)? <i>Answer: (6, 8): it points straight away from the origin, uphill.</i></div>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Partial derivatives differentiate in one variable with the others fixed.</li>
+    <li>The gradient ∇f collects them; it points steepest uphill and is zero at optima.</li>
+    <li>Gradient descent w ← w − η∇f; the learning rate must be neither too large nor too small.</li>
+    <li>Backpropagation is the chain rule applied backwards through a network.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Find ∂<span class="m">f</span>/∂<span class="m">x</span> and ∂<span class="m">f</span>/∂<span class="m">y</span> for <span class="m">f</span> = 3<span class="m">x</span>²<span class="m">y</span>³ + <span class="m">e</span><sup><span class="m">x</span></sup> − <span class="m">y</span>.</li>
+    <li>Where is ∇<span class="m">f</span> = 0 for <span class="m">f</span>(<span class="m">x</span>, <span class="m">y</span>) = <span class="m">x</span>² + <span class="m">y</span>² − 4<span class="m">x</span> + 6<span class="m">y</span>? What is the minimum value?</li>
+    <li>Do two gradient descent steps by hand on <span class="m">f</span>(<span class="m">x</span>) = <span class="m">x</span>² from <span class="m">x</span> = 4 with <span class="m">η</span> = 0.25.</li>
+    <li>In the backpropagation example, perform one update with <span class="m">η</span> = 0.01 and recompute the loss.</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li>∂<span class="m">f</span>/∂<span class="m">x</span> = 6<span class="m">xy</span>³ + <span class="m">e<sup>x</sup></span>; ∂<span class="m">f</span>/∂<span class="m">y</span> = 9<span class="m">x</span>²<span class="m">y</span>² − 1.</li>
+    <li>2<span class="m">x</span> − 4 = 0, 2<span class="m">y</span> + 6 = 0 → (2, −3); <span class="m">f</span> = 4 + 9 − 8 − 18 = −13.</li>
+    <li><span class="m">f</span>′ = 2<span class="m">x</span>. Step 1: 4 − 0.25 × 8 = 2. Step 2: 2 − 0.25 × 4 = 1. (Each step halves <span class="m">x</span>.)</li>
+    <li><span class="m">w</span> = 1 + 0.01 × 20 = 1.2; <span class="m">b</span> = 0 + 0.01 × 10 = 0.1; <span class="m">z</span> = 2.4 + 0.1 = 2.5; <span class="m">L</span> = (2.5 − 7)² = 20.25, down from 25.</li>
+  </ol></div>
+</div></section>

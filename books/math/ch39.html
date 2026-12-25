@@ -1,0 +1,82 @@
+
+<!-- ================= CHAPTER 39 ================= -->
+<section class="chapter" id="ch39"><div class="wrap">
+  <span class="chno">Part VIII · From mathematics to statistics and data science · Chapter 39</span>
+  <h2 class="ch">One model, all the maths: logistic regression from scratch</h2>
+  <p class="pre"><b>Read first:</b> Chapters 13, 25, 28, 29, 32 and 38.</p>
+  <p class="lead">This final chapter builds a complete machine learning model by hand, using only mathematics from this book: predicting whether a student passes an exam from the hours studied. Exponentials give the sigmoid, logarithms give the loss, the chain rule gives the gradient, matrices make it fast, and gradient descent trains it. The result is checked against scikit-learn.</p>
+
+  <h3>39.1 The problem</h3>
+  <p>1,000 students; for each, hours studied (0–10) and whether they passed (1) or failed (0). The goal is a function <span class="m">p</span>(hours) giving the probability of passing. A straight line is unsuitable: it would give probabilities below 0 and above 1.</p>
+
+  <h3>39.2 Step 1: the model (exponentials, Chapter 13)</h3>
+  <p>Take a linear score <span class="m">z</span> = <span class="m">b</span><sub>0</sub> + <span class="m">b</span><sub>1</sub> · hours, which can be any real number, and squash it into (0, 1) with the <b>sigmoid</b>:</p>
+  <div class="eq"><span class="m">p</span> = <span class="m">σ</span>(<span class="m">z</span>) = <span class="frac"><span>1</span><span>1 + <span class="m">e</span><sup>−<span class="m">z</span></sup></span></span></div>
+  <ul>
+    <li><span class="m">z</span> very negative: <span class="m">e</span><sup>−<span class="m">z</span></sup> is huge, <span class="m">p</span> ≈ 0. <span class="m">z</span> = 0: <span class="m">p</span> = 1/2. <span class="m">z</span> very positive: <span class="m">e</span><sup>−<span class="m">z</span></sup> ≈ 0, <span class="m">p</span> ≈ 1.</li>
+    <li>Inverting (Chapter 9): <span class="m">z</span> = ln(<span class="m">p</span>/(1 − <span class="m">p</span>)), the <b>log-odds</b>. The model says the log-odds of passing grow linearly with hours.</li>
+  </ul>
+  <figure>
+    <svg class="d" viewBox="0 0 900 270" role="img" aria-label="Scatter of students at y equals 0 (failed) and y equals 1 (passed) against hours studied from 0 to 10, with the fitted S-shaped sigmoid curve rising from near 0 at 0 hours, through 0.5 at about 5.1 hours, to near 1 at 10 hours. A dashed line marks 6 hours and probability 0.675.">
+      {{LOGREGFIG}}
+    </svg>
+    <figcaption><b>Figure 39.1 — The fitted model.</b> The sigmoid of a linear score turns hours into a probability of passing.</figcaption>
+  </figure>
+
+  <h3>39.3 Step 2: the loss (logarithms and sums, Chapters 13–14)</h3>
+  <p>For one student with outcome <span class="m">y</span> (0 or 1) and predicted probability <span class="m">p</span>, the probability the model assigns to what actually happened is <span class="m">p</span> if <span class="m">y</span> = 1 and 1 − <span class="m">p</span> if <span class="m">y</span> = 0, written compactly as <span class="m">p<sup>y</sup></span>(1 − <span class="m">p</span>)<sup>1−<span class="m">y</span></sup>. For all students (independent) the likelihood is the product; its negative log divided by <span class="m">n</span> is the <b>log loss</b> to minimise:</p>
+  <div class="eq"><span class="m">L</span> = −<span class="frac"><span>1</span><span><span class="m">n</span></span></span> Σ [ <span class="m">y<sub>i</sub></span> ln <span class="m">p<sub>i</sub></span> + (1 − <span class="m">y<sub>i</sub></span>) ln(1 − <span class="m">p<sub>i</sub></span>) ]</div>
+  <p>A confident correct prediction (<span class="m">p</span> = 0.99 for a pass) costs −ln 0.99 = 0.01; a confident wrong one (<span class="m">p</span> = 0.01 for a pass) costs −ln 0.01 = 4.6. Predicting 0.5 for everyone costs ln 2 = 0.693, the starting loss in the lab.</p>
+
+  <h3>39.4 Step 3: the gradient (chain rule, Chapters 25 and 28)</h3>
+  <div class="steps">
+    <p>Derivative of the sigmoid: <span class="m">σ</span>(<span class="m">z</span>) = (1 + <span class="m">e</span><sup>−<span class="m">z</span></sup>)<sup>−1</sup> → <span class="m">σ</span>′(<span class="m">z</span>) = −(1 + <span class="m">e</span><sup>−<span class="m">z</span></sup>)<sup>−2</sup> × (−<span class="m">e</span><sup>−<span class="m">z</span></sup>) = <span class="m">e</span><sup>−<span class="m">z</span></sup>/(1 + <span class="m">e</span><sup>−<span class="m">z</span></sup>)² = <span class="m">σ</span>(<span class="m">z</span>)(1 − <span class="m">σ</span>(<span class="m">z</span>))  (chain rule; then split the fraction)</p>
+    <p>One student's loss ℓ = −[<span class="m">y</span> ln <span class="m">p</span> + (1 − <span class="m">y</span>) ln(1 − <span class="m">p</span>)]; ∂ℓ/∂<span class="m">p</span> = −<span class="m">y</span>/<span class="m">p</span> + (1 − <span class="m">y</span>)/(1 − <span class="m">p</span>)  (derivative of ln is 1/x)</p>
+    <p>∂ℓ/∂<span class="m">z</span> = ∂ℓ/∂<span class="m">p</span> × ∂<span class="m">p</span>/∂<span class="m">z</span> = [−<span class="m">y</span>/<span class="m">p</span> + (1 − <span class="m">y</span>)/(1 − <span class="m">p</span>)] × <span class="m">p</span>(1 − <span class="m">p</span>) = −<span class="m">y</span>(1 − <span class="m">p</span>) + (1 − <span class="m">y</span>)<span class="m">p</span> = <span class="m">p</span> − <span class="m">y</span></p>
+    <p>∂<span class="m">z</span>/∂<span class="m">b</span><sub>0</sub> = 1 and ∂<span class="m">z</span>/∂<span class="m">b</span><sub>1</sub> = hours, so ∂ℓ/∂<span class="m">b</span><sub>0</sub> = <span class="m">p</span> − <span class="m">y</span>, ∂ℓ/∂<span class="m">b</span><sub>1</sub> = (<span class="m">p</span> − <span class="m">y</span>) × hours</p>
+  </div>
+  <p>The result is beautifully simple: the error <span class="m">p</span> − <span class="m">y</span> (predicted minus actual) times the input. Averaged over all students, with the design matrix <span class="m">X</span> (a column of ones and a column of hours, Chapter 29):</p>
+  <div class="eq">∇<span class="m">L</span> = <span class="frac"><span>1</span><span><span class="m">n</span></span></span> <span class="m">X</span><sup>T</sup>(<b>p</b> − <b>y</b>)</div>
+
+  <h3>39.5 Step 4: training (gradient descent, Chapter 32)</h3>
+<pre><code>X = np.column_stack([np.ones(n), hours])      # design matrix
+w = np.zeros(2); lr = 0.05
+for step in range(20001):
+    p = 1 / (1 + np.exp(-X @ w))               # model: sigmoid of X w
+    grad = X.T @ (p - passed) / n              # gradient from 39.4
+    w -= lr * grad                             # downhill step</code></pre>
+  {{F:logreg_lab}}
+  <p>The loss falls from 0.693 (knowing nothing) to 0.387. The weights approach −3.99 and 0.787 (the data was simulated from −4 and 0.8, so the estimates are close but not exact: sampling noise, as Book 15 explains). scikit-learn, using a quasi-Newton optimiser, finds the same values to four decimals. The model predicts a 67.5 % chance of passing after 6 hours of study, and passing becomes more likely than not at <span class="m">z</span> = 0: hours = 3.989/0.787 ≈ 5.1.</p>
+
+  <h3>39.6 What was used</h3>
+  <table class="stack">
+    <tr><th>Step</th><th>Mathematics</th><th>Chapter</th></tr>
+    <tr><td>Linear score</td><td>lines, slope and intercept</td><td>9</td></tr>
+    <tr><td>Sigmoid, log-odds</td><td>exponentials, logarithms, inverse functions</td><td>9, 13</td></tr>
+    <tr><td>Likelihood and log loss</td><td>products, sums, log rules</td><td>13, 14</td></tr>
+    <tr><td>Gradient</td><td>power rule, chain rule, partial derivatives</td><td>25, 28</td></tr>
+    <tr><td>Vectorised computation</td><td>matrix–vector products, transpose</td><td>29</td></tr>
+    <tr><td>Training</td><td>gradient descent, learning rate, convexity</td><td>28, 32</td></tr>
+    <tr><td>Numerical safety</td><td>overflow of <span class="m">e<sup>z</sup></span>, log(0)</td><td>34</td></tr>
+  </table>
+  <p>A neural network repeats exactly this pattern with more layers: matrix product, non-linear function, matrix product, …, loss, chain rule backwards, gradient step. With the mathematics of this book in hand, the books on statistics (15) and on AI and machine learning (11) can be read as explanations rather than recipes.</p>
+
+  <div class="sum"><h4>Chapter summary</h4><ul>
+    <li>Model: p = σ(b<sub>0</sub> + b<sub>1</sub>x), linear in the log-odds.</li>
+    <li>Loss: mean negative log-likelihood (log loss), starting at ln 2 = 0.693.</li>
+    <li>Gradient: (1/n)Xᵀ(p − y), derived with the chain rule and σ′ = σ(1 − σ).</li>
+    <li>Gradient descent reached b<sub>0</sub> = −3.99, b<sub>1</sub> = 0.787, matching scikit-learn.</li>
+  </ul></div>
+  <div class="ex"><h4>Exercises</h4><ol>
+    <li>Using the fitted model, compute the probability of passing after 2 hours and after 9 hours.</li>
+    <li>Show that σ(−<span class="m">z</span>) = 1 − σ(<span class="m">z</span>).</li>
+    <li>For one student with 4 hours who passed, and current weights (0, 0), compute the gradient (∂ℓ/∂<span class="m">b</span><sub>0</sub>, ∂ℓ/∂<span class="m">b</span><sub>1</sub>).</li>
+    <li>Computing 1/(1 + <span class="m">e</span><sup>−<span class="m">z</span></sup>) for <span class="m">z</span> = −800 overflows <span class="m">e</span><sup>800</sup>. Which equivalent form avoids it for negative <span class="m">z</span>?</li>
+  </ol></div>
+  <div class="ans"><h4>Answers</h4><ol>
+    <li><span class="m">z</span>(2) = −3.989 + 1.574 = −2.415 → <span class="m">p</span> = 1/(1 + <span class="m">e</span><sup>2.415</sup>) = 1/(1 + 11.19) ≈ 0.082. <span class="m">z</span>(9) = −3.989 + 7.083 = 3.094 → <span class="m">p</span> = 1/(1 + <span class="m">e</span><sup>−3.094</sup>) = 1/(1 + 0.0453) ≈ 0.957.</li>
+    <li>1 − 1/(1 + <span class="m">e</span><sup>−<span class="m">z</span></sup>) = <span class="m">e</span><sup>−<span class="m">z</span></sup>/(1 + <span class="m">e</span><sup>−<span class="m">z</span></sup>); multiply top and bottom by <span class="m">e<sup>z</sup></span>: 1/(<span class="m">e<sup>z</sup></span> + 1) = σ(−<span class="m">z</span>).</li>
+    <li><span class="m">p</span> = σ(0) = 0.5; <span class="m">p</span> − <span class="m">y</span> = −0.5; gradient (−0.5, −0.5 × 4) = (−0.5, −2): increasing both weights reduces this student's loss.</li>
+    <li><span class="m">e<sup>z</sup></span>/(1 + <span class="m">e<sup>z</sup></span>): for <span class="m">z</span> = −800, <span class="m">e<sup>z</sup></span> underflows harmlessly to 0. Libraries switch form depending on the sign of <span class="m">z</span>.</li>
+  </ol></div>
+</div></section>
